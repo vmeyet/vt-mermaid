@@ -164,6 +164,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         kind: if edge.note { LineKind::Dashed } else { LineKind::Light },
         start: Head::None,
         end: if edge.note { Head::None } else { Head::Arrow },
+        sides: None,
     }
 }
 

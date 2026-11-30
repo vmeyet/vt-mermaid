@@ -92,6 +92,15 @@ pub(crate) struct Edge {
     /// What it draws where it leaves its source, and where it meets its target.
     pub(crate) start: Head,
     pub(crate) end: Head,
+    /// The sides it leaves its source and joins its target through, when the source names them.
+    pub(crate) sides: Option<Sides>,
+}
+
+/// The side of its source an edge leaves through and the side of its target it joins, each the way out of its block.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Sides {
+    pub(crate) from: Direction,
+    pub(crate) to: Direction,
 }
 
 /// What an edge draws where it meets a node.

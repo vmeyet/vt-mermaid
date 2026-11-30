@@ -379,7 +379,7 @@ A container at a time, the innermost first:
 ### Ports
 
 - No edge joins a node's side on the row of a compartment's rule.
-- An edge leaves and joins a block through the side facing the other end, along the flow of the innermost group holding both.
+- An edge leaves and joins a block through the side it names, else through the side facing the other end, along the flow of the innermost group holding both.
 - The edges of a side each get a cell, in the order of where they go, 2 cells apart while the side has room, the one going straight on the middle.
 - A side without a cell for each, as the 1-cell side of a 3-row node, gives one cell and one trunk to its edges that draw alike; a folded or packed layout does so on every side.
 - Edges with a hollow head at a side (inheritance) share one cell, one trunk and one head there whatever the room, as UML draws them; an edge leaving that trunk leaves it past the head.

@@ -75,6 +75,7 @@ fn edge(relation: &Relation, from: End, to: End) -> Edge {
         kind: if relation.dotted { LineKind::Dashed } else { LineKind::Light },
         start: head(relation.from_end),
         end: head(relation.to_end),
+        sides: None,
     }
 }
 
@@ -89,6 +90,7 @@ fn note_link(note: End, class: End) -> Edge {
         kind: LineKind::Dashed,
         start: Head::None,
         end: Head::None,
+        sides: None,
     }
 }
 

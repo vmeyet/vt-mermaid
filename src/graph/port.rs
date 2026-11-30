@@ -1,5 +1,6 @@
-//! Where each edge best leaves its source and joins its target: the side facing the other end, and a cell of that
-//! side for each edge, in the order of where they go, so edges of one side neither cross nor crowd the middle.
+//! Where each edge best leaves its source and joins its target: the side it names, else the side facing the other end,
+//! and a cell of that side for each edge, in the order of where they go, so edges of one side neither cross nor crowd
+//! the middle.
 
 use std::collections::BTreeMap;
 
@@ -45,7 +46,11 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
     for (index, edge) in diagram.edges.iter().enumerate() {
         let (from, to) = (rect(edge.from), rect(edge.to));
         let flow = diagram.flow_between(edge.from, edge.to);
-        let (exit, entry) = if edge.from == edge.to { (flow, flow) } else { (heading(from, to, flow), opposite(heading(to, from, flow))) };
+        let (exit, entry) = match edge.sides {
+            Some(sides) => (sides.from, opposite(sides.to)),
+            None if edge.from == edge.to => (flow, flow),
+            None => (heading(from, to, flow), opposite(heading(to, from, flow))),
+        };
         joins.push(Joins {
             exit: Join { heading: exit, cell: middle(from, exit), trunk: None },
             entry: Join { heading: entry, cell: middle(to, opposite(entry)), trunk: None },
@@ -280,6 +285,7 @@ mod tests {
 
     use super::*;
     use crate::flowchart;
+    use crate::graph::diagram::Sides;
     use crate::graph::layout::{self, Fit};
 
     const BLOCK: Rect = Rect::new(10, 10, 9, 3);
@@ -344,6 +350,16 @@ mod tests {
             assert!(under.contains(&joins.exit.cell.x) && joins.exit.cell.x == joins.entry.cell.x, "{joins:?} {room:?}");
         }
         assert!(joins[0].entry.cell.x + 10 < joins[1].entry.cell.x, "{joins:?}");
+    }
+
+    #[test]
+    fn an_edge_naming_its_sides_leaves_and_joins_through_them_wherever_its_target_stands() {
+        let mut diagram = flowchart::read_source("flowchart TB\n  A --> B").unwrap();
+        diagram.edges[0].sides = Some(Sides { from: Direction::Right, to: Direction::Right });
+
+        let joins = joins(&diagram, &layout::place(&diagram, Fit::Loose));
+
+        assert_eq!((joins[0].exit.heading, joins[0].entry.heading), (Direction::Right, Direction::Left));
     }
 
     #[test]

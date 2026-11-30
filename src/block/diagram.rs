@@ -161,6 +161,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         },
         start: head(edge.arrow.start),
         end: head(edge.arrow.end),
+        sides: None,
     }
 }
 
