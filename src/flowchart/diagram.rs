@@ -120,6 +120,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         },
         start: if edge.link.arrow == Arrow::DoublePoint { Head::Arrow } else { Head::None },
         end: if matches!(edge.link.arrow, Arrow::Point | Arrow::DoublePoint) { Head::Arrow } else { Head::None },
+        sides: None,
     }
 }
 

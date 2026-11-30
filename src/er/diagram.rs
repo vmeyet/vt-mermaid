@@ -150,6 +150,7 @@ fn edge(relationship: &Relationship, from: End, to: End) -> Edge {
         kind: if relationship.identifying { LineKind::Light } else { LineKind::Dashed },
         start: crow(relationship.from_cardinality),
         end: crow(relationship.to_cardinality),
+        sides: None,
     }
 }
 
