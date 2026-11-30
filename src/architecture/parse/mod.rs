@@ -9,24 +9,12 @@ mod lexer;
 
 use std::fmt;
 
-pub(super) use db::ArchitectureDiagram;
+pub(super) use db::{ArchitectureDiagram, Edge, End, Icon, Node, NodeKind};
+pub(super) use lexer::Side;
 
-use crate::error::{Error, MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
+use crate::error::Error;
+pub(super) use crate::graph::Limits;
 use crate::source;
-
-/// How much an architecture diagram may hold.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Limits {
-    pub(super) bytes: usize,
-    /// Groups, services and junctions together, so groups nest at most this deep.
-    pub(super) nodes: usize,
-    pub(super) edges: usize,
-}
-
-impl Limits {
-    /// What `render` reads.
-    pub(super) const DRAWN: Self = Self { bytes: MAX_SOURCE_BYTES, nodes: MAX_NODES, edges: MAX_EDGES };
-}
 
 /// Why mermaid would refuse an architecture diagram; lines are counted as mermaid counts them, once the front matter,
 /// directives and comment lines are left out.
@@ -92,6 +80,7 @@ impl From<Invalid> for Error {
 }
 
 /// The architecture diagram in `source`, refused as mermaid refuses it or once it holds more than `limits` allow.
+#[cfg(test)]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<ArchitectureDiagram, Error> {
     if source.len() > limits.bytes {
         return Err(Error::TooLong { bytes: source.len() });
@@ -112,6 +101,7 @@ pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Archit
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::error::{MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
 
     fn services(count: usize) -> String {
         format!("architecture-beta\n{}", (0..count).map(|index| format!("  service s{index}\n")).collect::<String>())

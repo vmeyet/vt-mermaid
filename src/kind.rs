@@ -7,7 +7,7 @@ use crate::graph::Placed;
 use crate::graph::diagram::Diagram;
 use crate::settings::Settings;
 use crate::source::{self, Prepared};
-use crate::{Role, block, class, er, flowchart, graph, sequence, state};
+use crate::{Role, architecture, block, class, er, flowchart, graph, sequence, state};
 
 /// How a kind drawn here is drawn.
 #[derive(Debug, Clone, Copy)]
@@ -63,7 +63,7 @@ const HEADERS: [Header; 39] = [
     drawn("block", Kind::Placed(block::read)),
     not_drawn("packet"),
     not_drawn("kanban"),
-    not_drawn("architecture"),
+    drawn("architecture", Kind::Graph(architecture::read)),
     not_drawn("radar"),
     not_drawn("treemap"),
     not_drawn("info"),
@@ -133,7 +133,7 @@ mod tests {
     /// the shared preparation does not, is left out.
     #[test]
     fn every_corpus_diagram_mermaid_accepts_of_a_kind_not_drawn_is_unsupported() {
-        let drawn = ["flowchart-v2", "flowchart-elk", "sequence", "stateDiagram", "classDiagram", "er", "block"];
+        let drawn = ["flowchart-v2", "flowchart-elk", "sequence", "stateDiagram", "classDiagram", "er", "block", "architecture"];
         let unfenced = "radar/e2e--platform-dev-diagrams-knsv-knsv2-03-radar.mmd";
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let oracle: Value = serde_json::from_str(&fs::read_to_string(root.join("oracle/results/parse.json")).unwrap()).unwrap();

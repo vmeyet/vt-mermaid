@@ -1,0 +1,19 @@
+architecture-beta
+    group cloud(cloud)[Cloud platform]
+    group data(database)[Data] in cloud
+
+    service users(internet)[Users]
+    service gateway(server)[API gateway] in cloud
+    service app(server)[App] in cloud
+    service worker(server)[Worker] in cloud
+    junction fan in cloud
+    service db(database)[Orders DB] in data
+    service cache(disk)[Cache] in data
+
+    users:R -[HTTPS]-> L:gateway
+    gateway:R --> L:app
+    app:B -- T:fan
+    fan:L -- R:worker
+    fan:B --> T:db
+    db:R -- L:cache
+    worker:B --> T:cache{group}

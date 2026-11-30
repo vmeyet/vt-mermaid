@@ -26,7 +26,6 @@ pub(crate) enum Layout {
     Layered,
     /// On rows and columns, each edge's other end past the side it names (`Edge::sides`), as an architecture
     /// diagram places its services.
-    #[cfg_attr(not(test), expect(dead_code, reason = "architecture diagrams, drawn from the next change, are the first placed so"))]
     Grid,
 }
 
@@ -53,6 +52,8 @@ pub(crate) enum Figure {
     Shape(Shape),
     /// One cell, its label left out: every edge joins that cell, from any side.
     Symbol(Symbol),
+    /// One cell edges meet at, drawn as the lines meeting there, its label left out.
+    Junction,
     /// A heavy bar across the flow of the group holding it, `length` cells long, its label left out.
     Bar { length: u16 },
 }

@@ -28,6 +28,15 @@ pub(super) struct Gaps {
     pub(super) rows: i32,
 }
 
+/// Where a link puts its target when its sides put it beside its source.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Sideways {
+    /// Beside it, as named.
+    Beside,
+    /// Under it, or above it for a link going left, so the grid takes fewer columns.
+    Stacked,
+}
+
 /// Where each block's top-left corner goes, and the room kept for labels.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Placed {
@@ -47,8 +56,8 @@ const AROUND_LABEL: i32 = 2;
 
 /// Places every block on the grid, then sizes each column and row to its widest and tallest block, every block
 /// centred in its cell; a label between two blocks side by side widens the gap between their columns.
-pub(super) fn placed(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps) -> Placed {
-    let places = places(sizes.len(), links);
+pub(super) fn placed(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps, sideways: Sideways) -> Placed {
+    let places = places(sizes.len(), links, sideways);
     let xs = distinct(places.iter().map(|place| place.x));
     let ys = distinct(places.iter().map(|place| place.y));
     let mut column_gaps = vec![gaps.columns; xs.len()];
@@ -70,19 +79,19 @@ pub(super) fn placed(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps) -> Placed
 
 /// Each block's place: from the block with the most links, its neighbours past the sides their links name, then
 /// theirs, and so on; blocks wanting one place spread across the way they came, in the order of their links, round
-/// it. A block no link reaches starts again right of all the others.
-fn places(blocks: usize, links: &[Link]) -> Vec<Place> {
+/// it. A block no link reaches starts again past all the others.
+fn places(blocks: usize, links: &[Link], sideways: Sideways) -> Vec<Place> {
     let links_of = |block: usize| links.iter().filter(|link| link.from == block || link.to == block).count();
     let mut at: Vec<Option<Place>> = vec![None; blocks];
     let mut taken: HashSet<Place> = HashSet::new();
     while let Some(start) = (0..blocks).filter(|&block| at[block].is_none()).max_by_key(|&block| (links_of(block), Reverse(block))) {
-        let first = next_start(&taken);
+        let first = next_start(&taken, sideways);
         at[start] = Some(first);
         taken.insert(first);
         let mut queue = VecDeque::from([start]);
         while let Some(block) = queue.pop_front() {
             let Some(here) = at[block] else { continue };
-            for (target, members) in wanted(block, here, links, &at) {
+            for (target, members) in wanted(block, here, links, &at, sideways) {
                 let across = across(Place { x: target.x - here.x, y: target.y - here.y });
                 let count = i32::try_from(members.len()).unwrap_or(i32::MAX);
                 for (offset, member) in (-(count - 1) / 2..).zip(members) {
@@ -97,20 +106,24 @@ fn places(blocks: usize, links: &[Link]) -> Vec<Place> {
     at.into_iter().map(|place| place.unwrap_or(Place { x: 0, y: 0 })).collect()
 }
 
-/// Where a block no link reaches from those placed starts: right of them all, on the top row.
-fn next_start(taken: &HashSet<Place>) -> Place {
-    let corner = taken.iter().map(|place| place.x).max().map(|x| x + 1).zip(taken.iter().map(|place| place.y).min());
+/// Where a block no link reaches from those placed starts: right of them all, or under them all when stacked.
+fn next_start(taken: &HashSet<Place>, sideways: Sideways) -> Place {
+    let (xs, ys) = (taken.iter().map(|place| place.x), taken.iter().map(|place| place.y));
+    let corner = match sideways {
+        Sideways::Beside => xs.max().map(|x| x + 1).zip(ys.min()),
+        Sideways::Stacked => xs.min().zip(ys.max().map(|y| y + 1)),
+    };
     corner.map_or(Place { x: 0, y: 0 }, |(x, y)| Place { x, y })
 }
 
 /// The neighbours of `block`, at `here`, not placed yet, gathered by the place each wants, in the order of their
 /// links.
-fn wanted(block: usize, here: Place, links: &[Link], at: &[Option<Place>]) -> Vec<(Place, Vec<usize>)> {
+fn wanted(block: usize, here: Place, links: &[Link], at: &[Option<Place>], sideways: Sideways) -> Vec<(Place, Vec<usize>)> {
     let mut wanted: Vec<(Place, Vec<usize>)> = Vec::new();
     for link in links {
         let (other, step) = match (link.from == block, link.to == block) {
-            (true, false) => (link.to, step(link.sides)),
-            (false, true) => (link.from, back(step(link.sides))),
+            (true, false) => (link.to, step(link.sides, sideways)),
+            (false, true) => (link.from, back(step(link.sides, sideways))),
             _ => continue,
         };
         if at[other].is_some() || wanted.iter().any(|(_, members)| members.contains(&other)) {
@@ -127,10 +140,14 @@ fn wanted(block: usize, here: Place, links: &[Link], at: &[Option<Place>]) -> Ve
 
 /// Where a link's target goes from its source: past the side it leaves, and before the side it joins; a link
 /// leaving and joining sides facing the same way (`R` to `R`) turns back, so its target goes beside its source.
-fn step(sides: Sides) -> Place {
+fn step(sides: Sides, sideways: Sideways) -> Place {
     let (out, into) = (unit(sides.from), unit(opposite(sides.to)));
     let step = Place { x: (out.x + into.x).clamp(-1, 1), y: (out.y + into.y).clamp(-1, 1) };
-    if step == (Place { x: 0, y: 0 }) { across(out) } else { step }
+    let step = if step == (Place { x: 0, y: 0 }) { across(out) } else { step };
+    match sideways {
+        Sideways::Beside => step,
+        Sideways::Stacked => Place { x: 0, y: if step.y == 0 { step.x } else { step.y } },
+    }
 }
 
 fn back(step: Place) -> Place {
@@ -259,7 +276,7 @@ mod tests {
     }
 
     fn places_of(blocks: usize, links: &[Link]) -> Vec<(i32, i32)> {
-        places(blocks, links).into_iter().map(|place| (place.x, place.y)).collect()
+        places(blocks, links, Sideways::Beside).into_iter().map(|place| (place.x, place.y)).collect()
     }
 
     #[test]
@@ -276,6 +293,15 @@ mod tests {
     #[test]
     fn a_link_between_sides_facing_the_same_way_puts_its_target_beside_its_source() {
         assert_eq!(places_of(2, &[link(0, 1, [Direction::Right, Direction::Right])]), [(0, 0), (0, 1)]);
+    }
+
+    #[test]
+    fn a_stacked_grid_puts_under_its_source_a_target_it_would_put_beside_it_and_a_block_no_link_reaches_under_all() {
+        let links = [link(0, 1, [Direction::Right, Direction::Left]), link(0, 2, [Direction::Left, Direction::Right])];
+
+        let places: Vec<(i32, i32)> = places(4, &links, Sideways::Stacked).into_iter().map(|place| (place.x, place.y)).collect();
+
+        assert_eq!(places, [(0, 0), (0, 1), (0, -1), (0, 2)]);
     }
 
     #[test]
@@ -307,7 +333,7 @@ mod tests {
     fn each_block_is_centred_in_its_column_and_row() {
         let links = [link(0, 1, [Direction::Down, Direction::Up])];
 
-        let placed = placed(&[(15, 3), (1, 1)], &links, Gaps { columns: 4, rows: 3 });
+        let placed = placed(&[(15, 3), (1, 1)], &links, Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 
         assert_eq!(placed.corners, [(0, 0), (7, 6)]);
     }
@@ -316,7 +342,7 @@ mod tests {
     fn a_label_between_two_blocks_side_by_side_widens_their_gap_and_keeps_its_room() {
         let labelled = Link { label: Some(10), ..link(0, 1, [Direction::Right, Direction::Left]) };
 
-        let placed = placed(&[BOX, BOX], &[labelled], Gaps { columns: 4, rows: 3 });
+        let placed = placed(&[BOX, BOX], &[labelled], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 
         assert_eq!(placed.corners, [(0, 0), (23, 0)]);
         assert_eq!(placed.labels, [Kept { edge: 0, x: 11, y: 1, width: 10 }]);
@@ -326,7 +352,7 @@ mod tests {
     fn a_label_between_two_blocks_one_above_the_other_keeps_the_middle_row_of_their_gap() {
         let labelled = Link { label: Some(5), ..link(0, 1, [Direction::Down, Direction::Up]) };
 
-        let placed = placed(&[BOX, BOX], &[labelled], Gaps { columns: 4, rows: 3 });
+        let placed = placed(&[BOX, BOX], &[labelled], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 
         assert_eq!(placed.labels, [Kept { edge: 0, x: 2, y: 4, width: 5 }]);
     }

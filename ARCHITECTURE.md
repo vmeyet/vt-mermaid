@@ -59,12 +59,14 @@ The path from source to cells, drawn by vt-mermaid itself:
 ```
 
 Block diagrams take the graph path, their blocks placed by `block::layout` where the source puts them instead of by `graph::layout`.
+Architecture diagrams take it too, their services placed by `graph::layout` on a grid, past the sides their edges name.
 
 ### What the crate owns
 
-- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER and block diagrams today.
+- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block and architecture diagrams today.
 - Laying a graph (a flowchart, a state, class or ER diagram) out in layers on the grid, then routing its edges on the grid.
 - Placing a block diagram's blocks on the grid its source lays out, then routing its edges as a graph's.
+- Placing an architecture diagram's services on a grid from the sides its edges name, then routing each edge through those sides.
 - Laying a sequence diagram out: each participant's column, then each event on rows of its own.
 - Chart kinds (xychart, pie, sankey…) are planned to go to vt-graph, a crate not published yet; today they are `Error::Unsupported`.
 
@@ -91,7 +93,7 @@ Block diagrams take the graph path, their blocks placed by `block::layout` where
 | `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
-| `architecture` | Architecture diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
+| `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 
 ## Contract
 
@@ -126,6 +128,10 @@ That is at most thirty-eight placements, each routed only when its blocks fit.
 **Block diagrams** (`graph`, placed by `block::layout`).
 Steps 1 and 2 alone, as the source fixes the rows: four placements at most, then `Error::TooWide`; the same stops apply.
 
+**Architecture diagrams** (`graph`, on a grid).
+The same rungs; folded, the services and groups of the whole diagram go one under the other where their edges put them side by side, and packed, those inside every group too.
+A grid has no ranks to turn, so that is at most nineteen placements.
+
 **Sequence diagrams.**
 
 1. Labels as written, then wrapped at spaces to 60, 48, 40, 32, 26, 20, 16, 12, 10, 8 and 6 columns, a word up to 30 columns kept whole.
@@ -137,7 +143,7 @@ One still too wide is `Error::TooWide`.
 
 ### Hidden extras
 
-- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER and block diagrams: crossings, bends, edge cells, cells beside a node and level C violations, read from where each part went.
+- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
   `read_flowchart`, `read_state`, `read_class`, `read_er` and `read_block` return `GraphCounts`; `read_sequence` returns `SequenceCounts`.
@@ -188,7 +194,6 @@ The limits bound the layout before it runs:
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
-  Architecture diagrams are one: they are parsed but not drawn yet, so `architecture` stays a header without a kind.
 - Every graph kind's parser reads within one `graph::Limits`, and `graph::measured` measures any of them.
 
 ## Step 2: parse as mermaid does
@@ -342,8 +347,9 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 
 - vt-canvas draws each outline (`Canvas::shape`), so every glyph follows the glyph set.
 - A node is its label plus a space and the shape's inset on each side.
-- A node is a figure (`graph::diagram::Figure`): an outline around its label, a symbol on one cell (`Canvas::symbol`), or a heavy bar across the flow of its group, both without their label.
-  Every edge joins a symbol's cell, from any side, and a bar's cells each way across it.
+- A node is a figure (`graph::diagram::Figure`): an outline around its label, a symbol on one cell (`Canvas::symbol`), a junction on one cell, or a heavy bar across the flow of its group, the last three without their label.
+  Every edge joins a symbol's or a junction's cell, from any side, and a bar's cells each way across it.
+  A junction is drawn as the lines meeting on it (`┼`, `┤`…), or a dot when every edge ends on an arrow there.
 - Compartments: a node may hold lines under its label, each list in a compartment below a rule (`├───┤`), from the left.
   Flowcharts have none; class and ER diagrams draw their members and attributes so.
   A line past 60 columns, as wide as an edge label gets, is cut with `⋯`.
@@ -383,6 +389,7 @@ A diagram whose edges name the side of each end they leave and join (`Edge::side
 - The block with the most links stands first; each block its links reach goes past the side they name, `R` to `L` one column right, `B` to `T` one row down, `R` to `T` on the diagonal, `R` to `R` beside it.
 - Blocks wanting one place spread across the way they came, in the order of their links, round that place, so three services feeding one stand in a row centred over it; a place taken sends a block to the nearest free one.
 - A block no link reaches starts again right of all the others.
+- Folded or packed, a link putting its target beside its source puts it under it instead, and a block no link reaches starts under all the others, so the grid takes fewer columns.
 - Each column is as wide as its widest block, each row as tall as its tallest, every block in the middle of its cell.
 - Gaps: 8 columns between columns, 4 when tight, 3 rows between rows; a label between two blocks side by side widens their gap to its columns and 4 more.
 - A label between two blocks side by side, or one above the other, joined on the sides facing each other, keeps its room in the middle of their gap.
@@ -560,6 +567,17 @@ Each path is the cheapest on the grid, priced in steps:
 - Gaps: 4 columns between columns, 2 when tight; 3 rows between rows when the diagram has edges, 1 when it has none; a frame keeps 2 cells around its grid, 1 when tight; more for an edge's tips, as in a graph.
 - Two blocks side by side joined by a labelled edge stand apart by the label's columns and 3 more, so the label stands on its line; elsewhere `edge_label` finds the label its room.
 
+### Architecture diagrams
+
+- `architecture::diagram` turns the db into the graph drawn on a grid (`Layout::Grid`), every edge naming its sides (`Edge::sides`).
+- A service is a box: its icon's name in brackets over its title, else over its id, as mermaid shows the icon over the title.
+  An icon's set is left out (`[aws-s3]` for `logos:aws-s3`); a service's icon text stands where its icon would.
+- A junction is the cell its edges meet at, without a label.
+- A group is a frame titled with its icon's name in brackets and its title, held by its parent.
+- An edge is light, an arrow at each end written with one, its title on it as a flowchart edge's label.
+  A `{group}` end joins the frame of the group holding its node.
+- Alignments (`align row`, `align column`) are left out: services fanning out from one or into one already stand in a row or a column round it.
+
 ## Time
 
 Measured on an Apple M5 in a release build with `cargo bench --bench limits` and `cargo bench --bench corpus`, the fastest of a few runs on a shared machine.
@@ -676,6 +694,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/class/diagrams.txt`: class diagrams from the corpus and `tests/class/library.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, the four packing eight pairs of classes side by side with 16 labels left out.
   - `tests/er/diagrams.txt`: ER diagrams from the corpus and `tests/er/shop.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, those breaking the invariants only with wide characters the measures miscount, a comment cut past 60 columns or a relationship of an entity to itself.
   - `tests/block/diagrams.txt`: block diagrams from the corpus and `tests/block/services.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too.
+  - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
 - [`scoreboard/`](scoreboard/README.md): every corpus flowchart, sequence, state, class, ER and block diagram drawn by vt-mermaid and three other text renderers, measured the same way, results committed; a dev-only example, run by hand.
   It also writes [`docs/comparison.md`](docs/comparison.md).
 - `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the five kinds and prints the spread of each.
