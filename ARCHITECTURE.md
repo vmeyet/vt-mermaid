@@ -88,6 +88,7 @@ The path from source to cells, drawn by vt-mermaid itself:
 | `graph` | What the four graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
+| `architecture` | Architecture diagrams' `parse`, its `lexer` so far, built for the tests only until they are drawn |
 
 ## Contract
 
@@ -179,7 +180,7 @@ The limits bound the layout before it runs:
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
-  Block diagrams are one: they are parsed but not drawn yet, so `block` stays a header without a kind.
+  Block and architecture diagrams are two: they are parsed but not drawn yet, so `block` and `architecture` stay headers without a kind.
 - Every graph kind's parser reads within one `graph::Limits`, and `graph::measured` measures any of them.
 
 ## Step 2: parse as mermaid does
@@ -194,6 +195,7 @@ They share one shape, after the shared preparation:
 | `db` | Does what the kind's `*Db.ts` does with each statement |
 | `agreement` | A test comparing the parser with the [oracle](oracle/README.md) on every corpus input of the kind |
 
+- Architecture diagrams are read by a Langium grammar instead: its lexer has no start conditions, and its parser reads ahead (LL), as `grammar` does.
 - Every pattern runs in one pass over the text: no regex, no backtracking on the source.
 - Nesting (blocks, composite states) is a stack, so it never deepens the call stack.
 
@@ -285,6 +287,12 @@ They share one shape, after the shared preparation:
   - a `class` naming a block not made yet makes one outside the hierarchy, so the block named later never shows;
   - a `style` naming no block made before it is refused, as mermaid's db fails on it.
 - A width mermaid leaves unset (a block in a link, a composite without a name, a space) is 1, as its layout reads it; `columns auto` and none are both none.
+
+### Architecture parser
+
+- `lexer` follows the token types Langium builds from `architecture.langium`, in their order, the first that matches winning.
+  A keyword followed by more of an id is that id (`rowspan`), but a side letter is a side even at the start of an id: `Bus` is the side `B`, then the id `us`, which the grammar refuses.
+  `title`, `accTitle` and `accDescr` are one kind of token, as the grammar takes them alike.
 
 ## Step 3: lay out and draw a graph
 
