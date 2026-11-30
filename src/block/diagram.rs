@@ -5,11 +5,21 @@ use std::collections::HashMap;
 
 use vt_canvas::{Direction, LineKind, Shape, Tip};
 
-use super::parse::{self, Block, BlockDiagram, Stroke};
+use super::layout;
+use super::parse::{self, Block, BlockDiagram, Limits, Stroke};
+use crate::error::Error;
+use crate::graph::Placed;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Node};
 use crate::label::{Label, Wrap};
 use crate::settings::LongWords;
+use crate::source::Prepared;
 use crate::source::entity;
+
+/// Reads `prepared`, refusing anything but a block diagram within the limits `render` draws.
+pub(crate) fn read(prepared: &Prepared) -> Result<Placed, Error> {
+    let (diagram, grid) = graph(&parse::read(prepared, Limits::DRAWN)?);
+    Ok(Placed { diagram, place: Box::new(move |diagram, fit| layout::place(&grid, diagram, fit)) })
+}
 
 /// The graph drawn and the grid its blocks fill; an edge naming a block not drawn, as one a `class` hid, is left out.
 pub(super) fn graph(diagram: &BlockDiagram) -> (Diagram, Grid) {
@@ -167,7 +177,6 @@ fn head(head: Option<parse::Head>) -> Head {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::block::parse::Limits;
 
     fn read(source: &str) -> (Diagram, Grid) {
         graph(&parse::parse(source, Limits::DRAWN).unwrap())

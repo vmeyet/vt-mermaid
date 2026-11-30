@@ -1,4 +1,5 @@
-//! Graphs (flowcharts, state, class and ER diagrams): laid out in layers on the grid, edges routed on it, then drawn.
+//! Graphs (flowcharts, state, class and ER diagrams laid out in layers, block diagrams placed by their source): edges
+//! routed on the grid, then drawn.
 
 mod budget;
 pub(crate) mod diagram;
@@ -19,9 +20,7 @@ use crate::label::Wrap;
 use crate::settings::Settings;
 use budget::Budget;
 use diagram::Diagram;
-pub(crate) use layout::{Fit, MARGIN, Placement};
-#[cfg(test)]
-pub(crate) use layout::{GROUP_PADDING, frame_padding, framed_width, tips, to_cells};
+pub(crate) use layout::{Fit, GROUP_PADDING, MARGIN, Placement, frame_padding, framed_width, tips, to_cells};
 use route::Route;
 
 /// A drawn graph and where each part went, in canvas cells.
@@ -50,6 +49,15 @@ impl Limits {
     /// What `render` draws.
     pub(crate) const DRAWN: Self = Self { bytes: MAX_SOURCE_BYTES, nodes: MAX_NODES, edges: MAX_EDGES };
 }
+
+/// A graph whose source places its blocks itself, as a block diagram's grid does: no layers to work out.
+pub(crate) struct Placed {
+    pub(crate) diagram: Diagram,
+    pub(crate) place: Box<Place>,
+}
+
+/// Where the blocks of a diagram go, its labels cut as it is handed, as roomy as the fit says.
+pub(crate) type Place = dyn Fn(&Diagram, Fit) -> Placement;
 
 /// How much a flowchart, a state, a class or an ER diagram holds once read, counted as its limits count.
 #[cfg(fuzzing)]
@@ -84,18 +92,28 @@ pub(crate) fn render(written: &Diagram, settings: Settings) -> Result<Drawing, E
     let folded = FOLDED.map(|eighths| Fit::Folded { columns: columns(eighths) });
     let folded_narrowest = FOLDED_NARROWEST.map(|eighths| Fit::Folded { columns: columns(eighths) });
     let packed = PACKED.map(|eighths| Fit::Packed { columns: columns(eighths) });
-    let ladder: [(Wrap, &[Fit]); 6] = [
-        (wide, &[Fit::Loose, Fit::Tight]),
-        (wide.narrowed(NARROW), &[Fit::Tight]),
-        (wide.narrowed(NARROWEST), &[Fit::Tight]),
-        (wide, &folded),
-        (wide.narrowed(NARROWEST), &folded_narrowest),
-        (wide, &packed),
-    ];
+    let [loose, narrow, narrowest] = unfolded(wide);
+    let ladder = [loose, narrow, narrowest, (wide, &folded), (wide.narrowed(NARROWEST), &folded_narrowest), (wide, &packed)];
+    climb(written, &ladder, &layout::place, max_width)
+}
+
+/// Draws a graph whose source places its blocks as [`render`] does, up to labels wrapped at their narrowest: there
+/// are no ranks to fold.
+pub(crate) fn render_placed(placed: &Placed, settings: Settings) -> Result<Drawing, Error> {
+    climb(&placed.diagram, &unfolded(Wrap::wide(settings.long_words)), &*placed.place, settings.max_width)
+}
+
+/// The rungs of the ladder before any rank is folded: loose, then tight, then tight with labels wrapped narrower.
+fn unfolded(wide: Wrap) -> [(Wrap, &'static [Fit]); 3] {
+    [(wide, &[Fit::Loose, Fit::Tight]), (wide.narrowed(NARROW), &[Fit::Tight]), (wide.narrowed(NARROWEST), &[Fit::Tight])]
+}
+
+/// Draws `written` placed by `place` at each rung of `ladder` in turn, until one fits and routes.
+fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, max_width: u16) -> Result<Drawing, Error> {
     let mut budget = Budget::new(MAX_ROUTING_STEPS);
     let mut unroutable = Vec::new();
     let mut drawing = Err(Error::TooWide { width: usize::MAX, max_width: usize::from(max_width) });
-    for (wrap, fits) in ladder {
+    for &(wrap, fits) in ladder {
         if !may_fit_tighter(&drawing, &unroutable) {
             break;
         }
@@ -105,7 +123,7 @@ pub(crate) fn render(written: &Diagram, settings: Settings) -> Result<Drawing, E
             if !may_fit_tighter(&drawing, &unroutable) {
                 break;
             }
-            drawing = drawn(diagram, layout::place(diagram, fit), max_width, &mut budget);
+            drawing = drawn(diagram, place(diagram, fit), max_width, &mut budget);
             if let Err(error @ Error::Unroutable { .. }) = &drawing {
                 unroutable.push(error.clone());
             }
@@ -127,7 +145,18 @@ fn may_fit_tighter(drawing: &Result<Drawing, Error>, unroutable: &[Error]) -> bo
 /// Draws `written` as [`render`] does, then measures the drawing.
 #[cfg(any(test, feature = "measure"))]
 pub(crate) fn measured(written: &Diagram, max_width: u16) -> Result<measure::Measures, Error> {
-    let drawing = render(written, Settings::new(max_width))?;
+    measure_drawn(written, render(written, Settings::new(max_width)))
+}
+
+/// Draws `placed` as [`render_placed`] does, then measures the drawing.
+#[cfg(any(test, feature = "measure"))]
+pub(crate) fn measured_placed(placed: &Placed, max_width: u16) -> Result<measure::Measures, Error> {
+    measure_drawn(&placed.diagram, render_placed(placed, Settings::new(max_width)))
+}
+
+#[cfg(any(test, feature = "measure"))]
+fn measure_drawn(written: &Diagram, drawing: Result<Drawing, Error>) -> Result<measure::Measures, Error> {
+    let drawing = drawing?;
     Ok(measure::measures(&written.wrapped(drawing.wrap), &drawing))
 }
 

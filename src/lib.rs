@@ -9,7 +9,6 @@
 
 #[cfg(test)]
 mod architecture;
-#[cfg(test)]
 mod block;
 mod class;
 mod er;
@@ -25,7 +24,8 @@ mod source;
 mod state;
 
 pub use error::{
-    Error, MAX_AREA, MAX_CELLS, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_ROUTING_STEPS, MAX_SOURCE_BYTES, MAX_WIDTH,
+    Error, MAX_AREA, MAX_CELLS, MAX_COLUMNS, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_ROUTING_STEPS, MAX_SOURCE_BYTES,
+    MAX_WIDTH,
 };
 use kind::Kind;
 pub use role::Role;
@@ -42,6 +42,7 @@ pub use graph::measure::Measures;
 #[cfg(fuzzing)]
 #[doc(hidden)]
 pub use {
+    block::counts as read_block,
     class::counts as read_class,
     er::counts as read_er,
     flowchart::counts as read_flowchart,
@@ -50,7 +51,7 @@ pub use {
     state::counts as read_state,
 };
 
-/// Draws a flowchart, a state, a class or an ER diagram as [`render`] does, then measures the drawing: unstable and
+/// Draws a flowchart, a state, a class, an ER or a block diagram as [`render`] does, then measures the drawing: unstable and
 /// not part of the API, behind the `measure` feature.
 #[cfg(feature = "measure")]
 #[doc(hidden)]
@@ -58,6 +59,7 @@ pub fn measure(source: &str, max_width: u16) -> Result<Measures, Error> {
     let prepared = source::prepared(source)?;
     match Kind::of(&prepared)? {
         Kind::Graph(read) => graph::measured(&read(&prepared)?, max_width),
+        Kind::Placed(read) => graph::measured_placed(&read(&prepared)?, max_width),
         Kind::Own(_) => Err(Error::Unsupported { kind: source::header(&prepared.text) }),
     }
 }

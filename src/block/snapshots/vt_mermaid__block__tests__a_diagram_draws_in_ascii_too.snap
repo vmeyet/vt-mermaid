@@ -1,0 +1,7 @@
+---
+source: src/block/mod.rs
+expression: "ascii.join(\"\\n\")"
+---
++-------+     .--------.
+| Start +-go->(  Stop  )
++-------+     '--------'
