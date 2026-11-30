@@ -2,6 +2,7 @@
 
 mod acyclic;
 mod coordinate;
+mod grid;
 mod layered;
 mod order;
 mod rank;
@@ -10,7 +11,7 @@ use vt_canvas::{Direction, Point, Rect};
 
 use self::coordinate::Apart;
 use self::layered::{Fold, Gaps, Link, Position, Span};
-use super::diagram::{Diagram, End, GroupKind};
+use super::diagram::{Diagram, End, GroupKind, Layout};
 use super::shape::{self, Size};
 use crate::label::Label;
 
@@ -58,7 +59,7 @@ struct Arrangement {
 }
 
 /// The room kept for an edge's label, relative to its container's top-left corner.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Kept {
     edge: usize,
     x: i32,
@@ -154,7 +155,7 @@ fn dividers(diagram: &Diagram, groups: &[Rect]) -> Vec<Divider> {
     dividers
 }
 
-/// The children of `container` in layers going the way it flows, each child group arranged first.
+/// The children of `container` placed as the diagram's layout says, each child group arranged first.
 fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement {
     let items = items(diagram, container);
     let contents: Vec<Arrangement> = items
@@ -167,9 +168,34 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
     let flow = container.map_or(diagram.flow, |group| diagram.groups[group].flow);
     let vertical = matches!(flow, Direction::Down | Direction::Up);
     let sizes: Vec<(i32, i32)> = items.iter().zip(&contents).map(|(item, content)| size(diagram, *item, content)).collect();
-    let spans: Vec<Span> = sizes.iter().map(|&(width, height)| span(width, height, vertical)).collect();
     let blocks = Blocks { items: &items, contents: &contents, sizes: &sizes, vertical };
     let links = links(diagram, container, &blocks);
+    let (corners, labels) = match diagram.layout {
+        Layout::Layered => in_layers(diagram, &blocks, &links, flow, fit),
+        Layout::Grid => on_grid(diagram, &sizes, &links, fit),
+    };
+    let children: Vec<Child> = items
+        .into_iter()
+        .zip(contents)
+        .zip(sizes.iter().zip(corners))
+        .map(|((item, content), (&(width, height), (x, y)))| Child { item, x, y, width, height, padding: padding(diagram, item), content })
+        .collect();
+    let ends = children.iter().map(|child| (child.x + child.width, child.y + child.height));
+    let label_ends = labels.iter().map(|label| (label.x + label.width, label.y + 1));
+    let (width, height) = ends.chain(label_ends).fold((0, 0), |(width, height), (right, bottom)| (width.max(right), height.max(bottom)));
+    Arrangement { width, height, children, labels }
+}
+
+/// Each block's top-left corner and the room kept for labels, in layers going the way `flow` says.
+fn in_layers(
+    diagram: &Diagram,
+    blocks: &Blocks<'_>,
+    links: &[(Link, Option<usize>)],
+    flow: Direction,
+    fit: Fit,
+) -> (Vec<(i32, i32)>, Vec<Kept>) {
+    let vertical = blocks.vertical;
+    let spans: Vec<Span> = blocks.sizes.iter().map(|&(width, height)| span(width, height, vertical)).collect();
     let joined: Vec<Link> = links.iter().map(|&(link, _)| link).collect();
     let fold = match fit {
         Fit::Folded { columns } if vertical => Some(Fold { columns, links_take_room: true }),
@@ -191,20 +217,29 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
             Some(Kept { edge, x, y, width: if vertical { span.breadth } else { span.length } })
         })
         .collect();
-    let children: Vec<Child> = items
-        .into_iter()
-        .zip(contents)
-        .zip(sizes.iter().zip(placed.blocks.iter().zip(&spans)))
-        .map(|((item, content), (&(width, height), (&position, &span)))| {
-            let (x, y) = corner(position, span);
-            Child { item, x, y, width, height, padding: padding(diagram, item), content }
+    let corners = placed.blocks.iter().zip(&spans).map(|(&position, &span)| corner(position, span)).collect();
+    (corners, labels)
+}
+
+/// Each block's top-left corner and the room kept for labels, on a grid placing each edge's other end past the
+/// side it names; an edge naming none places nothing.
+fn on_grid(diagram: &Diagram, sizes: &[(i32, i32)], links: &[(Link, Option<usize>)], fit: Fit) -> (Vec<(i32, i32)>, Vec<Kept>) {
+    let joined: Vec<grid::Link> = links
+        .iter()
+        .filter_map(|&(link, edge)| {
+            let edge = edge?;
+            let label = diagram.edges[edge].label.as_ref().map(|label| i32::from(label.width));
+            Some(grid::Link { from: link.from, to: link.to, sides: diagram.edges[edge].sides?, edge, label })
         })
         .collect();
-    let ends = children.iter().map(|child| (child.x + child.width, child.y + child.height));
-    let label_ends = labels.iter().map(|label| (label.x + label.width, label.y + 1));
-    let (width, height) = ends.chain(label_ends).fold((0, 0), |(width, height), (right, bottom)| (width.max(right), height.max(bottom)));
-    Arrangement { width, height, children, labels }
+    let gaps = if fit == Fit::Loose { LOOSE_GRID } else { TIGHT_GRID };
+    let placed = grid::placed(sizes, &joined, gaps);
+    (placed.corners, placed.labels)
 }
+
+/// Cells between a grid's columns and between its rows: room for an edge to turn and its arrow.
+const LOOSE_GRID: grid::Gaps = grid::Gaps { columns: 8, rows: 3 };
+const TIGHT_GRID: grid::Gaps = grid::Gaps { columns: 4, rows: 3 };
 
 /// The nodes and groups `container` holds directly, in the order the source first names them or a node of theirs.
 fn items(diagram: &Diagram, container: Option<usize>) -> Vec<Item> {
@@ -410,7 +445,7 @@ mod tests {
 
     use super::*;
     use crate::flowchart;
-    use crate::graph::diagram::Head;
+    use crate::graph::diagram::{Head, Sides};
 
     fn placed(source: &str, fit: Fit) -> (Diagram, Placement) {
         let diagram = flowchart::read_source(source).unwrap();
@@ -478,6 +513,38 @@ mod tests {
         let label = placement.labels[0].unwrap();
         assert_eq!(label.width, 32);
         assert!(label.x + label.width + MARGIN <= placement.size.width, "{placement:?}");
+    }
+
+    fn placed_on_grid(source: &str, sides: &[[Direction; 2]]) -> (Diagram, Placement) {
+        let mut diagram = flowchart::read_source(source).unwrap();
+        diagram.layout = Layout::Grid;
+        for (edge, &[from, to]) in diagram.edges.iter_mut().zip(sides) {
+            edge.sides = Some(Sides { from, to });
+        }
+        let placement = place(&diagram, Fit::Loose);
+        (diagram, placement)
+    }
+
+    #[test]
+    fn a_grid_puts_each_edge_s_target_past_the_side_it_names() {
+        let sides = [[Direction::Right, Direction::Left], [Direction::Down, Direction::Up]];
+
+        let (diagram, placement) = placed_on_grid("flowchart LR\n  A --> B\n  A --> C", &sides);
+
+        let [a, b, c] = ["A", "B", "C"].map(|id| node(&diagram, &placement, id));
+        assert_eq!((b.y, b.x), (a.y, a.x + a.width + 8));
+        assert_eq!((c.x, c.y), (a.x, a.y + a.height + 3));
+    }
+
+    #[test]
+    fn a_group_on_a_grid_is_one_block_of_its_parent_s_grid() {
+        let sides = [[Direction::Right, Direction::Left], [Direction::Down, Direction::Up]];
+
+        let (diagram, placement) = placed_on_grid("flowchart LR\n  subgraph G\n    B --> C\n  end\n  A --> B", &sides);
+
+        let [a, b, c] = ["A", "B", "C"].map(|id| node(&diagram, &placement, id));
+        assert!(placement.groups[0].y > a.y + a.height, "{placement:?}");
+        assert_eq!((b.y, c.x > b.x + b.width), (c.y, true));
     }
 
     #[test]

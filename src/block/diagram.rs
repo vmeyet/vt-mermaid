@@ -9,7 +9,7 @@ use super::layout;
 use super::parse::{self, Block, BlockDiagram, Limits, Stroke};
 use crate::error::Error;
 use crate::graph::Placed;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Node};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node};
 use crate::label::{Label, Wrap};
 use crate::settings::LongWords;
 use crate::source::Prepared;
@@ -43,6 +43,7 @@ pub(super) fn graph(diagram: &BlockDiagram) -> (Diagram, Grid) {
         invisible: Vec::new(),
         flow: Direction::Down,
         wrap: Wrap::wide(LongWords::Break),
+        layout: Layout::Layered,
     };
     (drawn, built.grid)
 }

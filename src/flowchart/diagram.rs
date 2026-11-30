@@ -7,7 +7,7 @@ use vt_canvas::{Direction, LineKind};
 use super::parse::{self, Arrow, Flowchart, Limits, Stroke};
 use super::shape;
 use crate::error::Error;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Node, without_cycles};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, without_cycles};
 use crate::label::{Label, Wrap};
 use crate::settings::LongWords;
 use crate::source::Prepared;
@@ -45,7 +45,7 @@ fn diagram(flowchart: &Flowchart) -> Diagram {
     let (hidden, drawn): (Vec<_>, Vec<_>) = links.into_iter().partition(|(_, _, edge)| edge.link.stroke == Stroke::Invisible);
     let edges = drawn.into_iter().map(|(from, to, edge)| self::edge(from, to, edge)).collect();
     let invisible = hidden.into_iter().map(|(from, to, _)| Invisible { from, to }).collect();
-    Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break) }
+    Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered }
 }
 
 /// A group's parent is the group listing its id; of two groups listing each other, as a repeated id can make them,

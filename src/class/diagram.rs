@@ -7,7 +7,7 @@ use vt_canvas::{Direction, LineKind, Shape, Tip};
 
 use super::parse::{self, Class, ClassDiagram, End as RelationType, Limits, Member, Relation};
 use crate::error::Error;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Node};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node};
 use crate::label::{Label, Wrap};
 use crate::settings::LongWords;
 use crate::source::Prepared;
@@ -44,7 +44,7 @@ fn graph(diagram: &ClassDiagram) -> Diagram {
     let relations = diagram.relations.iter().filter_map(|relation| Some(edge(relation, end(&relation.from)?, end(&relation.to)?)));
     let note_links = diagram.notes.iter().filter_map(|note| Some(note_link(end(&note.id)?, end(note.class.as_deref()?)?)));
     let edges = relations.chain(note_links).collect();
-    Diagram { nodes, groups, edges, invisible: Vec::new(), flow, wrap: Wrap::wide(LongWords::Break) }
+    Diagram { nodes, groups, edges, invisible: Vec::new(), flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered }
 }
 
 /// A box: its first annotation over its name and generic type, then its attributes and its methods, each under a
