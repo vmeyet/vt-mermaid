@@ -391,6 +391,7 @@ A diagram whose edges name the side of each end they leave and join (`Edge::side
 - A block no link reaches starts again right of all the others.
 - Folded or packed, a link putting its target beside its source puts it under it instead, and a block no link reaches starts under all the others, so the grid takes fewer columns.
 - Each column is as wide as its widest block, each row as tall as its tallest, every block in the middle of its cell.
+- A block beside a bigger one, as a service beside a group, moves along its cell so its link to the node inside runs straight.
 - Gaps: 8 columns between columns, 4 when tight, 3 rows between rows; a label between two blocks side by side widens their gap to its columns and 4 more.
 - A label between two blocks side by side, or one above the other, joined on the sides facing each other, keeps its room in the middle of their gap.
 
