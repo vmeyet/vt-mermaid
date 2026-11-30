@@ -1,7 +1,7 @@
 //! A grid of rows and columns: each block goes past the side of its neighbour their link names, as mermaid's
 //! architecture db turns an edge's sides into places before its layout runs.
 
-use std::cmp::{Ordering, Reverse};
+use std::cmp::Reverse;
 use std::collections::{HashSet, VecDeque};
 
 use vt_canvas::Direction;
@@ -56,8 +56,9 @@ struct Place {
 /// Columns a label keeps from the blocks on each side of it: a line cell, and a cell for the arrow or a turn.
 const AROUND_LABEL: i32 = 2;
 
-/// Places every block on the grid, then sizes each column and row to its widest and tallest block, every block
-/// centred in its cell; a label between two blocks side by side widens the gap between their columns.
+/// Places every block on the grid, then lines up each block with the blocks its links join on its column or its
+/// row, and sizes each column and row to the blocks it holds; a label between two blocks side by side widens the gap
+/// between their columns.
 pub(super) fn placed(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps, sideways: Sideways) -> Placed {
     let places = places(sizes.len(), links, sideways);
     let xs = distinct(places.iter().map(|place| place.x));
@@ -70,13 +71,11 @@ pub(super) fn placed(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps, sideways:
             column_gaps[left] = column_gaps[left].max(label + 2 * AROUND_LABEL);
         }
     }
-    let columns = Axis::new(xs, &places.iter().zip(sizes).map(|(place, size)| (place.x, size.0)).collect::<Vec<_>>(), &column_gaps);
-    let rows = Axis::new(ys, &places.iter().zip(sizes).map(|(place, size)| (place.y, size.1)).collect::<Vec<_>>(), &[gaps.rows]);
-    let centred: Vec<(i32, i32)> =
-        places.iter().zip(sizes).map(|(place, &(width, height))| (columns.start(place.x, width), rows.start(place.y, height))).collect();
-    let centred = Grid { places: &places, corners: &centred, sizes, columns: &columns, rows: &rows };
-    let corners = centred.straightened(links);
-    let grid = Grid { corners: &corners, ..centred };
+    let (on_columns, on_rows) = (lined(&places, sizes, links, Along::Columns), lined(&places, sizes, links, Along::Rows));
+    let columns = Axis::new(xs, &on_columns, &column_gaps);
+    let rows = Axis::new(ys, &on_rows, &[gaps.rows]);
+    let corners: Vec<(i32, i32)> = on_columns.iter().zip(&on_rows).map(|(&x, &y)| (columns.start(x), rows.start(y))).collect();
+    let grid = Grid { places: &places, corners: &corners, sizes, columns: &columns, rows: &rows };
     let labels = links.iter().filter_map(|link| grid.kept(link)).collect();
     Placed { corners, labels }
 }
@@ -194,40 +193,107 @@ fn index(distinct: &[i32], value: i32) -> usize {
     distinct.partition_point(|&known| known < value)
 }
 
-/// The columns, or the rows, of the grid: where each starts and how long it is.
+/// Which lines of the grid a block stands on: the columns, along which it moves across, or the rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Along {
+    Columns,
+    Rows,
+}
+
+impl Along {
+    fn line(self, place: Place) -> i32 {
+        self.of((place.x, place.y))
+    }
+
+    /// The part of `(x, y)` across its line: `x` on a column, `y` on a row.
+    fn of(self, (x, y): (i32, i32)) -> i32 {
+        match self {
+            Self::Columns => x,
+            Self::Rows => y,
+        }
+    }
+}
+
+/// A block on its column, or its row: its first cell from the line's origin, and its length across the line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct OnLine {
+    coordinate: i32,
+    offset: i32,
+    length: i32,
+}
+
+/// Each block on its column, or its row: from the longest, each block a link joins to one already placed on that
+/// line stands where the link runs straight, through the middles of the nodes it joins; any other is centred.
+fn lined(places: &[Place], sizes: &[(i32, i32)], links: &[Link], along: Along) -> Vec<OnLine> {
+    let length = |block: usize| along.of(sizes[block]);
+    let on_one_line: Vec<&Link> = links.iter().filter(|link| along.line(places[link.from]) == along.line(places[link.to])).collect();
+    let mut offsets: Vec<Option<i32>> = vec![None; sizes.len()];
+    let mut longest_first: Vec<usize> = (0..sizes.len()).collect();
+    longest_first.sort_by_key(|&block| Reverse(length(block)));
+    for root in longest_first {
+        if offsets[root].is_some() {
+            continue;
+        }
+        offsets[root] = Some(-(length(root) - 1) / 2);
+        let mut queue = VecDeque::from([root]);
+        while let Some(block) = queue.pop_front() {
+            let offset = offsets[block].unwrap_or_default();
+            for link in &on_one_line {
+                let (other, middle, other_middle) = match (link.from == block, link.to == block) {
+                    (true, false) => (link.to, link.middles[0], link.middles[1]),
+                    (false, true) => (link.from, link.middles[1], link.middles[0]),
+                    _ => continue,
+                };
+                if offsets[other].is_none() {
+                    offsets[other] = Some(offset + along.of(middle) - along.of(other_middle));
+                    queue.push_back(other);
+                }
+            }
+        }
+    }
+    let on_line =
+        |block: usize| OnLine { coordinate: along.line(places[block]), offset: offsets[block].unwrap_or_default(), length: length(block) };
+    (0..sizes.len()).map(on_line).collect()
+}
+
+/// The columns, or the rows, of the grid: where each starts, how long it is, and the offset its first cell stands
+/// for.
 #[derive(Debug, Clone)]
 struct Axis {
     coordinates: Vec<i32>,
     starts: Vec<i32>,
     lengths: Vec<i32>,
+    origins: Vec<i32>,
 }
 
 impl Axis {
-    /// Lines as long as the longest block on each, `gaps[index]` after the line `index`, the last gap given standing
-    /// for any after it.
-    fn new(coordinates: Vec<i32>, blocks: &[(i32, i32)], gaps: &[i32]) -> Self {
-        let mut lengths = vec![0; coordinates.len()];
-        for &(coordinate, length) in blocks {
-            let line = index(&coordinates, coordinate);
-            lengths[line] = lengths[line].max(length);
+    /// Lines as long as what their blocks span, `gaps[index]` after the line `index`, the last gap given standing for
+    /// any after it.
+    fn new(coordinates: Vec<i32>, blocks: &[OnLine], gaps: &[i32]) -> Self {
+        let mut spans = vec![(i32::MAX, i32::MIN); coordinates.len()];
+        for block in blocks {
+            let (first, end) = &mut spans[index(&coordinates, block.coordinate)];
+            (*first, *end) = ((*first).min(block.offset), (*end).max(block.offset + block.length));
         }
+        let origins: Vec<i32> = spans.iter().map(|&(first, _)| first).collect();
+        let lengths: Vec<i32> = spans.iter().map(|&(first, end)| end - first).collect();
         let gap = |line: usize| gaps.get(line).or(gaps.last()).copied().unwrap_or(0);
         let starts = lengths.iter().enumerate().scan(0, |next, (line, length)| {
             let start = *next;
             *next += length + gap(line);
             Some(start)
         });
-        Self { starts: starts.collect(), lengths, coordinates }
+        Self { starts: starts.collect(), lengths, origins, coordinates }
     }
 
     fn line(&self, coordinate: i32) -> usize {
         index(&self.coordinates, coordinate)
     }
 
-    /// The first cell of a block `length` long on the line at `coordinate`, its middle on the line's middle.
-    fn start(&self, coordinate: i32, length: i32) -> i32 {
-        let line = self.line(coordinate);
-        self.starts[line] + (self.lengths[line] - 1) / 2 - (length - 1) / 2
+    /// The first cell of `block`.
+    fn start(&self, block: OnLine) -> i32 {
+        let line = self.line(block.coordinate);
+        self.starts[line] + block.offset - self.origins[line]
     }
 
     /// The first cell after the line `line`, and the cells to the next line.
@@ -248,39 +314,6 @@ struct Grid<'a> {
 }
 
 impl Grid<'_> {
-    /// The corners with each block smaller than its cell moved along it so that the first link joining it to a
-    /// bigger block on its row, or its column, runs straight: in line with the middle of the node it joins there,
-    /// as far as the cell allows.
-    fn straightened(&self, links: &[Link]) -> Vec<(i32, i32)> {
-        let mut corners = self.corners.to_vec();
-        let mut moved = vec![false; corners.len()];
-        for link in links {
-            let (from, to) = (self.places[link.from], self.places[link.to]);
-            let (axis, sideways) = match (from.y == to.y, from.x == to.x) {
-                (true, false) => (self.rows, true),
-                (false, true) => (self.columns, false),
-                _ => continue,
-            };
-            let along = |(x, y): (i32, i32)| if sideways { y } else { x };
-            let ends = [(link.from, link.middles[0]), (link.to, link.middles[1])];
-            let [(small, small_middle), (big, big_middle)] = match along(self.sizes[link.from]).cmp(&along(self.sizes[link.to])) {
-                Ordering::Less => ends,
-                Ordering::Greater => [ends[1], ends[0]],
-                Ordering::Equal => continue,
-            };
-            if moved[small] {
-                continue;
-            }
-            let line = along(corners[big]) + along(big_middle);
-            let cell = axis.line(along((self.places[small].x, self.places[small].y)));
-            let last = axis.starts[cell] + axis.lengths[cell] - along(self.sizes[small]);
-            let start = (line - along(small_middle)).clamp(axis.starts[cell], last);
-            corners[small] = if sideways { (corners[small].0, start) } else { (start, corners[small].1) };
-            moved[small] = true;
-        }
-        corners
-    }
-
     /// The room for a link's label between two blocks side by side, or one above the other, that it joins on the
     /// sides facing each other: in the middle of the gap, on the line leaving the source.
     fn kept(&self, link: &Link) -> Option<Kept> {
@@ -382,6 +415,27 @@ mod tests {
         let placed = placed(&[BOX, (20, 15)], &[into_group], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 
         assert_eq!(placed.corners, [(0, 2), (13, 0)]);
+    }
+
+    #[test]
+    fn a_block_under_a_bigger_one_widens_their_column_rather_than_bend_its_link() {
+        let between_groups = Link { middles: [(29, 6), (6, 2)], ..link(0, 1, [Direction::Down, Direction::Up]) };
+
+        let placed = placed(&[(60, 8), (54, 8)], &[between_groups], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
+
+        assert_eq!(placed.corners, [(0, 0), (23, 11)]);
+    }
+
+    #[test]
+    fn blocks_a_chain_of_links_joins_on_one_column_all_stand_in_line_with_the_longest() {
+        let links = [
+            Link { middles: [(1, 2), (10, 2)], ..link(0, 1, [Direction::Down, Direction::Up]) },
+            Link { middles: [(4, 2), (2, 1)], ..link(1, 2, [Direction::Down, Direction::Up]) },
+        ];
+
+        let placed = placed(&[(3, 5), (21, 5), (5, 3)], &links, Gaps { columns: 4, rows: 3 }, Sideways::Beside);
+
+        assert_eq!(placed.corners.iter().map(|corner| corner.0).collect::<Vec<_>>(), [9, 0, 2]);
     }
 
     #[test]
