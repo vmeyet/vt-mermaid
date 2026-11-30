@@ -87,7 +87,7 @@ The path from source to cells, drawn by vt-mermaid itself:
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the four graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
-| `block` | Block diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
+| `block` | Block diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, built for the tests only until they are drawn |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
 
 ## Contract
