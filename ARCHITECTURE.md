@@ -87,6 +87,7 @@ The path from source to cells, drawn by vt-mermaid itself:
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the four graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
+| `block` | Block diagrams' `parse`, built for the tests only until they are drawn |
 
 ## Contract
 
@@ -176,6 +177,7 @@ The limits bound the layout before it runs:
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
+  Block diagrams are one: they are parsed but not drawn yet, so `block` stays a header without a kind.
 - Every graph kind's parser reads within one `graph::Limits`, and `graph::measured` measures any of them.
 
 ## Step 2: parse as mermaid does
@@ -265,6 +267,14 @@ They share one shape, after the shared preparation:
   - an alias given later counts while it has none;
   - a relationship's end named like a subgraph closed before is that subgraph;
   - a subgraph holds each name its document hands it once, but those a subgraph closed before holds.
+
+### Block parser
+
+- `lexer` follows `block.jison`, case-sensitive: spaces and line ends are skipped alike, so statements need no separator.
+  An `x` or an `o` before a line is read as an id, as is `~~~`; a token the grammar has no place for (`accTitle`, `linkStyle`, a markdown string) is refused where it is read.
+- `grammar` keeps the composites open on a stack, refuses an empty one, and hands the db flat statements, `Open` and `Close` around a composite's.
+  A link after a link (`a --> b --> c`) is refused: mermaid keeps only the last one, from a block without an id.
+- A link's heads and stroke are read from its last part, so `<-- "a" -->` has no head at the start.
 
 ## Step 3: lay out and draw a graph
 
