@@ -1,7 +1,7 @@
 //! A grid of rows and columns: each block goes past the side of its neighbour their link names, as mermaid's
 //! architecture db turns an edge's sides into places before its layout runs.
 
-use std::cmp::Reverse;
+use std::cmp::{Ordering, Reverse};
 use std::collections::{HashSet, VecDeque};
 
 use vt_canvas::Direction;
@@ -15,6 +15,8 @@ use crate::graph::route::opposite;
 pub(super) struct Link {
     pub(super) from: usize,
     pub(super) to: usize,
+    /// The cells from each block's top-left corner to the middle of the node the link joins there.
+    pub(super) middles: [(i32, i32); 2],
     pub(super) sides: Sides,
     pub(super) edge: usize,
     /// Its label's columns, when it has one.
@@ -70,9 +72,11 @@ pub(super) fn placed(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps, sideways:
     }
     let columns = Axis::new(xs, &places.iter().zip(sizes).map(|(place, size)| (place.x, size.0)).collect::<Vec<_>>(), &column_gaps);
     let rows = Axis::new(ys, &places.iter().zip(sizes).map(|(place, size)| (place.y, size.1)).collect::<Vec<_>>(), &[gaps.rows]);
-    let corners: Vec<(i32, i32)> =
+    let centred: Vec<(i32, i32)> =
         places.iter().zip(sizes).map(|(place, &(width, height))| (columns.start(place.x, width), rows.start(place.y, height))).collect();
-    let grid = Grid { places: &places, corners: &corners, sizes, columns: &columns, rows: &rows };
+    let centred = Grid { places: &places, corners: &centred, sizes, columns: &columns, rows: &rows };
+    let corners = centred.straightened(links);
+    let grid = Grid { corners: &corners, ..centred };
     let labels = links.iter().filter_map(|link| grid.kept(link)).collect();
     Placed { corners, labels }
 }
@@ -244,6 +248,39 @@ struct Grid<'a> {
 }
 
 impl Grid<'_> {
+    /// The corners with each block smaller than its cell moved along it so that the first link joining it to a
+    /// bigger block on its row, or its column, runs straight: in line with the middle of the node it joins there,
+    /// as far as the cell allows.
+    fn straightened(&self, links: &[Link]) -> Vec<(i32, i32)> {
+        let mut corners = self.corners.to_vec();
+        let mut moved = vec![false; corners.len()];
+        for link in links {
+            let (from, to) = (self.places[link.from], self.places[link.to]);
+            let (axis, sideways) = match (from.y == to.y, from.x == to.x) {
+                (true, false) => (self.rows, true),
+                (false, true) => (self.columns, false),
+                _ => continue,
+            };
+            let along = |(x, y): (i32, i32)| if sideways { y } else { x };
+            let ends = [(link.from, link.middles[0]), (link.to, link.middles[1])];
+            let [(small, small_middle), (big, big_middle)] = match along(self.sizes[link.from]).cmp(&along(self.sizes[link.to])) {
+                Ordering::Less => ends,
+                Ordering::Greater => [ends[1], ends[0]],
+                Ordering::Equal => continue,
+            };
+            if moved[small] {
+                continue;
+            }
+            let line = along(corners[big]) + along(big_middle);
+            let cell = axis.line(along((self.places[small].x, self.places[small].y)));
+            let last = axis.starts[cell] + axis.lengths[cell] - along(self.sizes[small]);
+            let start = (line - along(small_middle)).clamp(axis.starts[cell], last);
+            corners[small] = if sideways { (corners[small].0, start) } else { (start, corners[small].1) };
+            moved[small] = true;
+        }
+        corners
+    }
+
     /// The room for a link's label between two blocks side by side, or one above the other, that it joins on the
     /// sides facing each other: in the middle of the gap, on the line leaving the source.
     fn kept(&self, link: &Link) -> Option<Kept> {
@@ -272,7 +309,7 @@ mod tests {
     const BOX: (i32, i32) = (9, 3);
 
     fn link(from: usize, to: usize, sides: [Direction; 2]) -> Link {
-        Link { from, to, sides: Sides { from: sides[0], to: sides[1] }, edge: 0, label: None }
+        Link { from, to, middles: [(4, 1), (4, 1)], sides: Sides { from: sides[0], to: sides[1] }, edge: 0, label: None }
     }
 
     fn places_of(blocks: usize, links: &[Link]) -> Vec<(i32, i32)> {
@@ -331,11 +368,20 @@ mod tests {
 
     #[test]
     fn each_block_is_centred_in_its_column_and_row() {
-        let links = [link(0, 1, [Direction::Down, Direction::Up])];
+        let links = [Link { middles: [(7, 1), (0, 0)], ..link(0, 1, [Direction::Down, Direction::Up]) }];
 
         let placed = placed(&[(15, 3), (1, 1)], &links, Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 
         assert_eq!(placed.corners, [(0, 0), (7, 6)]);
+    }
+
+    #[test]
+    fn a_block_beside_a_bigger_one_stands_in_line_with_the_node_its_link_joins_there() {
+        let into_group = Link { middles: [(4, 1), (6, 3)], ..link(0, 1, [Direction::Right, Direction::Left]) };
+
+        let placed = placed(&[BOX, (20, 15)], &[into_group], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
+
+        assert_eq!(placed.corners, [(0, 2), (13, 0)]);
     }
 
     #[test]

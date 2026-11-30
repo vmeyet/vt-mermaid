@@ -169,10 +169,9 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
     let vertical = matches!(flow, Direction::Down | Direction::Up);
     let sizes: Vec<(i32, i32)> = items.iter().zip(&contents).map(|(item, content)| size(diagram, *item, content)).collect();
     let blocks = Blocks { items: &items, contents: &contents, sizes: &sizes, vertical };
-    let links = links(diagram, container, &blocks);
     let (corners, labels) = match diagram.layout {
-        Layout::Layered => in_layers(diagram, &blocks, &links, flow, fit),
-        Layout::Grid => on_grid(diagram, container, &sizes, &links, fit),
+        Layout::Layered => in_layers(diagram, &blocks, &links(diagram, container, &blocks), flow, fit),
+        Layout::Grid => on_grid(diagram, container, &blocks, fit),
     };
     let children: Vec<Child> = items
         .into_iter()
@@ -224,20 +223,18 @@ fn in_layers(
 /// Each block's top-left corner and the room kept for labels, on a grid placing each edge's other end past the
 /// side it names; an edge naming none places nothing. Folded, the blocks of the whole diagram go one under the
 /// other where their edges put them side by side; packed, those of every group too.
-fn on_grid(
-    diagram: &Diagram,
-    container: Option<usize>,
-    sizes: &[(i32, i32)],
-    links: &[(Link, Option<usize>)],
-    fit: Fit,
-) -> (Vec<(i32, i32)>, Vec<Kept>) {
-    let joined: Vec<grid::Link> = links
+fn on_grid(diagram: &Diagram, container: Option<usize>, blocks: &Blocks<'_>, fit: Fit) -> (Vec<(i32, i32)>, Vec<Kept>) {
+    let joined: Vec<grid::Link> = diagram
+        .edges
         .iter()
-        .filter_map(|&(link, edge)| {
-            let edge = edge?;
-            let label = diagram.edges[edge].label.as_ref().map(|label| i32::from(label.width));
-            Some(grid::Link { from: link.from, to: link.to, sides: diagram.edges[edge].sides?, edge, label })
+        .enumerate()
+        .filter_map(|(index, edge)| {
+            let ((from, from_middle), (to, to_middle)) =
+                (blocks.middle(diagram, container, edge.from)?, blocks.middle(diagram, container, edge.to)?);
+            let label = edge.label.as_ref().map(|label| i32::from(label.width));
+            Some(grid::Link { from, to, middles: [from_middle, to_middle], sides: edge.sides?, edge: index, label })
         })
+        .filter(|link| link.from != link.to)
         .collect();
     let gaps = if fit == Fit::Loose { LOOSE_GRID } else { TIGHT_GRID };
     let sideways = match fit {
@@ -245,7 +242,7 @@ fn on_grid(
         Fit::Folded { .. } if container.is_none() => grid::Sideways::Stacked,
         _ => grid::Sideways::Beside,
     };
-    let placed = grid::placed(sizes, &joined, gaps, sideways);
+    let placed = grid::placed(blocks.sizes, &joined, gaps, sideways);
     (placed.corners, placed.labels)
 }
 
@@ -364,6 +361,12 @@ impl Blocks<'_> {
     /// The block that is `end` or holds it, and the cells across the flow from the block's first cell to the
     /// middle of `end`: a link to a node inside a group is straight when it is in line with the node.
     fn joined(&self, diagram: &Diagram, container: Option<usize>, end: End) -> Option<(usize, i32)> {
+        let (block, (x, y)) = self.middle(diagram, container, end)?;
+        Some((block, if self.vertical { x } else { y }))
+    }
+
+    /// The block that is `end` or holds it, and the cells from the block's top-left corner to the middle of `end`.
+    fn middle(&self, diagram: &Diagram, container: Option<usize>, end: End) -> Option<(usize, (i32, i32))> {
         let held = item_holding(diagram, container, end)?;
         let block = self.items.iter().position(|item| *item == held)?;
         let item = match end {
@@ -376,7 +379,7 @@ impl Blocks<'_> {
             let padding = padding(diagram, held);
             corner(&self.contents[block], item, padding, padding)?
         };
-        Some((block, if self.vertical { x + (width - 1) / 2 } else { y + (height - 1) / 2 }))
+        Some((block, (x + (width - 1) / 2, y + (height - 1) / 2)))
     }
 }
 
