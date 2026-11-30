@@ -29,10 +29,12 @@ The agreement tests fail on any input where vt-mermaid's parser and mermaid diff
 | [`results/state.json`](results/state.json) | B | The direction, and the nodes and edges mermaid's renderer is handed (see below) |
 | [`results/class.json`](results/class.json) | B | Direction, classes (id, generic type, label, annotations, attributes and methods with visibility, name, classifier, parameters and return type, namespace), namespaces (id, label, parent, classes, notes), relations (ends, relation type at each end, line type, the label at each end and in the middle) and notes (id, class, text, namespace) |
 | [`results/er.json`](results/er.json) | B | Direction, entities (name, id, label, alias, attributes with type, name, keys and comment), relationships (ends, role, cardinality at each end, identifying or not) and subgraphs (id, title, entities, direction) |
+| [`results/block.json`](results/block.json) | B | The root's columns, blocks nested as written (id, label, type, width in columns, columns, block arrow directions, children) and edges (ends, label, arrow type at each end, thickness, pattern) |
 
 - Level B holds the diagram db of every accepted input of that kind.
 - State nodes are states, start and end dots, choices, forks, joins, notes and their groups, composites and their concurrent regions (id, shape, label, further descriptions, parent, direction, note position); edges are transitions and note links (ends, label, arrowhead).
   The region after a composite's last `--` has a random id in mermaid, renamed `id-<n>` in the order it appears.
+- Block diagrams are what mermaid's block renderer lays out: a composite without a name and a `space` have a random id, renamed the same way; `space:<n>` is n blocks, `<id>-0` to `<id>-<n-1>`.
 - Styles, classes, links and clicks are left out.
 - A run is deterministic: the same corpus gives the same files.
 
