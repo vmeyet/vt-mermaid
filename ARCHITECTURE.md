@@ -146,7 +146,7 @@ One still too wide is `Error::TooWide`.
 - The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
-  `read_flowchart`, `read_state`, `read_class`, `read_er` and `read_block` return `GraphCounts`; `read_sequence` returns `SequenceCounts`.
+  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`.
   No feature turns them on, so they are no part of the API; `scripts/check` lints them with `cargo clippy --lib -- --cfg fuzzing`.
 
 ## Limits and how work is bounded
@@ -595,6 +595,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | Class | 372 | 16 µs | 0.18 ms | 1.8 ms | 8.8 ms |
 | ER | 315 | 21 µs | 0.16 ms | 1.1 ms | 1.2 ms |
 | Block | 121 | 7.4 µs | 21 µs | 45 µs | 77 µs |
+| Architecture | 58 | 20 µs | 0.95 ms | 2.6 ms | 2.7 ms |
 
 The slowest of each:
 
@@ -604,6 +605,7 @@ The slowest of each:
 - Class: `e2e--diagrams-class-diagram-visual-check-forest-theme`, eight pairs of classes side by side, packed; `tests/class/library.mmd` takes 0.23 ms.
 - ER: `e2e--diagrams-er-diagram-visual-check-er-diagram-with-all-relationship-types-neo-look-2`, every kind of crow's foot; `tests/er/shop.mmd` takes 0.16 ms.
 - Block: `docs--syntax-block--L12`, two edges out of a composite across an empty row; `tests/block/services.mmd` takes 0.18 ms.
+- Architecture: `spec--architecture-architecture--L118`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
 
 ### At the limits
 
@@ -628,6 +630,9 @@ The slowest of each:
 | The same with each edge going across the grid | `Unroutable` once the gaps between blocks are full | 217 ms |
 | 199 composites nested around one block | `TooLarge`, over the routing grid's cells | 0.21 ms |
 | 64 KiB of attributes in one entity, a table of nearly 3000 rows | Drawn | 3.3 ms |
+| 14 groups of 13 services and 4 junctions, 150 edges | Drawn | 4.8 ms |
+| 200 services and 150 edges as a tree, each service with one right of it and one under it | Every placement tried, all too wide at 1000 columns | 6.0 ms |
+| 199 groups nested around one service | `TooLarge`, over the routing grid's cells | 0.66 ms |
 
 ### In WebAssembly
 
@@ -654,13 +659,13 @@ A call spending the whole routing budget, `fuzzed-subgraphs.mmd` at 80 columns, 
 
 ### Fuzzing
 
-`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er` and `corpus/block` for those kinds.
+`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block` and `corpus/architecture` for those kinds.
 
 | Target | Feeds | Checks |
 |---|---|---|
 | `render` | Any source to `render` | It never panics and every row fits |
 | `parse` | The flowchart parser alone, through `read_flowchart` | It never panics and keeps the limits |
-| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er` and `read_block` | The same |
+| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block` and `read_architecture` | The same |
 
 Run one with `cargo +nightly fuzz run <target>`.
 On stable, build a target with `cargo build --release --target <host>` and the sanitizer-coverage `RUSTFLAGS` cargo-fuzz passes, then run the binary.
@@ -681,6 +686,8 @@ Runs so far:
 | `render`, seeded with ER diagrams | 10 min | 0.29 million | Subgraphs named alike holding each other overflowed a frame, mended; `fuzzed-er.mmd`, above |
 | Block parser | 10 min | 9.8 million | None |
 | `render`, seeded with block diagrams | 10 min | 0.61 million | None |
+| Architecture parser | 10 min | 19.6 million | None |
+| `render`, seeded with architecture diagrams | 10 min | 3.2 million | None |
 
 Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept are accepted and refused alike, except where mermaid's YAML reader refuses a front matter, or over the node limit; the 1130 both read hold as many nodes and edges.
 
@@ -696,9 +703,9 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/er/diagrams.txt`: ER diagrams from the corpus and `tests/er/shop.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, those breaking the invariants only with wide characters the measures miscount, a comment cut past 60 columns or a relationship of an entity to itself.
   - `tests/block/diagrams.txt`: block diagrams from the corpus and `tests/block/services.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too.
   - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
-- [`scoreboard/`](scoreboard/README.md): every corpus flowchart, sequence, state, class, ER and block diagram drawn by vt-mermaid and three other text renderers, measured the same way, results committed; a dev-only example, run by hand.
+- [`scoreboard/`](scoreboard/README.md): every corpus flowchart, sequence, state, class, ER, block and architecture diagram drawn by vt-mermaid and three other text renderers, measured the same way, results committed; a dev-only example, run by hand.
   It also writes [`docs/comparison.md`](docs/comparison.md).
-- `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the five kinds and prints the spread of each.
+- `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the kinds drawn and prints the spread of each.
   Both run with `cargo bench` only.
 - [`wasm/`](wasm/src/lib.rs): the library built for WebAssembly, for the Claude Code plugin; a workspace member left out of the package, see [WebAssembly](#webassembly).
 - [`claude-plugin/`](claude-plugin/README.md): the Claude Code mod drawing the `mermaid` blocks of Claude's replies, listed by `.claude-plugin/marketplace.json`; see [The Claude Code mod](#the-claude-code-mod).

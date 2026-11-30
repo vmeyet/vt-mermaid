@@ -1,4 +1,4 @@
-//! Times `render` on every flowchart, sequence, state, class, ER and block diagram of the corpus and prints the spread of each kind:
+//! Times `render` on every flowchart, sequence, state, class, ER, block and architecture diagram of the corpus and prints the spread of each kind:
 //! `cargo bench --bench corpus`.
 //!
 //! divan times one input at a time; this sweep answers how long a diagram takes across real inputs, and which one
@@ -26,6 +26,7 @@ fn main() -> std::io::Result<()> {
         ("class", "class diagrams"),
         ("er", "ER diagrams"),
         ("block", "block diagrams"),
+        ("architecture", "architecture diagrams"),
     ] {
         let mut timings: Vec<(Duration, PathBuf, &'static str)> =
             diagrams(kind)?.into_iter().map(|(path, source)| timed(&source, path)).collect();

@@ -40,14 +40,14 @@ flowchart LR
 How it compares with other text renderers of Mermaid, at 80 columns.
 The numbers are mean scores out of 100 from [`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md), which also gives the rules of this score, our own, and the weak spots.
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block |
-|---|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.1.0 | 95.7 | 97.9 | 98.9 | 97.8 | 99.2 | 99.6 |
-| mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 |
-| mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 |
-| beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.1 | 0.0 |
+| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid 0.1.0 | 95.7 | 97.9 | 98.9 | 97.8 | 99.2 | 99.6 | 96.6 |
+| mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 |
+| mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 |
+| beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.1 | 0.0 | 0.0 |
 
-mermaid-ascii draws no state, class or block diagram, and beautiful-mermaid no block diagram, so they score 0 there.
+mermaid-ascii draws no state, class, block or architecture diagram, and beautiful-mermaid no block or architecture diagram, so they score 0 there.
 
 ## Install
 

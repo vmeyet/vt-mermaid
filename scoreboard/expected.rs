@@ -18,10 +18,12 @@ pub(crate) enum Kind {
     Class,
     Er,
     Block,
+    Architecture,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 6] = [Self::Flowchart, Self::Sequence, Self::State, Self::Class, Self::Er, Self::Block];
+    pub(crate) const ALL: [Self; 7] =
+        [Self::Flowchart, Self::Sequence, Self::State, Self::Class, Self::Er, Self::Block, Self::Architecture];
 
     /// Its folder under `corpus/` and its oracle file's name.
     pub(crate) fn name(self) -> &'static str {
@@ -32,6 +34,7 @@ impl Kind {
             Self::Class => "class",
             Self::Er => "er",
             Self::Block => "block",
+            Self::Architecture => "architecture",
         }
     }
 
@@ -44,6 +47,7 @@ impl Kind {
             Self::Class => "class diagram",
             Self::Er => "ER diagram",
             Self::Block => "block diagram",
+            Self::Architecture => "architecture diagram",
         }
     }
 
@@ -60,6 +64,7 @@ impl Kind {
             Self::Class => "class",
             Self::Er => "er",
             Self::Block => "block",
+            Self::Architecture => "architecture",
         }
     }
 
@@ -67,7 +72,7 @@ impl Kind {
     /// diagram, as every tool draws a crow's foot its own way.
     pub(crate) fn heads(self) -> &'static str {
         match self {
-            Self::Flowchart | Self::Sequence | Self::State | Self::Block => ARROWS,
+            Self::Flowchart | Self::Sequence | Self::State | Self::Block | Self::Architecture => ARROWS,
             Self::Class => CLASS_HEADS,
             Self::Er => "",
         }
@@ -75,7 +80,7 @@ impl Kind {
 
     /// Whether vt-mermaid measures its drawings of this kind exactly, from their geometry.
     pub(crate) fn measured(self) -> bool {
-        matches!(self, Self::Flowchart | Self::State | Self::Class | Self::Er | Self::Block)
+        matches!(self, Self::Flowchart | Self::State | Self::Class | Self::Er | Self::Block | Self::Architecture)
     }
 
     /// Whether a crossing glyph counts only when lines join it on its four sides: a crow's foot draws its bars as `┼`
@@ -249,6 +254,36 @@ struct BlockEdge {
     end: String,
 }
 
+#[derive(Debug, Deserialize)]
+struct Architecture {
+    groups: Vec<Titled>,
+    services: Vec<Service>,
+    edges: Vec<ArchitectureEdge>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Titled {
+    title: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Service {
+    id: String,
+    title: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ArchitectureEdge {
+    lhs: ArchitectureEnd,
+    rhs: ArchitectureEnd,
+    title: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ArchitectureEnd {
+    into: bool,
+}
+
 /// Every diagram of `kind` the oracle accepted, by its path under `corpus/`.
 pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expected>, Box<dyn Error>> {
     let json = fs::read_to_string(results)?;
@@ -273,6 +308,11 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
         Kind::Block => {
             serde_json::from_str::<Results<Block>>(&json)?.cases.into_iter().map(|(path, case)| (path, Expected::of_block(&case))).collect()
         }
+        Kind::Architecture => serde_json::from_str::<Results<Architecture>>(&json)?
+            .cases
+            .into_iter()
+            .map(|(path, case)| (path, Expected::of_architecture(&case)))
+            .collect(),
     })
 }
 
@@ -359,6 +399,18 @@ impl Expected {
             node_labels: labels.into_iter().filter(|words| !words.is_empty()).collect(),
             edge_labels: case.edges.iter().map(|edge| words(&edge.label)).filter(|words| !words.is_empty()).collect(),
             arrows: case.edges.iter().map(|edge| arrowheads(&edge.start) + arrowheads(&edge.end)).sum(),
+        }
+    }
+
+    /// Each service's title, else its id, and each group's title are node labels, a junction showing none; an edge's
+    /// title is an edge label, and each end with an arrow a head.
+    fn of_architecture(case: &Architecture) -> Self {
+        let services = case.services.iter().map(|service| service.title.as_deref().unwrap_or(&service.id));
+        let groups = case.groups.iter().filter_map(|group| group.title.as_deref());
+        Self {
+            node_labels: services.chain(groups).map(words).filter(|words| !words.is_empty()).collect(),
+            edge_labels: case.edges.iter().filter_map(|edge| edge.title.as_deref()).map(words).filter(|words| !words.is_empty()).collect(),
+            arrows: case.edges.iter().map(|edge| usize::from(edge.lhs.into) + usize::from(edge.rhs.into)).sum(),
         }
     }
 
@@ -500,6 +552,21 @@ mod tests {
 
         assert_eq!(expected.node_labels, [vec!["A", "label"]]);
         assert_eq!((expected.edge_labels, expected.arrows), (vec![vec!["go".to_owned()]], 2));
+    }
+
+    #[test]
+    fn a_service_shows_its_title_else_its_id_a_group_its_title_and_each_end_with_an_arrow_is_a_head() {
+        let json = r#"{"groups": [{"title": "Cloud"}, {"title": null}],
+            "services": [{"id": "db", "title": "Main DB"}, {"id": "api", "title": null}],
+            "edges": [
+                {"lhs": {"into": true}, "rhs": {"into": true}, "title": "reads"},
+                {"lhs": {"into": false}, "rhs": {"into": false}, "title": null}
+            ]}"#;
+
+        let expected = Expected::of_architecture(&serde_json::from_str(json).unwrap());
+
+        assert_eq!(expected.node_labels, [vec!["Main", "DB"], vec!["api"], vec!["Cloud"]]);
+        assert_eq!((expected.edge_labels, expected.arrows), (vec![vec!["reads".to_owned()]], 2));
     }
 
     #[test]

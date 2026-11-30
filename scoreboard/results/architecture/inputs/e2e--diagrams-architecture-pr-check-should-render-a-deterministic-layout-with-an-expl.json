@@ -1,0 +1,22 @@
+{
+  "input": "architecture/e2e--diagrams-architecture-pr-check-should-render-a-deterministic-layout-with-an-expl.mmd",
+  "expected": {"node_labels":6,"edge_labels":0,"arrows":2},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or ","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or ","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":46,"rows":7,"area":322,"fits":true,"node_labels":6,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":85},
+      "100": {"status":"rendered","drawn":{"width":46,"rows":7,"area":322,"fits":true,"node_labels":6,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":85}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":74,"rows":12,"area":888,"fits":true,"node_labels":6,"edge_labels":0,"arrows":2,"crossings":3,"bends":0},"score":89,"exact":{"crossings":0,"bends":0,"edge_cells":32,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":74,"rows":12,"area":888,"fits":true,"node_labels":6,"edge_labels":0,"arrows":2,"crossings":3,"bends":0},"score":89,"exact":{"crossings":0,"bends":0,"edge_cells":32,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

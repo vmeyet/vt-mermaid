@@ -1,0 +1,22 @@
+{
+  "input": "architecture/e2e--diagrams-architecture-nightly-check-should-render-a-simple-architecture-diagram-.mmd",
+  "expected": {"node_labels":5,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or ","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or ","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: unrecognised architecture-beta line: \"title Simple Architecture Diagram\"","score":0},
+      "100": {"status":"refused","reason":"parse error: unrecognised architecture-beta line: \"title Simple Architecture Diagram\"","score":0}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":38,"rows":15,"area":570,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":17,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":38,"rows":15,"area":570,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":17,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

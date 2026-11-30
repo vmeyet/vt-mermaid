@@ -4,10 +4,19 @@
 mod diagram;
 mod parse;
 
-#[cfg(test)]
+#[cfg(any(test, fuzzing))]
 use crate::error::Error;
+#[cfg(fuzzing)]
+use crate::graph::Counts;
 
 pub(crate) use diagram::read;
+
+/// Reads `source` within the limits `render` draws.
+#[cfg(fuzzing)]
+pub fn counts(source: &str) -> Result<Counts, Error> {
+    let diagram = parse::parse(source, parse::Limits::DRAWN)?;
+    Ok(Counts { nodes: diagram.groups.len() + diagram.nodes.len(), edges: diagram.edges.len() })
+}
 
 /// Reads `source` as [`read`] does, for the tests that start from a source.
 #[cfg(test)]

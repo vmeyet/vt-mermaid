@@ -22,7 +22,7 @@ struct Input {
     source: String,
 }
 
-/// Every corpus kind but the five on the board, with what each of `tools` drew of it at the narrower width.
+/// Every corpus kind but those on the board, with what each of `tools` drew of it at the narrower width.
 pub(crate) fn drawn(corpus: &Path, tools: &[Tool]) -> io::Result<Vec<Others>> {
     let inputs = inputs(corpus)?;
     let jobs: Vec<(usize, Tool)> = (0..inputs.len()).flat_map(|input| tools.iter().map(move |&tool| (input, tool))).collect();
