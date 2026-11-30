@@ -190,9 +190,12 @@ fn check_area(width: usize, height: usize) -> Result<(), Error> {
 
 #[cfg(test)]
 mod tests {
+    use vt_canvas::Direction;
+
     use super::measure::rows;
     use super::*;
     use crate::flowchart::{self, render};
+    use crate::graph::diagram::{Layout, Sides};
     use crate::label::Label;
     use crate::settings::LongWords;
 
@@ -344,6 +347,20 @@ mod tests {
         let source = "flowchart LR\n  A[One-word-too-long-to-wrap] --> B[A long second label]";
 
         assert!(matches!(render(source, 20), Err(Error::TooWide { max_width: 20, .. })));
+    }
+
+    #[test]
+    fn a_graph_on_a_grid_draws_each_edge_through_the_sides_it_names() {
+        let mut diagram = flowchart::read_source("flowchart TB\n  A --> B\n  A -->|go| C").unwrap();
+        diagram.layout = Layout::Grid;
+        diagram.edges[0].sides = Some(Sides { from: Direction::Right, to: Direction::Left });
+        diagram.edges[1].sides = Some(Sides { from: Direction::Down, to: Direction::Up });
+
+        let drawing = super::render(&diagram, Settings::new(WIDTH)).unwrap();
+
+        let rows = rows(&drawing.canvas);
+        assert_eq!(rows[1], "│ A ├───────▸│ B │");
+        assert_eq!(rows[3..6], ["  │               ", " go               ", "  ▾               "]);
     }
 
     #[test]

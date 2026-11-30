@@ -16,6 +16,18 @@ pub(crate) struct Diagram {
     pub(crate) flow: Direction,
     /// How its nodes' text is cut into lines.
     pub(crate) wrap: Wrap,
+    pub(crate) layout: Layout,
+}
+
+/// How the blocks of each group are placed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Layout {
+    /// In ranks going the group's way, each link at least one rank on.
+    Layered,
+    /// On rows and columns, each edge's other end past the side it names (`Edge::sides`), as an architecture
+    /// diagram places its services.
+    #[cfg_attr(not(test), expect(dead_code, reason = "architecture diagrams, drawn from the next change, are the first placed so"))]
+    Grid,
 }
 
 #[derive(Debug, Clone)]

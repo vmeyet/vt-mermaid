@@ -8,7 +8,7 @@ use vt_canvas::{Direction, LineKind, Shape, Symbol};
 
 use super::parse::{self, Limits, Shape as Kind};
 use crate::error::Error;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Node, without_cycles};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, without_cycles};
 use crate::label::{Label, Wrap};
 use crate::settings::LongWords;
 use crate::source::Prepared;
@@ -93,7 +93,8 @@ fn graph(state: &parse::Diagram) -> Diagram {
     };
     let edges = state.edges.iter().filter_map(|edge| Some(self::edge(end(&edge.start)?, end(&edge.end)?, edge))).collect();
     let invisible = regions_in_turn(&groups);
-    Diagram { nodes, groups, edges, invisible, flow: direction(state.direction), wrap: Wrap::wide(LongWords::Break) }
+    let flow = direction(state.direction);
+    Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered }
 }
 
 /// Each concurrent region linked to the next of its composite state, unseen, so they follow one another along its

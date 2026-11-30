@@ -7,7 +7,7 @@ use vt_canvas::{Direction, LineKind, Shape, Tip};
 
 use super::parse::{self, Attribute, Cardinality, Entity, ErDiagram, Limits, Relationship};
 use crate::error::Error;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Node, without_cycles};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node, without_cycles};
 use crate::label::{Label, Wrap};
 use crate::settings::LongWords;
 use crate::source::Prepared;
@@ -48,7 +48,7 @@ fn graph(diagram: &ErDiagram) -> Diagram {
         .iter()
         .filter_map(|relationship| Some(edge(relationship, end(&relationship.from)?, end(&relationship.to)?)))
         .collect();
-    Diagram { nodes, groups, edges, invisible: Vec::new(), flow, wrap: Wrap::wide(LongWords::Break) }
+    Diagram { nodes, groups, edges, invisible: Vec::new(), flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered }
 }
 
 /// Each subgraph framed with its title, held by the first subgraph listing it; of subgraphs holding each other, as
