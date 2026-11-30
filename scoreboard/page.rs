@@ -88,7 +88,7 @@ fn intro(page: &Page) -> String {
     let machine = &page.machine;
     format!(
         "# How vt-mermaid compares\n\n\
-         vt-mermaid and three other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER and block diagram in mermaid's own test [corpus](../corpus/README.md).\n\
+         vt-mermaid and three other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram in mermaid's own test [corpus](../corpus/README.md).\n\
          This page is written by the [scoreboard](../scoreboard/README.md) from one run: do not edit it by hand.\n\
          The run was on {}, took {} minutes, on {} ({} cores) with {}.\n\n\
          - [At a glance](#at-a-glance)\n\
@@ -252,7 +252,7 @@ fn others(page: &Page) -> String {
     let tools = &page.installed;
     let mut text = format!(
         "## Kinds other tools draw that we don't yet\n\n\
-         vt-mermaid draws six kinds; for every other kind mermaid knows, `render` returns `Unsupported`.\n\
+         vt-mermaid draws seven kinds; for every other kind mermaid knows, `render` returns `Unsupported`.\n\
          Every corpus input of those kinds was run through each tool at {} columns.\n\
          Drawn means the tool exited without error and printed something: the drawing was not checked against mermaid's meaning.\n\n",
         WIDTHS[0]
@@ -276,7 +276,7 @@ fn others(page: &Page) -> String {
         })
         .collect();
     if !gaps.is_empty() {
-        text.push_str(&format!("\nAmong the six kinds on the board, {}.\n", gaps.join("; ")));
+        text.push_str(&format!("\nAmong the seven kinds on the board, {}.\n", gaps.join("; ")));
     }
     text
 }
@@ -401,6 +401,7 @@ fn title(kind: Kind) -> String {
         Kind::Class => "Class",
         Kind::Er => "ER",
         Kind::Block => "Block",
+        Kind::Architecture => "Architecture",
     }
     .to_owned()
 }

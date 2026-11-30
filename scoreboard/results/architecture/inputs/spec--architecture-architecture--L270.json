@@ -1,0 +1,21 @@
+{
+  "input": "architecture/spec--architecture-architecture--L270.mmd",
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or "},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or "}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: unrecognised architecture-beta line: \"align row a b ghost\""},
+      "100": {"status":"refused","reason":"parse error: unrecognised architecture-beta line: \"align row a b ghost\""}
+    },
+    "vt-mermaid": {
+      "80": {"status":"refused","reason":"the diagram does not parse: \"ghost\" names no service or junction"},
+      "100": {"status":"refused","reason":"the diagram does not parse: \"ghost\" names no service or junction"}
+    }
+  }
+}

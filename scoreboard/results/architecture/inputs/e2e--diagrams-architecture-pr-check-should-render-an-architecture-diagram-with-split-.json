@@ -1,0 +1,22 @@
+{
+  "input": "architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-split-.mmd",
+  "expected": {"node_labels":5,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or ","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or ","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":44,"rows":9,"area":396,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":2,"bends":12},"score":90},
+      "100": {"status":"rendered","drawn":{"width":44,"rows":9,"area":396,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":2,"bends":12},"score":90}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":33,"rows":25,"area":825,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":2},"score":100,"exact":{"crossings":0,"bends":2,"edge_cells":54,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":33,"rows":25,"area":825,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":2},"score":100,"exact":{"crossings":0,"bends":2,"edge_cells":54,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

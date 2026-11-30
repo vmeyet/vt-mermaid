@@ -1,5 +1,5 @@
-//! How long `render` takes on a typical flowchart, sequence, state, class, ER and block diagram and on inputs built at each
-//! limit: `cargo bench --bench limits`.
+//! How long `render` takes on a typical flowchart, sequence, state, class, ER, block and architecture diagram and on
+//! inputs built at each limit: `cargo bench --bench limits`.
 
 use divan::black_box;
 use vt_mermaid::{Canvas, Error, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, Role};
@@ -194,6 +194,44 @@ fn block_edges_across_at_the_limits() -> Result<Canvas<Role>, Error> {
 #[divan::bench(sample_count = 3, sample_size = 1)]
 fn block_nested_at_the_limit() -> Result<Canvas<Role>, Error> {
     render(&format!("block\n{}  a\n{}", "  block\n".repeat(MAX_NODES - 1), "  end\n".repeat(MAX_NODES - 1)))
+}
+
+#[divan::bench]
+fn platform() -> Result<Canvas<Role>, Error> {
+    render(include_str!("../tests/architecture/platform.mmd"))
+}
+
+/// The node and edge limits: 14 groups of 13 services and 4 junctions, in each group a row of six services and five
+/// more under them, and a group under each of the first ten.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn architecture_at_the_limits() -> Result<Canvas<Role>, Error> {
+    let group = |group: usize| {
+        let services: String = (0..13).map(|index| format!("  service s{group}x{index}[Service {index}] in g{group}\n")).collect();
+        let row: String = (1..6).map(|index| format!("  s{group}x{}:R --> L:s{group}x{index}\n", index - 1)).collect();
+        let under: String = (0..5).map(|index| format!("  s{group}x{index}:B --> T:s{group}x{}\n", index + 6)).collect();
+        format!("  group g{group}[Group {group}]\n{services}{row}{under}")
+    };
+    let groups: String = (0..14).map(group).collect();
+    let between: String = (1..=10).map(|group| format!("  s{}x10:B --> T:s{group}x0\n", group - 1)).collect();
+    let junctions: String = (0..4).map(|index| format!("  junction j{index}\n")).collect();
+    render(&format!("architecture-beta\n{groups}{between}{junctions}"))
+}
+
+/// The node and edge limits as a tree, each service with one service right of it and one under it: too wide at
+/// 1000 columns, so every placement is tried before the drawing is refused.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn architecture_too_wide_at_the_limits() -> Result<Canvas<Role>, Error> {
+    let services: String = (0..MAX_NODES).map(|index| format!("  service s{index}[Service {index}]\n")).collect();
+    let sides = ["R --> L", "B --> T"];
+    let edges: String = (1..=MAX_EDGES).map(|index| format!("  s{}:{}:s{index}\n", (index - 1) / 2, sides[index % 2])).collect();
+    render(&format!("architecture-beta\n{services}{edges}"))
+}
+
+/// Groups nested as deep as the node limit allows, around one service: refused as too large to route.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn architecture_nested_at_the_limit() -> Result<Canvas<Role>, Error> {
+    let groups: String = (1..MAX_NODES - 1).map(|index| format!("  group g{index} in g{}\n", index - 1)).collect();
+    render(&format!("architecture-beta\n  group g0\n{groups}  service deep in g{}\n", MAX_NODES - 2))
 }
 
 fn grid_of_blocks(target: impl Fn(usize) -> usize) -> String {

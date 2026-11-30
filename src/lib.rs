@@ -41,6 +41,7 @@ pub use graph::measure::Measures;
 #[cfg(fuzzing)]
 #[doc(hidden)]
 pub use {
+    architecture::counts as read_architecture,
     block::counts as read_block,
     class::counts as read_class,
     er::counts as read_er,

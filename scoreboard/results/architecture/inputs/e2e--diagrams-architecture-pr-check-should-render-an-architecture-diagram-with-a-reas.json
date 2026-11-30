@@ -1,0 +1,22 @@
+{
+  "input": "architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-a-reas.mmd",
+  "expected": {"node_labels":12,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or ","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or ","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"rendered diagram is 96 columns wide, exceeding the strict budget of 80","score":0},
+      "100": {"status":"rendered","drawn":{"width":96,"rows":24,"area":2304,"fits":true,"node_labels":12,"edge_labels":0,"arrows":0,"crossings":1,"bends":14},"score":93}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":59,"rows":69,"area":4071,"fits":true,"node_labels":12,"edge_labels":0,"arrows":0,"crossings":6,"bends":28},"score":87,"exact":{"crossings":4,"bends":26,"edge_cells":209,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":59,"rows":69,"area":4071,"fits":true,"node_labels":12,"edge_labels":0,"arrows":0,"crossings":6,"bends":28},"score":87,"exact":{"crossings":4,"bends":26,"edge_cells":209,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}
