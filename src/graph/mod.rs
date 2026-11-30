@@ -9,7 +9,7 @@ mod layout;
 pub(crate) mod measure;
 mod port;
 mod route;
-mod shape;
+pub(crate) mod shape;
 
 use vt_canvas::{Canvas, Rect};
 
@@ -19,7 +19,9 @@ use crate::label::Wrap;
 use crate::settings::Settings;
 use budget::Budget;
 use diagram::Diagram;
-use layout::{Fit, MARGIN, Placement};
+pub(crate) use layout::{Fit, MARGIN, Placement};
+#[cfg(test)]
+pub(crate) use layout::{GROUP_PADDING, frame_padding, framed_width, tips, to_cells};
 use route::Route;
 
 /// A drawn graph and where each part went, in canvas cells.

@@ -12,31 +12,32 @@ use self::coordinate::Apart;
 use self::layered::{Fold, Gaps, Link, Position, Span};
 use super::diagram::{Diagram, End, GroupKind};
 use super::shape::{self, Size};
+use crate::label::Label;
 
 /// Empty cells kept around the drawing so edges can go round it.
-pub(super) const MARGIN: u16 = 3;
+pub(crate) const MARGIN: u16 = 3;
 /// Cells between a group's frame and what it holds, on every side.
-const GROUP_PADDING: i32 = 2;
+pub(crate) const GROUP_PADDING: i32 = 2;
 /// A frame title sits between `┌─ ` and ` ─┐`.
 const TITLE_FRAME: i32 = 6;
 
 /// Where every node and group lands, in grid cells, [`MARGIN`] included.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct Placement {
-    pub(super) nodes: Vec<Rect>,
-    pub(super) groups: Vec<Rect>,
+pub(crate) struct Placement {
+    pub(crate) nodes: Vec<Rect>,
+    pub(crate) groups: Vec<Rect>,
     /// The room kept for each edge's label, when it has one.
-    pub(super) labels: Vec<Option<Rect>>,
+    pub(crate) labels: Vec<Option<Rect>>,
     /// Whether the edges of one side of a block share a trunk even when the side has room for each.
-    pub(super) shares_ways: bool,
+    pub(crate) shares_ways: bool,
     /// The dashed lines between concurrent regions, each from one side of the frame holding them to the other.
-    pub(super) dividers: Vec<Divider>,
-    pub(super) size: Size,
+    pub(crate) dividers: Vec<Divider>,
+    pub(crate) size: Size,
 }
 
 /// A line between two concurrent regions, its ends on the frame holding them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Divider {
+pub(crate) struct Divider {
     pub(super) from: Point,
     pub(super) to: Point,
 }
@@ -80,7 +81,7 @@ struct Child {
 
 /// How much room a layout takes across the screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Fit {
+pub(crate) enum Fit {
     /// Blocks and links well apart.
     Loose,
     /// As close as still reads.
@@ -235,12 +236,10 @@ fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> (i32, i32) {
         }
         Item::Group(index) => {
             let padding = padding(diagram, item);
-            let title = if diagram.groups[index].kind == GroupKind::Framed {
-                i32::from(diagram.groups[index].title.width) + TITLE_FRAME
-            } else {
-                0
-            };
-            ((content.width + 2 * padding).max(title), content.height + 2 * padding)
+            let framed = diagram.groups[index].kind == GroupKind::Framed;
+            let width =
+                if framed { framed_width(content.width, padding, &diagram.groups[index].title) } else { content.width + 2 * padding };
+            (width, content.height + 2 * padding)
         }
     }
 }
@@ -250,9 +249,19 @@ fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> (i32, i32) {
 fn padding(diagram: &Diagram, item: Item) -> i32 {
     match item {
         Item::Node(_) => 0,
-        Item::Group(index) if diagram.groups[index].kind == GroupKind::Framed => GROUP_PADDING.max(tips(diagram).one_end + 1),
+        Item::Group(index) if diagram.groups[index].kind == GroupKind::Framed => frame_padding(diagram, GROUP_PADDING),
         Item::Group(_) => 0,
     }
+}
+
+/// Cells a frame keeps around what it holds: at least `least`, and one more than an edge's tips take at one end.
+pub(crate) fn frame_padding(diagram: &Diagram, least: i32) -> i32 {
+    least.max(tips(diagram).one_end + 1)
+}
+
+/// Columns a frame takes around content `width` wide, `padding` inside it each side, and wide enough for its title.
+pub(crate) fn framed_width(width: i32, padding: i32, title: &Label) -> i32 {
+    (width + 2 * padding).max(i32::from(title.width) + TITLE_FRAME)
 }
 
 fn span(width: i32, height: i32, vertical: bool) -> Span {
@@ -276,12 +285,12 @@ fn gaps(vertical: bool, fit: Fit, tips: Tips) -> Gaps {
 
 /// The most cells an edge's tips take at its two ends together, and at one end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Tips {
-    both: i32,
-    one_end: i32,
+pub(crate) struct Tips {
+    pub(crate) both: i32,
+    pub(crate) one_end: i32,
 }
 
-fn tips(diagram: &Diagram) -> Tips {
+pub(crate) fn tips(diagram: &Diagram) -> Tips {
     let ends = diagram.edges.iter().map(|edge| (i32::from(edge.start.straight()), i32::from(edge.end.straight())));
     ends.fold(Tips { both: 0, one_end: 0 }, |most, (start, end)| Tips {
         both: most.both.max(start + end),
@@ -391,7 +400,7 @@ fn kept(arrangement: &Arrangement, x: i32, y: i32) -> Vec<(usize, Rect)> {
     own.chain(inner).collect()
 }
 
-fn to_cells(value: i32) -> u16 {
+pub(crate) fn to_cells(value: i32) -> u16 {
     u16::try_from(value.max(0)).unwrap_or(u16::MAX)
 }
 

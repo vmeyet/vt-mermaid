@@ -13,7 +13,7 @@ pub(crate) struct Size {
 
 /// Columns and rows of a node, its outline included, so its text has a space on each side; each compartment adds
 /// its rule and its lines; a bar lies across the flow, going down or up when `vertical`.
-pub(super) fn size(figure: Figure, label: &Label, compartments: &[Vec<String>], vertical: bool) -> Size {
+pub(crate) fn size(figure: Figure, label: &Label, compartments: &[Vec<String>], vertical: bool) -> Size {
     match figure {
         Figure::Shape(shape) => outlined(shape, label, compartments),
         Figure::Symbol(_) => Size { width: 1, height: 1 },
