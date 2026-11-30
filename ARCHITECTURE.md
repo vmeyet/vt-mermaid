@@ -87,7 +87,7 @@ The path from source to cells, drawn by vt-mermaid itself:
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the four graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
-| `block` | Block diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, built for the tests only until they are drawn |
+| `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid; built for the tests only until they are drawn |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
 
 ## Contract
@@ -524,6 +524,21 @@ Each path is the cheapest on the grid, priced in steps:
   | `}\|`, `\|{` | one or more | `┼<` (`+<`) |
   | `}o`, `o{` | zero or more | `o<` (`o<`) |
   | `u` | parent of a generalisation | nothing, as mermaid draws none |
+
+### Block diagrams
+
+- `block::diagram` turns the db into the graph drawn: each block a node, each composite a group framed with its label, if any, flowing down.
+  A space is no node, only a cell of the grid left empty.
+- A block's shape maps to the closest vt-canvas shape; a block arrow is a hexagon, pointing out both ways whatever its direction.
+- An edge draws an arrow for a point, `╳` for a cross and `o` for a circle at each end; `==` is heavy and `-.-` dashed.
+  An edge naming a block not drawn, as one a `class` hid, is left out.
+- `block::layout` places each container's blocks as mermaid's `calculateBlockPosition` does: row after row of its `columns`, a block wider than what is left of its row clamped to it.
+  Without `columns`, or with `columns 0`, which mermaid fails to draw, they all stand on one row.
+- Each column is as wide as the widest block it holds alone, a column holding only spaces as the narrowest block; then each block spanning columns shares what it lacks among them, the narrowest spans first.
+  Mermaid makes every column as wide as the widest block; here a narrow column stays narrow, so more fits the width.
+- Each row is as tall as its tallest block; a block fills the columns it spans and stands in the middle of its row; a composite fills its cell, its grid grown evenly to fill the frame.
+- Gaps: 4 columns between columns, 2 when tight; 3 rows between rows when the diagram has edges, 1 when it has none; a frame keeps 2 cells around its grid, 1 when tight; more for an edge's tips, as in a graph.
+- Two blocks side by side joined by a labelled edge stand apart by the label's columns and 3 more, so the label stands on its line; elsewhere `edge_label` finds the label its room.
 
 ## Time
 
