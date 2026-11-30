@@ -1,5 +1,5 @@
 // Parses every corpus input with mermaid and writes what it accepts (level A) and, for flowchart, sequence, state,
-// class and er, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
+// class, er and block, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
 // Usage: node oracle/oracle.mjs <corpus-dir> <results-dir>
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,6 +19,7 @@ const MEANINGS = {
   state: stateMeaning,
   class: classMeaning,
   er: erMeaning,
+  block: blockMeaning,
 };
 const parse = {};
 const meanings = Object.fromEntries(Object.keys(MEANINGS).map((kind) => [kind, {}]));
@@ -80,16 +81,21 @@ function sequenceMeaning(db) {
   };
 }
 
-// The nodes and edges mermaid's state renderer is handed. The region after a composite's last `--` gets a random id
-// (`generateId`), renamed `id-<n>` wherever it appears, in the order it appears, so a run is deterministic.
-function stateMeaning(db) {
-  const { nodes, edges, direction } = db.getData();
+// A random id mermaid's `generateId` gives, renamed `id-<n>` wherever it appears, in the order it appears, so a run is
+// deterministic.
+function stableIds() {
   const generated = new Map();
-  const stable = (text) =>
+  return (text) =>
     text?.replace(/\bid-[0-9a-z]+-\d+/g, (id) => {
       if (!generated.has(id)) generated.set(id, `id-${generated.size + 1}`);
       return generated.get(id);
     }) ?? null;
+}
+
+// The nodes and edges mermaid's state renderer is handed. The region after a composite's last `--` gets a random id.
+function stateMeaning(db) {
+  const { nodes, edges, direction } = db.getData();
+  const stable = stableIds();
   return {
     direction,
     nodes: nodes.map(({ id, shape, label, description, parentId, isGroup, dir, position }) => ({
@@ -165,6 +171,34 @@ function erMeaning(db) {
       relType: relSpec.relType,
     })),
     subgraphs: db.getSubGraphs().map(({ id, title, nodes, dir }) => ({ id, title, nodes, dir: dir ?? null })),
+  };
+}
+
+// The blocks mermaid's block renderer lays out, nested as written, and its edges. A composite without a name and a
+// `space` block get a random id; a `space:<n>` is n blocks, `<id>-0` to `<id>-<n-1>`.
+function blockMeaning(db) {
+  const stable = stableIds();
+  const block = ({ id, label, type, widthInColumns, columns, directions, children }) => ({
+    id: stable(id),
+    label: stable(label),
+    type,
+    width: widthInColumns ?? null,
+    columns: columns ?? null,
+    directions: directions ?? [],
+    children: (children ?? []).map(block),
+  });
+  return {
+    columns: db.getBlock('root').columns,
+    blocks: db.getBlocks().map(block),
+    edges: db.getEdges().map(({ start, end, label, arrowTypeStart, arrowTypeEnd, thickness, pattern }) => ({
+      start: stable(start),
+      end: stable(end),
+      label: label ?? null,
+      arrowTypeStart,
+      arrowTypeEnd,
+      thickness,
+      pattern,
+    })),
   };
 }
 

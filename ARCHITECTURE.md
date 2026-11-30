@@ -588,7 +588,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 ### Where things are
 
 - [`corpus/`](corpus/README.md): Mermaid inputs harvested from the mermaid repo at a pinned release, one file per case, grouped by diagram kind.
-- [`oracle/`](oracle/README.md): a Node script that records what the pinned `mermaid` accepts (level A) and its flowchart, sequence, state, class and ER dbs (level B), committed as JSON.
+- [`oracle/`](oracle/README.md): a Node script that records what the pinned `mermaid` accepts (level A) and its flowchart, sequence, state, class, ER and block dbs (level B), committed as JSON.
 - Snapshot lists, each an insta snapshot per diagram:
   - `tests/spike/flowcharts.txt`: the 20 flowcharts of the spike, 19 from the corpus and `tests/spike/cached.mmd`; each passes the level C checks of `measure` (every node and label drawn whole, every edge joining both ends, nothing overlapping).
   - `tests/sequence/diagrams.txt`: sequence diagrams from the corpus and `tests/sequence/checkout.mmd`, at 100 columns; every corpus diagram mermaid accepts is drawn within 80 columns but two, with eight and ten participants side by side.
