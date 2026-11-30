@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Builds wasm/ for WebAssembly into claude-plugin/: vt.wasm and the wasm-bindgen glue loading it, vt.js and vt.d.ts.
+# The build is byte for byte the same on any machine, so CI can check the committed files against a fresh one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+# A new Rust release changes the bytes, so the build has its own pinned toolchain.
+toolchain=1.99.0
 
 metadata=$(cargo metadata --format-version 1)
 version=$(jq -r '.packages[] | select(.name == "wasm-bindgen") | .version' <<<"$metadata")
@@ -10,8 +14,9 @@ if [[ "$(wasm-bindgen --version 2>/dev/null)" != "wasm-bindgen $version" ]]; the
   exit 1
 fi
 
-rustup target add wasm32-unknown-unknown
-cargo build -p vt-mermaid-wasm --target wasm32-unknown-unknown --profile wasm
+rustup toolchain install "$toolchain" --profile minimal --target wasm32-unknown-unknown
+RUSTFLAGS="--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
+  cargo "+$toolchain" build -p vt-mermaid-wasm --target wasm32-unknown-unknown --profile wasm --locked
 target=$(jq -r '.target_directory' <<<"$metadata")
 wasm-bindgen --target web --out-dir claude-plugin --out-name vt --remove-name-section --remove-producers-section "$target/wasm32-unknown-unknown/wasm/vt_mermaid_wasm.wasm"
 # The plugin compiles the module itself and hands it to `initSync`, so the glue's default file name goes unused.

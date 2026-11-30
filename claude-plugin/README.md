@@ -1,0 +1,36 @@
+# vt-mermaid for Claude Code
+
+A Claude Code mod that draws the ` ```mermaid ` blocks of Claude's replies as coloured text, with [vt-mermaid](https://github.com/vmeyet/vt-mermaid).
+
+## Install
+
+At the prompt of a Claude Code session in the terminal:
+
+```text
+/plugin marketplace add vmeyet/vt-mermaid
+/plugin install vt-mermaid@vt-mermaid
+```
+
+## What it does
+
+- A closed `mermaid` block is drawn as a diagram, as wide as the reply leaves room for, in your theme's colours.
+- While the block streams, one dim line stands in for it.
+- A diagram vt-mermaid does not draw shows as the source: a kind not drawn yet, a source that does not parse, a drawing too wide for the screen, or one over a limit.
+- A width change draws the diagram again at the new width.
+- The terminal alone draws it: the desktop app, VS Code and the mobile app show the source.
+
+The worst diagram within vt-mermaid's limits takes about 0.6 s to draw, and the reply waits for it: the mod cannot cut a drawing short.
+
+## Develop
+
+`vt.wasm`, `vt.js` and `vt.d.ts` are built by `scripts/wasm` from the repository's root and committed, so an install needs no build.
+
+```sh
+claude plugin validate claude-plugin
+claude plugin test claude-plugin
+tsc -p claude-plugin
+claude --plugin-dir claude-plugin
+```
+
+The test run lays the engine's types in `.claude-plugin/types/`, which `tsc` reads.
+CI has no `claude` CLI: run the first three by hand after a change here.
