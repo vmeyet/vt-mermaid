@@ -8,6 +8,8 @@
 //! ```
 
 #[cfg(test)]
+mod architecture;
+#[cfg(test)]
 mod block;
 mod class;
 mod er;
