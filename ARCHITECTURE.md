@@ -88,7 +88,7 @@ The path from source to cells, drawn by vt-mermaid itself:
 | `graph` | What the four graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
-| `architecture` | Architecture diagrams' `parse`, built for the tests only until they are drawn |
+| `architecture` | Architecture diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
 
 ## Contract
 
@@ -160,6 +160,7 @@ Every limit is an `Error` the caller can match.
 - An ER diagram counts its entities and subgraphs against `MAX_NODES`, its relationships against `MAX_EDGES`.
 - A block diagram counts against `MAX_NODES` each block mermaid's db makes, composites and each column of a `space:<n>` included, so nesting is bounded too; its edges against `MAX_EDGES`.
   A `columns` setting or a block's width over 250 (`MAX_COLUMNS`) is `Error::TooManyColumns`; both stay crate-private until block diagrams are drawn.
+- An architecture diagram counts its groups, services and junctions together against `MAX_NODES`, so groups nest at most that deep; its edges against `MAX_EDGES`.
 - The parser counts nodes and edges as it reads them, an `&` group's edges before it makes them, and stops at the first over a limit.
   The count an error carries is where reading stopped: a lower bound of what the source holds.
 
@@ -209,6 +210,7 @@ They share one shape, after the shared preparation:
 | Class | 372 | 315: classes, members, namespaces, relations and notes |
 | ER | 315 | 312: entities, attributes, relationships and subgraphs |
 | Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
+| Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 
 ### Flowchart parser
 
@@ -295,7 +297,12 @@ They share one shape, after the shared preparation:
   `title`, `accTitle` and `accDescr` are one kind of token, as the grammar takes them alike.
 - `grammar` ends each statement at a line end or the end of the text, and converts values as mermaid's value converter does: an icon without its parentheses, a title without its brackets, spaces and quotes, a service's quoted icon text with its escapes replaced.
   It keeps each kind of statement apart, in the order written, as Langium's syntax tree does.
-- `db` holds groups, then services followed by junctions, then edges and alignments.
+- `db` does what `architectureDb.ts` does, applying groups first, then services, junctions, edges and alignments, as `populateDb` does:
+  - an id is declared once, whatever it names;
+  - only a group holds a group, a service or a junction, so a node may sit in a group declared after it, but a group's parent comes before it;
+  - an edge joins two services or junctions: an end naming a group is refused, as mermaid's db fails reading it;
+  - a `{group}` end is refused on an edge whose ends are both in one group;
+  - an alignment names services or junctions, each once.
 
 ## Step 3: lay out and draw a graph
 
