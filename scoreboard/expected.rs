@@ -17,10 +17,11 @@ pub(crate) enum Kind {
     State,
     Class,
     Er,
+    Block,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 5] = [Self::Flowchart, Self::Sequence, Self::State, Self::Class, Self::Er];
+    pub(crate) const ALL: [Self; 6] = [Self::Flowchart, Self::Sequence, Self::State, Self::Class, Self::Er, Self::Block];
 
     /// Its folder under `corpus/` and its oracle file's name.
     pub(crate) fn name(self) -> &'static str {
@@ -30,6 +31,7 @@ impl Kind {
             Self::State => "state",
             Self::Class => "class",
             Self::Er => "er",
+            Self::Block => "block",
         }
     }
 
@@ -41,6 +43,7 @@ impl Kind {
             Self::State => "state diagram",
             Self::Class => "class diagram",
             Self::Er => "ER diagram",
+            Self::Block => "block diagram",
         }
     }
 
@@ -56,6 +59,7 @@ impl Kind {
             Self::State => "state",
             Self::Class => "class",
             Self::Er => "er",
+            Self::Block => "block",
         }
     }
 
@@ -63,7 +67,7 @@ impl Kind {
     /// diagram, as every tool draws a crow's foot its own way.
     pub(crate) fn heads(self) -> &'static str {
         match self {
-            Self::Flowchart | Self::Sequence | Self::State => ARROWS,
+            Self::Flowchart | Self::Sequence | Self::State | Self::Block => ARROWS,
             Self::Class => CLASS_HEADS,
             Self::Er => "",
         }
@@ -71,7 +75,7 @@ impl Kind {
 
     /// Whether vt-mermaid measures its drawings of this kind exactly, from their geometry.
     pub(crate) fn measured(self) -> bool {
-        matches!(self, Self::Flowchart | Self::State | Self::Class | Self::Er)
+        matches!(self, Self::Flowchart | Self::State | Self::Class | Self::Er | Self::Block)
     }
 
     /// Whether a crossing glyph counts only when lines join it on its four sides: a crow's foot draws its bars as `┼`
@@ -222,6 +226,29 @@ struct ErRelationship {
     role: String,
 }
 
+#[derive(Debug, Deserialize)]
+struct Block {
+    blocks: Vec<BlockNode>,
+    edges: Vec<BlockEdge>,
+}
+
+#[derive(Debug, Deserialize)]
+struct BlockNode {
+    label: String,
+    #[serde(rename = "type")]
+    kind: String,
+    children: Vec<BlockNode>,
+}
+
+#[derive(Debug, Deserialize)]
+struct BlockEdge {
+    label: String,
+    #[serde(rename = "arrowTypeStart")]
+    start: String,
+    #[serde(rename = "arrowTypeEnd")]
+    end: String,
+}
+
 /// Every diagram of `kind` the oracle accepted, by its path under `corpus/`.
 pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expected>, Box<dyn Error>> {
     let json = fs::read_to_string(results)?;
@@ -242,6 +269,9 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
         }
         Kind::Er => {
             serde_json::from_str::<Results<Er>>(&json)?.cases.into_iter().map(|(path, case)| (path, Expected::of_er(&case))).collect()
+        }
+        Kind::Block => {
+            serde_json::from_str::<Results<Block>>(&json)?.cases.into_iter().map(|(path, case)| (path, Expected::of_block(&case))).collect()
         }
     })
 }
@@ -311,6 +341,24 @@ impl Expected {
                 .filter(|words| !words.is_empty())
                 .collect(),
             arrows: 0,
+        }
+    }
+
+    /// Each block's label, a composite's included, is a node label, a space showing none and a block arrow's
+    /// `&nbsp;` padding a space, as mermaid shows it; an edge's label is an edge label, and each pointed end a head.
+    fn of_block(case: &Block) -> Self {
+        let mut blocks: Vec<&BlockNode> = case.blocks.iter().collect();
+        let mut labels = Vec::new();
+        while let Some(block) = blocks.pop() {
+            if block.kind != "space" {
+                labels.push(words(&block.label.replace("&nbsp;", " ")));
+            }
+            blocks.extend(&block.children);
+        }
+        Self {
+            node_labels: labels.into_iter().filter(|words| !words.is_empty()).collect(),
+            edge_labels: case.edges.iter().map(|edge| words(&edge.label)).filter(|words| !words.is_empty()).collect(),
+            arrows: case.edges.iter().map(|edge| arrowheads(&edge.start) + arrowheads(&edge.end)).sum(),
         }
     }
 
@@ -435,6 +483,23 @@ mod tests {
 
         assert_eq!(expected.node_labels, [vec!["Idle"], vec!["waits"], vec!["a", "note"]]);
         assert_eq!((expected.edge_labels.len(), expected.arrows), (1, 1));
+    }
+
+    #[test]
+    fn a_block_shows_its_label_a_space_nothing_and_each_pointed_end_is_a_head() {
+        let json = r#"{"blocks": [
+            {"label": "id-1", "type": "space", "children": []},
+            {"label": "", "type": "composite", "children": [{"label": "&nbsp;&nbsp;", "type": "block_arrow", "children": []}]},
+            {"label": "A label", "type": "na", "children": []}
+        ], "edges": [
+            {"label": "go", "arrowTypeStart": "arrow_point", "arrowTypeEnd": "arrow_point"},
+            {"label": "", "arrowTypeStart": "arrow_open", "arrowTypeEnd": "arrow_cross"}
+        ]}"#;
+
+        let expected = Expected::of_block(&serde_json::from_str(json).unwrap());
+
+        assert_eq!(expected.node_labels, [vec!["A", "label"]]);
+        assert_eq!((expected.edge_labels, expected.arrows), (vec![vec!["go".to_owned()]], 2));
     }
 
     #[test]
