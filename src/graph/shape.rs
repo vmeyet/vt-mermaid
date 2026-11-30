@@ -16,7 +16,7 @@ pub(crate) struct Size {
 pub(crate) fn size(figure: Figure, label: &Label, compartments: &[Vec<String>], vertical: bool) -> Size {
     match figure {
         Figure::Shape(shape) => outlined(shape, label, compartments),
-        Figure::Symbol(_) => Size { width: 1, height: 1 },
+        Figure::Symbol(_) | Figure::Junction => Size { width: 1, height: 1 },
         Figure::Bar { length } if vertical => Size { width: length, height: 1 },
         Figure::Bar { length } => Size { width: 1, height: length },
     }
@@ -36,6 +36,7 @@ pub(super) fn draw(canvas: &mut Canvas<Role>, rect: Rect, figure: Figure, label:
     match figure {
         Figure::Shape(shape) => draw_outlined(canvas, rect, shape, label, compartments),
         Figure::Symbol(symbol) => canvas.symbol(Point::new(rect.x, rect.y), symbol, Role::Node),
+        Figure::Junction => {}
         Figure::Bar { .. } if rect.width > 1 => {
             canvas.horizontal(rect.y, rect.x, rect.x + rect.width - 1, LineKind::Heavy, Role::Node);
         }

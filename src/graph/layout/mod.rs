@@ -172,7 +172,7 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
     let links = links(diagram, container, &blocks);
     let (corners, labels) = match diagram.layout {
         Layout::Layered => in_layers(diagram, &blocks, &links, flow, fit),
-        Layout::Grid => on_grid(diagram, &sizes, &links, fit),
+        Layout::Grid => on_grid(diagram, container, &sizes, &links, fit),
     };
     let children: Vec<Child> = items
         .into_iter()
@@ -222,8 +222,15 @@ fn in_layers(
 }
 
 /// Each block's top-left corner and the room kept for labels, on a grid placing each edge's other end past the
-/// side it names; an edge naming none places nothing.
-fn on_grid(diagram: &Diagram, sizes: &[(i32, i32)], links: &[(Link, Option<usize>)], fit: Fit) -> (Vec<(i32, i32)>, Vec<Kept>) {
+/// side it names; an edge naming none places nothing. Folded, the blocks of the whole diagram go one under the
+/// other where their edges put them side by side; packed, those of every group too.
+fn on_grid(
+    diagram: &Diagram,
+    container: Option<usize>,
+    sizes: &[(i32, i32)],
+    links: &[(Link, Option<usize>)],
+    fit: Fit,
+) -> (Vec<(i32, i32)>, Vec<Kept>) {
     let joined: Vec<grid::Link> = links
         .iter()
         .filter_map(|&(link, edge)| {
@@ -233,7 +240,12 @@ fn on_grid(diagram: &Diagram, sizes: &[(i32, i32)], links: &[(Link, Option<usize
         })
         .collect();
     let gaps = if fit == Fit::Loose { LOOSE_GRID } else { TIGHT_GRID };
-    let placed = grid::placed(sizes, &joined, gaps);
+    let sideways = match fit {
+        Fit::Packed { .. } => grid::Sideways::Stacked,
+        Fit::Folded { .. } if container.is_none() => grid::Sideways::Stacked,
+        _ => grid::Sideways::Beside,
+    };
+    let placed = grid::placed(sizes, &joined, gaps, sideways);
     (placed.corners, placed.labels)
 }
 

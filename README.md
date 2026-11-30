@@ -1,6 +1,6 @@
 # vt-mermaid
 
-Mermaid diagrams drawn as text for the terminal: a pure Rust library that turns flowchart, sequence, state, class, ER and block source into a grid of styled cells.
+Mermaid diagrams drawn as text for the terminal: a pure Rust library that turns flowchart, sequence, state, class, ER, block and architecture source into a grid of styled cells.
 
 ```text
                                      ┌────────┐
@@ -99,6 +99,7 @@ assert_eq!(
 | `classDiagram` | Classes as boxes of compartments, relations with their UML heads and cardinalities, namespaces, notes |
 | `erDiagram` | Entities as tables of attributes, relationships with crow's feet and roles, subgraphs |
 | `block`, `block-beta` | Blocks in their shapes on the grid the source lays out, composites as frames, edges routed at right angles with their labels |
+| `architecture-beta` | Services as boxes under their icon's name, junctions, groups as frames, edges through the sides they name, on a grid |
 
 - Any other kind mermaid knows (`pie`, `gantt`, `xychart`…) is `Error::Unsupported`.
 - A drawing too wide is laid out again, tighter, its labels wrapped narrower and its ranks folded, until it fits `max_width` or no form does.

@@ -1,7 +1,7 @@
-use vt_canvas::{Canvas, Corner, LineKind, Point, Rect};
+use vt_canvas::{Canvas, Corner, LineKind, Point, Rect, Symbol};
 
 use super::Drawing;
-use super::diagram::{Diagram, Edge, GroupKind, Head};
+use super::diagram::{Diagram, Edge, End, Figure, GroupKind, Head};
 use super::edge_label::EndLabels;
 use super::layout::Divider;
 use super::route::{Route, opposite};
@@ -49,6 +49,9 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     for (edge, route) in diagram.edges.iter().zip(&parts.routes) {
         draw_edge(&mut canvas, edge, route);
     }
+    for (_, rect) in parts.nodes.iter().enumerate().filter(|&(index, _)| lone_junction(diagram, index)) {
+        canvas.symbol(Point::new(rect.x, rect.y), Symbol::Dot, Role::Node);
+    }
     for (group, at) in diagram.groups.iter().zip(&parts.titles) {
         if let Some(title) = group.title.lines.first().filter(|title| !title.is_empty()) {
             canvas.text_cut(Point::new(at.x + 1, at.y), &format!(" {title} "), group.title.width + 2, Role::Group);
@@ -67,6 +70,14 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
         }
     }
     Ok(Drawing { canvas, nodes: parts.nodes, groups: parts.groups, routes: parts.routes, labels: parts.labels, wrap: diagram.wrap })
+}
+
+/// Whether the node is a junction no line reaches, as every edge joining it ends on a head there: it then shows as a
+/// dot, else as the lines meeting on it.
+fn lone_junction(diagram: &Diagram, node: usize) -> bool {
+    let line_reaches =
+        |edge: &Edge| (edge.from == End::Node(node) && edge.start == Head::None) || (edge.to == End::Node(node) && edge.end == Head::None);
+    diagram.nodes[node].figure == Figure::Junction && !diagram.edges.iter().any(line_reaches)
 }
 
 /// The line, then its heads: a line meets a node's border only where it draws no head there.

@@ -1,0 +1,22 @@
+---
+source: src/architecture/mod.rs
+expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
+---
+                     ┌──────────┐                     
+     ┌────Label──────┤ [server] ├─────Label────┐      
+     │               │ Server 4 │              │      
+     │               └────┬─────┘              │      
+     │                    │                    │      
+     │                    │                    │      
+     │                  Label                  │      
+┌────┴─────┐         ┌────┴─────┐         ┌────┴─────┐
+│ [server] │         │ [server] │         │ [server] │
+│ Server 2 ├──Label──┤ Server 1 ├─Label───┤ Server 3 │
+└────┬─────┘         └────┬─────┘         └────┬─────┘
+     │                    │                    │      
+     │                  Label                  │      
+     │                    │                    │      
+     │               ┌────┴─────┐              │      
+     └────Label──────┤ [server] ├─────Label────┘      
+                     │ Server 5 │                     
+                     └──────────┘

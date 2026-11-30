@@ -1,0 +1,19 @@
+---
+source: src/architecture/mod.rs
+expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
+---
+╭─ [cloud] API ──────────────────────╮
+│                                    │
+│ ┌──────────┐        ┌────────────┐ │
+│ │ [server] ├────────┤ [database] │ │
+│ │  Server  │        │  Database  │ │
+│ └────┬─────┘        └─────┬──────┘ │
+│      │                    │        │
+│      │                    │        │
+│      │                    │        │
+│ ┌────┴────┐          ┌────┴────┐   │
+│ │ [disk]  │          │ [disk]  │   │
+│ │ Storage │          │ Storage │   │
+│ └─────────┘          └─────────┘   │
+│                                    │
+╰────────────────────────────────────╯

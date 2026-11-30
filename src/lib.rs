@@ -7,7 +7,6 @@
 //! # Ok::<(), vt_mermaid::Error>(())
 //! ```
 
-#[cfg(test)]
 mod architecture;
 mod block;
 mod class;
@@ -51,8 +50,8 @@ pub use {
     state::counts as read_state,
 };
 
-/// Draws a flowchart, a state, a class, an ER or a block diagram as [`render`] does, then measures the drawing: unstable and
-/// not part of the API, behind the `measure` feature.
+/// Draws a flowchart, a state, a class, an ER, a block or an architecture diagram as [`render`] does, then measures
+/// the drawing: unstable and not part of the API, behind the `measure` feature.
 #[cfg(feature = "measure")]
 #[doc(hidden)]
 pub fn measure(source: &str, max_width: u16) -> Result<Measures, Error> {
