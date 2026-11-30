@@ -1,0 +1,62 @@
+import { expect, test } from 'claude-code/testing'
+
+const FENCE = { plugin: 'vt-mermaid', surface: 'terminal', component: 'CodeBlock', viewport: { columns: 100, rows: 40 } } as const
+
+const closed = (source: string, language = 'mermaid') => ({ ...FENCE, props: { language, source, isClosed: true } })
+
+test('a closed mermaid fence draws its rows with a theme colour for each role', async $ => {
+  const ui = await $.ui.mount(closed('flowchart LR\n  A --> B'))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  expect(runs.some(run => run.props['color'] === 'claude' && run.text.includes('┌'))).toBe(true)
+  expect(runs.some(run => run.props['color'] === 'inactive')).toBe(true)
+  expect(await ui.keepsBeneath()).toBe(false)
+  await ui.unmount()
+})
+
+test('a kind vt-mermaid does not draw shows the source', async $ => {
+  const ui = await $.ui.mount(closed('pie\n  "a" : 1'))
+
+  expect(await ui.keepsBeneath()).toBe(true)
+  await ui.unmount()
+})
+
+test('a diagram that does not parse shows the source', async $ => {
+  const ui = await $.ui.mount(closed('flowchart LR\n  A -->'))
+
+  expect(await ui.keepsBeneath()).toBe(true)
+  await ui.unmount()
+})
+
+test('a diagram wider than a narrow screen shows the source', async $ => {
+  const source = 'sequenceDiagram\n  participant Alice\n  participant Bob\n  participant Carol\n  participant Dave'
+  const ui = await $.ui.mount({ ...closed(source), viewport: { columns: 30, rows: 40 } })
+
+  expect(await ui.keepsBeneath()).toBe(true)
+  await ui.unmount()
+})
+
+test('a diagram that fits a narrow screen draws within it', async $ => {
+  const ui = await $.ui.mount({ ...closed('flowchart TD\n  A --> B'), viewport: { columns: 30, rows: 40 } })
+
+  expect(await ui.keepsBeneath()).toBe(false)
+  for (const row of await ui.findAll({ type: 'Text' })) {
+    expect([...row.text].length).toBeLessThanOrEqual(28)
+  }
+  await ui.unmount()
+})
+
+test('an open mermaid fence holds its source behind a placeholder', async $ => {
+  const ui = await $.ui.mount({ ...FENCE, props: { language: 'mermaid', source: '', isClosed: false } })
+
+  expect((await ui.find({ type: 'Text' }))?.text).toBe('mermaid diagram…')
+  expect(await ui.keepsBeneath()).toBe(false)
+  await ui.unmount()
+})
+
+test('a fence in another language is left to the engine', async $ => {
+  const ui = await $.ui.mount(closed('flowchart LR\n  A --> B', 'rust'))
+
+  expect(await ui.keepsBeneath()).toBe(true)
+  await ui.unmount()
+})

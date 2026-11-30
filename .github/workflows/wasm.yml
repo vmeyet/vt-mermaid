@@ -1,0 +1,25 @@
+name: WebAssembly
+
+# The committed build of the Claude Code mod is checked when it changes, against a fresh one from the same commit.
+on:
+  push:
+    branches: [main]
+    paths: ['claude-plugin/vt.*', 'scripts/wasm', '.github/workflows/wasm.yml']
+  pull_request:
+    paths: ['claude-plugin/vt.*', 'scripts/wasm', '.github/workflows/wasm.yml']
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: wasm-bindgen
+        run: echo "version=$(cargo metadata --format-version 1 | jq -r '.packages[] | select(.name == "wasm-bindgen") | .version')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+      - run: scripts/wasm
+      - run: git diff --exit-code -- claude-plugin

@@ -1,7 +1,7 @@
 # Architecture
 
 `vt-mermaid` is one library crate: Mermaid diagrams drawn as text on a vt-canvas grid.
-`wasm/` builds it for WebAssembly, outside the published package.
+`wasm/` builds it for WebAssembly, outside the published package, for the Claude Code mod in `claude-plugin/`.
 This page says how the code is laid out today.
 When a module or a boundary changes, change this page in the same change.
 
@@ -620,6 +620,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 - `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the five kinds and prints the spread of each.
   Both run with `cargo bench` only.
 - [`wasm/`](wasm/src/lib.rs): the library built for WebAssembly, for the Claude Code plugin; a workspace member left out of the package, see [WebAssembly](#webassembly).
+- [`claude-plugin/`](claude-plugin/README.md): the Claude Code mod drawing the `mermaid` blocks of Claude's replies, listed by `.claude-plugin/marketplace.json`; see [The Claude Code mod](#the-claude-code-mod).
 - `fuzz/`: a cargo-fuzz crate, its own workspace, out of the library's build and of `scripts/check`; see [Fuzzing](#fuzzing).
 - `examples/agreement.rs`: compares mermaid-rs-renderer's parser with the oracle per kind; a dev-only program, so the library's API never sees the dependency.
 - `examples/compare.rs`: prints each spike flowchart drawn by mermaid-text, then by vt-mermaid; mermaid-text is a dev-dependency only.
@@ -631,8 +632,20 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 - It maps roles to names and errors to kinds; the library gains nothing for it, and the plugin maps names to colours.
 - wasm-bindgen writes the export and its glue, so the crate holds no `unsafe`; the plugin hands the compiled module to the glue's `initSync`.
 - No deadline import: the library has no point to check one, so the limits alone bound a call, which the host cannot interrupt.
-- `scripts/wasm` builds it with the `wasm` profile, link-time optimised, into `claude-plugin/vt.wasm` with `vt.js` and `vt.d.ts`, none committed; it needs the `wasm-bindgen` CLI at the version `Cargo.lock` pins.
+- `scripts/wasm` builds it with the `wasm` profile, link-time optimised, into `claude-plugin/vt.wasm` with `vt.js` and `vt.d.ts`; it needs the `wasm-bindgen` CLI at the version `Cargo.lock` pins.
+- The build is the same bytes on any machine: `scripts/wasm` pins its own Rust toolchain and maps the Cargo home out of the paths it embeds.
+- The three files are committed, as a marketplace install builds nothing, and rebuilt on a release; `wasm.yml` and `scripts/check` check a change to them against a fresh build.
 - `scripts/check` and CI lint it for `wasm32-unknown-unknown`, so a change breaking that target fails there.
+
+### The Claude Code mod
+
+`claude-plugin/` is a Claude Code mod: one `ui.render` hook on the terminal's `CodeBlock`, matched on the `mermaid` language.
+- At the opening line it answers a dim placeholder, which holds the source back while the block streams.
+- Closed, it draws the rows `render` returns as `Text` runs, each role a theme key so light and dark themes both work, and control characters stripped.
+- The width is the screen's, `e.viewport.columns`, less the two columns of the reply's `⏺`; a new width asks again.
+- Any refusal, a throw or a missing module answers `next(e)`, the engine's plain code block.
+- The module is compiled once per load and handed to the glue's `initSync`; a call cannot be interrupted, and the limits bound it.
+- Its tests run under `claude plugin test claude-plugin`, by hand: CI has no `claude` CLI.
 
 ### The published package
 

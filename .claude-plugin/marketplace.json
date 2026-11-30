@@ -1,0 +1,6 @@
+{
+  "name": "vt-mermaid",
+  "description": "vt-mermaid's Claude Code mod: Mermaid diagrams in Claude's replies drawn as text.",
+  "owner": { "name": "vmeyet" },
+  "plugins": [{ "name": "vt-mermaid", "source": "./claude-plugin" }]
+}

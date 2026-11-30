@@ -12,6 +12,15 @@ if rustup target list --installed | grep -q '^wasm32-unknown-unknown$'; then
 else
   echo "skipped the WebAssembly check: install it with \`rustup target add wasm32-unknown-unknown\`" >&2
 fi
+# As .github/workflows/wasm.yml: a change to the mod's committed build must be what `scripts/wasm` builds.
+if ! git diff --quiet origin/main -- 'claude-plugin/vt.*' scripts/wasm; then
+  previous=$(shasum claude-plugin/vt.*)
+  scripts/wasm
+  if [[ "$(shasum claude-plugin/vt.*)" != "$previous" ]]; then
+    echo "claude-plugin/ differs from a fresh \`scripts/wasm\` build, now in its place: commit it" >&2
+    exit 1
+  fi
+fi
 cargo deny check --hide-inclusion-graph
 cargo machete
 
