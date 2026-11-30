@@ -88,7 +88,7 @@ The path from source to cells, drawn by vt-mermaid itself:
 | `graph` | What the four graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
-| `architecture` | Architecture diagrams' `parse`, its `lexer` so far, built for the tests only until they are drawn |
+| `architecture` | Architecture diagrams' `parse`, built for the tests only until they are drawn |
 
 ## Contract
 
@@ -293,6 +293,9 @@ They share one shape, after the shared preparation:
 - `lexer` follows the token types Langium builds from `architecture.langium`, in their order, the first that matches winning.
   A keyword followed by more of an id is that id (`rowspan`), but a side letter is a side even at the start of an id: `Bus` is the side `B`, then the id `us`, which the grammar refuses.
   `title`, `accTitle` and `accDescr` are one kind of token, as the grammar takes them alike.
+- `grammar` ends each statement at a line end or the end of the text, and converts values as mermaid's value converter does: an icon without its parentheses, a title without its brackets, spaces and quotes, a service's quoted icon text with its escapes replaced.
+  It keeps each kind of statement apart, in the order written, as Langium's syntax tree does.
+- `db` holds groups, then services followed by junctions, then edges and alignments.
 
 ## Step 3: lay out and draw a graph
 
