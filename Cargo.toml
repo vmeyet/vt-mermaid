@@ -63,7 +63,21 @@ serde_json = "1.0.154"
 # Turns the `measure` feature on for the scoreboard example, so `cargo clippy --all-targets` checks it.
 vt-mermaid = { path = ".", features = ["measure"] }
 
-[lints.rust]
+[lints]
+workspace = true
+
+[workspace]
+members = ["wasm"]
+
+# The WebAssembly build of wasm/, small but at full speed: the host cannot interrupt a call, and `opt-level = "s"`
+# saves 47 KiB gzipped for calls 1.6 times slower.
+[profile.wasm]
+inherits = "release"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[workspace.lints.rust]
 unsafe_code = "forbid"
 elided_lifetimes_in_paths = "warn"
 missing_debug_implementations = "warn"
@@ -81,7 +95,7 @@ unused_qualifications = "warn"
 # cargo-fuzz builds with `--cfg fuzzing`, which adds each parser alone for fuzz/.
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
 
-[lints.clippy]
+[workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 unwrap_used = "warn"
 expect_used = "warn"

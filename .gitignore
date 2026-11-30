@@ -1,3 +1,6 @@
 target/
 .claude/
 oracle/node_modules/
+/claude-plugin/vt.wasm
+/claude-plugin/vt.js
+/claude-plugin/vt.d.ts
