@@ -7,6 +7,8 @@
 //! # Ok::<(), vt_mermaid::Error>(())
 //! ```
 
+#[cfg(test)]
+mod block;
 mod class;
 mod er;
 mod error;
