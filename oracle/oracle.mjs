@@ -1,5 +1,5 @@
 // Parses every corpus input with mermaid and writes what it accepts (level A) and, for flowchart, sequence, state,
-// class, er and block, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
+// class, er, block and architecture, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
 // Usage: node oracle/oracle.mjs <corpus-dir> <results-dir>
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +20,7 @@ const MEANINGS = {
   class: classMeaning,
   er: erMeaning,
   block: blockMeaning,
+  architecture: architectureMeaning,
 };
 const parse = {};
 const meanings = Object.fromEntries(Object.keys(MEANINGS).map((kind) => [kind, {}]));
@@ -199,6 +200,29 @@ function blockMeaning(db) {
       thickness,
       pattern,
     })),
+  };
+}
+
+// The groups, services, junctions, edges and alignments of mermaid's architecture db, in the order it holds them.
+function architectureMeaning(db) {
+  const end = (edge, side) => ({
+    id: edge[`${side}Id`],
+    dir: edge[`${side}Dir`],
+    into: edge[`${side}Into`] ?? false,
+    group: edge[`${side}Group`] ?? false,
+  });
+  return {
+    groups: db.getGroups().map(({ id, icon, title, in: parent }) => ({ id, icon: icon ?? null, title: title ?? null, parent: parent ?? null })),
+    services: db.getServices().map(({ id, icon, iconText, title, in: group }) => ({
+      id,
+      icon: icon ?? null,
+      iconText: iconText ?? null,
+      title: title ?? null,
+      group: group ?? null,
+    })),
+    junctions: db.getJunctions().map(({ id, in: group }) => ({ id, group: group ?? null })),
+    edges: db.getEdges().map((edge) => ({ lhs: end(edge, 'lhs'), rhs: end(edge, 'rhs'), title: edge.title ?? null })),
+    alignments: db.getLayoutHints().map(({ direction, members }) => ({ direction, members })),
   };
 }
 
