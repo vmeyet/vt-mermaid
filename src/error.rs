@@ -19,6 +19,11 @@ pub const MAX_ROUTING_STEPS: usize = 6_000_000;
 pub const MAX_PARTICIPANTS: usize = 50;
 /// Most messages a sequence diagram may have, notes, activations and the starts, sections and ends of blocks included.
 pub const MAX_MESSAGES: usize = 1_000;
+/// Most columns a block diagram's grid may have, and a block may span: a block one character wide takes 4 columns
+/// with its border and the gap to the next, and [`MAX_WIDTH`] holds 250 of those.
+/// Crate-private, as block diagrams are read for the tests only until they are drawn.
+#[cfg(test)]
+pub(crate) const MAX_COLUMNS: usize = 250;
 
 /// Why a diagram was not drawn.
 ///
@@ -69,6 +74,14 @@ pub enum Error {
         /// Messages read when reading stopped, at the first over the limit: a lower bound of what the source holds.
         messages: usize,
     },
+    /// The block diagram has a grid of more than `MAX_COLUMNS` columns, or a block spanning more; built for the tests
+    /// only until block diagrams are drawn.
+    #[cfg(test)]
+    #[non_exhaustive]
+    TooManyColumns {
+        /// The columns written, or [`usize::MAX`] for a number past it.
+        columns: usize,
+    },
     /// The drawing would cover more cells than a limit allows: [`MAX_AREA`] on a graph's routing grid, [`MAX_CELLS`]
     /// on the canvas.
     #[non_exhaustive]
@@ -113,6 +126,10 @@ impl fmt::Display for Error {
             }
             Self::TooManyMessages { messages } => {
                 write!(f, "the sequence diagram has over {MAX_MESSAGES} messages: reading stopped at {messages}")
+            }
+            #[cfg(test)]
+            Self::TooManyColumns { columns } => {
+                write!(f, "the block diagram asks for {columns} columns, over the {MAX_COLUMNS} column limit")
             }
             Self::TooLarge { width, height, max_cells } => write!(f, "a {width}x{height} drawing is over the {max_cells} cell limit"),
             Self::TooWide { width, max_width } => write!(f, "the drawing needs {width} columns, more than the {max_width} allowed"),

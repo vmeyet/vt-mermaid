@@ -87,7 +87,7 @@ The path from source to cells, drawn by vt-mermaid itself:
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the four graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
-| `block` | Block diagrams' `parse`, built for the tests only until they are drawn |
+| `block` | Block diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
 
 ## Contract
 
@@ -157,6 +157,8 @@ Every limit is an `Error` the caller can match.
   It counts towards `MAX_EDGES` its transitions and the links of its notes.
 - A class diagram counts its classes, lollipops, notes and namespaces against `MAX_NODES`, its relations and the links of notes to classes against `MAX_EDGES`.
 - An ER diagram counts its entities and subgraphs against `MAX_NODES`, its relationships against `MAX_EDGES`.
+- A block diagram counts against `MAX_NODES` each block mermaid's db makes, composites and each column of a `space:<n>` included, so nesting is bounded too; its edges against `MAX_EDGES`.
+  A `columns` setting or a block's width over 250 (`MAX_COLUMNS`) is `Error::TooManyColumns`; both stay crate-private until block diagrams are drawn.
 - The parser counts nodes and edges as it reads them, an `&` group's edges before it makes them, and stops at the first over a limit.
   The count an error carries is where reading stopped: a lower bound of what the source holds.
 
@@ -204,6 +206,7 @@ They share one shape, after the shared preparation:
 | State | 279 | 276: nodes (id, shape, label, descriptions, parent, direction, note side) and edges (ends, label, head) |
 | Class | 372 | 315: classes, members, namespaces, relations and notes |
 | ER | 315 | 312: entities, attributes, relationships and subgraphs |
+| Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
 
 ### Flowchart parser
 
@@ -274,7 +277,14 @@ They share one shape, after the shared preparation:
   An `x` or an `o` before a line is read as an id, as is `~~~`; a token the grammar has no place for (`accTitle`, `linkStyle`, a markdown string) is refused where it is read.
 - `grammar` keeps the composites open on a stack, refuses an empty one, and hands the db flat statements, `Open` and `Close` around a composite's.
   A link after a link (`a --> b --> c`) is refused: mermaid keeps only the last one, from a block without an id.
-- A link's heads and stroke are read from its last part, so `<-- "a" -->` has no head at the start.
+- `db` does what `blockDB.ts`'s `populateBlockDatabase` does:
+  - a block is added the first time it is named, its label its id unless given; a later naming changes its shape unless plain, and its label unless that is its id;
+  - a composite named like a block before only turns that block into an empty composite, its own blocks made but not shown;
+  - `space:<n>` is n blocks, `id-<k>-0` to `id-<k>-<n-1>`, `id-<k>` counting composites without a name and spaces in the order they are read;
+  - a link's heads and stroke are read from its last part, so `<-- "a" -->` has no head at the start;
+  - a `class` naming a block not made yet makes one outside the hierarchy, so the block named later never shows;
+  - a `style` naming no block made before it is refused, as mermaid's db fails on it.
+- A width mermaid leaves unset (a block in a link, a composite without a name, a space) is 1, as its layout reads it; `columns auto` and none are both none.
 
 ## Step 3: lay out and draw a graph
 
