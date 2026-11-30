@@ -106,7 +106,7 @@ fn regions_in_turn(groups: &[Group]) -> Vec<Invisible> {
         .enumerate()
         .filter_map(|(at, &region)| {
             let next = regions[at + 1..].iter().find(|&&next| groups[next].parent == groups[region].parent)?;
-            Some(Invisible { from: End::Group(region), to: End::Group(*next) })
+            Some(Invisible { from: End::Group(region), to: End::Group(*next), sides: None })
         })
         .collect()
 }
@@ -238,7 +238,10 @@ mod tests {
         );
         assert_eq!(
             diagram.invisible,
-            [Invisible { from: End::Group(1), to: End::Group(2) }, Invisible { from: End::Group(2), to: End::Group(3) }]
+            [
+                Invisible { from: End::Group(1), to: End::Group(2), sides: None },
+                Invisible { from: End::Group(2), to: End::Group(3), sides: None }
+            ]
         );
     }
 

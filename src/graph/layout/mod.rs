@@ -11,7 +11,7 @@ use vt_canvas::{Direction, Point, Rect};
 
 use self::coordinate::Apart;
 use self::layered::{Fold, Gaps, Link, Position, Span};
-use super::diagram::{Diagram, End, GroupKind, Layout};
+use super::diagram::{Diagram, End, GroupKind, Layout, Sides};
 use super::shape::{self, Size};
 use crate::label::Label;
 
@@ -221,21 +221,19 @@ fn in_layers(
 }
 
 /// Each block's top-left corner and the room kept for labels, on a grid placing each edge's other end past the
-/// side it names; an edge naming none places nothing. Folded, the blocks of the whole diagram go one under the
-/// other where their edges put them side by side; packed, those of every group too.
+/// side it names, then each invisible link's; a link naming none places nothing. Folded, the blocks of the whole
+/// diagram go one under the other where their links put them side by side; packed, those of every group too.
 fn on_grid(diagram: &Diagram, container: Option<usize>, blocks: &Blocks<'_>, fit: Fit) -> (Vec<(i32, i32)>, Vec<Kept>) {
-    let joined: Vec<grid::Link> = diagram
-        .edges
-        .iter()
-        .enumerate()
-        .filter_map(|(index, edge)| {
-            let ((from, from_middle), (to, to_middle)) =
-                (blocks.middle(diagram, container, edge.from)?, blocks.middle(diagram, container, edge.to)?);
-            let label = edge.label.as_ref().map(|label| i32::from(label.width));
-            Some(grid::Link { from, to, middles: [from_middle, to_middle], sides: edge.sides?, edge: index, label })
-        })
-        .filter(|link| link.from != link.to)
-        .collect();
+    let link = |from: End, to: End, sides: Option<Sides>, label: Option<grid::Labelled>| {
+        let ((from, from_middle), (to, to_middle)) = (blocks.middle(diagram, container, from)?, blocks.middle(diagram, container, to)?);
+        Some(grid::Link { from, to, middles: [from_middle, to_middle], sides: sides?, label }).filter(|link| link.from != link.to)
+    };
+    let edges = diagram.edges.iter().enumerate().filter_map(|(index, edge)| {
+        let label = edge.label.as_ref().map(|label| grid::Labelled { edge: index, width: i32::from(label.width) });
+        link(edge.from, edge.to, edge.sides, label)
+    });
+    let invisible = diagram.invisible.iter().filter_map(|invisible| link(invisible.from, invisible.to, invisible.sides, None));
+    let joined: Vec<grid::Link> = edges.chain(invisible).collect();
     let gaps = if fit == Fit::Loose { LOOSE_GRID } else { TIGHT_GRID };
     let sideways = match fit {
         Fit::Packed { .. } => grid::Sideways::Stacked,
