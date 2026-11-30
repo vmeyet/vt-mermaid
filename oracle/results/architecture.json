@@ -1,0 +1,4276 @@
+{
+ "mermaid": "12.3.0",
+ "cases": {
+  "architecture/docs--syntax-architecture--L155.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": "cloud",
+     "title": "API",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "db1",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB1",
+     "group": "api"
+    },
+    {
+     "id": "db2",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB2",
+     "group": "api"
+    },
+    {
+     "id": "db3",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB3",
+     "group": "api"
+    },
+    {
+     "id": "mcp",
+     "icon": "server",
+     "iconText": null,
+     "title": "MCP",
+     "group": "api"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "db1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "mcp",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "db2",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "mcp",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "db3",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "mcp",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": [
+    {
+     "direction": "column",
+     "members": [
+      "db1",
+      "db2",
+      "db3"
+     ]
+    }
+   ]
+  },
+  "architecture/docs--syntax-architecture--L16.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": "cloud",
+     "title": "API",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "db",
+     "icon": "database",
+     "iconText": null,
+     "title": "Database",
+     "group": "api"
+    },
+    {
+     "id": "disk1",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "disk2",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "server",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server",
+     "group": "api"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "db",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk1",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk2",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/docs--syntax-architecture--L170.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "src1",
+     "icon": "server",
+     "iconText": null,
+     "title": "Source 1",
+     "group": null
+    },
+    {
+     "id": "src2",
+     "icon": "server",
+     "iconText": null,
+     "title": "Source 2",
+     "group": null
+    },
+    {
+     "id": "src3",
+     "icon": "server",
+     "iconText": null,
+     "title": "Source 3",
+     "group": null
+    },
+    {
+     "id": "proc",
+     "icon": "server",
+     "iconText": null,
+     "title": "Processor",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "src1",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "proc",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "src2",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "proc",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "src3",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "proc",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": [
+    {
+     "direction": "row",
+     "members": [
+      "src1",
+      "src2",
+      "src3"
+     ]
+    }
+   ]
+  },
+  "architecture/docs--syntax-architecture--L190.mmd": {
+   "groups": [
+    {
+     "id": "sources",
+     "icon": "cloud",
+     "title": "Sources",
+     "parent": null
+    },
+    {
+     "id": "storage",
+     "icon": "database",
+     "title": "Storage",
+     "parent": null
+    },
+    {
+     "id": "output",
+     "icon": "disk",
+     "title": "Output",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "src_a",
+     "icon": "server",
+     "iconText": null,
+     "title": "Source A",
+     "group": "sources"
+    },
+    {
+     "id": "src_b",
+     "icon": "server",
+     "iconText": null,
+     "title": "Source B",
+     "group": "sources"
+    },
+    {
+     "id": "src_c",
+     "icon": "server",
+     "iconText": null,
+     "title": "Source C",
+     "group": "sources"
+    },
+    {
+     "id": "db_one",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB One",
+     "group": "storage"
+    },
+    {
+     "id": "db_two",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB Two",
+     "group": "storage"
+    },
+    {
+     "id": "db_three",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB Three",
+     "group": "storage"
+    },
+    {
+     "id": "brief",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Brief",
+     "group": "output"
+    },
+    {
+     "id": "analyst",
+     "icon": "server",
+     "iconText": null,
+     "title": "Analyst",
+     "group": "output"
+    },
+    {
+     "id": "delivery",
+     "icon": "cloud",
+     "iconText": null,
+     "title": "Delivery",
+     "group": "output"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "src_a",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db_one",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "src_b",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db_two",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "src_c",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db_three",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "db_two",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "brief",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "brief",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "analyst",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "analyst",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "delivery",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": [
+    {
+     "direction": "row",
+     "members": [
+      "src_a",
+      "src_b",
+      "src_c"
+     ]
+    },
+    {
+     "direction": "row",
+     "members": [
+      "db_one",
+      "db_two",
+      "db_three"
+     ]
+    },
+    {
+     "direction": "row",
+     "members": [
+      "brief",
+      "analyst",
+      "delivery"
+     ]
+    },
+    {
+     "direction": "column",
+     "members": [
+      "src_a",
+      "db_one"
+     ]
+    },
+    {
+     "direction": "column",
+     "members": [
+      "src_b",
+      "db_two",
+      "brief"
+     ]
+    },
+    {
+     "direction": "column",
+     "members": [
+      "src_c",
+      "db_three"
+     ]
+    }
+   ]
+  },
+  "architecture/docs--syntax-architecture--L237.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "left_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": null
+    },
+    {
+     "id": "top_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": null
+    },
+    {
+     "id": "bottom_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": null
+    },
+    {
+     "id": "top_gateway",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Gateway",
+     "group": null
+    },
+    {
+     "id": "bottom_gateway",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Gateway",
+     "group": null
+    }
+   ],
+   "junctions": [
+    {
+     "id": "junctionCenter",
+     "group": null
+    },
+    {
+     "id": "junctionRight",
+     "group": null
+    }
+   ],
+   "edges": [
+    {
+     "lhs": {
+      "id": "left_disk",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "junctionCenter",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "top_disk",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "junctionCenter",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "bottom_disk",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "junctionCenter",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "junctionCenter",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "junctionRight",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "top_gateway",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "junctionRight",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "bottom_gateway",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "junctionRight",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/docs--syntax-architecture--L329.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": "logos:aws-lambda",
+     "title": "API",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "db",
+     "icon": "logos:aws-aurora",
+     "iconText": null,
+     "title": "Database",
+     "group": "api"
+    },
+    {
+     "id": "disk1",
+     "icon": "logos:aws-glacier",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "disk2",
+     "icon": "logos:aws-s3",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "server",
+     "icon": "logos:aws-ec2",
+     "iconText": null,
+     "title": "Server",
+     "group": "api"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "db",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk1",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk2",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-nightly-check-should-align-siblings-in-a-row-when-their-ed.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "src1",
+     "icon": "server",
+     "iconText": null,
+     "title": "Source 1",
+     "group": null
+    },
+    {
+     "id": "src2",
+     "icon": "server",
+     "iconText": null,
+     "title": "Source 2",
+     "group": null
+    },
+    {
+     "id": "src3",
+     "icon": "server",
+     "iconText": null,
+     "title": "Source 3",
+     "group": null
+    },
+    {
+     "id": "proc",
+     "icon": "server",
+     "iconText": null,
+     "title": "Processor",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "src1",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "proc",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "src2",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "proc",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "src3",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "proc",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": [
+    {
+     "direction": "row",
+     "members": [
+      "src1",
+      "src2",
+      "src3"
+     ]
+    }
+   ]
+  },
+  "architecture/e2e--diagrams-architecture-nightly-check-should-render-a-grid-via-combined-row-column.mmd": {
+   "groups": [
+    {
+     "id": "tier1",
+     "icon": "cloud",
+     "title": "Tier 1",
+     "parent": null
+    },
+    {
+     "id": "tier2",
+     "icon": "database",
+     "title": "Tier 2",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "a1",
+     "icon": "server",
+     "iconText": null,
+     "title": "A1",
+     "group": "tier1"
+    },
+    {
+     "id": "a2",
+     "icon": "server",
+     "iconText": null,
+     "title": "A2",
+     "group": "tier1"
+    },
+    {
+     "id": "a3",
+     "icon": "server",
+     "iconText": null,
+     "title": "A3",
+     "group": "tier1"
+    },
+    {
+     "id": "b1",
+     "icon": "database",
+     "iconText": null,
+     "title": "B1",
+     "group": "tier2"
+    },
+    {
+     "id": "b2",
+     "icon": "database",
+     "iconText": null,
+     "title": "B2",
+     "group": "tier2"
+    },
+    {
+     "id": "b3",
+     "icon": "database",
+     "iconText": null,
+     "title": "B3",
+     "group": "tier2"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "a1",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "b1",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "a2",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "b2",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "a3",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "b3",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": [
+    {
+     "direction": "row",
+     "members": [
+      "a1",
+      "a2",
+      "a3"
+     ]
+    },
+    {
+     "direction": "row",
+     "members": [
+      "b1",
+      "b2",
+      "b3"
+     ]
+    },
+    {
+     "direction": "column",
+     "members": [
+      "a1",
+      "b1"
+     ]
+    },
+    {
+     "direction": "column",
+     "members": [
+      "a2",
+      "b2"
+     ]
+    },
+    {
+     "direction": "column",
+     "members": [
+      "a3",
+      "b3"
+     ]
+    }
+   ]
+  },
+  "architecture/e2e--diagrams-architecture-nightly-check-should-render-a-simple-architecture-diagram-.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": "cloud",
+     "title": "API",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "db",
+     "icon": "database",
+     "iconText": null,
+     "title": "Database",
+     "group": "api"
+    },
+    {
+     "id": "disk1",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "disk2",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "server",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server",
+     "group": "api"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "db",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk1",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk2",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-nightly-check-should-render-an-architecture-diagram-with-d.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "servC",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 1",
+     "group": null
+    },
+    {
+     "id": "servL",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 2",
+     "group": null
+    },
+    {
+     "id": "servR",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 3",
+     "group": null
+    },
+    {
+     "id": "servT",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 4",
+     "group": null
+    },
+    {
+     "id": "servB",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 5",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "servC",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servL",
+      "dir": "R",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "servC",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servR",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "servC",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servT",
+      "dir": "B",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "servC",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servB",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "servL",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servT",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "servL",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servB",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "servR",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servT",
+      "dir": "R",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "servR",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servB",
+      "dir": "R",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-nightly-check-should-render-an-architecture-diagram-with-s.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "left_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": null
+    },
+    {
+     "id": "top_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": null
+    },
+    {
+     "id": "bottom_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": null
+    },
+    {
+     "id": "top_gateway",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Gateway",
+     "group": null
+    },
+    {
+     "id": "bottom_gateway",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Gateway",
+     "group": null
+    }
+   ],
+   "junctions": [
+    {
+     "id": "juncC",
+     "group": null
+    },
+    {
+     "id": "juncR",
+     "group": null
+    }
+   ],
+   "edges": [
+    {
+     "lhs": {
+      "id": "left_disk",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncC",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "top_disk",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncC",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "bottom_disk",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncC",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "juncC",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncR",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "top_gateway",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncR",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "bottom_gateway",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncR",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-nightly-check-should-render-an-architecture-diagram-with-t.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "unknown",
+     "icon": "iconnamedoesntexist",
+     "iconText": null,
+     "title": "Unknown Icon",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-nightly-check-should-render-edges-at-correct-length.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "cell",
+     "icon": null,
+     "iconText": null,
+     "title": "Table Cell",
+     "group": null
+    },
+    {
+     "id": "colspan",
+     "icon": null,
+     "iconText": null,
+     "title": "colspan",
+     "group": null
+    },
+    {
+     "id": "rowspan",
+     "icon": null,
+     "iconText": null,
+     "title": "rowspan",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "cell",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "colspan",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "cell",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "rowspan",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-nightly-check-should-stack-three-same-port-databases-in-a-.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": "cloud",
+     "title": "API",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "db1",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB1",
+     "group": "api"
+    },
+    {
+     "id": "db2",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB2",
+     "group": "api"
+    },
+    {
+     "id": "db3",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB3",
+     "group": "api"
+    },
+    {
+     "id": "mcp",
+     "icon": "server",
+     "iconText": null,
+     "title": "MCP",
+     "group": "api"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "db1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "mcp",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "db2",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "mcp",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "db3",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "mcp",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": [
+    {
+     "direction": "column",
+     "members": [
+      "db1",
+      "db2",
+      "db3"
+     ]
+    }
+   ]
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-a-deterministic-layout-for-a-comple.mmd": {
+   "groups": [
+    {
+     "id": "sub1",
+     "icon": "cloud",
+     "title": "Subscription A",
+     "parent": null
+    },
+    {
+     "id": "vnet1",
+     "icon": "cloud",
+     "title": "VNet A",
+     "parent": "sub1"
+    },
+    {
+     "id": "sub2",
+     "icon": "cloud",
+     "title": "Subscription B",
+     "parent": null
+    },
+    {
+     "id": "shared",
+     "icon": "cloud",
+     "title": "Shared",
+     "parent": "sub2"
+    },
+    {
+     "id": "env",
+     "icon": "cloud",
+     "title": "Environment",
+     "parent": "sub2"
+    },
+    {
+     "id": "vnet",
+     "icon": "cloud",
+     "title": "VNet",
+     "parent": "env"
+    },
+    {
+     "id": "snet1",
+     "icon": "cloud",
+     "title": "App Subnet",
+     "parent": "vnet"
+    },
+    {
+     "id": "snet2",
+     "icon": "cloud",
+     "title": "PE Subnet",
+     "parent": "vnet"
+    }
+   ],
+   "services": [
+    {
+     "id": "vm1",
+     "icon": "server",
+     "iconText": null,
+     "title": "VM",
+     "group": "vnet1"
+    },
+    {
+     "id": "reg",
+     "icon": "database",
+     "iconText": null,
+     "title": "Registry",
+     "group": "shared"
+    },
+    {
+     "id": "nsg",
+     "icon": "server",
+     "iconText": null,
+     "title": "NSG",
+     "group": "snet1"
+    },
+    {
+     "id": "asp",
+     "icon": "server",
+     "iconText": null,
+     "title": "App Plan",
+     "group": "snet1"
+    },
+    {
+     "id": "web",
+     "icon": "server",
+     "iconText": null,
+     "title": "Web App",
+     "group": "snet1"
+    },
+    {
+     "id": "pe1",
+     "icon": "server",
+     "iconText": null,
+     "title": "PE Blob",
+     "group": "snet2"
+    },
+    {
+     "id": "pe2",
+     "icon": "server",
+     "iconText": null,
+     "title": "PE Bus",
+     "group": "snet2"
+    },
+    {
+     "id": "storage",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "env"
+    },
+    {
+     "id": "container",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Container",
+     "group": "env"
+    },
+    {
+     "id": "bus",
+     "icon": "server",
+     "iconText": null,
+     "title": "Service Bus",
+     "group": "env"
+    },
+    {
+     "id": "dns",
+     "icon": "server",
+     "iconText": null,
+     "title": "DNS Zone",
+     "group": "env"
+    },
+    {
+     "id": "client",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Client",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "reg",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "web",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "nsg",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "asp",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "asp",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "web",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "web",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "pe1",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "pe1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "storage",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "storage",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "container",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "web",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "pe2",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "pe2",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "bus",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "vm1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "pe2",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-a-deterministic-layout-with-an-expl.mmd": {
+   "groups": [
+    {
+     "id": "sub1",
+     "icon": "cloud",
+     "title": "Subscription A",
+     "parent": null
+    },
+    {
+     "id": "vnet1",
+     "icon": "cloud",
+     "title": "VNet A",
+     "parent": "sub1"
+    },
+    {
+     "id": "sub2",
+     "icon": "cloud",
+     "title": "Subscription B",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "vm1",
+     "icon": "server",
+     "iconText": null,
+     "title": "VM",
+     "group": "vnet1"
+    },
+    {
+     "id": "web",
+     "icon": "server",
+     "iconText": null,
+     "title": "Web App",
+     "group": "sub2"
+    },
+    {
+     "id": "db",
+     "icon": "database",
+     "iconText": null,
+     "title": "Registry",
+     "group": "sub2"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "vm1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "web",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "web",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-a-simple-architecture-diagram-with-.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": "cloud",
+     "title": "API",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "db",
+     "icon": "database",
+     "iconText": null,
+     "title": "Database",
+     "group": "api"
+    },
+    {
+     "id": "disk1",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "disk2",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "server",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server",
+     "group": "api"
+    },
+    {
+     "id": "gateway",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Gateway",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "db",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk1",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk2",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "server",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "gateway",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-a-reas.mmd": {
+   "groups": [
+    {
+     "id": "federated",
+     "icon": "cloud",
+     "title": "Federated Environment",
+     "parent": null
+    },
+    {
+     "id": "on_prem",
+     "icon": "cloud",
+     "title": "Hub",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "server1",
+     "icon": "server",
+     "iconText": null,
+     "title": "System",
+     "group": "federated"
+    },
+    {
+     "id": "edge",
+     "icon": "server",
+     "iconText": null,
+     "title": "Edge Device",
+     "group": "federated"
+    },
+    {
+     "id": "firewall",
+     "icon": "server",
+     "iconText": null,
+     "title": "Firewall Device",
+     "group": "on_prem"
+    },
+    {
+     "id": "server",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server",
+     "group": "on_prem"
+    },
+    {
+     "id": "db1",
+     "icon": "database",
+     "iconText": null,
+     "title": "db1",
+     "group": "on_prem"
+    },
+    {
+     "id": "db2",
+     "icon": "database",
+     "iconText": null,
+     "title": "db2",
+     "group": "on_prem"
+    },
+    {
+     "id": "db3",
+     "icon": "database",
+     "iconText": null,
+     "title": "db3",
+     "group": "on_prem"
+    },
+    {
+     "id": "db4",
+     "icon": "database",
+     "iconText": null,
+     "title": "db4",
+     "group": "on_prem"
+    },
+    {
+     "id": "db5",
+     "icon": "database",
+     "iconText": null,
+     "title": "db5",
+     "group": "on_prem"
+    },
+    {
+     "id": "db6",
+     "icon": "database",
+     "iconText": null,
+     "title": "db6",
+     "group": "on_prem"
+    }
+   ],
+   "junctions": [
+    {
+     "id": "mid",
+     "group": "on_prem"
+    },
+    {
+     "id": "1Leftofmid",
+     "group": "on_prem"
+    },
+    {
+     "id": "2Leftofmid",
+     "group": "on_prem"
+    },
+    {
+     "id": "3Leftofmid",
+     "group": "on_prem"
+    },
+    {
+     "id": "1RightOfMid",
+     "group": "on_prem"
+    },
+    {
+     "id": "2RightOfMid",
+     "group": "on_prem"
+    },
+    {
+     "id": "3RightOfMid",
+     "group": "on_prem"
+    }
+   ],
+   "edges": [
+    {
+     "lhs": {
+      "id": "server1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "edge",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "firewall",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "server",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "mid",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "1Leftofmid",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "mid",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "1Leftofmid",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db1",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "2Leftofmid",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "1Leftofmid",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "2Leftofmid",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db2",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "3Leftofmid",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "2Leftofmid",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "3Leftofmid",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db3",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "mid",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "1RightOfMid",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "1RightOfMid",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db4",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "1RightOfMid",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "2RightOfMid",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "2RightOfMid",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db5",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "2RightOfMid",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "3RightOfMid",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "3RightOfMid",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db6",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "edge",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "firewall",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-comple.mmd": {
+   "groups": [
+    {
+     "id": "left",
+     "icon": null,
+     "title": null,
+     "parent": null
+    },
+    {
+     "id": "right",
+     "icon": null,
+     "title": null,
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "left_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": "left"
+    },
+    {
+     "id": "top_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": "left"
+    },
+    {
+     "id": "bottom_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": "left"
+    },
+    {
+     "id": "top_gateway",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Gateway",
+     "group": "right"
+    },
+    {
+     "id": "bottom_gateway",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Gateway",
+     "group": "right"
+    }
+   ],
+   "junctions": [
+    {
+     "id": "juncC",
+     "group": "left"
+    },
+    {
+     "id": "juncR",
+     "group": "right"
+    }
+   ],
+   "edges": [
+    {
+     "lhs": {
+      "id": "left_disk",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncC",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "top_disk",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncC",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "bottom_disk",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncC",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "top_gateway",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncR",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "bottom_gateway",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "juncR",
+      "dir": "B",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "juncC",
+      "dir": "R",
+      "into": false,
+      "group": true
+     },
+     "rhs": {
+      "id": "juncR",
+      "dir": "L",
+      "into": true,
+      "group": true
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-edge-l.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "servC",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 1",
+     "group": null
+    },
+    {
+     "id": "servL",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 2",
+     "group": null
+    },
+    {
+     "id": "servR",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 3",
+     "group": null
+    },
+    {
+     "id": "servT",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 4",
+     "group": null
+    },
+    {
+     "id": "servB",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 5",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "servC",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servL",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": "Label"
+    },
+    {
+     "lhs": {
+      "id": "servC",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servR",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": "Label"
+    },
+    {
+     "lhs": {
+      "id": "servC",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servT",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": "Label"
+    },
+    {
+     "lhs": {
+      "id": "servC",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servB",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": "Label"
+    },
+    {
+     "lhs": {
+      "id": "servL",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servT",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": "Label"
+    },
+    {
+     "lhs": {
+      "id": "servL",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servB",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": "Label"
+    },
+    {
+     "lhs": {
+      "id": "servR",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servT",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": "Label"
+    },
+    {
+     "lhs": {
+      "id": "servR",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "servB",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": "Label"
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-group-.mmd": {
+   "groups": [
+    {
+     "id": "left_group",
+     "icon": "cloud",
+     "title": "Left",
+     "parent": null
+    },
+    {
+     "id": "right_group",
+     "icon": "cloud",
+     "title": "Right",
+     "parent": null
+    },
+    {
+     "id": "top_group",
+     "icon": "cloud",
+     "title": "Top",
+     "parent": null
+    },
+    {
+     "id": "bottom_group",
+     "icon": "cloud",
+     "title": "Bottom",
+     "parent": null
+    },
+    {
+     "id": "center_group",
+     "icon": "cloud",
+     "title": "Center",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "left_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": "left_group"
+    },
+    {
+     "id": "right_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": "right_group"
+    },
+    {
+     "id": "top_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": "top_group"
+    },
+    {
+     "id": "bottom_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": "bottom_group"
+    },
+    {
+     "id": "center_disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": "center_group"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "left_disk",
+      "dir": "R",
+      "into": false,
+      "group": true
+     },
+     "rhs": {
+      "id": "center_disk",
+      "dir": "L",
+      "into": true,
+      "group": true
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "right_disk",
+      "dir": "L",
+      "into": false,
+      "group": true
+     },
+     "rhs": {
+      "id": "center_disk",
+      "dir": "R",
+      "into": true,
+      "group": true
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "top_disk",
+      "dir": "B",
+      "into": false,
+      "group": true
+     },
+     "rhs": {
+      "id": "center_disk",
+      "dir": "T",
+      "into": true,
+      "group": true
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "bottom_disk",
+      "dir": "T",
+      "into": false,
+      "group": true
+     },
+     "rhs": {
+      "id": "center_disk",
+      "dir": "B",
+      "into": true,
+      "group": true
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-groups.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": null,
+     "title": "API",
+     "parent": null
+    },
+    {
+     "id": "public",
+     "icon": null,
+     "title": "Public API",
+     "parent": "api"
+    },
+    {
+     "id": "private",
+     "icon": null,
+     "title": "Private API",
+     "parent": "api"
+    }
+   ],
+   "services": [
+    {
+     "id": "serv1",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server",
+     "group": "public"
+    },
+    {
+     "id": "serv2",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server",
+     "group": "private"
+    },
+    {
+     "id": "db",
+     "icon": "database",
+     "iconText": null,
+     "title": "Database",
+     "group": "private"
+    },
+    {
+     "id": "gateway",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Gateway",
+     "group": "api"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "serv1",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "serv2",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "serv2",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "serv1",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "gateway",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-split-.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "db",
+     "icon": "database",
+     "iconText": null,
+     "title": "Database",
+     "group": null
+    },
+    {
+     "id": "s3",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": null
+    },
+    {
+     "id": "serv1",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 1",
+     "group": null
+    },
+    {
+     "id": "serv2",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server 2",
+     "group": null
+    },
+    {
+     "id": "disk",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Disk",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "db",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "s3",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "serv1",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "s3",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "serv2",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "s3",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "serv1",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "disk",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-pr-check-should-render-with-randomize-true-without-errors.mmd": {
+   "groups": [
+    {
+     "id": "sub1",
+     "icon": "cloud",
+     "title": "Subscription A",
+     "parent": null
+    },
+    {
+     "id": "vnet1",
+     "icon": "cloud",
+     "title": "VNet A",
+     "parent": "sub1"
+    },
+    {
+     "id": "sub2",
+     "icon": "cloud",
+     "title": "Subscription B",
+     "parent": null
+    },
+    {
+     "id": "shared",
+     "icon": "cloud",
+     "title": "Shared",
+     "parent": "sub2"
+    },
+    {
+     "id": "env",
+     "icon": "cloud",
+     "title": "Environment",
+     "parent": "sub2"
+    },
+    {
+     "id": "vnet",
+     "icon": "cloud",
+     "title": "VNet",
+     "parent": "env"
+    },
+    {
+     "id": "snet1",
+     "icon": "cloud",
+     "title": "App Subnet",
+     "parent": "vnet"
+    },
+    {
+     "id": "snet2",
+     "icon": "cloud",
+     "title": "PE Subnet",
+     "parent": "vnet"
+    }
+   ],
+   "services": [
+    {
+     "id": "vm1",
+     "icon": "server",
+     "iconText": null,
+     "title": "VM",
+     "group": "vnet1"
+    },
+    {
+     "id": "reg",
+     "icon": "database",
+     "iconText": null,
+     "title": "Registry",
+     "group": "shared"
+    },
+    {
+     "id": "nsg",
+     "icon": "server",
+     "iconText": null,
+     "title": "NSG",
+     "group": "snet1"
+    },
+    {
+     "id": "asp",
+     "icon": "server",
+     "iconText": null,
+     "title": "App Plan",
+     "group": "snet1"
+    },
+    {
+     "id": "web",
+     "icon": "server",
+     "iconText": null,
+     "title": "Web App",
+     "group": "snet1"
+    },
+    {
+     "id": "pe1",
+     "icon": "server",
+     "iconText": null,
+     "title": "PE Blob",
+     "group": "snet2"
+    },
+    {
+     "id": "pe2",
+     "icon": "server",
+     "iconText": null,
+     "title": "PE Bus",
+     "group": "snet2"
+    },
+    {
+     "id": "storage",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "env"
+    },
+    {
+     "id": "container",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Container",
+     "group": "env"
+    },
+    {
+     "id": "bus",
+     "icon": "server",
+     "iconText": null,
+     "title": "Service Bus",
+     "group": "env"
+    },
+    {
+     "id": "dns",
+     "icon": "server",
+     "iconText": null,
+     "title": "DNS Zone",
+     "group": "env"
+    },
+    {
+     "id": "client",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Client",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "reg",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "web",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "nsg",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "asp",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "asp",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "web",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "web",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "pe1",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "pe1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "storage",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "storage",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "container",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "web",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "pe2",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "pe2",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "bus",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "vm1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "pe2",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-visual-check-should-render-a-linear-chain-with-an-increase.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "a",
+     "icon": "server",
+     "iconText": null,
+     "title": "A",
+     "group": null
+    },
+    {
+     "id": "b",
+     "icon": "server",
+     "iconText": null,
+     "title": "B",
+     "group": null
+    },
+    {
+     "id": "c",
+     "icon": "server",
+     "iconText": null,
+     "title": "C",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "a",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "b",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "b",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "c",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/e2e--diagrams-architecture-visual-check-should-render-a-linear-chain-with-default-fco.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "a",
+     "icon": "server",
+     "iconText": null,
+     "title": "A",
+     "group": null
+    },
+    {
+     "id": "b",
+     "icon": "server",
+     "iconText": null,
+     "title": "B",
+     "group": null
+    },
+    {
+     "id": "c",
+     "icon": "server",
+     "iconText": null,
+     "title": "C",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "a",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "b",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "b",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "c",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L118.mmd": {
+   "groups": [
+    {
+     "id": "sub1",
+     "icon": "cloud",
+     "title": "Subscription A",
+     "parent": null
+    },
+    {
+     "id": "vnet1",
+     "icon": "cloud",
+     "title": "VNet A",
+     "parent": "sub1"
+    },
+    {
+     "id": "sub2",
+     "icon": "cloud",
+     "title": "Subscription B",
+     "parent": null
+    },
+    {
+     "id": "shared",
+     "icon": "cloud",
+     "title": "Shared",
+     "parent": "sub2"
+    },
+    {
+     "id": "env",
+     "icon": "cloud",
+     "title": "Environment",
+     "parent": "sub2"
+    },
+    {
+     "id": "vnet",
+     "icon": "cloud",
+     "title": "VNet",
+     "parent": "env"
+    },
+    {
+     "id": "snet1",
+     "icon": "cloud",
+     "title": "App Subnet",
+     "parent": "vnet"
+    },
+    {
+     "id": "snet2",
+     "icon": "cloud",
+     "title": "PE Subnet",
+     "parent": "vnet"
+    }
+   ],
+   "services": [
+    {
+     "id": "vm1",
+     "icon": "server",
+     "iconText": null,
+     "title": "VM",
+     "group": "vnet1"
+    },
+    {
+     "id": "reg",
+     "icon": "database",
+     "iconText": null,
+     "title": "Registry",
+     "group": "shared"
+    },
+    {
+     "id": "nsg",
+     "icon": "server",
+     "iconText": null,
+     "title": "NSG",
+     "group": "snet1"
+    },
+    {
+     "id": "asp",
+     "icon": "server",
+     "iconText": null,
+     "title": "App Plan",
+     "group": "snet1"
+    },
+    {
+     "id": "web",
+     "icon": "server",
+     "iconText": null,
+     "title": "Web App",
+     "group": "snet1"
+    },
+    {
+     "id": "pe1",
+     "icon": "server",
+     "iconText": null,
+     "title": "PE Blob",
+     "group": "snet2"
+    },
+    {
+     "id": "pe2",
+     "icon": "server",
+     "iconText": null,
+     "title": "PE Bus",
+     "group": "snet2"
+    },
+    {
+     "id": "storage",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "env"
+    },
+    {
+     "id": "container",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Container",
+     "group": "env"
+    },
+    {
+     "id": "bus",
+     "icon": "server",
+     "iconText": null,
+     "title": "Service Bus",
+     "group": "env"
+    },
+    {
+     "id": "dns",
+     "icon": "server",
+     "iconText": null,
+     "title": "DNS Zone",
+     "group": "env"
+    },
+    {
+     "id": "client",
+     "icon": "internet",
+     "iconText": null,
+     "title": "Client",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "reg",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "web",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "nsg",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "asp",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "asp",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "web",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "web",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "pe1",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "pe1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "storage",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "storage",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "container",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "web",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "pe2",
+      "dir": "T",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "pe2",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "bus",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "vm1",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "pe2",
+      "dir": "L",
+      "into": true,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L208.mmd": {
+   "groups": [
+    {
+     "id": "__proto__",
+     "icon": "cloud",
+     "title": "Marker",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "a",
+     "icon": "server",
+     "iconText": null,
+     "title": "A",
+     "group": "__proto__"
+    },
+    {
+     "id": "b",
+     "icon": "server",
+     "iconText": null,
+     "title": "B",
+     "group": "__proto__"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "a",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "b",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L21.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "db",
+     "icon": null,
+     "iconText": null,
+     "title": null,
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L218.mmd": {
+   "groups": [
+    {
+     "id": "__proto__",
+     "icon": "cloud",
+     "title": "P",
+     "parent": null
+    },
+    {
+     "id": "myPrototypePollutionKey",
+     "icon": "cloud",
+     "title": "Real",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "a",
+     "icon": "server",
+     "iconText": null,
+     "title": "A",
+     "group": "__proto__"
+    },
+    {
+     "id": "b",
+     "icon": "server",
+     "iconText": null,
+     "title": "B",
+     "group": "myPrototypePollutionKey"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "a",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "b",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L233.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "a",
+     "icon": "server",
+     "iconText": null,
+     "title": "A",
+     "group": null
+    },
+    {
+     "id": "20",
+     "icon": "server",
+     "iconText": null,
+     "title": "B",
+     "group": null
+    },
+    {
+     "id": "10",
+     "icon": "server",
+     "iconText": null,
+     "title": "C",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L244.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": "cloud",
+     "title": "API",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "db1",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB1",
+     "group": "api"
+    },
+    {
+     "id": "db2",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB2",
+     "group": "api"
+    },
+    {
+     "id": "db3",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB3",
+     "group": "api"
+    }
+   ],
+   "junctions": [],
+   "edges": [],
+   "alignments": [
+    {
+     "direction": "row",
+     "members": [
+      "db1",
+      "db2",
+      "db3"
+     ]
+    }
+   ]
+  },
+  "architecture/spec--architecture-architecture--L258.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "a",
+     "icon": "server",
+     "iconText": null,
+     "title": "A",
+     "group": null
+    },
+    {
+     "id": "b",
+     "icon": "server",
+     "iconText": null,
+     "title": "B",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [],
+   "alignments": [
+    {
+     "direction": "column",
+     "members": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  "architecture/spec--architecture-architecture--L297.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "rowspan",
+     "icon": "server",
+     "iconText": null,
+     "title": "Rowspan",
+     "group": null
+    },
+    {
+     "id": "columnar",
+     "icon": "server",
+     "iconText": null,
+     "title": "Columnar",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [],
+   "alignments": [
+    {
+     "direction": "row",
+     "members": [
+      "rowspan",
+      "columnar"
+     ]
+    }
+   ]
+  },
+  "architecture/spec--architecture-architecture--L30.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L357.mmd": {
+   "groups": [
+    {
+     "id": "app_env",
+     "icon": "cloud",
+     "title": "App Env",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "app",
+     "icon": "server",
+     "iconText": null,
+     "title": "Web App",
+     "group": "app_env"
+    },
+    {
+     "id": "db",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB",
+     "group": "app_env"
+    },
+    {
+     "id": "api",
+     "icon": "server",
+     "iconText": null,
+     "title": "API",
+     "group": "app_env"
+    }
+   ],
+   "junctions": [
+    {
+     "id": "mid",
+     "group": "app_env"
+    }
+   ],
+   "edges": [
+    {
+     "lhs": {
+      "id": "app",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "mid",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "mid",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "mid",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "api",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L36.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L44.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--architecture-architecture--L54.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--architecture-svgDraw--L16.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": "cloud",
+     "title": "API",
+     "parent": null
+    }
+   ],
+   "services": [
+    {
+     "id": "db",
+     "icon": "database",
+     "iconText": null,
+     "title": "Database",
+     "group": "api"
+    },
+    {
+     "id": "disk1",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "disk2",
+     "icon": "disk",
+     "iconText": null,
+     "title": "Storage",
+     "group": "api"
+    },
+    {
+     "id": "server",
+     "icon": "server",
+     "iconText": null,
+     "title": "Server",
+     "group": "api"
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "db",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk1",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "server",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    },
+    {
+     "lhs": {
+      "id": "disk2",
+      "dir": "T",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db",
+      "dir": "B",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  },
+  "architecture/spec--packages-parser-tests-architecture--L130.mmd": {
+   "groups": [
+    {
+     "id": "api",
+     "icon": "cloud",
+     "title": "API",
+     "parent": null
+    }
+   ],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--packages-parser-tests-architecture--L192.mmd": {
+   "groups": [
+    {
+     "id": "g1",
+     "icon": "server",
+     "title": "你好世界",
+     "parent": null
+    }
+   ],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--packages-parser-tests-architecture--L24.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--packages-parser-tests-architecture--L25.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--packages-parser-tests-architecture--L26.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--packages-parser-tests-architecture--L27.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--packages-parser-tests-architecture--L40.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--packages-parser-tests-architecture--L55.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--packages-parser-tests-architecture--L71.mmd": {
+   "groups": [],
+   "services": [],
+   "junctions": [],
+   "edges": [],
+   "alignments": []
+  },
+  "architecture/spec--rendering-util-multi-diagram-id-uniqueness--L170.mmd": {
+   "groups": [],
+   "services": [
+    {
+     "id": "api",
+     "icon": "cloud",
+     "iconText": null,
+     "title": "API",
+     "group": null
+    },
+    {
+     "id": "db",
+     "icon": "database",
+     "iconText": null,
+     "title": "DB",
+     "group": null
+    }
+   ],
+   "junctions": [],
+   "edges": [
+    {
+     "lhs": {
+      "id": "api",
+      "dir": "R",
+      "into": false,
+      "group": false
+     },
+     "rhs": {
+      "id": "db",
+      "dir": "L",
+      "into": false,
+      "group": false
+     },
+     "title": null
+    }
+   ],
+   "alignments": []
+  }
+ }
+}
