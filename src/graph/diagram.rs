@@ -54,7 +54,8 @@ pub(crate) enum Figure {
     Pointing(Ways),
     /// One cell, its label left out: every edge joins that cell, from any side.
     Symbol(Symbol),
-    /// One cell edges meet at, drawn as the lines meeting there, its label left out.
+    /// One cell edges meet at, drawn as a dot over the lines meeting there so it reads apart from a crossing, its
+    /// label left out.
     Junction,
     /// A heavy bar across the flow of the group holding it, `length` cells long, its label left out.
     Bar { length: u16 },

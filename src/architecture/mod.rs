@@ -105,6 +105,16 @@ mod tests {
         insta::assert_snapshot!(ascii.join("\n"));
     }
 
+    #[test]
+    fn a_junction_is_a_dot_where_its_edges_meet_not_a_crossing() {
+        let source = "architecture-beta\n  service a\n  service b\n  service c\n  junction j\n  a:R -- L:j\n  b:B -- T:j\n  j:R -- L:c";
+        let drawing = render(source, 80).unwrap();
+
+        let junction = drawing.nodes[3];
+        let row: Vec<char> = rows(&drawing.canvas)[usize::from(junction.y)].chars().collect();
+        assert_eq!(row[usize::from(junction.x)], '⬤');
+    }
+
     /// Every corpus architecture diagram mermaid accepts is drawn within 80 columns, keeping the level C invariants.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {
