@@ -58,10 +58,13 @@ The path from source to cells, drawn by vt-mermaid itself:
                     └──────────────────────┘
 ```
 
+Block diagrams take the graph path, their blocks placed by `block::layout` where the source puts them instead of by `graph::layout`.
+
 ### What the crate owns
 
-- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class and ER diagrams today.
+- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER and block diagrams today.
 - Laying a graph (a flowchart, a state, class or ER diagram) out in layers on the grid, then routing its edges on the grid.
+- Placing a block diagram's blocks on the grid its source lays out, then routing its edges as a graph's.
 - Laying a sequence diagram out: each participant's column, then each event on rows of its own.
 - Chart kinds (xychart, pie, sankey…) are planned to go to vt-graph, a crate not published yet; today they are `Error::Unsupported`.
 
@@ -85,9 +88,9 @@ The path from source to cells, drawn by vt-mermaid itself:
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces |
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
-| `graph` | What the four graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
+| `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
-| `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid; built for the tests only until they are drawn |
+| `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test), built for the tests only until they are drawn |
 
 ## Contract
@@ -120,6 +123,9 @@ That is at most thirty-eight placements, each routed only when its blocks fit.
 - It also stops once the path searches of every placement together took 6 million cells off their queues (`MAX_ROUTING_STEPS`, `Error::TooComplex`).
   The searches share their memory (`graph::budget`), a stamp per state telling one search's costs from the last.
 
+**Block diagrams** (`graph`, placed by `block::layout`).
+Steps 1 and 2 alone, as the source fixes the rows: four placements at most, then `Error::TooWide`; the same stops apply.
+
 **Sequence diagrams.**
 
 1. Labels as written, then wrapped at spaces to 60, 48, 40, 32, 26, 20, 16, 12, 10, 8 and 6 columns, a word up to 30 columns kept whole.
@@ -131,10 +137,10 @@ One still too wide is `Error::TooWide`.
 
 ### Hidden extras
 
-- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class and ER diagrams: crossings, bends, edge cells, cells beside a node and level C violations, read from where each part went.
+- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER and block diagrams: crossings, bends, edge cells, cells beside a node and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
-  `read_flowchart`, `read_state`, `read_class` and `read_er` return `GraphCounts`; `read_sequence` returns `SequenceCounts`.
+  `read_flowchart`, `read_state`, `read_class`, `read_er` and `read_block` return `GraphCounts`; `read_sequence` returns `SequenceCounts`.
   No feature turns them on, so they are no part of the API; `scripts/check` lints them with `cargo clippy --lib -- --cfg fuzzing`.
 
 ## Limits and how work is bounded
@@ -159,7 +165,7 @@ Every limit is an `Error` the caller can match.
 - A class diagram counts its classes, lollipops, notes and namespaces against `MAX_NODES`, its relations and the links of notes to classes against `MAX_EDGES`.
 - An ER diagram counts its entities and subgraphs against `MAX_NODES`, its relationships against `MAX_EDGES`.
 - A block diagram counts against `MAX_NODES` each block mermaid's db makes, composites and each column of a `space:<n>` included, so nesting is bounded too; its edges against `MAX_EDGES`.
-  A `columns` setting or a block's width over 250 (`MAX_COLUMNS`) is `Error::TooManyColumns`; both stay crate-private until block diagrams are drawn.
+  A `columns` setting or a block's width over 250 (`MAX_COLUMNS`) is `Error::TooManyColumns`.
 - An architecture diagram counts its groups, services and junctions together against `MAX_NODES`, so groups nest at most that deep; its edges against `MAX_EDGES`.
 - The parser counts nodes and edges as it reads them, an `&` group's edges before it makes them, and stops at the first over a limit.
   The count an error carries is where reading stopped: a lower bound of what the source holds.
@@ -177,11 +183,12 @@ The limits bound the layout before it runs:
 - `source` holds what every kind shares before its own parser: mermaid's preparation of the text, its entities, the YAML of `@{ … }` blocks, and the word a source opens with once the front matter, directives and comment lines are left out.
 - `kind` holds one table of every header mermaid knows, each a prefix of that word, with the kind it names:
   - a graph kind gives the function reading the prepared text into the graph drawn, which `graph` lays out, routes and draws;
+  - a block diagram gives the function reading it into a graph and the way its blocks are placed (`graph::Placed`), which `graph` routes and draws;
   - a sequence diagram draws its own way;
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
-  Block and architecture diagrams are two: they are parsed but not drawn yet, so `block` and `architecture` stay headers without a kind.
+  Architecture diagrams are one: they are parsed but not drawn yet, so `architecture` stays a header without a kind.
 - Every graph kind's parser reads within one `graph::Limits`, and `graph::measured` measures any of them.
 
 ## Step 2: parse as mermaid does
@@ -317,7 +324,9 @@ Each kind's `diagram` first turns mermaid's db into the graph drawn (`graph::dia
 | `edge_label` | Where each edge's label goes |
 | `draw` | Cuts the grid to what was drawn and draws it on a `Canvas` |
 
-`graph::shape` sizes and draws a node; `measure`, built for tests and the `measure` feature only, counts what a drawing does and checks the level C invariants.
+Block diagrams skip `layout`: `block::layout` places their blocks (see [Block diagrams](#block-diagrams)), and the steps after it are the same.
+
+`graph::shape` sizes and draws a node, its label in the middle however wide it stands; `measure`, built for tests and the `measure` feature only, counts what a drawing does and checks the level C invariants.
 
 ### Text
 
@@ -555,6 +564,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | State | 279 | 50 µs | 0.32 ms | 0.45 ms | 5.6 ms |
 | Class | 372 | 16 µs | 0.18 ms | 1.8 ms | 8.8 ms |
 | ER | 315 | 21 µs | 0.16 ms | 1.1 ms | 1.2 ms |
+| Block | 121 | 7.4 µs | 21 µs | 45 µs | 77 µs |
 
 The slowest of each:
 
@@ -563,6 +573,7 @@ The slowest of each:
 - State: `e2e--diagrams-state-diagram-v2-pr-check-should-render-edge-labels-correctly-with-mult`, nine states with long names and seventeen labelled transitions.
 - Class: `e2e--diagrams-class-diagram-visual-check-forest-theme`, eight pairs of classes side by side, packed; `tests/class/library.mmd` takes 0.23 ms.
 - ER: `e2e--diagrams-er-diagram-visual-check-er-diagram-with-all-relationship-types-neo-look-2`, every kind of crow's foot; `tests/er/shop.mmd` takes 0.16 ms.
+- Block: `docs--syntax-block--L12`, two edges out of a composite across an empty row; `tests/block/services.mmd` takes 0.18 ms.
 
 ### At the limits
 
@@ -583,6 +594,9 @@ The slowest of each:
 | 200 classes with 150 inheritance relations | Drawn | 64 ms |
 | 64 KiB of attributes in one class, a box of 2982 rows | Drawn | 2.4 ms |
 | 200 entities with 150 relationships, 245 rows tall | Drawn | 204 ms |
+| 200 blocks on 10 columns, 150 edges each to the block under it | Drawn | 0.6 ms |
+| The same with each edge going across the grid | `Unroutable` once the gaps between blocks are full | 217 ms |
+| 199 composites nested around one block | `TooLarge`, over the routing grid's cells | 0.21 ms |
 | 64 KiB of attributes in one entity, a table of nearly 3000 rows | Drawn | 3.3 ms |
 
 ### In WebAssembly
@@ -610,13 +624,13 @@ A call spending the whole routing budget, `fuzzed-subgraphs.mmd` at 80 columns, 
 
 ### Fuzzing
 
-`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state` and `corpus/er` for those kinds.
+`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er` and `corpus/block` for those kinds.
 
 | Target | Feeds | Checks |
 |---|---|---|
 | `render` | Any source to `render` | It never panics and every row fits |
 | `parse` | The flowchart parser alone, through `read_flowchart` | It never panics and keeps the limits |
-| `parse_sequence`, `parse_class`, `parse_state`, `parse_er` | Those parsers, through `read_sequence`, `read_class`, `read_state` and `read_er` | The same |
+| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er` and `read_block` | The same |
 
 Run one with `cargo +nightly fuzz run <target>`.
 On stable, build a target with `cargo build --release --target <host>` and the sanitizer-coverage `RUSTFLAGS` cargo-fuzz passes, then run the binary.
@@ -635,6 +649,8 @@ Runs so far:
 | ER parser | two runs | 7.5 million | None |
 | `render`, seeded with class diagrams | 20 min | 0.24 million | None |
 | `render`, seeded with ER diagrams | 10 min | 0.29 million | Subgraphs named alike holding each other overflowed a frame, mended; `fuzzed-er.mmd`, above |
+| Block parser | 10 min | 9.8 million | None |
+| `render`, seeded with block diagrams | 10 min | 0.61 million | None |
 
 Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept are accepted and refused alike, except where mermaid's YAML reader refuses a front matter, or over the node limit; the 1130 both read hold as many nodes and edges.
 
@@ -648,6 +664,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/state/diagrams.txt`: state diagrams from the corpus and `tests/state/`, at 100 columns; every corpus diagram mermaid accepts is drawn within 80 columns and passes the level C checks, but for labels the layout leaves without room.
   - `tests/class/diagrams.txt`: class diagrams from the corpus and `tests/class/library.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, the four packing eight pairs of classes side by side with 16 labels left out.
   - `tests/er/diagrams.txt`: ER diagrams from the corpus and `tests/er/shop.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, those breaking the invariants only with wide characters the measures miscount, a comment cut past 60 columns or a relationship of an entity to itself.
+  - `tests/block/diagrams.txt`: block diagrams from the corpus and `tests/block/services.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too.
 - [`scoreboard/`](scoreboard/README.md): every corpus flowchart, sequence, state, class and ER diagram drawn by vt-mermaid and three other text renderers, measured the same way, results committed; a dev-only example, run by hand.
   It also writes [`docs/comparison.md`](docs/comparison.md).
 - `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the five kinds and prints the spread of each.

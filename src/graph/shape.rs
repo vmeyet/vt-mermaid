@@ -43,14 +43,16 @@ pub(super) fn draw(canvas: &mut Canvas<Role>, rect: Rect, figure: Figure, label:
     }
 }
 
-/// The outline, each line of the label centred inside it, then each compartment under a rule, its lines from the left.
+/// The outline, each line of the label centred inside it however wide it stands, then each compartment under a rule,
+/// its lines from the left.
 fn draw_outlined(canvas: &mut Canvas<Role>, rect: Rect, shape: Shape, label: &Label, compartments: &[Vec<String>]) {
     canvas.shape(rect, shape, Role::Node);
     let inset = shape.inset();
     let (left, width) = (rect.x + inset.sides + 1, inner_width(label, compartments));
+    let room = rect.width.saturating_sub(2 * (inset.sides + 1)).max(width);
     for (row, text) in (rect.y + inset.top..).zip(&label.lines) {
         let text_width = to_u16(vt_canvas::text_width(text)).min(width);
-        canvas.text_cut(Point::new(left + (width - text_width) / 2, row), text, width, Role::Label);
+        canvas.text_cut(Point::new(left + (room - text_width) / 2, row), text, width, Role::Label);
     }
     for (rule, lines) in rules(rect, shape, label, compartments).zip(compartments) {
         canvas.horizontal(rule, rect.x, rect.x + rect.width.saturating_sub(1), LineKind::Light, Role::Node);
@@ -118,6 +120,15 @@ mod tests {
         let drawn: Vec<String> = Shape::ALL.iter().map(|&shape| drawn(Figure::Shape(shape), &label).join("\n")).collect();
 
         insta::assert_snapshot!(drawn.join("\n\n"));
+    }
+
+    #[test]
+    fn a_label_stands_in_the_middle_of_a_node_drawn_wider_than_it_needs() {
+        let mut canvas = Canvas::new(10, 3).unwrap();
+
+        draw(&mut canvas, Rect::new(0, 0, 10, 3), Figure::Shape(Shape::Rectangle), &Label::wrapped("ab"), &[]);
+
+        assert_eq!(canvas.lines(GlyphSet::Unicode).nth(1).unwrap(), "│   ab   │");
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # vt-mermaid
 
-Mermaid diagrams drawn as text for the terminal: a pure Rust library that turns flowchart, sequence, state, class and ER source into a grid of styled cells.
+Mermaid diagrams drawn as text for the terminal: a pure Rust library that turns flowchart, sequence, state, class, ER and block source into a grid of styled cells.
 
 ```text
                                      ┌────────┐
@@ -98,6 +98,7 @@ assert_eq!(
 | `stateDiagram`, `stateDiagram-v2` | States, start and end dots, choices, forks and joins, composite states as frames, concurrent regions, notes |
 | `classDiagram` | Classes as boxes of compartments, relations with their UML heads and cardinalities, namespaces, notes |
 | `erDiagram` | Entities as tables of attributes, relationships with crow's feet and roles, subgraphs |
+| `block`, `block-beta` | Blocks in their shapes on the grid the source lays out, composites as frames, edges routed at right angles with their labels |
 
 - Any other kind mermaid knows (`pie`, `gantt`, `xychart`…) is `Error::Unsupported`.
 - A drawing too wide is laid out again, tighter, its labels wrapped narrower and its ranks folded, until it fits `max_width` or no form does.
@@ -140,6 +141,7 @@ Mermaid source is untrusted input: every size is bounded before work starts, and
 | `Invalid` | Mermaid would refuse the source; `reason` says why |
 | `Unsupported` | A kind mermaid knows but not drawn here; `kind` is the source's first word |
 | `TooManyNodes`, `TooManyEdges` | A graph over 200 nodes (`MAX_NODES`) or 150 edges (`MAX_EDGES`); the count is where reading stopped |
+| `TooManyColumns` | A block diagram's grid over 250 columns (`MAX_COLUMNS`), or a block spanning more |
 | `TooManyParticipants`, `TooManyMessages` | A sequence diagram over 50 participants (`MAX_PARTICIPANTS`) or 1000 messages (`MAX_MESSAGES`) |
 | `TooLarge` | The routing grid over 250000 cells (`MAX_AREA`) or the canvas over a million (`MAX_CELLS`); `max_cells` says which |
 | `TooWide` | No form of the drawing fits `max_width`; `width` is the narrowest found, for a caller that falls back |

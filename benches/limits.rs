@@ -1,5 +1,5 @@
-//! How long `render` takes on a typical flowchart, sequence, state, class and ER diagram and on inputs built at each limit:
-//! `cargo bench --bench limits`.
+//! How long `render` takes on a typical flowchart, sequence, state, class, ER and block diagram and on inputs built at each
+//! limit: `cargo bench --bench limits`.
 
 use divan::black_box;
 use vt_mermaid::{Canvas, Error, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, Role};
@@ -171,6 +171,35 @@ fn er_source_at_the_limit() -> Result<Canvas<Role>, Error> {
     let end = "\n  }\n";
     let source = format!("erDiagram\n  HUGE {{\n{}", "    string attribute PK\n".repeat(4_000));
     render(&format!("{}{end}", source.chars().take(MAX_SOURCE_BYTES - end.len()).collect::<String>()))
+}
+
+#[divan::bench]
+fn services() -> Result<Canvas<Role>, Error> {
+    render(include_str!("../tests/block/services.mmd"))
+}
+
+/// The node and edge limits: 200 blocks on a grid of 10 columns, 150 edges from each block to the one under it.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn block_at_the_limits() -> Result<Canvas<Role>, Error> {
+    render(&grid_of_blocks(|index| index + 10))
+}
+
+/// The same with each edge going across the grid, until the gaps between blocks have no room left for one.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn block_edges_across_at_the_limits() -> Result<Canvas<Role>, Error> {
+    render(&grid_of_blocks(|index| (index * 37 + 11) % MAX_NODES))
+}
+
+/// 199 composites nested around one block.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn block_nested_at_the_limit() -> Result<Canvas<Role>, Error> {
+    render(&format!("block\n{}  a\n{}", "  block\n".repeat(MAX_NODES - 1), "  end\n".repeat(MAX_NODES - 1)))
+}
+
+fn grid_of_blocks(target: impl Fn(usize) -> usize) -> String {
+    let blocks: String = (0..MAX_NODES).map(|index| format!("  b{index}[\"Block {index}\"]\n")).collect();
+    let edges: String = (0..MAX_EDGES).map(|index| format!("  b{index} --> b{}\n", target(index))).collect();
+    format!("block\n  columns 10\n{blocks}{edges}")
 }
 
 fn across(messages: usize) -> String {

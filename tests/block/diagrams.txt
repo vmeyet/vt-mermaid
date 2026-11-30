@@ -1,0 +1,10 @@
+corpus/block/docs--syntax-block--L12.mmd
+corpus/block/docs--syntax-block--L141.mmd
+corpus/block/docs--syntax-block--L255.mmd
+corpus/block/e2e--diagrams-block-nightly-check-should-handle-different-types-of-edges.mmd
+corpus/block/e2e--diagrams-block-nightly-check-should-handle-edges-from-composite-blocks.mmd
+corpus/block/e2e--diagrams-block-nightly-check-should-render-all-arrow-types-in-9-columns-grid.mmd
+corpus/block/e2e--diagrams-block-pr-check-should-align-block-widths-and-handle-columns-statements-.mmd
+corpus/block/e2e--diagrams-block-visual-check-shapes-inside-a-container-redux-theme.mmd
+corpus/block/spec--block-parser-block--L117.mmd
+tests/block/services.mmd

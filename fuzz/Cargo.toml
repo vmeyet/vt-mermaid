@@ -59,6 +59,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "parse_block"
+path = "fuzz_targets/parse_block.rs"
+test = false
+doc = false
+bench = false
+
 # Overflow and debug checks on vt-mermaid's code.
 [profile.release]
 debug-assertions = true

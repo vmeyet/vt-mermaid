@@ -3,16 +3,19 @@
 use vt_canvas::Canvas;
 
 use crate::error::Error;
+use crate::graph::Placed;
 use crate::graph::diagram::Diagram;
 use crate::settings::Settings;
 use crate::source::{self, Prepared};
-use crate::{Role, class, er, flowchart, graph, sequence, state};
+use crate::{Role, block, class, er, flowchart, graph, sequence, state};
 
 /// How a kind drawn here is drawn.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Kind {
     /// Read into a graph, then laid out, routed and drawn as every graph is.
     Graph(fn(&Prepared) -> Result<Diagram, Error>),
+    /// Read into a graph whose blocks stand where its source puts them, then routed and drawn as every graph is.
+    Placed(fn(&Prepared) -> Result<Placed, Error>),
     /// Drawn its own way.
     Own(fn(&Prepared, Settings) -> Result<Canvas<Role>, Error>),
 }
@@ -57,7 +60,7 @@ const HEADERS: [Header; 39] = [
     not_drawn("zenuml"),
     not_drawn("sankey"),
     not_drawn("xychart"),
-    not_drawn("block"),
+    drawn("block", Kind::Placed(block::read)),
     not_drawn("packet"),
     not_drawn("kanban"),
     not_drawn("architecture"),
@@ -91,6 +94,7 @@ impl Kind {
     pub(crate) fn render(self, prepared: &Prepared, settings: Settings) -> Result<Canvas<Role>, Error> {
         match self {
             Self::Graph(read) => graph::render(&read(prepared)?, settings).map(|drawing| drawing.canvas),
+            Self::Placed(read) => graph::render_placed(&read(prepared)?, settings).map(|drawing| drawing.canvas),
             Self::Own(render) => render(prepared, settings),
         }
     }
@@ -129,7 +133,7 @@ mod tests {
     /// the shared preparation does not, is left out.
     #[test]
     fn every_corpus_diagram_mermaid_accepts_of_a_kind_not_drawn_is_unsupported() {
-        let drawn = ["flowchart-v2", "flowchart-elk", "sequence", "stateDiagram", "classDiagram", "er"];
+        let drawn = ["flowchart-v2", "flowchart-elk", "sequence", "stateDiagram", "classDiagram", "er", "block"];
         let unfenced = "radar/e2e--platform-dev-diagrams-knsv-knsv2-03-radar.mmd";
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let oracle: Value = serde_json::from_str(&fs::read_to_string(root.join("oracle/results/parse.json")).unwrap()).unwrap();
