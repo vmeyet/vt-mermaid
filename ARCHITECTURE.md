@@ -1,6 +1,7 @@
 # Architecture
 
 `vt-mermaid` is one library crate: Mermaid diagrams drawn as text on a vt-canvas grid.
+`wasm/` builds it for WebAssembly, outside the published package.
 This page says how the code is laid out today.
 When a module or a boundary changes, change this page in the same change.
 
@@ -531,6 +532,20 @@ The slowest of each:
 | 200 entities with 150 relationships, 245 rows tall | Drawn | 204 ms |
 | 64 KiB of attributes in one entity, a table of nearly 3000 rows | Drawn | 3.3 ms |
 
+### In WebAssembly
+
+`wasm/`'s `render` under Node 24, JSON included, on the same machine, the fastest of five runs:
+
+| Kind | Median | p95 | p99 | Slowest |
+|---|--:|--:|--:|--:|
+| Flowchart | 0.04 ms | 0.88 ms | 2.0 ms | 23 ms |
+| Sequence | 0.06 ms | 0.57 ms | 0.73 ms | 1.5 ms |
+| State | 0.07 ms | 0.38 ms | 0.47 ms | 3.9 ms |
+| Class | 0.03 ms | 0.35 ms | 2.6 ms | 9.9 ms |
+| ER | 0.05 ms | 0.31 ms | 1.7 ms | 1.8 ms |
+
+A call spending the whole routing budget, `fuzzed-subgraphs.mmd` at 80 columns, takes 0.6 s.
+
 ### Found by fuzzing
 
 - A 27 KiB flowchart took mermaid-rs-renderer 35 s to lay out.
@@ -584,9 +599,20 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   It also writes [`docs/comparison.md`](docs/comparison.md).
 - `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the five kinds and prints the spread of each.
   Both run with `cargo bench` only.
+- [`wasm/`](wasm/src/lib.rs): the library built for WebAssembly, for the Claude Code plugin; a workspace member left out of the package, see [WebAssembly](#webassembly).
 - `fuzz/`: a cargo-fuzz crate, its own workspace, out of the library's build and of `scripts/check`; see [Fuzzing](#fuzzing).
 - `examples/agreement.rs`: compares mermaid-rs-renderer's parser with the oracle per kind; a dev-only program, so the library's API never sees the dependency.
 - `examples/compare.rs`: prints each spike flowchart drawn by mermaid-text, then by vt-mermaid; mermaid-text is a dev-dependency only.
+
+### WebAssembly
+
+`wasm/` wraps `render` for the Claude Code plugin, which runs it in a JavaScript engine without WASI or a DOM.
+- Its one export, `render(source, width)`, returns JSON: the rows of runs with their role, or the kind of error and its message; its module doc gives the shape.
+- It maps roles to names and errors to kinds; the library gains nothing for it, and the plugin maps names to colours.
+- wasm-bindgen writes the export and its glue, so the crate holds no `unsafe`; the plugin hands the compiled module to the glue's `initSync`.
+- No deadline import: the library has no point to check one, so the limits alone bound a call, which the host cannot interrupt.
+- `scripts/wasm` builds it with the `wasm` profile, link-time optimised, into `claude-plugin/vt.wasm` with `vt.js` and `vt.d.ts`, none committed; it needs the `wasm-bindgen` CLI at the version `Cargo.lock` pins.
+- `scripts/check` and CI lint it for `wasm32-unknown-unknown`, so a change breaking that target fails there.
 
 ### The published package
 
@@ -603,3 +629,4 @@ vt-canvas ← vt-mermaid
 - vt-graph, the chart crate planned for chart kinds, is not published yet and depends on vt-canvas too.
 - The parser and the layout are its own.
 - `mermaid-rs-renderer` is a dev-dependency of `examples/agreement.rs` only.
+- `wasm/` alone depends on wasm-bindgen, for its export, and serde_json, for its JSON.

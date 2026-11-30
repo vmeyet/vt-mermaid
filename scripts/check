@@ -2,21 +2,27 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo fmt --all --check
-cargo clippy --all-targets -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 cargo clippy --lib -- -D warnings
 cargo clippy --lib -- --cfg fuzzing -D warnings
-cargo test --all-targets
-cargo test --doc
+cargo test --workspace --all-targets
+cargo test --workspace --doc
+if rustup target list --installed | grep -q '^wasm32-unknown-unknown$'; then
+  cargo clippy -p vt-mermaid-wasm --target wasm32-unknown-unknown -- -D warnings
+else
+  echo "skipped the WebAssembly check: install it with \`rustup target add wasm32-unknown-unknown\`" >&2
+fi
 cargo deny check --hide-inclusion-graph
 cargo machete
 
 metadata=$(cargo metadata --no-deps --format-version 1)
-package="$(jq -r '.target_directory' <<<"$metadata")/package/vt-mermaid-$(jq -r '.packages[0].version' <<<"$metadata")"
+library='.packages[] | select(.name == "vt-mermaid")'
+package="$(jq -r '.target_directory' <<<"$metadata")/package/vt-mermaid-$(jq -r "$library | .version" <<<"$metadata")"
 cargo package --allow-dirty
 # The tests reading the corpus, the oracle or the listed diagrams stay in the repository.
 cargo test --manifest-path "$package/Cargo.toml" --lib --locked -- --skip corpus --skip listed --skip spike
 
-msrv=$(jq -r '.packages[0].rust_version' <<<"$metadata")
+msrv=$(jq -r "$library | .rust_version" <<<"$metadata")
 if rustup toolchain list | grep -q "^$msrv-"; then
   cargo "+$msrv" check --all-targets --locked
 else
