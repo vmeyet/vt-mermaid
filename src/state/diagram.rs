@@ -94,7 +94,7 @@ fn graph(state: &parse::Diagram) -> Diagram {
     let edges = state.edges.iter().filter_map(|edge| Some(self::edge(end(&edge.start)?, end(&edge.end)?, edge))).collect();
     let invisible = regions_in_turn(&groups);
     let flow = direction(state.direction);
-    Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered }
+    Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered, title: None }
 }
 
 /// Each concurrent region linked to the next of its composite state, unseen, so they follow one another along its

@@ -15,6 +15,8 @@ pub(in crate::architecture) struct ArchitectureDiagram {
     pub(in crate::architecture) nodes: Vec<Node>,
     pub(in crate::architecture) edges: Vec<Edge>,
     pub(in crate::architecture) alignments: Vec<Alignment>,
+    /// The text of its last `title`, which mermaid's common db keeps.
+    pub(in crate::architecture) title: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -93,12 +95,13 @@ pub(super) struct Statements {
     pub(super) junctions: Vec<Node>,
     pub(super) edges: Vec<Edge>,
     pub(super) alignments: Vec<Alignment>,
+    pub(super) title: Option<String>,
 }
 
 /// Applies `statements` as `populateDb` does: groups first, then services, junctions, edges and alignments, each
 /// refused as mermaid's db refuses it, or once the diagram holds more than `limits` allow.
 pub(super) fn apply(statements: Statements, limits: Limits) -> Result<ArchitectureDiagram, Error> {
-    let Statements { groups, services, junctions, edges, alignments } = statements;
+    let Statements { groups, services, junctions, edges, alignments, title } = statements;
     let nodes: Vec<Node> = services.into_iter().chain(junctions).collect();
     let mut ids = Ids { limit: limits.nodes, kinds: HashMap::new() };
     for group in &groups {
@@ -116,7 +119,7 @@ pub(super) fn apply(statements: Statements, limits: Limits) -> Result<Architectu
     for alignment in &alignments {
         ids.check_alignment(alignment)?;
     }
-    Ok(ArchitectureDiagram { groups, nodes, edges, alignments })
+    Ok(ArchitectureDiagram { groups, nodes, edges, alignments, title })
 }
 
 /// What an id names in mermaid's db.

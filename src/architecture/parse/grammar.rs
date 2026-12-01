@@ -69,7 +69,9 @@ impl<'a> Parser<'a> {
                     self.advance();
                 }
                 Kind::Caption => {
-                    self.advance();
+                    if let Some(title) = self.advance().strip_prefix("title") {
+                        self.statements.title = Some(title.trim_matches(is_space).to_owned());
+                    }
                     self.end_of_line()?;
                 }
                 Kind::Group => self.group()?,
@@ -296,6 +298,13 @@ mod tests {
         assert!(statements("architecture-beta service a\n").is_ok());
         assert!(statements("architecture-beta title A\n  accTitle: B\n  accDescr {\n C\n }\n").is_ok());
         assert!(statements("architecture-beta\n  service a service b\n").is_err());
+    }
+
+    #[test]
+    fn the_last_title_is_the_diagram_s_and_accessibility_captions_are_none() {
+        let read = statements("architecture-beta title First\n  title  Second  \n  accTitle: Not a title\n").unwrap();
+
+        assert_eq!(read.title.as_deref(), Some("Second"));
     }
 
     #[test]

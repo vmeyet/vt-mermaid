@@ -45,7 +45,7 @@ fn diagram(flowchart: &Flowchart) -> Diagram {
     let (hidden, drawn): (Vec<_>, Vec<_>) = links.into_iter().partition(|(_, _, edge)| edge.link.stroke == Stroke::Invisible);
     let edges = drawn.into_iter().map(|(from, to, edge)| self::edge(from, to, edge)).collect();
     let invisible = hidden.into_iter().map(|(from, to, _)| Invisible { from, to, sides: None }).collect();
-    Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered }
+    Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered, title: None }
 }
 
 /// A group's parent is the group listing its id; of two groups listing each other, as a repeated id can make them,

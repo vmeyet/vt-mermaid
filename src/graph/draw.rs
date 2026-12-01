@@ -8,6 +8,7 @@ use super::route::{Route, opposite};
 use super::shape;
 use crate::Role;
 use crate::error::{Error, MAX_CELLS};
+use crate::label::Label;
 
 /// Where each part goes on the routing grid.
 #[derive(Debug, Clone)]
@@ -22,16 +23,21 @@ pub(super) struct Parts {
     pub(super) end_labels: Vec<EndLabels>,
 }
 
-/// Cuts the grid down to what was drawn on it, then draws frames, nodes, edges, titles and labels, in that order:
-/// an edge crossing a frame under its title passes behind it.
+/// Cuts the grid down to what was drawn on it, under the diagram's title, then draws frames, nodes, edges, titles
+/// and labels, in that order: an edge crossing a frame under its title passes behind it.
 pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Drawing, Error> {
     let bounds = bounds(&parts);
-    let parts = moved(parts, bounds);
     if bounds.width > max_width {
         return Err(Error::TooWide { width: usize::from(bounds.width), max_width: usize::from(max_width) });
     }
-    let too_large = || Error::TooLarge { width: usize::from(bounds.width), height: usize::from(bounds.height), max_cells: MAX_CELLS };
-    let mut canvas = Canvas::new(bounds.width, bounds.height).map_err(|_canvas_error| too_large())?;
+    let title = diagram.title.as_ref().map(|title| Title::over(title, bounds, max_width));
+    let parts = moved(parts, bounds, title.map_or(0, |title| title.rows));
+    let (width, height) = title.map_or((bounds.width, bounds.height), |title| (title.width, bounds.height + title.rows));
+    let too_large = || Error::TooLarge { width: usize::from(width), height: usize::from(height), max_cells: MAX_CELLS };
+    let mut canvas = Canvas::new(width, height).map_err(|_canvas_error| too_large())?;
+    if let Some(title) = title {
+        canvas.text_cut(Point::new(title.x, 0), title.text, title.shown, Role::Label);
+    }
     for (_, rect) in diagram.groups.iter().zip(&parts.groups).filter(|(group, _)| group.kind == GroupKind::Framed) {
         canvas.frame(*rect, LineKind::Light, Corner::Rounded, Role::Group);
     }
@@ -104,9 +110,31 @@ fn bounds(parts: &Parts) -> Rect {
     Rect::new(left, top, right - left, bottom - top)
 }
 
-fn moved(parts: Parts, bounds: Rect) -> Parts {
-    let point = |point: Point| Point::new(point.x - bounds.x, point.y - bounds.y);
-    let rect = |rect: Rect| Rect::new(rect.x - bounds.x, rect.y - bounds.y, rect.width, rect.height);
+/// Where the diagram's title goes: on the first row, in the middle of the drawing, cut to the width allowed, and a
+/// row between it and the drawing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Title<'a> {
+    text: &'a str,
+    x: u16,
+    shown: u16,
+    /// Rows it takes over the drawing.
+    rows: u16,
+    /// The width of the drawing with it.
+    width: u16,
+}
+
+impl<'a> Title<'a> {
+    fn over(title: &'a Label, bounds: Rect, max_width: u16) -> Self {
+        let shown = title.width.min(max_width);
+        let width = bounds.width.max(shown);
+        Self { text: &title.lines[0], x: (width - shown) / 2, shown, rows: if bounds.height == 0 { 1 } else { 2 }, width }
+    }
+}
+
+/// `parts` moved so that `bounds` starts at the top-left corner, `top` rows down.
+fn moved(parts: Parts, bounds: Rect, top: u16) -> Parts {
+    let point = |point: Point| Point::new(point.x - bounds.x, point.y - bounds.y + top);
+    let rect = |rect: Rect| Rect::new(rect.x - bounds.x, rect.y - bounds.y + top, rect.width, rect.height);
     Parts {
         nodes: parts.nodes.into_iter().map(rect).collect(),
         groups: parts.groups.into_iter().map(rect).collect(),

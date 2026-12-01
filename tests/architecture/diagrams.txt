@@ -7,4 +7,5 @@ corpus/architecture/e2e--diagrams-architecture-pr-check-should-render-an-archite
 corpus/architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-group-.mmd
 corpus/architecture/e2e--diagrams-architecture-pr-check-should-render-an-architecture-diagram-with-comple.mmd
 corpus/architecture/e2e--diagrams-architecture-pr-check-should-render-a-deterministic-layout-for-a-comple.mmd
+corpus/architecture/e2e--diagrams-architecture-nightly-check-should-render-a-simple-architecture-diagram-.mmd
 tests/architecture/platform.mmd

@@ -42,7 +42,8 @@ fn graph(diagram: &ArchitectureDiagram) -> Diagram {
     };
     let edges = diagram.edges.iter().filter_map(|edge| Some(self::edge(edge, end(&edge.from)?, end(&edge.to)?))).collect();
     let invisible = diagram.alignments.iter().flat_map(|alignment| aligned(alignment, &node_index)).take(MAX_HINTS).collect();
-    Diagram { nodes, groups, edges, invisible, flow: Direction::Down, wrap: Wrap::wide(LongWords::Break), layout: Layout::Grid }
+    let title = diagram.title.as_deref().map(entity::decoded).filter(|title| !title.is_empty()).map(|title| Label::single_line(&title));
+    Diagram { nodes, groups, edges, invisible, flow: Direction::Down, wrap: Wrap::wide(LongWords::Break), layout: Layout::Grid, title }
 }
 
 /// Alignments are hints: past this many links between their members, the rest are left out, so the work to place
