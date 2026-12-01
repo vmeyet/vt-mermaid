@@ -1,6 +1,9 @@
 corpus/block/docs--syntax-block--L12.mmd
 corpus/block/docs--syntax-block--L141.mmd
 corpus/block/docs--syntax-block--L255.mmd
+corpus/block/docs--syntax-block--L424.mmd
+corpus/block/docs--syntax-block--L443.mmd
+corpus/block/e2e--diagrams-block-nightly-check-should-handle-block-arrows-in-different-directions.mmd
 corpus/block/e2e--diagrams-block-nightly-check-should-handle-different-types-of-edges.mmd
 corpus/block/e2e--diagrams-block-nightly-check-should-handle-edges-from-composite-blocks.mmd
 corpus/block/e2e--diagrams-block-nightly-check-should-render-all-arrow-types-in-9-columns-grid.mmd

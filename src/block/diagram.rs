@@ -9,7 +9,7 @@ use super::layout;
 use super::parse::{self, Block, BlockDiagram, Limits, Stroke};
 use crate::error::Error;
 use crate::graph::Placed;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node, Ways};
 use crate::label::{Label, Wrap};
 use crate::settings::LongWords;
 use crate::source::Prepared;
@@ -103,8 +103,8 @@ fn container(columns: Option<usize>, blocks: &[Block], parent: Option<usize>, ta
                 built.groups.extend(inner.groups);
                 Content::Group { index: here.groups, grid: inner.grid }
             }
-            shape => {
-                built.nodes.push(node(block, figure(shape), parent, here.nodes));
+            _ => {
+                built.nodes.push(node(block, parent, here.nodes));
                 Content::Node(here.nodes)
             }
         };
@@ -113,9 +113,9 @@ fn container(columns: Option<usize>, blocks: &[Block], parent: Option<usize>, ta
     built
 }
 
-fn node(block: &Block, figure: Figure, group: Option<usize>, order: usize) -> Node {
+fn node(block: &Block, group: Option<usize>, order: usize) -> Node {
     let text = entity::decoded(&block.label);
-    Node { id: block.id.clone(), label: Label::wrapped(&text), text, compartments: Vec::new(), figure, group, order }
+    Node { id: block.id.clone(), label: Label::wrapped(&text), text, compartments: Vec::new(), figure: figure(block), group, order }
 }
 
 fn frame(block: &Block, parent: Option<usize>) -> Group {
@@ -128,15 +128,22 @@ fn frame(block: &Block, parent: Option<usize>) -> Group {
     }
 }
 
-/// Each of mermaid's block shapes drawn as the closest vt-canvas shape; a block arrow points out both ways.
-fn figure(shape: parse::Shape) -> Figure {
-    Figure::Shape(match shape {
+/// Each of mermaid's block shapes drawn as the closest vt-canvas shape; a block arrow as a box pointing its ways.
+fn figure(block: &Block) -> Figure {
+    match block.shape {
+        parse::Shape::BlockArrow => Figure::Pointing(ways(&block.directions)),
+        shape => Figure::Shape(closest(shape)),
+    }
+}
+
+fn closest(shape: parse::Shape) -> Shape {
+    match shape {
         parse::Shape::Round => Shape::RoundedRectangle,
         parse::Shape::Circle => Shape::Circle,
         parse::Shape::DoubleCircle => Shape::DoubleCircle,
         parse::Shape::RectLeftInvArrow => Shape::Asymmetric,
         parse::Shape::Diamond => Shape::Diamond,
-        parse::Shape::Hexagon | parse::Shape::BlockArrow => Shape::Hexagon,
+        parse::Shape::Hexagon => Shape::Hexagon,
         parse::Shape::Stadium => Shape::Stadium,
         parse::Shape::Subroutine => Shape::Subroutine,
         parse::Shape::Cylinder => Shape::Cylinder,
@@ -144,8 +151,17 @@ fn figure(shape: parse::Shape) -> Figure {
         parse::Shape::LeanLeft => Shape::LeanLeft,
         parse::Shape::Trapezoid => Shape::Trapezoid,
         parse::Shape::InvTrapezoid => Shape::InvertedTrapezoid,
-        parse::Shape::Plain | parse::Shape::Square | parse::Shape::Composite | parse::Shape::Space => Shape::Rectangle,
-    })
+        parse::Shape::Plain | parse::Shape::Square | parse::Shape::Composite | parse::Shape::Space | parse::Shape::BlockArrow => {
+            Shape::Rectangle
+        }
+    }
+}
+
+/// The sides a block arrow points out of: `x` both ways across, `y` both ways up and down.
+fn ways(directions: &[parse::Direction]) -> Ways {
+    use parse::Direction::{Down, Left, Right, Up, X, Y};
+    let points = |sides: [parse::Direction; 2]| directions.iter().any(|direction| sides.contains(direction));
+    Ways { up: points([Up, Y]), right: points([Right, X]), down: points([Down, Y]), left: points([Left, X]) }
 }
 
 fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
@@ -218,6 +234,23 @@ mod tests {
 
         let ends: Vec<(End, End)> = diagram.edges.iter().map(|edge| (edge.from, edge.to)).collect();
         assert_eq!(ends, [(End::Node(0), End::Group(0))]);
+    }
+
+    #[test]
+    fn a_block_arrow_points_out_of_the_sides_its_directions_name_x_across_and_y_up_and_down() {
+        let (diagram, _) = read("block\n  a<[\"a\"]>(right)\n  b<[\"b\"]>(x)\n  c<[\"c\"]>(y)\n  d<[\"d\"]>(x, down)");
+
+        let ways: Vec<Ways> =
+            diagram.nodes.iter().map(|node| if let Figure::Pointing(ways) = node.figure { ways } else { Ways::default() }).collect();
+        assert_eq!(
+            ways,
+            [
+                Ways { right: true, ..Ways::default() },
+                Ways { right: true, left: true, ..Ways::default() },
+                Ways { up: true, down: true, ..Ways::default() },
+                Ways { right: true, down: true, left: true, ..Ways::default() },
+            ]
+        );
     }
 
     #[test]

@@ -10,6 +10,7 @@ mod lexer;
 use std::fmt;
 
 pub(super) use db::{Block, BlockDiagram, Edge, Head, Shape, Stroke};
+pub(super) use lexer::Direction;
 
 use crate::error::{Error, MAX_COLUMNS, MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
 use crate::source;

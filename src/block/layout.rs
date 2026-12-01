@@ -3,10 +3,10 @@
 
 use std::ops::Range;
 
-use vt_canvas::Rect;
+use vt_canvas::{Rect, Shape};
 
 use super::diagram::{Content, Grid};
-use crate::graph::diagram::{Diagram, End};
+use crate::graph::diagram::{Diagram, End, Figure};
 use crate::graph::shape::{self, Size};
 use crate::graph::{Fit, GROUP_PADDING, MARGIN, Placement, frame_padding, framed_width, tips, to_cells};
 
@@ -34,18 +34,23 @@ struct Extent {
 struct Spacing {
     column: i32,
     row: i32,
-    padding: i32,
+    /// Columns each side of a frame's grid, and rows above and below it.
+    padding: Extent,
     /// Cells an edge's label takes between two blocks besides its own columns: its line each side, its tips.
     label_room: i32,
 }
 
 impl Spacing {
     /// Gaps with room for the tips of an edge at both ends and a cell between them; frames keep room as a graph's do.
+    /// Without edges, rows stand a row apart and a frame holds its grid right under its top, so nothing is left blank
+    /// for an edge to turn in.
     fn of(diagram: &Diagram, fit: Fit) -> Self {
         let tips = tips(diagram);
         let (column, padding) = if fit == Fit::Loose { (COLUMN_GAP, GROUP_PADDING) } else { (TIGHT_COLUMN_GAP, TIGHT_PADDING) };
-        let row = if diagram.edges.is_empty() { 1 } else { ROW_GAP.max(tips.both + 1) };
-        Self { column: column.max(tips.both + 1), row, padding: frame_padding(diagram, padding), label_room: LABEL_ROOM + tips.both }
+        let (frame, edged) = (frame_padding(diagram, padding), !diagram.edges.is_empty());
+        let row = if edged { ROW_GAP.max(tips.both + 1) } else { 1 };
+        let padding = Extent { width: frame, height: if edged { frame } else { 1 } };
+        Self { column: column.max(tips.both + 1), row, padding, label_room: LABEL_ROOM + tips.both }
     }
 }
 
@@ -67,9 +72,13 @@ struct Measured {
 }
 
 impl Extent {
-    /// Grown by `by` on every side.
-    fn grown(self, by: i32) -> Self {
-        Self { width: self.width + 2 * by, height: self.height + 2 * by }
+    /// Grown by `by` each side, its width left and right, its height above and below.
+    fn grown(self, by: Self) -> Self {
+        Self { width: self.width + 2 * by.width, height: self.height + 2 * by.height }
+    }
+
+    fn shrunk(self, by: Self) -> Self {
+        self.grown(Self { width: -by.width, height: -by.height })
     }
 }
 
@@ -81,8 +90,17 @@ impl Measured {
 
 #[derive(Debug, Clone)]
 enum Sized {
-    Node { index: usize, size: Extent },
-    Group { index: usize, size: Extent, inner: Measured },
+    Node {
+        index: usize,
+        size: Extent,
+        /// Whether it grows to fill the columns it spans, else keeps its width in their middle.
+        stretches: bool,
+    },
+    Group {
+        index: usize,
+        size: Extent,
+        inner: Measured,
+    },
     Space,
 }
 
@@ -201,15 +219,26 @@ fn sized(content: &Content, diagram: &Diagram, spacing: Spacing) -> Sized {
         Content::Node(index) => {
             let node = &diagram.nodes[*index];
             let size = shape::size(node.figure, &node.label, &node.compartments, true);
-            Sized::Node { index: *index, size: Extent { width: i32::from(size.width), height: i32::from(size.height) } }
+            let size = Extent { width: i32::from(size.width), height: i32::from(size.height) };
+            Sized::Node { index: *index, size, stretches: stretches(node.figure) }
         }
         Content::Group { index, grid } => {
             let inner = measured(grid, diagram, spacing);
             let content = inner.size();
-            let width = framed_width(content.width, spacing.padding, &diagram.groups[*index].title);
+            let width = framed_width(content.width, spacing.padding.width, &diagram.groups[*index].title);
             Sized::Group { index: *index, size: Extent { width, ..content.grown(spacing.padding) }, inner }
         }
         Content::Space => Sized::Space,
+    }
+}
+
+/// Whether a block grows to fill the columns it spans, as mermaid's do: a circle or a diamond keeps its width, so it
+/// does not read long, and a block arrow grows only along the way it points.
+fn stretches(figure: Figure) -> bool {
+    match figure {
+        Figure::Shape(shape) => !matches!(shape, Shape::Circle | Shape::DoubleCircle | Shape::Diamond),
+        Figure::Pointing(ways) => ways.left || ways.right,
+        Figure::Symbol(_) | Figure::Junction | Figure::Bar { .. } => false,
     }
 }
 
@@ -268,9 +297,9 @@ struct Area {
 }
 
 /// Every block of `measured` laid on `area`: its columns and rows grown evenly to fill it, a block as wide as the
-/// columns it spans and in the middle of its row, a composite filling its cell, its own grid `padding` inside its
-/// frame.
-fn rects(measured: &Measured, area: Area, padding: i32) -> Vec<(End, Rect)> {
+/// columns it spans if it stretches, in the middle of its columns and its row, a composite filling its cell, its own
+/// grid `padding` inside its frame.
+fn rects(measured: &Measured, area: Area, padding: Extent) -> Vec<(End, Rect)> {
     let size = measured.size();
     let columns = measured.columns.grown(0..measured.columns.sizes.len(), area.size.width - size.width);
     let rows = measured.rows.grown(0..measured.rows.sizes.len(), area.size.height - size.height);
@@ -280,10 +309,13 @@ fn rects(measured: &Measured, area: Area, padding: i32) -> Vec<(End, Rect)> {
         let (x, y) = (lefts[spot.column], tops[spot.row]);
         let (width, height) = (columns.spanned(spot.column..spot.column + spot.span), rows.sizes[spot.row]);
         match sized {
-            Sized::Node { index, size } => rects.push((End::Node(*index), rect(x, y + (height - size.height) / 2, width, size.height))),
+            Sized::Node { index, size, stretches } => {
+                let own = if *stretches { width } else { size.width };
+                rects.push((End::Node(*index), rect(x + (width - own) / 2, y + (height - size.height) / 2, own, size.height)));
+            }
             Sized::Group { index, inner, .. } => {
                 rects.push((End::Group(*index), rect(x, y, width, height)));
-                let inside = Area { x: x + padding, y: y + padding, size: Extent { width, height }.grown(-padding) };
+                let inside = Area { x: x + padding.width, y: y + padding.height, size: Extent { width, height }.shrunk(padding) };
                 rects.extend(self::rects(inner, inside, padding));
             }
             Sized::Space => {}
@@ -386,7 +418,30 @@ mod tests {
 
         let (a, frame, b) = (node(&diagram, &placement, "a"), placement.groups[0], node(&diagram, &placement, "b"));
         assert_eq!((frame.x, frame.width), (a.x, a.width));
-        assert_eq!((b.x, b.y), (frame.x + 2, frame.y + 2));
+        assert_eq!(b.x, frame.x + 2);
+    }
+
+    #[test]
+    fn a_frame_keeps_a_row_above_its_grid_only_when_the_diagram_has_edges() {
+        let row_above = |source: &str| {
+            let (diagram, placement) = placed(source, Fit::Loose);
+            node(&diagram, &placement, "b").y - placement.groups[0].y
+        };
+
+        let alone = "block\n  columns 1\n  a\n  block:g\n    b\n  end";
+        assert_eq!((row_above(alone), row_above(&format!("{alone}\n  a --> b"))), (1, 2));
+    }
+
+    #[test]
+    fn a_circle_a_diamond_and_an_arrow_pointing_up_keep_their_width_in_the_middle_of_their_columns() {
+        let source = "block\n  columns 1\n  wide[\"A wide block on top\"]\n  plain[\"b\"]\n  circle((\"c\"))\n  diamond{\"d\"}\n  up<[\"u\"]>(up)\n  across<[\"x\"]>(x)";
+        let (diagram, placement) = placed(source, Fit::Loose);
+
+        let [wide, plain, circle, diamond, up, across] =
+            ["wide", "plain", "circle", "diamond", "up", "across"].map(|id| node(&diagram, &placement, id));
+        let centre = |rect: Rect| 2 * rect.x + rect.width;
+        assert_eq!([plain.width, across.width], [wide.width; 2]);
+        assert!([circle, diamond, up].iter().all(|rect| rect.width < wide.width && centre(*rect).abs_diff(centre(wide)) <= 1));
     }
 
     #[test]

@@ -1,6 +1,7 @@
-use vt_canvas::{Canvas, LineKind, Point, Rect, Shape};
+use vt_canvas::{Canvas, Direction, LineKind, Point, Rect, Shape, Tip};
 
-use super::diagram::Figure;
+use super::diagram::{Figure, Ways};
+use super::port;
 use crate::Role;
 use crate::label::Label;
 
@@ -16,11 +17,19 @@ pub(crate) struct Size {
 pub(crate) fn size(figure: Figure, label: &Label, compartments: &[Vec<String>], vertical: bool) -> Size {
     match figure {
         Figure::Shape(shape) => outlined(shape, label, compartments),
+        Figure::Pointing(_) => {
+            let size = outlined(Shape::Rectangle, label, compartments);
+            Size { width: size.width.max(POINTING_WIDTH), ..size }
+        }
         Figure::Symbol(_) | Figure::Junction => Size { width: 1, height: 1 },
         Figure::Bar { length } if vertical => Size { width: length, height: 1 },
         Figure::Bar { length } => Size { width: 1, height: length },
     }
 }
+
+/// Columns of the narrowest pointing box, as wide as a box around one character, so a head on its top or bottom
+/// stands off the corners.
+const POINTING_WIDTH: u16 = 5;
 
 fn outlined(shape: Shape, label: &Label, compartments: &[Vec<String>]) -> Size {
     let inset = shape.inset();
@@ -35,6 +44,7 @@ fn outlined(shape: Shape, label: &Label, compartments: &[Vec<String>]) -> Size {
 pub(super) fn draw(canvas: &mut Canvas<Role>, rect: Rect, figure: Figure, label: &Label, compartments: &[Vec<String>]) {
     match figure {
         Figure::Shape(shape) => draw_outlined(canvas, rect, shape, label, compartments),
+        Figure::Pointing(ways) => draw_pointing(canvas, rect, ways, label, compartments),
         Figure::Symbol(symbol) => canvas.symbol(Point::new(rect.x, rect.y), symbol, Role::Node),
         Figure::Junction => {}
         Figure::Bar { .. } if rect.width > 1 => {
@@ -60,6 +70,15 @@ fn draw_outlined(canvas: &mut Canvas<Role>, rect: Rect, shape: Shape, label: &La
         for (line_row, text) in (rule + 1..).zip(lines) {
             canvas.text_cut(Point::new(left, line_row), text, width, Role::Label);
         }
+    }
+}
+
+/// A box, then a head on the middle of each side it points out of, hollow so it is not read as an edge's.
+fn draw_pointing(canvas: &mut Canvas<Role>, rect: Rect, ways: Ways, label: &Label, compartments: &[Vec<String>]) {
+    draw_outlined(canvas, rect, Shape::Rectangle, label, compartments);
+    let sides = [(ways.up, Direction::Up), (ways.right, Direction::Right), (ways.down, Direction::Down), (ways.left, Direction::Left)];
+    for (_, side) in sides.into_iter().filter(|(points, _)| *points) {
+        canvas.tip(port::middle(rect, side), side, Tip::Triangle, Role::Node);
     }
 }
 
@@ -121,6 +140,21 @@ mod tests {
         let drawn: Vec<String> = Shape::ALL.iter().map(|&shape| drawn(Figure::Shape(shape), &label).join("\n")).collect();
 
         insta::assert_snapshot!(drawn.join("\n\n"));
+    }
+
+    #[test]
+    fn a_pointing_box_draws_a_hollow_head_in_the_middle_of_each_side_it_points_out_of() {
+        let pointing = |ways: Ways| drawn(Figure::Pointing(ways), &Label::wrapped("Yes"));
+
+        assert_eq!(pointing(Ways { right: true, ..Ways::default() }), ["┌─────┐", "│ Yes ▹", "└─────┘"]);
+        assert_eq!(pointing(Ways { up: true, down: true, left: true, ..Ways::default() }), ["┌──▵──┐", "◃ Yes │", "└──▿──┘"]);
+    }
+
+    #[test]
+    fn a_pointing_box_without_text_is_as_wide_as_a_box_around_one_character() {
+        let size = size(Figure::Pointing(Ways { down: true, ..Ways::default() }), &Label::wrapped(" "), &[], true);
+
+        assert_eq!(size, Size { width: POINTING_WIDTH, height: 3 });
     }
 
     #[test]
