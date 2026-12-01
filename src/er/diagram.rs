@@ -48,7 +48,7 @@ fn graph(diagram: &ErDiagram) -> Diagram {
         .iter()
         .filter_map(|relationship| Some(edge(relationship, end(&relationship.from)?, end(&relationship.to)?)))
         .collect();
-    Diagram { nodes, groups, edges, invisible: Vec::new(), flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered }
+    Diagram { nodes, groups, edges, invisible: Vec::new(), flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered, title: None }
 }
 
 /// Each subgraph framed with its title, held by the first subgraph listing it; of subgraphs holding each other, as

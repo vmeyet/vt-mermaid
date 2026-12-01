@@ -44,6 +44,7 @@ pub(super) fn graph(diagram: &BlockDiagram) -> (Diagram, Grid) {
         flow: Direction::Down,
         wrap: Wrap::wide(LongWords::Break),
         layout: Layout::Layered,
+        title: None,
     };
     (drawn, built.grid)
 }

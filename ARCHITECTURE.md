@@ -310,6 +310,7 @@ They share one shape, after the shared preparation:
 - `lexer` follows the token types Langium builds from `architecture.langium`, in their order, the first that matches winning.
   A keyword followed by more of an id is that id (`rowspan`), but a side letter is a side even at the start of an id: `Bus` is the side `B`, then the id `us`, which the grammar refuses.
   `title`, `accTitle` and `accDescr` are one kind of token, as the grammar takes them alike.
+  The grammar keeps the text of the last `title`, trimmed, as mermaid's common db does; the captions it leaves out.
 - `grammar` ends each statement at a line end or the end of the text, and converts values as mermaid's value converter does: an icon without its parentheses, a title without its brackets, spaces and quotes, a service's quoted icon text with its escapes replaced.
   It keeps each kind of statement apart, in the order written, as Langium's syntax tree does.
 - `db` does what `architectureDb.ts` does, applying groups first, then services, junctions, edges and alignments, as `populateDb` does:
@@ -585,6 +586,7 @@ Each path is the cheapest on the grid, priced in steps:
 - A junction is the cell its edges meet at, without a label.
 - A group is a frame titled with its icon's name in brackets and its title, held by its parent.
 - An edge is light, an arrow at each end written with one, its title on it as a flowchart edge's label.
+- The diagram's `title` is one line over the drawing (`Diagram::title`), in its middle, a row above it, cut with `⋯` past 60 columns or the width allowed; a diagram with only a title draws it alone.
   A `{group}` end joins the frame of the group holding its node.
 - An alignment is an invisible link from each member to the next (`Invisible::sides`), `align row` from its right side to the next one's left, `align column` from its bottom to the next one's top.
   So it places the members no edge places, and lines them up as an edge does; as hints, they give at most `MAX_EDGES` links, the rest left out.

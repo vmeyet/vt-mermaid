@@ -17,6 +17,8 @@ pub(crate) struct Diagram {
     /// How its nodes' text is cut into lines.
     pub(crate) wrap: Wrap,
     pub(crate) layout: Layout,
+    /// One line drawn over the drawing.
+    pub(crate) title: Option<Label>,
 }
 
 /// How the blocks of each group are placed.

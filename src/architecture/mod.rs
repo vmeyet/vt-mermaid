@@ -124,6 +124,20 @@ mod tests {
         assert!(b.y > a.y && c.x > b.x, "{:?}", drawing.nodes);
     }
 
+    #[test]
+    fn a_diagram_with_only_a_title_draws_its_title() {
+        let drawing = render("architecture-beta title Payments", 80).unwrap();
+
+        assert_eq!(rows(&drawing.canvas), ["Payments"]);
+    }
+
+    #[test]
+    fn a_title_wider_than_allowed_is_cut_to_the_width() {
+        let drawing = render("architecture-beta\n  title A title far wider than the twenty columns allowed\n  service a", 20).unwrap();
+
+        assert_eq!(rows(&drawing.canvas)[0], "A title far wider t⋯");
+    }
+
     /// Every corpus architecture diagram mermaid accepts is drawn within 80 columns, keeping the level C invariants.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {
