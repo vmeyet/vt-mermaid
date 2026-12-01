@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: relationship line missing `--` or `..` connector: \"\\\"Blo\\\\rf\\\"\""},
       "100": {"status":"refused","reason":"parse error: relationship line missing `--` or `..` connector: \"\\\"Blo\\\\rf\\\"\""}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram."},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram."}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unexpected \"\\\"Blo\\\\rf\\\"\" on line 2"},
       "100": {"status":"refused","reason":"the diagram does not parse: unexpected \"\\\"Blo\\\\rf\\\"\" on line 2"}

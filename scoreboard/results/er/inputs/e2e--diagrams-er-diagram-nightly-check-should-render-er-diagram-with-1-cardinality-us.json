@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: invalid left-side cardinality \"1\" (expected ||, |o, }|, or }o) in \"A 1--1 B : \\\"solid-solid\\\"\"","score":0},
       "100": {"status":"refused","reason":"parse error: invalid left-side cardinality \"1\" (expected ||, |o, }|, or }o) in \"A 1--1 B : \\\"solid-solid\\\"\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram.","score":0},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram.","score":0}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":53,"rows":13,"area":689,"fits":true,"node_labels":8,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":32,"beside_nodes":0,"violations":[]}},
       "100": {"status":"rendered","drawn":{"width":53,"rows":13,"area":689,"fits":true,"node_labels":8,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":32,"beside_nodes":0,"violations":[]}}

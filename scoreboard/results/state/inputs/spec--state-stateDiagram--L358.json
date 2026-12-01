@@ -14,6 +14,10 @@
       "80": {"status":"rendered","drawn":{"width":7,"rows":3,"area":21,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
       "100": {"status":"rendered","drawn":{"width":7,"rows":3,"area":21,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram."},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram."}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":""},
       "100": {"status":"refused","reason":""}

@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Alice-//John: Hello John, how are you?\"","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Alice-//John: Hello John, how are you?\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram.","score":0},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram.","score":0}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":37,"rows":16,"area":592,"fits":true,"node_labels":2,"edge_labels":3,"arrows":3,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":37,"rows":16,"area":592,"fits":true,"node_labels":2,"edge_labels":3,"arrows":3,"crossings":0,"bends":0},"score":100}

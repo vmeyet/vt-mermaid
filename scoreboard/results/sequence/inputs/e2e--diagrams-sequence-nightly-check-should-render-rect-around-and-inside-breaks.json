@@ -14,6 +14,10 @@
       "80": {"status":"rendered","drawn":{"width":42,"rows":27,"area":1134,"fits":true,"node_labels":3,"edge_labels":3,"arrows":3,"crossings":0,"bends":6},"score":100},
       "100": {"status":"rendered","drawn":{"width":42,"rows":27,"area":1134,"fits":true,"node_labels":3,"edge_labels":3,"arrows":3,"crossings":0,"bends":6},"score":100}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":64,"rows":26,"area":1664,"fits":true,"node_labels":3,"edge_labels":3,"arrows":3,"crossings":0,"bends":2},"score":100},
+      "100": {"status":"rendered","drawn":{"width":64,"rows":26,"area":1664,"fits":true,"node_labels":3,"edge_labels":3,"arrows":3,"crossings":0,"bends":2},"score":100}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":34,"rows":29,"area":986,"fits":true,"node_labels":3,"edge_labels":3,"arrows":3,"crossings":0,"bends":2},"score":100},
       "100": {"status":"rendered","drawn":{"width":34,"rows":29,"area":986,"fits":true,"node_labels":3,"edge_labels":3,"arrows":3,"crossings":0,"bends":2},"score":100}

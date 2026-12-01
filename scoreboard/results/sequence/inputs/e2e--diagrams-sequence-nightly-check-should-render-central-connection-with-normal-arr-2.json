@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Charlie--x()Alice: Cross arrow with circle at destination (RTL)\"","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Charlie--x()Alice: Cross arrow with circle at destination (RTL)\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":78,"rows":20,"area":1560,"fits":true,"node_labels":3,"edge_labels":5,"arrows":2,"crossings":0,"bends":0},"score":95},
+      "100": {"status":"rendered","drawn":{"width":92,"rows":19,"area":1748,"fits":true,"node_labels":3,"edge_labels":5,"arrows":2,"crossings":0,"bends":0},"score":95}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":75,"rows":27,"area":2025,"fits":true,"node_labels":3,"edge_labels":5,"arrows":3,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":86,"rows":27,"area":2322,"fits":true,"node_labels":3,"edge_labels":5,"arrows":3,"crossings":0,"bends":0},"score":100}

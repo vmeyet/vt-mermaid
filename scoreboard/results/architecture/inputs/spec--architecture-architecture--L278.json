@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised architecture-beta line: \"align row a a\""},
       "100": {"status":"refused","reason":"parse error: unrecognised architecture-beta line: \"align row a a\""}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":9,"rows":5,"area":45,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":9,"rows":5,"area":45,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: an alignment names \"a\" twice"},
       "100": {"status":"refused","reason":"the diagram does not parse: an alignment names \"a\" twice"}

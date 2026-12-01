@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"rendered diagram is 127 columns wide, exceeding the strict budget of 80","score":0},
       "100": {"status":"refused","reason":"rendered diagram is 127 columns wide, exceeding the strict budget of 100","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":77,"rows":13,"area":1001,"fits":true,"node_labels":2,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":77,"rows":13,"area":1001,"fits":true,"node_labels":2,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":71,"rows":20,"area":1420,"fits":true,"node_labels":2,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":71,"rows":20,"area":1420,"fits":true,"node_labels":2,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100}

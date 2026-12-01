@@ -44,11 +44,23 @@ install_beautiful_mermaid() {
   npm ci --prefix "$cache/node" --ignore-scripts --no-audit --no-fund --silent
 }
 
+install_termaid() {
+  if ! command -v python3 > /dev/null; then
+    echo "termaid: python3 not found, skipped" >&2
+    return
+  fi
+  [ -x "$cache/termaid/bin/python" ] || python3 -m venv "$cache/termaid"
+  "$cache/termaid/bin/python" -m pip install --quiet --disable-pip-version-check --require-hashes --no-deps \
+    -r "$here/python/requirements.txt"
+}
+
 install_mermaid_ascii
 install_beautiful_mermaid
+install_termaid
 
 echo "installed in $cache:"
 [ -x "$cache/bin/mermaid-ascii" ] && echo "  mermaid-ascii $(cat "$cache/bin/mermaid-ascii.version")"
 [ -f "$cache/node/node_modules/beautiful-mermaid/package.json" ] &&
   echo "  beautiful-mermaid $(node -p 'require(process.argv[1]).version' "$cache/node/node_modules/beautiful-mermaid/package.json")"
+[ -x "$cache/termaid/bin/termaid" ] && echo "  $("$cache/termaid/bin/termaid" --version)"
 exit 0

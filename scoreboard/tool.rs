@@ -16,6 +16,9 @@ const POLL: Duration = Duration::from_millis(2);
 /// Exit code of a child that refused the input; a panicking Rust child exits with 101.
 const REFUSED: i32 = 2;
 const BEAUTIFUL_MERMAID: &str = include_str!("beautiful-mermaid.mjs");
+const PYTHON_TRACEBACK: &str = "Traceback (most recent call last):";
+/// How termaid words any exception its renderer let escape, which it catches and exits 1 with, as it does for a refusal.
+const TERMAID_CAUGHT: &str = "Error rendering diagram:";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Tool {
@@ -23,6 +26,7 @@ pub(crate) enum Tool {
     MermaidText,
     MermaidAscii,
     BeautifulMermaid,
+    Termaid,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -43,7 +47,7 @@ pub(crate) struct Run {
 }
 
 impl Tool {
-    pub(crate) const ALL: [Self; 4] = [Self::VtMermaid, Self::MermaidText, Self::MermaidAscii, Self::BeautifulMermaid];
+    pub(crate) const ALL: [Self; 5] = [Self::VtMermaid, Self::MermaidText, Self::MermaidAscii, Self::BeautifulMermaid, Self::Termaid];
 
     pub(crate) fn name(self) -> &'static str {
         match self {
@@ -51,6 +55,7 @@ impl Tool {
             Self::MermaidText => "mermaid-text",
             Self::MermaidAscii => "mermaid-ascii",
             Self::BeautifulMermaid => "beautiful-mermaid",
+            Self::Termaid => "termaid",
         }
     }
 
@@ -60,6 +65,7 @@ impl Tool {
             Self::MermaidText => "0.58.0",
             Self::MermaidAscii => "1.6.2",
             Self::BeautifulMermaid => "1.1.3",
+            Self::Termaid => "0.14.1",
         }
     }
 
@@ -70,6 +76,7 @@ impl Tool {
             Self::MermaidText => "Rust, in-process in a child of the runner",
             Self::MermaidAscii => "Go, its release binary with `--max-width`",
             Self::BeautifulMermaid => "TypeScript, `renderMermaidASCII` in Node",
+            Self::Termaid => "Python, its command line with `--width`",
         }
     }
 
@@ -79,6 +86,7 @@ impl Tool {
             Self::MermaidText => "https://crates.io/crates/mermaid-text",
             Self::MermaidAscii => "https://github.com/AlexanderGrooff/mermaid-ascii",
             Self::BeautifulMermaid => "https://github.com/lukilabs/beautiful-mermaid",
+            Self::Termaid => "https://github.com/fasouto/termaid",
         }
     }
 
@@ -92,13 +100,18 @@ impl Tool {
             Self::VtMermaid | Self::MermaidText => true,
             Self::MermaidAscii => mermaid_ascii().is_file(),
             Self::BeautifulMermaid => node_folder().join("node_modules/beautiful-mermaid").is_dir() && found_on_path("node"),
+            Self::Termaid => termaid().is_file(),
         }
     }
 
     /// Draws `source` at most `width` columns wide, in a child process killed at the deadline.
     pub(crate) fn run(self, source: &str, width: u16) -> io::Result<Run> {
-        let source = if self == Self::VtMermaid { source } else { without_front_matter(source) };
+        let source = if self.reads_front_matter() { source } else { without_front_matter(source) };
         self.finish(self.command(width)?, source)
+    }
+
+    fn reads_front_matter(self) -> bool {
+        matches!(self, Self::VtMermaid | Self::Termaid)
     }
 
     fn finish(self, mut command: Command, source: &str) -> io::Result<Run> {
@@ -139,6 +152,11 @@ impl Tool {
                 command.args(["--input-type=module", "--eval", BEAUTIFUL_MERMAID]).current_dir(node_folder());
                 command
             }
+            Self::Termaid => {
+                let mut command = Command::new(termaid());
+                command.args(["--width", &width]);
+                command
+            }
         };
         command.env_remove("NODE_OPTIONS");
         Ok(command)
@@ -160,6 +178,7 @@ impl Tool {
         match self {
             Self::VtMermaid | Self::MermaidText | Self::BeautifulMermaid => code != 0 && code != REFUSED,
             Self::MermaidAscii => stderr.contains("panic:") || stderr.contains("fatal error:"),
+            Self::Termaid => stderr.contains(PYTHON_TRACEBACK) || stderr.contains(TERMAID_CAUGHT),
         }
     }
 }
@@ -241,10 +260,58 @@ fn mermaid_ascii() -> PathBuf {
     cache().join("bin/mermaid-ascii")
 }
 
+fn termaid() -> PathBuf {
+    cache().join("termaid/bin/termaid")
+}
+
+/// The Python of the environment `install.sh` puts termaid in.
+pub(crate) fn termaid_python() -> PathBuf {
+    cache().join("termaid/bin/python")
+}
+
 fn node_folder() -> PathBuf {
     cache().join("node")
 }
 
 fn found_on_path(program: &str) -> bool {
     env::var_os("PATH").is_some_and(|path| env::split_paths(&path).any(|folder| folder.join(program).is_file()))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::os::unix::process::ExitStatusExt;
+
+    use super::*;
+
+    fn exited(code: i32) -> ExitStatus {
+        ExitStatus::from_raw(code << 8)
+    }
+
+    #[test]
+    fn termaid_failing_with_a_plain_error_refused() {
+        let status = Tool::Termaid.status(Some(exited(1)), "", "Error: Input produced no renderable diagram.\n");
+
+        assert_eq!(status, Status::Refused);
+    }
+
+    #[test]
+    fn termaid_catching_an_exception_of_its_renderer_crashed() {
+        let status = Tool::Termaid.status(Some(exited(1)), "", "Error rendering diagram: list index out of range\n");
+
+        assert_eq!(status, Status::Crashed);
+    }
+
+    #[test]
+    fn termaid_ending_on_a_python_traceback_crashed() {
+        let status = Tool::Termaid.status(Some(exited(1)), "", "Traceback (most recent call last):\n  File \"cli.py\"\nRecursionError\n");
+
+        assert_eq!(status, Status::Crashed);
+    }
+
+    #[test]
+    fn termaid_drawing_past_the_width_with_a_warning_rendered() {
+        let status = Tool::Termaid.status(Some(exited(0)), "┌─┐\n└─┘", "Warning: diagram is 108 cols wide but target is 30.\n");
+
+        assert_eq!(status, Status::Rendered);
+    }
 }

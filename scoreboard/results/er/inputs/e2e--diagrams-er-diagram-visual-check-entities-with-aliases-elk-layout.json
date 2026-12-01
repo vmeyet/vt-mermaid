@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: relationship line missing `--` or `..` connector: \"T1 one or zero to one or more T2 : test\"","score":0},
       "100": {"status":"refused","reason":"parse error: relationship line missing `--` or `..` connector: \"T1 one or zero to one or more T2 : test\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":45,"rows":24,"area":1080,"fits":true,"node_labels":6,"edge_labels":8,"arrows":0,"crossings":0,"bends":11},"score":100},
+      "100": {"status":"rendered","drawn":{"width":45,"rows":24,"area":1080,"fits":true,"node_labels":6,"edge_labels":8,"arrows":0,"crossings":0,"bends":11},"score":100}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":14,"rows":53,"area":742,"fits":true,"node_labels":6,"edge_labels":8,"arrows":0,"crossings":0,"bends":12},"score":100,"exact":{"crossings":0,"bends":12,"edge_cells":144,"beside_nodes":0,"violations":[]}},
       "100": {"status":"rendered","drawn":{"width":14,"rows":53,"area":742,"fits":true,"node_labels":6,"edge_labels":8,"arrows":0,"crossings":0,"bends":12},"score":100,"exact":{"crossings":0,"bends":12,"edge_cells":144,"beside_nodes":0,"violations":[]}}

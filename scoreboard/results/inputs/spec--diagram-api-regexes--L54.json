@@ -13,6 +13,10 @@
       "80": {"status":"rendered","drawn":{"width":14,"rows":11,"area":154,"fits":true,"node_labels":0,"edge_labels":0,"arrows":1,"crossings":0,"bends":2}},
       "100": {"status":"rendered","drawn":{"width":14,"rows":11,"area":154,"fits":true,"node_labels":0,"edge_labels":0,"arrows":1,"crossings":0,"bends":2}}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":7,"rows":13,"area":91,"fits":true,"node_labels":0,"edge_labels":0,"arrows":1,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":7,"rows":13,"area":91,"fits":true,"node_labels":0,"edge_labels":0,"arrows":1,"crossings":0,"bends":0}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unexpected `%%` on line 2"},
       "100": {"status":"refused","reason":"the diagram does not parse: unexpected `%%` on line 2"}

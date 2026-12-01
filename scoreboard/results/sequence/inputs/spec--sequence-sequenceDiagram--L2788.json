@@ -13,6 +13,10 @@
       "80": {"status":"rendered","drawn":{"width":54,"rows":8,"area":432,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
       "100": {"status":"rendered","drawn":{"width":54,"rows":8,"area":432,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram."},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram."}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unexpected \"X_AutoPublishable asAAAAAAAAAAAAA:AAAAAAAAAAAAA\" on line 2"},
       "100": {"status":"refused","reason":"the diagram does not parse: unexpected \"X_AutoPublishable asAAAAAAAAAAAAA:AAAAAAAAAAAAA\" on line 2"}

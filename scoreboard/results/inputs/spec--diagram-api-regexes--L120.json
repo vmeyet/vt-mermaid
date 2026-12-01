@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"unsupported diagram type: '---'"},
       "100": {"status":"refused","reason":"unsupported diagram type: '---'"}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":79,"rows":5,"area":395,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":83,"rows":5,"area":415,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":""},
       "100": {"status":"refused","reason":""}

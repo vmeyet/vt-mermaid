@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: line 4: unrecognised statement: 'if \"Payment Accepted\" then'"},
       "100": {"status":"refused","reason":"parse error: line 4: unrecognised statement: 'if \"Payment Accepted\" then'"}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":96,"rows":12,"area":1152,"fits":false,"node_labels":0,"edge_labels":0,"arrows":1,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":96,"rows":12,"area":1152,"fits":true,"node_labels":0,"edge_labels":0,"arrows":1,"crossings":0,"bends":0}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unexpected \"\\\"Order Submitted\\\"\" on line 3"},
       "100": {"status":"refused","reason":"the diagram does not parse: unexpected \"\\\"Order Submitted\\\"\" on line 3"}

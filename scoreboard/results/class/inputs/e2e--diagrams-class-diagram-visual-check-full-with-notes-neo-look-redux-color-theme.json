@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: classDiagram: `note for` not yet supported"},
       "100": {"status":"refused","reason":"parse error: classDiagram: `note for` not yet supported"}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":160,"rows":32,"area":5120,"fits":false,"node_labels":0,"edge_labels":0,"arrows":12,"crossings":22,"bends":15}},
+      "100": {"status":"rendered","drawn":{"width":160,"rows":32,"area":5120,"fits":false,"node_labels":0,"edge_labels":0,"arrows":12,"crossings":22,"bends":15}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 4"},
       "100": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 4"}

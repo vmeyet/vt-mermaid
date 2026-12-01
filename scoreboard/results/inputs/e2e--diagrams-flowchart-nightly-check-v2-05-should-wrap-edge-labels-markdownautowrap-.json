@@ -14,6 +14,10 @@
       "80": {"status":"rendered","drawn":{"width":68,"rows":27,"area":1836,"fits":true,"node_labels":3,"edge_labels":2,"arrows":2,"crossings":0,"bends":2},"score":100},
       "100": {"status":"rendered","drawn":{"width":68,"rows":27,"area":1836,"fits":true,"node_labels":3,"edge_labels":2,"arrows":2,"crossings":0,"bends":2},"score":100}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":76,"rows":24,"area":1824,"fits":true,"node_labels":3,"edge_labels":2,"arrows":2,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":92,"rows":24,"area":2208,"fits":true,"node_labels":3,"edge_labels":2,"arrows":2,"crossings":0,"bends":0},"score":100}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":60,"rows":20,"area":1200,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":0,"bends":0},"score":90,"exact":{"crossings":0,"bends":0,"edge_cells":8,"beside_nodes":0,"violations":["edge 0 A → B label is not drawn whole","edge 1 B → C label is not drawn whole"]}},
       "100": {"status":"rendered","drawn":{"width":60,"rows":20,"area":1200,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":0,"bends":0},"score":90,"exact":{"crossings":0,"bends":0,"edge_cells":8,"beside_nodes":0,"violations":["edge 0 A → B label is not drawn whole","edge 1 B → C label is not drawn whole"]}}
