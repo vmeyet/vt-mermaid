@@ -19,7 +19,7 @@ At the prompt of a Claude Code session in the terminal:
 - A width change draws the diagram again at the new width.
 - The terminal alone draws it: the desktop app, VS Code and the mobile app show the source.
 
-The worst diagram within vt-mermaid's limits takes about 0.6 s to draw, and the reply waits for it: the mod cannot cut a drawing short.
+The mod cannot cut a drawing short, so it gives each diagram about 0.1 s of work and shows the source of one needing more; the reply waits for it.
 
 ## Develop
 

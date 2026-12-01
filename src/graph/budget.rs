@@ -1,5 +1,5 @@
 //! What the path searches of one drawing share: memory reused from one search to the next, and the steps every
-//! placement tried takes out of one bound.
+//! placement tried, laid out then routed, takes out of one bound.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -64,8 +64,14 @@ impl Budget {
         if self.queue.is_empty() {
             return Ok(None);
         }
-        self.steps_left = self.steps_left.checked_sub(1).ok_or(Error::TooComplex)?;
+        self.spend(1)?;
         Ok(self.queue.pop().map(|Reverse(queued)| queued))
+    }
+
+    /// Takes `steps` out of the steps left; refused once they are spent.
+    pub(super) fn spend(&mut self, steps: usize) -> Result<(), Error> {
+        self.steps_left = self.steps_left.checked_sub(steps).ok_or(Error::TooComplex)?;
+        Ok(())
     }
 }
 
@@ -106,6 +112,18 @@ mod tests {
         budget.start(2);
         budget.reach(1, 0, None, 0);
 
+        assert_eq!(budget.next(), Err(Error::TooComplex));
+    }
+
+    #[test]
+    fn steps_spent_outside_a_search_count_against_its_queue() {
+        let mut budget = Budget::new(3);
+        assert_eq!(budget.spend(2), Ok(()));
+        budget.start(2);
+        budget.reach(0, 0, None, 0);
+        budget.reach(1, 0, None, 0);
+
+        assert!(budget.next().is_ok());
         assert_eq!(budget.next(), Err(Error::TooComplex));
     }
 }

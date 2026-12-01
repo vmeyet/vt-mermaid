@@ -18,21 +18,26 @@
 //! - `unsupported`: a Mermaid kind not drawn as text yet;
 //! - `invalid`: the source does not parse;
 //! - `too-wide`: the drawing does not fit the width;
-//! - `limit`: the source is over a bound on its size, its nodes, edges, participants or messages, or the work to route it;
+//! - `limit`: the source is over a bound on its size, its nodes, edges, participants or messages, or the work to lay it
+//!   out and route it, kept to about 0.1 s here;
 //! - `unroutable`: two nodes have no path between them;
 //! - `other`: a refusal newer than this list.
 //!
 //! Texts and messages quote the source, which is untrusted: strip control characters before they reach a terminal.
 
 use serde_json::{Value, json};
-use vt_mermaid::{Canvas, Error, GlyphSet, Role};
+use vt_mermaid::{Canvas, Error, GlyphSet, Role, Settings};
 use wasm_bindgen::prelude::wasm_bindgen;
+
+/// The host cannot interrupt a call, so a call gets about 0.1 s of layout and routing; every diagram of the corpus
+/// takes fewer steps.
+const MAX_STEPS: usize = 800_000;
 
 /// Draws the diagram in `source` no wider than `width` columns, as the JSON the crate's doc describes.
 #[wasm_bindgen]
 pub fn render(source: &str, width: u32) -> String {
-    let max_width = u16::try_from(width).unwrap_or(u16::MAX);
-    match vt_mermaid::render(source, max_width) {
+    let settings = Settings::new(u16::try_from(width).unwrap_or(u16::MAX)).max_steps(MAX_STEPS);
+    match vt_mermaid::render_with(source, settings) {
         Ok(canvas) => drawn(&canvas),
         Err(error) => refused(&error),
     }
@@ -81,7 +86,7 @@ fn error_kind(error: &Error) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vt_mermaid::{MAX_NODES, MAX_SOURCE_BYTES, MAX_WIDTH};
+    use vt_mermaid::{MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES, MAX_WIDTH};
 
     fn rendered(source: &str, width: u32) -> Value {
         serde_json::from_str(&render(source, width)).unwrap()
@@ -172,10 +177,18 @@ mod tests {
     }
 
     #[test]
-    fn an_edge_walled_in_whatever_the_placement_is_unroutable() {
-        let source = include_str!("../../benches/inputs/fuzzed-er.mmd");
+    fn a_diagram_taking_more_work_than_a_call_is_given_is_a_limit() {
+        let source = include_str!("../../benches/inputs/fuzzed-subgraphs.mmd");
 
-        assert_eq!(rendered(source, 200)["error"], "unroutable");
+        assert_eq!(rendered(source, 1_000)["error"], "limit");
+    }
+
+    #[test]
+    fn an_edge_walled_in_whatever_the_placement_is_unroutable() {
+        let edges_between_twenty_nodes: String =
+            (0..MAX_EDGES).map(|index| format!("  n{} --> n{}\n", index % 20, (index % 20 + 1 + index / 20 * 7) % 20)).collect();
+
+        assert_eq!(rendered(&format!("flowchart TD\n{edges_between_twenty_nodes}"), 80)["error"], "unroutable");
     }
 
     #[test]

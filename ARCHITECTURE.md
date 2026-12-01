@@ -101,7 +101,8 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 
 - `render(source, max_width)` returns the drawing as a `Canvas`, at most `max_width` columns wide.
   A `max_width` over vt-canvas's 1000 columns (`MAX_WIDTH`) counts as 1000, in `Settings::new` and again in `render_with`, as the field is public.
-- `render_with(source, settings)` does the same as `Settings` say: `max_width`, and `long_words`, `Break` unless set.
+- `render_with(source, settings)` does the same as `Settings` say: `max_width`, `long_words`, `Break` unless set, and `max_steps`, `MAX_ROUTING_STEPS` unless set and at most.
+  `max_steps` is how a host that cannot interrupt a call, as `wasm/`, keeps it short.
 - A flowchart with nothing after its header (`graph`) is an empty canvas, 0 by 0: mermaid accepts it and draws nothing.
 
 ### The fit ladder
@@ -122,7 +123,8 @@ That is at most thirty-eight placements, each routed only when its blocks fit.
 
 - One still too wide is `Error::TooWide`, so the caller can fall back.
 - The ladder stops once the same edge found no path in two placements (`Error::Unroutable`).
-- It also stops once the path searches of every placement together took 6 million cells off their queues (`MAX_ROUTING_STEPS`, `Error::TooComplex`).
+- It also stops once every placement together took `max_steps` steps, 6 million at most (`MAX_ROUTING_STEPS`, `Error::TooComplex`).
+  A path search takes a step for each cell off its queue; a layout, counted once laid out, a step for every two cells the placement covers, as it takes about as long.
   The searches share their memory (`graph::budget`), a stamp per state telling one search's costs from the last.
 
 **Block diagrams** (`graph`, placed by `block::layout`).
@@ -162,7 +164,7 @@ Every limit is an `Error` the caller can match.
 | `MAX_CELLS` | 1000000 | Cells of the canvas |
 | `MAX_PARTICIPANTS` | 50 | Participants of a sequence diagram |
 | `MAX_MESSAGES` | 1000 | Messages of a sequence diagram, notes, activations and the starts, sections and ends of blocks included |
-| `MAX_ROUTING_STEPS` | 6000000 | Cells the path searches take off their queues, over every placement tried |
+| `MAX_ROUTING_STEPS` | 6000000 | Cells the path searches take off their queues, and half the cells of each layout, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
 
 - `TooLarge` names the one of `MAX_AREA` and `MAX_CELLS` it is over.
@@ -180,9 +182,10 @@ The limits bound the layout before it runs:
 
 - At most 200 blocks on 200 ranks, a layer for each rank and one for the labels after it, and a place on each layer for each of 150 links: 60000 places at most.
 - Ordering sweeps them 24 times at most, placing 16.
-- The library has no clock: the routing budget bounds the work instead, the same on every machine.
-- The corpus's drawings take at most 263000 steps at 40 to 1000 columns; the inputs built at the limits take 3 million at most, `fuzzed-subgraphs` 5.3 million.
-- An input spending the whole budget is refused after about half a second, as `fuzzed-subgraphs` is at 80 columns.
+- The library has no clock: the step budget bounds the work instead, the same on every machine.
+- The corpus's drawings take at most 684000 steps at 40 to 1000 columns; the inputs built at the limits take 3.8 million at most at 1000 columns, `fuzzed-subgraphs` 5.6 million.
+- An input spending the whole budget is refused after about 0.3 s, as `fuzzed-subgraphs` is at 80 columns.
+- `wasm/` sets `max_steps` to 800000, over every drawing of the corpus, so no call takes much more than 0.1 s.
 
 ## Step 1: prepare the text and find the kind
 
@@ -650,13 +653,14 @@ The slowest of each:
 | Class | 0.03 ms | 0.35 ms | 2.6 ms | 9.9 ms |
 | ER | 0.05 ms | 0.31 ms | 1.7 ms | 1.8 ms |
 
-A call spending the whole routing budget, `fuzzed-subgraphs.mmd` at 80 columns, takes 0.6 s.
+A call gets 800000 steps (`max_steps`): the slowest input built at the limits, 200 states and 150 labelled transitions at 80 columns, is refused after 66 ms.
+`fuzzed-subgraphs.mmd`, drawn natively at 1000 columns, is refused after 36 ms.
 
 ### Found by fuzzing
 
 - A 27 KiB flowchart took mermaid-rs-renderer 35 s to lay out.
-  Mended where the mutation broke mermaid's grammar, 19 subgraphs and 149 edges, it is drawn in 0.33 s, 5.3 million routing steps at 1000 columns.
-  At 80 columns it spends the whole budget and is refused as `TooComplex` after 0.49 s (`benches/inputs/fuzzed-subgraphs.mmd`).
+  Mended where the mutation broke mermaid's grammar, 19 subgraphs and 149 edges, it is drawn in 0.33 s, 5.6 million steps at 1000 columns.
+  At 80 columns it spends the whole budget and is refused as `TooComplex` after 0.28 s (`benches/inputs/fuzzed-subgraphs.mmd`).
 - A 2 KiB ER diagram, subgraphs named alike around a relationship repeated between two entities, is refused as `Unroutable` once the same edge is stuck in two placements: after 0.07 s at 200 columns, 0.19 s at most (`benches/inputs/fuzzed-er.mmd`).
 
 ## Tests, corpus and tools
