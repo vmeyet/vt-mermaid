@@ -2,6 +2,8 @@
 
 A Claude Code mod that draws the ` ```mermaid ` blocks of Claude's replies as coloured text, with [vt-mermaid](https://github.com/vmeyet/vt-mermaid).
 
+![Claude replies with a mermaid block, drawn as a coloured diagram](demo/demo.gif)
+
 ## Install
 
 At the prompt of a Claude Code session in the terminal:
@@ -34,3 +36,5 @@ claude --plugin-dir claude-plugin
 
 The test run lays the engine's types in `.claude-plugin/types/`, which `tsc` reads.
 CI has no `claude` CLI: run the first three by hand after a change here.
+
+`vhs claude-plugin/demo/demo.tape`, from the repository's root, records `demo/demo.gif` again; it calls the real model.

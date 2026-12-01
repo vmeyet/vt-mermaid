@@ -90,6 +90,19 @@ assert_eq!(
 - `GlyphSet::Ascii` draws the same in ASCII characters only.
 - `Canvas::rows` gives each row as runs of text sharing a `Role`, for you to colour.
 
+## In Claude Code
+
+The [Claude Code mod](https://github.com/vmeyet/vt-mermaid/blob/main/claude-plugin/README.md) draws the ` ```mermaid ` blocks of Claude's replies, in your theme's colours:
+
+![Claude replies with a mermaid block, drawn as a coloured diagram](https://raw.githubusercontent.com/vmeyet/vt-mermaid/main/claude-plugin/demo/demo.gif)
+
+At the prompt of a Claude Code session in the terminal:
+
+```text
+/plugin marketplace add vmeyet/vt-mermaid
+/plugin install vt-mermaid@vt-mermaid
+```
+
 ## What it draws
 
 | Header | Drawn as |
