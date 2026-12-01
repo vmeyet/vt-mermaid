@@ -42,12 +42,14 @@ export const register: Register = on => {
 }
 
 async function draw($: EngineInterface, source: string, viewport: RenderViewport | undefined): Promise<Run[][] | undefined> {
-  if (viewport === undefined) {
+  const width = viewport === undefined ? 0 : viewport.columns - TRANSCRIPT_MARGIN
+  // The width crosses to WebAssembly as a u32: a negative one would wrap round to the widest drawing.
+  if (width <= 0) {
     return undefined
   }
   try {
     const renderDiagram = await loadRenderer($)
-    const drawing: Drawing = JSON.parse(renderDiagram(source, viewport.columns - TRANSCRIPT_MARGIN))
+    const drawing: Drawing = JSON.parse(renderDiagram(source, width))
 
     return 'rows' in drawing && drawing.rows.length > 0 ? drawing.rows : undefined
   } catch {

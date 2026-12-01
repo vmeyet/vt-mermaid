@@ -29,7 +29,7 @@ test('a diagram that does not parse shows the source', async $ => {
 })
 
 test('a diagram wider than a narrow screen shows the source', async $ => {
-  const source = 'sequenceDiagram\n  participant Alice\n  participant Bob\n  participant Carol\n  participant Dave'
+  const source = 'sequenceDiagram\n  participant Alice\n  participant Bob\n  participant Carol\n  participant Dave\n  participant Erin\n  participant Frank'
   const ui = await $.ui.mount({ ...closed(source), viewport: { columns: 30, rows: 40 } })
 
   expect(await ui.keepsBeneath()).toBe(true)
@@ -43,6 +43,13 @@ test('a diagram that fits a narrow screen draws within it', async $ => {
   for (const row of await ui.findAll({ type: 'Text' })) {
     expect([...row.text].length).toBeLessThanOrEqual(28)
   }
+  await ui.unmount()
+})
+
+test('a screen with no columns left beside the transcript margin shows the source', async $ => {
+  const ui = await $.ui.mount({ ...closed('flowchart TD\n  A --> B'), viewport: { columns: 1, rows: 40 } })
+
+  expect(await ui.keepsBeneath()).toBe(true)
   await ui.unmount()
 })
 
