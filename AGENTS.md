@@ -9,7 +9,7 @@ The code is the contract; `ARCHITECTURE.md` describes it, and a change to a modu
 - One change a reviewer can read in one sitting, under 500 changed lines excluding fixtures and snapshots.
 - A source file stays up to about 1000 lines, its tests included; past that, split it by concept.
 - Branches: `<scope>/<kebab-title>` with scope in `feat fix chore refactor docs test ci`.
-- Worktrees live in `.claude/worktrees/<scope>+<kebab-title>`, share the repo's build dir through `CARGO_TARGET_DIR=<repo>/target`, and are removed once merged.
+- Worktrees live in `.claude/worktrees/<scope>+<kebab-title>`, each with its own `target/`, and are removed once merged: a build dir shared across worktrees gives stale builds.
 - Commits follow conventional commits; body in two short imperative sentences at most. No co-author trailers.
 - Markdown files put one sentence per line.
 - `scripts/check` runs what CI runs; a new CI step lands in both.

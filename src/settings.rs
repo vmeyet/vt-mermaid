@@ -1,6 +1,6 @@
 //! How a diagram is drawn, beyond its source.
 
-use crate::error::{MAX_ROUTING_STEPS, MAX_WIDTH};
+use crate::error::{MAX_STEPS, MAX_WIDTH};
 
 /// What becomes of a word longer than a line of its label.
 #[non_exhaustive]
@@ -21,8 +21,8 @@ pub struct Settings {
     pub max_width: u16,
     /// What becomes of a word longer than a line of a node's label.
     pub long_words: LongWords,
-    /// The most steps a graph's layout and routing may take, as [`MAX_ROUTING_STEPS`] counts them, before the
-    /// drawing is refused as [`TooComplex`](crate::Error::TooComplex); over [`MAX_ROUTING_STEPS`], [`MAX_ROUTING_STEPS`].
+    /// The most steps a graph's layout and routing may take, as [`MAX_STEPS`] counts them, before the
+    /// drawing is refused as [`TooComplex`](crate::Error::TooComplex); over [`MAX_STEPS`], [`MAX_STEPS`].
     ///
     /// A host that cannot interrupt a call sets it lower to bound how long the call takes.
     pub max_steps: usize,
@@ -30,9 +30,9 @@ pub struct Settings {
 
 impl Settings {
     /// A drawing at most `max_width` columns wide, and never more than [`MAX_WIDTH`], long words broken, routed
-    /// within [`MAX_ROUTING_STEPS`].
+    /// within [`MAX_STEPS`].
     pub const fn new(max_width: u16) -> Self {
-        Self { max_width, long_words: LongWords::Break, max_steps: MAX_ROUTING_STEPS }.clamped()
+        Self { max_width, long_words: LongWords::Break, max_steps: MAX_STEPS }.clamped()
     }
 
     /// The same with long words drawn as `long_words` says.
@@ -40,7 +40,7 @@ impl Settings {
         Self { long_words, ..self }
     }
 
-    /// The same refused once its layout and routing take `max_steps` steps, and never more than [`MAX_ROUTING_STEPS`].
+    /// The same refused once its layout and routing take `max_steps` steps, and never more than [`MAX_STEPS`].
     pub const fn max_steps(self, max_steps: usize) -> Self {
         Self { max_steps, ..self }.clamped()
     }
@@ -49,7 +49,7 @@ impl Settings {
     pub(crate) const fn clamped(self) -> Self {
         Self {
             max_width: if self.max_width > MAX_WIDTH { MAX_WIDTH } else { self.max_width },
-            max_steps: if self.max_steps > MAX_ROUTING_STEPS { MAX_ROUTING_STEPS } else { self.max_steps },
+            max_steps: if self.max_steps > MAX_STEPS { MAX_STEPS } else { self.max_steps },
             ..self
         }
     }
@@ -68,8 +68,8 @@ mod tests {
 
     #[test]
     fn steps_up_to_the_routing_limit_are_kept_and_more_brought_down_to_it() {
-        assert_eq!(Settings::new(80).max_steps, MAX_ROUTING_STEPS);
+        assert_eq!(Settings::new(80).max_steps, MAX_STEPS);
         assert_eq!(Settings::new(80).max_steps(1_000).max_steps, 1_000);
-        assert_eq!(Settings::new(80).max_steps(MAX_ROUTING_STEPS + 1).max_steps, MAX_ROUTING_STEPS);
+        assert_eq!(Settings::new(80).max_steps(MAX_STEPS + 1).max_steps, MAX_STEPS);
     }
 }
