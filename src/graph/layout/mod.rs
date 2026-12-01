@@ -66,9 +66,23 @@ struct Arrangement {
 /// whose sides a grid turned a quarter.
 #[derive(Debug, Clone, Default)]
 struct Laid {
-    corners: Vec<(i32, i32)>,
+    corners: Vec<Offset>,
     labels: Vec<Kept>,
     turned: Vec<usize>,
+}
+
+/// Columns and rows, signed for the sums.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Extent {
+    pub(crate) width: i32,
+    pub(crate) height: i32,
+}
+
+/// Cells right of and below a top-left corner.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Offset {
+    x: i32,
+    y: i32,
 }
 
 /// The room kept for an edge's label, relative to its container's top-left corner.
@@ -184,7 +198,7 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
         .collect();
     let flow = container.map_or(diagram.flow, |group| diagram.groups[group].flow);
     let vertical = matches!(flow, Direction::Down | Direction::Up);
-    let sizes: Vec<(i32, i32)> = items.iter().zip(&contents).map(|(item, content)| size(diagram, *item, content)).collect();
+    let sizes: Vec<Extent> = items.iter().zip(&contents).map(|(item, content)| size(diagram, *item, content)).collect();
     let blocks = Blocks { items: &items, contents: &contents, sizes: &sizes, vertical };
     let Laid { corners, labels, turned } = match diagram.layout {
         Layout::Layered => in_layers(diagram, &blocks, &links(diagram, container, &blocks), flow, fit),
@@ -195,7 +209,15 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
         .into_iter()
         .zip(contents)
         .zip(sizes.iter().zip(corners))
-        .map(|((item, content), (&(width, height), (x, y)))| Child { item, x, y, width, height, padding: padding(diagram, item), content })
+        .map(|((item, content), (size, corner))| Child {
+            item,
+            x: corner.x,
+            y: corner.y,
+            width: size.width,
+            height: size.height,
+            padding: padding(diagram, item),
+            content,
+        })
         .collect();
     let ends = children.iter().map(|child| (child.x + child.width, child.y + child.height));
     let label_ends = labels.iter().map(|label| (label.x + label.width, label.y + 1));
@@ -206,7 +228,7 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
 /// Each block's top-left corner and the room kept for labels, in layers going the way `flow` says.
 fn in_layers(diagram: &Diagram, blocks: &Blocks<'_>, links: &[(Link, Option<usize>)], flow: Direction, fit: Fit) -> Laid {
     let vertical = blocks.vertical;
-    let spans: Vec<Span> = blocks.sizes.iter().map(|&(width, height)| span(width, height, vertical)).collect();
+    let spans: Vec<Span> = blocks.sizes.iter().map(|size| span(size.width, size.height, vertical)).collect();
     let joined: Vec<Link> = links.iter().map(|&(link, _)| link).collect();
     let fold = match fit {
         Fit::Folded { columns } if vertical => Some(Fold { columns, links_take_room: true }),
@@ -217,14 +239,14 @@ fn in_layers(diagram: &Diagram, blocks: &Blocks<'_>, links: &[(Link, Option<usiz
     let length = placed.blocks.iter().zip(&spans).map(|(position, span)| position.along + span.length).max().unwrap_or(0);
     let corner = |position: Position, span: Span| {
         let along = if matches!(flow, Direction::Up | Direction::Left) { length - position.along - span.length } else { position.along };
-        if vertical { (position.across, along) } else { (along, position.across) }
+        if vertical { Offset { x: position.across, y: along } } else { Offset { x: along, y: position.across } }
     };
     let labels: Vec<Kept> = links
         .iter()
         .zip(&placed.labels)
         .filter_map(|(&(link, edge), position)| {
             let (span, edge) = (link.label?, edge?);
-            let (x, y) = corner((*position)?, span);
+            let Offset { x, y } = corner((*position)?, span);
             Some(Kept { edge, x, y, width: if vertical { span.breadth } else { span.length } })
         })
         .collect();
@@ -290,20 +312,19 @@ fn holds(diagram: &Diagram, group: usize, inner: Option<usize>) -> bool {
     std::iter::successors(inner, |&index| diagram.groups[index].parent).take(diagram.groups.len() + 1).any(|index| index == group)
 }
 
-fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> (i32, i32) {
+fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> Extent {
     match item {
         Item::Node(index) => {
             let node = &diagram.nodes[index];
-            let vertical = matches!(diagram.flow_around(End::Node(index)), Direction::Down | Direction::Up);
-            let size = shape::size(node.figure, &node.label, &node.compartments, vertical);
-            (i32::from(size.width), i32::from(size.height))
+            let size = shape::size(node.figure, &node.label, &node.compartments, diagram.flow_around(End::Node(index)));
+            Extent { width: i32::from(size.width), height: i32::from(size.height) }
         }
         Item::Group(index) => {
             let padding = padding(diagram, item);
             let framed = diagram.groups[index].kind == GroupKind::Framed;
             let width =
                 if framed { framed_width(content.width, padding, &diagram.groups[index].title) } else { content.width + 2 * padding };
-            (width, content.height + 2 * padding)
+            Extent { width, height: content.height + 2 * padding }
         }
     }
 }
@@ -373,7 +394,7 @@ fn label_span(width: u16, vertical: bool) -> Span {
 struct Blocks<'a> {
     items: &'a [Item],
     contents: &'a [Arrangement],
-    sizes: &'a [(i32, i32)],
+    sizes: &'a [Extent],
     vertical: bool,
 }
 
@@ -381,12 +402,12 @@ impl Blocks<'_> {
     /// The block that is `end` or holds it, and the cells across the flow from the block's first cell to the
     /// middle of `end`: a link to a node inside a group is straight when it is in line with the node.
     fn joined(&self, diagram: &Diagram, container: Option<usize>, end: End) -> Option<(usize, i32)> {
-        let (block, (x, y)) = self.middle(diagram, container, end)?;
-        Some((block, if self.vertical { x } else { y }))
+        let (block, middle) = self.middle(diagram, container, end)?;
+        Some((block, if self.vertical { middle.x } else { middle.y }))
     }
 
     /// The block that is `end` or holds it, and the cells from the block's top-left corner to the middle of `end`.
-    fn middle(&self, diagram: &Diagram, container: Option<usize>, end: End) -> Option<(usize, (i32, i32))> {
+    fn middle(&self, diagram: &Diagram, container: Option<usize>, end: End) -> Option<(usize, Offset)> {
         let held = item_holding(diagram, container, end)?;
         let block = self.items.iter().position(|item| *item == held)?;
         let item = match end {
@@ -394,12 +415,12 @@ impl Blocks<'_> {
             End::Group(index) => Item::Group(index),
         };
         let (x, y, width, height) = if item == held {
-            (0, 0, self.sizes[block].0, self.sizes[block].1)
+            (0, 0, self.sizes[block].width, self.sizes[block].height)
         } else {
             let padding = padding(diagram, held);
             corner(&self.contents[block], item, padding, padding)?
         };
-        Some((block, (x + (width - 1) / 2, y + (height - 1) / 2)))
+        Some((block, Offset { x: x + (width - 1) / 2, y: y + (height - 1) / 2 }))
     }
 }
 
