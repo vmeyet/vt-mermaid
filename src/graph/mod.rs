@@ -210,6 +210,7 @@ mod tests {
     use crate::flowchart::{self, render};
     use crate::graph::diagram::{Layout, Sides};
     use crate::label::Label;
+    use crate::markup::Markup;
     use crate::settings::LongWords;
 
     /// Wide enough for every flowchart here.
@@ -442,8 +443,8 @@ mod tests {
     #[test]
     fn the_texts_at_an_edge_s_ends_stand_beside_it_next_to_each_node() {
         let mut diagram = flowchart::read_source("flowchart TB\n  A[Customer] --> B[Ticket]").unwrap();
-        diagram.edges[0].start_label = Some(Label::single_line("1"));
-        diagram.edges[0].end_label = Some(Label::single_line("0..*"));
+        diagram.edges[0].start_label = Some(Label::single_line("1", Markup::None));
+        diagram.edges[0].end_label = Some(Label::single_line("0..*", Markup::None));
 
         let drawing = super::render(&diagram, Settings::new(WIDTH)).unwrap();
 

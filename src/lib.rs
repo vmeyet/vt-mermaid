@@ -16,6 +16,7 @@ mod flowchart;
 mod graph;
 mod kind;
 mod label;
+mod markup;
 mod role;
 mod sequence;
 mod settings;

@@ -112,6 +112,7 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
+    use crate::markup::Markup;
 
     fn drawn(figure: Figure, label: &Label) -> Vec<String> {
         drawn_with(figure, label, &[])
@@ -126,7 +127,7 @@ mod tests {
 
     #[test]
     fn a_shape_leaves_a_space_between_its_outline_and_its_label() {
-        let label = Label::wrapped("ab");
+        let label = Label::wrapped("ab", Markup::None);
 
         let sizes =
             [Shape::Rectangle, Shape::Subroutine, Shape::Cylinder].map(|shape| size(Figure::Shape(shape), &label, &[], Direction::Down));
@@ -136,7 +137,7 @@ mod tests {
 
     #[test]
     fn each_shape_draws_its_outline_around_its_centred_label() {
-        let label = Label::wrapped("Cached?<br>yes");
+        let label = Label::wrapped("Cached?<br>yes", Markup::None);
 
         let drawn: Vec<String> = Shape::ALL.iter().map(|&shape| drawn(Figure::Shape(shape), &label).join("\n")).collect();
 
@@ -145,7 +146,7 @@ mod tests {
 
     #[test]
     fn a_pointing_box_draws_a_hollow_head_in_the_middle_of_each_side_it_points_out_of() {
-        let pointing = |ways: Ways| drawn(Figure::Pointing(ways), &Label::wrapped("Yes"));
+        let pointing = |ways: Ways| drawn(Figure::Pointing(ways), &Label::wrapped("Yes", Markup::None));
 
         assert_eq!(pointing(Ways { right: true, ..Ways::default() }), ["┌─────┐", "│ Yes ▹", "└─────┘"]);
         assert_eq!(pointing(Ways { up: true, down: true, left: true, ..Ways::default() }), ["┌──▵──┐", "◃ Yes │", "└──▿──┘"]);
@@ -153,7 +154,7 @@ mod tests {
 
     #[test]
     fn a_pointing_box_without_text_is_as_wide_as_a_box_around_one_character() {
-        let size = size(Figure::Pointing(Ways { down: true, ..Ways::default() }), &Label::wrapped(" "), &[], Direction::Down);
+        let size = size(Figure::Pointing(Ways { down: true, ..Ways::default() }), &Label::wrapped(" ", Markup::None), &[], Direction::Down);
 
         assert_eq!(size, Size { width: POINTING_WIDTH, height: 3 });
     }
@@ -162,14 +163,14 @@ mod tests {
     fn a_label_stands_in_the_middle_of_a_node_drawn_wider_than_it_needs() {
         let mut canvas = Canvas::new(10, 3).unwrap();
 
-        draw(&mut canvas, Rect::new(0, 0, 10, 3), Figure::Shape(Shape::Rectangle), &Label::wrapped("ab"), &[]);
+        draw(&mut canvas, Rect::new(0, 0, 10, 3), Figure::Shape(Shape::Rectangle), &Label::wrapped("ab", Markup::None), &[]);
 
         assert_eq!(canvas.lines(GlyphSet::Unicode).nth(1).unwrap(), "│   ab   │");
     }
 
     #[test]
     fn a_label_line_wider_than_the_label_is_cut() {
-        let label = Label { lines: vec!["state-diagram-new-arrow-florbs-and-more".to_owned()], width: 30 };
+        let label = Label { lines: vec!["state-diagram-new-arrow-florbs-and-more".to_owned()], width: 30, emphasized: Vec::new() };
 
         assert_eq!(drawn(Figure::Shape(Shape::Rectangle), &label)[1], "│ state-diagram-new-arrow-florb⋯ │");
     }
@@ -193,7 +194,7 @@ mod tests {
     fn compartments_stand_under_rules_their_lines_from_the_left() {
         let compartments = [vec!["+int age".to_owned()], vec!["+swim()".to_owned(), "+quack() bool".to_owned()]];
 
-        let rows = drawn_with(Figure::Shape(Shape::Rectangle), &Label::wrapped("Duck"), &compartments);
+        let rows = drawn_with(Figure::Shape(Shape::Rectangle), &Label::wrapped("Duck", Markup::None), &compartments);
 
         assert_eq!(
             rows,
@@ -214,7 +215,7 @@ mod tests {
     fn a_compartment_line_past_sixty_columns_is_cut() {
         let line = format!("+{}", "word ".repeat(13));
 
-        let rows = drawn_with(Figure::Shape(Shape::Rectangle), &Label::wrapped("A"), &[vec![line]]);
+        let rows = drawn_with(Figure::Shape(Shape::Rectangle), &Label::wrapped("A", Markup::None), &[vec![line]]);
 
         assert_eq!(rows[3], format!("│ +{}wor⋯ │", "word ".repeat(11)));
         assert_eq!(vt_canvas::text_width(&rows[3]), 64);

@@ -4,6 +4,7 @@
 use vt_canvas::{Direction, LineKind, Shape, Symbol, Tip};
 
 use crate::label::{Label, Wrap};
+use crate::markup::Markup;
 
 /// A graph as a diagram kind reads it, its text already cut into lines.
 #[derive(Debug, Clone)]
@@ -36,6 +37,8 @@ pub(crate) struct Node {
     pub(crate) id: String,
     /// Its text as the source gives it, before it is cut into lines.
     pub(crate) text: String,
+    /// The emphasis its text is written with.
+    pub(crate) markup: Markup,
     pub(crate) label: Label,
     /// Lines under its label, each list in a compartment of its own below a rule, left-aligned: a class's
     /// attributes and methods, an entity's attributes.
@@ -232,7 +235,7 @@ impl Diagram {
 impl Node {
     /// Its text cut into lines as `wrap` says, none when its figure leaves its label out.
     fn label_wrapped_as(&self, wrap: Wrap) -> Label {
-        if self.figure.shows_label() { Label::wrapped_as(&self.text, wrap) } else { Label::default() }
+        if self.figure.shows_label() { Label::wrapped_as(&self.text, self.markup, wrap) } else { Label::default() }
     }
 }
 

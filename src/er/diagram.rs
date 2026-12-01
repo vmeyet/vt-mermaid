@@ -9,6 +9,7 @@ use super::parse::{self, Attribute, Cardinality, Entity, ErDiagram, Limits, Rela
 use crate::error::Error;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node, without_cycles};
 use crate::label::{Label, Wrap};
+use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 use crate::source::entity;
@@ -63,7 +64,7 @@ fn groups(diagram: &ErDiagram, holder: &HashMap<&str, usize>, flow: Direction) -
         .zip(parents.iter().zip(&flows))
         .map(|(subgraph, (&parent, &flow))| Group {
             id: subgraph.id.clone(),
-            title: Label::single_line(&entity::decoded(&subgraph.title)),
+            title: Label::single_line(&entity::decoded(&subgraph.title), Markup::None),
             parent,
             flow,
             kind: GroupKind::Framed,
@@ -88,8 +89,9 @@ fn table(entity: &Entity, group: Option<usize>) -> Node {
     let compartments = if rows.is_empty() { Vec::new() } else { vec![rows] };
     Node {
         id: entity.name.clone(),
-        label: Label::wrapped(&text),
+        label: Label::wrapped(&text, Markup::None),
         text,
+        markup: Markup::None,
         compartments,
         figure: Figure::Shape(Shape::Rectangle),
         group,
@@ -123,7 +125,7 @@ const COMMENT_COLUMNS: usize = 12;
 
 /// One attribute's cells padded to their columns, its comment wrapped over as many rows as it takes.
 fn table_rows(row: &[String; 4], widths: [usize; 4]) -> Vec<String> {
-    let comment = Label::wrapped_as(&row[3], Wrap::to(widths[3].max(1), LongWords::Break).tight()).lines;
+    let comment = Label::wrapped_as(&row[3], Markup::None, Wrap::to(widths[3].max(1), LongWords::Break).tight()).lines;
     let lines = comment.len().max(1);
     (0..lines)
         .map(|line| {
@@ -144,7 +146,7 @@ fn edge(relationship: &Relationship, from: End, to: End) -> Edge {
     Edge {
         from,
         to,
-        label: (!role.trim().is_empty()).then(|| Label::single_line(&role)),
+        label: (!role.trim().is_empty()).then(|| Label::single_line(&role, Markup::None)),
         start_label: None,
         end_label: None,
         kind: if relationship.identifying { LineKind::Light } else { LineKind::Dashed },

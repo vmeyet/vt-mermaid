@@ -9,6 +9,7 @@ use super::parse::{self, Class, ClassDiagram, End as RelationType, Limits, Membe
 use crate::error::Error;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node};
 use crate::label::{Label, Wrap};
+use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 use crate::source::entity;
@@ -29,7 +30,7 @@ fn graph(diagram: &ClassDiagram) -> Diagram {
         .iter()
         .map(|namespace| Group {
             id: namespace.id.clone(),
-            title: Label::single_line(&entity::decoded(&namespace.label)),
+            title: Label::single_line(&entity::decoded(&namespace.label), Markup::None),
             parent: group_of(namespace.parent.as_deref()),
             flow,
             kind: GroupKind::Framed,
@@ -60,16 +61,29 @@ fn class_node(class: &Class, group: Option<usize>) -> Node {
 
 fn node(id: &str, text: &str, shape: Shape, group: Option<usize>) -> Node {
     let text = entity::decoded(text);
-    Node { id: id.to_owned(), label: Label::wrapped(&text), text, compartments: Vec::new(), figure: Figure::Shape(shape), group, order: 0 }
+    Node {
+        id: id.to_owned(),
+        label: Label::wrapped(&text, Markup::None),
+        text,
+        markup: Markup::None,
+        compartments: Vec::new(),
+        figure: Figure::Shape(shape),
+        group,
+        order: 0,
+    }
 }
 
 /// Dotted (`..`) is dashed; each end draws its relation's head, its quoted text beside it unless mermaid's `none`.
 fn edge(relation: &Relation, from: End, to: End) -> Edge {
-    let text = |text: &str| (text != "none" && !text.is_empty()).then(|| Label::single_line(&entity::decoded(text)));
+    let text = |text: &str| (text != "none" && !text.is_empty()).then(|| Label::single_line(&entity::decoded(text), Markup::None));
     Edge {
         from,
         to,
-        label: relation.label.as_deref().filter(|label| !label.is_empty()).map(|label| Label::single_line(&entity::decoded(label))),
+        label: relation
+            .label
+            .as_deref()
+            .filter(|label| !label.is_empty())
+            .map(|label| Label::single_line(&entity::decoded(label), Markup::None)),
         start_label: text(&relation.from_text),
         end_label: text(&relation.to_text),
         kind: if relation.dotted { LineKind::Dashed } else { LineKind::Light },

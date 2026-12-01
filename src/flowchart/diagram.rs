@@ -9,6 +9,7 @@ use super::shape;
 use crate::error::Error;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, without_cycles};
 use crate::label::{Label, Wrap};
+use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 
@@ -32,7 +33,8 @@ fn diagram(flowchart: &Flowchart) -> Diagram {
         .map(|(order, node)| Node {
             id: node.id.clone(),
             text: node.text.shown(),
-            label: Label::wrapped(&node.text.shown()),
+            markup: Markup::None,
+            label: Label::wrapped(&node.text.shown(), Markup::None),
             compartments: Vec::new(),
             figure: Figure::Shape(shape::named(node.shape.as_deref())),
             group: innermost(&subgraphs, &groups, &node.id),
@@ -67,7 +69,7 @@ fn groups(subgraphs: &[&parse::Subgraph], flow: Direction) -> Vec<Group> {
         .enumerate()
         .map(|(index, subgraph)| Group {
             id: subgraph.id.clone(),
-            title: Label::single_line(&subgraph.title.shown()),
+            title: Label::single_line(&subgraph.title.shown(), Markup::None),
             parent: parents[index],
             flow: flow_of(index),
             kind: GroupKind::Framed,
@@ -110,7 +112,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
     Edge {
         from,
         to,
-        label: (!shown.is_empty()).then(|| Label::single_line(&shown)),
+        label: (!shown.is_empty()).then(|| Label::single_line(&shown, Markup::None)),
         start_label: None,
         end_label: None,
         kind: match edge.link.stroke {
