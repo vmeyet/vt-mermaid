@@ -13,8 +13,8 @@ pub(crate) struct Size {
 }
 
 /// Columns and rows of a node, its outline included, so its text has a space on each side; each compartment adds
-/// its rule and its lines; a bar lies across the flow, going down or up when `vertical`.
-pub(crate) fn size(figure: Figure, label: &Label, compartments: &[Vec<String>], vertical: bool) -> Size {
+/// its rule and its lines; a bar lies across `flow`.
+pub(crate) fn size(figure: Figure, label: &Label, compartments: &[Vec<String>], flow: Direction) -> Size {
     match figure {
         Figure::Shape(shape) => outlined(shape, label, compartments),
         Figure::Pointing(_) => {
@@ -22,7 +22,7 @@ pub(crate) fn size(figure: Figure, label: &Label, compartments: &[Vec<String>], 
             Size { width: size.width.max(POINTING_WIDTH), ..size }
         }
         Figure::Symbol(_) | Figure::Junction => Size { width: 1, height: 1 },
-        Figure::Bar { length } if vertical => Size { width: length, height: 1 },
+        Figure::Bar { length } if matches!(flow, Direction::Down | Direction::Up) => Size { width: length, height: 1 },
         Figure::Bar { length } => Size { width: 1, height: length },
     }
 }
@@ -118,7 +118,7 @@ mod tests {
     }
 
     fn drawn_with(figure: Figure, label: &Label, compartments: &[Vec<String>]) -> Vec<String> {
-        let size = size(figure, label, compartments, true);
+        let size = size(figure, label, compartments, Direction::Down);
         let mut canvas = Canvas::new(size.width, size.height).unwrap();
         draw(&mut canvas, Rect::new(0, 0, size.width, size.height), figure, label, compartments);
         canvas.lines(GlyphSet::Unicode).collect()
@@ -128,7 +128,8 @@ mod tests {
     fn a_shape_leaves_a_space_between_its_outline_and_its_label() {
         let label = Label::wrapped("ab");
 
-        let sizes = [Shape::Rectangle, Shape::Subroutine, Shape::Cylinder].map(|shape| size(Figure::Shape(shape), &label, &[], true));
+        let sizes =
+            [Shape::Rectangle, Shape::Subroutine, Shape::Cylinder].map(|shape| size(Figure::Shape(shape), &label, &[], Direction::Down));
 
         assert_eq!(sizes, [Size { width: 6, height: 3 }, Size { width: 8, height: 3 }, Size { width: 6, height: 4 }]);
     }
@@ -152,7 +153,7 @@ mod tests {
 
     #[test]
     fn a_pointing_box_without_text_is_as_wide_as_a_box_around_one_character() {
-        let size = size(Figure::Pointing(Ways { down: true, ..Ways::default() }), &Label::wrapped(" "), &[], true);
+        let size = size(Figure::Pointing(Ways { down: true, ..Ways::default() }), &Label::wrapped(" "), &[], Direction::Down);
 
         assert_eq!(size, Size { width: POINTING_WIDTH, height: 3 });
     }
@@ -178,8 +179,11 @@ mod tests {
         let symbol = Figure::Symbol(vt_canvas::Symbol::Dot);
         let bar = Figure::Bar { length: 5 };
 
-        let sizes =
-            [size(symbol, &Label::default(), &[], true), size(bar, &Label::default(), &[], true), size(bar, &Label::default(), &[], false)];
+        let sizes = [
+            size(symbol, &Label::default(), &[], Direction::Down),
+            size(bar, &Label::default(), &[], Direction::Down),
+            size(bar, &Label::default(), &[], Direction::Right),
+        ];
 
         assert_eq!(sizes, [Size { width: 1, height: 1 }, Size { width: 5, height: 1 }, Size { width: 1, height: 5 }]);
         assert_eq!(drawn(bar, &Label::default()), ["━━━━━"]);

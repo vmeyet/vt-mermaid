@@ -20,7 +20,7 @@ use crate::label::Wrap;
 use crate::settings::Settings;
 use budget::Budget;
 use diagram::Diagram;
-pub(crate) use layout::{Fit, GROUP_PADDING, MARGIN, Placement, frame_padding, framed_width, tips, to_cells};
+pub(crate) use layout::{Extent, Fit, GROUP_PADDING, MARGIN, Placement, frame_padding, framed_width, tips, to_cells};
 use route::Route;
 
 /// A drawn graph and where each part went, in canvas cells.
@@ -59,7 +59,8 @@ pub(crate) struct Placed {
 /// Where the blocks of a diagram go, its labels cut as it is handed, as roomy as the fit says.
 pub(crate) type Place = dyn Fn(&Diagram, Fit) -> Placement;
 
-/// How much a flowchart, a state, a class or an ER diagram holds once read, counted as its limits count.
+/// How much a flowchart, a state, a class, an ER, a block or an architecture diagram holds once read, counted as its
+/// limits count.
 #[cfg(fuzzing)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Counts {

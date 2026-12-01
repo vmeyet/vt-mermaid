@@ -3,12 +3,12 @@
 
 use std::ops::Range;
 
-use vt_canvas::{Rect, Shape};
+use vt_canvas::{Direction, Rect, Shape};
 
 use super::diagram::{Content, Grid};
 use crate::graph::diagram::{Diagram, End, Figure};
 use crate::graph::shape::{self, Size};
-use crate::graph::{Fit, GROUP_PADDING, MARGIN, Placement, frame_padding, framed_width, tips, to_cells};
+use crate::graph::{Extent, Fit, GROUP_PADDING, MARGIN, Placement, frame_padding, framed_width, tips, to_cells};
 
 /// Rows between two rows of blocks: room for an edge to turn and for its arrow; 1 when no edge is drawn.
 const ROW_GAP: i32 = 3;
@@ -21,13 +21,6 @@ const LABEL_ROOM: i32 = 3;
 const TIGHT_PADDING: i32 = 1;
 /// A column or a row holding only spaces in a grid holding nothing else: as much as a block of one character.
 const EMPTY: Extent = Extent { width: 5, height: 3 };
-
-/// Columns and rows, signed for the sums.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Extent {
-    width: i32,
-    height: i32,
-}
 
 /// Cells between blocks, and between a frame and what it holds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -219,7 +212,7 @@ fn sized(content: &Content, diagram: &Diagram, spacing: Spacing) -> Sized {
     match content {
         Content::Node(index) => {
             let node = &diagram.nodes[*index];
-            let size = shape::size(node.figure, &node.label, &node.compartments, true);
+            let size = shape::size(node.figure, &node.label, &node.compartments, Direction::Down);
             let size = Extent { width: i32::from(size.width), height: i32::from(size.height) };
             Sized::Node { index: *index, size, stretches: stretches(node.figure) }
         }

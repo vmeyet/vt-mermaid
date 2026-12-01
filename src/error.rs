@@ -2,9 +2,11 @@ use std::fmt;
 
 /// Longest source [`render`](crate::render) reads, in bytes.
 pub const MAX_SOURCE_BYTES: usize = 64 * 1024;
-/// Most nodes a flowchart, a state, a class or an ER diagram may have.
+/// Most nodes a flowchart, a state, a class, an ER, a block or an architecture diagram may have, as each kind counts
+/// them.
 pub const MAX_NODES: usize = 200;
-/// Most edges a flowchart, a state, a class or an ER diagram may have: each one is a path search over the whole grid.
+/// Most edges a flowchart, a state, a class, an ER, a block or an architecture diagram may have: each one is a path
+/// search over the whole grid.
 pub const MAX_EDGES: usize = 150;
 /// Most cells of the grid edges are routed on, margins included.
 pub const MAX_AREA: usize = 250_000;
@@ -50,13 +52,13 @@ pub enum Error {
         /// digits and `-`.
         kind: String,
     },
-    /// The flowchart, state, class or ER diagram has more than [`MAX_NODES`] nodes.
+    /// The flowchart, state, class, ER, block or architecture diagram has more than [`MAX_NODES`] nodes.
     #[non_exhaustive]
     TooManyNodes {
         /// Nodes read when reading stopped, at the first over the limit: a lower bound of what the source holds.
         nodes: usize,
     },
-    /// The flowchart, state, class or ER diagram has more than [`MAX_EDGES`] edges.
+    /// The flowchart, state, class, ER, block or architecture diagram has more than [`MAX_EDGES`] edges.
     #[non_exhaustive]
     TooManyEdges {
         /// Edges read when reading stopped, at the first link over the limit: a lower bound of what the source holds.
