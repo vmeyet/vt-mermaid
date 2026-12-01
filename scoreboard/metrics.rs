@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::expected::{Expected, Kind, without_markup};
+use crate::expected::{Expected, Kind};
 use crate::lines::{self, BOTTOM_LEFT, BOTTOM_RIGHT, CROSSINGS, Lines, TOP_LEFT, TOP_RIGHT};
 use crate::tool::{Run, Status};
 
@@ -63,7 +63,7 @@ impl Drawn {
         let grid: Vec<Vec<char>> = rows.iter().map(|row| row.chars().collect()).collect();
         let width = rows.iter().map(|row| vt_canvas::text_width(row)).max().unwrap_or(0);
         let all = rows.join("\n");
-        let shown = without_markup(&all);
+        let shown = kind.shown(&all);
         let found = |labels: &[Vec<String>]| labels.iter().filter(|words| words.iter().all(|word| shown.contains(word.as_str()))).count();
         let boxes = lines::boxes(&grid);
         let lines = Lines::of(&grid, &boxes, heads);
@@ -155,6 +155,14 @@ mod tests {
         let expected = expected(&["Markdown:", "bolder", "two"], 0);
 
         assert_eq!(Drawn::of("**Markdown**: <b>bold</b>er one<br/>two", 80, Some(&expected), Kind::Flowchart).node_labels, 3);
+    }
+
+    #[test]
+    fn a_class_generic_drawn_in_angle_brackets_shows_its_type() {
+        let words = ["List", "string", "messages"].map(str::to_owned).to_vec();
+        let expected = Expected { node_labels: vec![words], edge_labels: Vec::new(), arrows: 0 };
+
+        assert_eq!(Drawn::of("-List<string> messages", 80, Some(&expected), Kind::Class).node_labels, 1);
     }
 
     #[test]
