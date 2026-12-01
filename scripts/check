@@ -5,6 +5,8 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo clippy --lib -- -D warnings
 cargo clippy --lib -- --cfg fuzzing -D warnings
+# fuzz/ is its own workspace: its lock file must be what resolving it writes.
+cargo metadata --manifest-path fuzz/Cargo.toml --locked --format-version 1 >/dev/null
 cargo test --workspace --all-targets
 cargo test --workspace --doc
 if rustup target list --installed | grep -q '^wasm32-unknown-unknown$'; then
@@ -26,10 +28,15 @@ cargo machete
 
 metadata=$(cargo metadata --no-deps --format-version 1)
 library='.packages[] | select(.name == "vt-mermaid")'
-package="$(jq -r '.target_directory' <<<"$metadata")/package/vt-mermaid-$(jq -r "$library | .version" <<<"$metadata")"
+target=$(jq -r '.target_directory' <<<"$metadata")
+crate="vt-mermaid-$(jq -r "$library | .version" <<<"$metadata")"
 cargo package --allow-dirty
+# Unpacked outside the repository: under a `CARGO_TARGET_DIR` inside it, as worktrees share, cargo takes it for a member.
+unpacked=$(mktemp -d)
+trap 'rm -rf "$unpacked"' EXIT
+tar -xzf "$target/package/$crate.crate" -C "$unpacked"
 # The tests reading the corpus, the oracle or the listed diagrams stay in the repository.
-cargo test --manifest-path "$package/Cargo.toml" --lib --locked -- --skip corpus --skip listed --skip spike
+cargo test --manifest-path "$unpacked/$crate/Cargo.toml" --target-dir "$target" --lib --locked -- --skip corpus --skip listed --skip spike
 
 msrv=$(jq -r "$library | .rust_version" <<<"$metadata")
 if rustup toolchain list | grep -q "^$msrv-"; then
