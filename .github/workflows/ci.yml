@@ -22,6 +22,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo clippy --lib -- -D warnings
       - run: cargo clippy --lib -- --cfg fuzzing -D warnings
+      - run: cargo metadata --manifest-path fuzz/Cargo.toml --locked --format-version 1 >/dev/null
       - run: cargo test --workspace --all-targets
       - run: cargo test --workspace --doc
       - run: cargo clippy -p vt-mermaid-wasm --target wasm32-unknown-unknown -- -D warnings

@@ -713,7 +713,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   Both run with `cargo bench` only.
 - [`wasm/`](wasm/src/lib.rs): the library built for WebAssembly, for the Claude Code plugin; a workspace member left out of the package, see [WebAssembly](#webassembly).
 - [`claude-plugin/`](claude-plugin/README.md): the Claude Code mod drawing the `mermaid` blocks of Claude's replies, listed by `.claude-plugin/marketplace.json`; see [The Claude Code mod](#the-claude-code-mod).
-- `fuzz/`: a cargo-fuzz crate, its own workspace, out of the library's build and of `scripts/check`; see [Fuzzing](#fuzzing).
+- `fuzz/`: a cargo-fuzz crate, its own workspace, out of the library's build; `scripts/check` only checks its `Cargo.lock` is current; see [Fuzzing](#fuzzing).
 - `examples/agreement.rs`: compares mermaid-rs-renderer's parser with the oracle per kind; a dev-only program, so the library's API never sees the dependency.
 - `examples/compare.rs`: prints each spike flowchart drawn by mermaid-text, then by vt-mermaid; mermaid-text is a dev-dependency only.
 
@@ -743,6 +743,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 
 The package holds `src/`, the README, the licence, this page, and only the inputs and snapshots the library's own tests read, with `corpus/LICENSE-mermaid` for the mermaid inputs among them.
 `scripts/check` packs it and runs its tests, except those reading the corpus, the oracle or a list of diagrams, whose names say `corpus`, `listed` or `spike`.
+It unpacks the package outside the repository first, so a shared `CARGO_TARGET_DIR` inside it works too.
 
 ## Dependencies
 
