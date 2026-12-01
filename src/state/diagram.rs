@@ -125,7 +125,7 @@ fn noted_states(state: &parse::Diagram) -> HashMap<&str, Vec<&str>> {
 
 fn group(node: &parse::Node) -> Group {
     let kind = if node.shape == Some(Kind::Divider) { GroupKind::Region } else { GroupKind::Framed };
-    let title = if kind == GroupKind::Framed { Label::single_line(&entity::decoded(&node.label), Markup::None) } else { Label::default() };
+    let title = if kind == GroupKind::Framed { Label::single_line(&entity::decoded(&node.label), Markup::Tags) } else { Label::default() };
     let flow = node.direction.map_or(Direction::Down, direction);
     Group { id: node.id.clone(), title, parent: None, flow, kind }
 }
@@ -141,11 +141,12 @@ fn node(node: &parse::Node, shape: Option<Kind>, order: usize, bar: u16) -> Node
         _ => Figure::Shape(Shape::Rectangle),
     };
     let text = entity::decoded(&node.label);
-    let label = if figure.shows_label() { Label::wrapped(&text, Markup::None) } else { Label::default() };
+    let markup = Markup::TagsAndMarkdown;
+    let label = if figure.shows_label() { Label::wrapped(&text, markup) } else { Label::default() };
     let descriptions: Vec<String> =
-        node.descriptions.iter().flat_map(|line| Label::wrapped(&entity::decoded(line), Markup::None).lines).collect();
+        node.descriptions.iter().flat_map(|line| Label::wrapped(&entity::decoded(line), markup).lines).collect();
     let compartments = if descriptions.is_empty() || !figure.shows_label() { Vec::new() } else { vec![descriptions] };
-    Node { id: node.id.clone(), text, markup: Markup::None, label, compartments, figure, group: None, order }
+    Node { id: node.id.clone(), text, markup, label, compartments, figure, group: None, order }
 }
 
 /// A bar has a cell for each edge on its busier side, two apart, and a cell past them at each end.
@@ -161,7 +162,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
     Edge {
         from,
         to,
-        label: (!shown.is_empty()).then(|| Label::single_line(&shown, Markup::None)),
+        label: (!shown.is_empty()).then(|| Label::single_line(&shown, Markup::TagsAndMarkdown)),
         start_label: None,
         end_label: None,
         kind: if edge.note { LineKind::Dashed } else { LineKind::Light },
@@ -272,5 +273,19 @@ mod tests {
             (diagram.nodes[0].label.lines.as_slice(), diagram.nodes[0].compartments.as_slice()),
             (["one & two".to_owned()].as_slice(), [vec!["three".to_owned()]].as_slice())
         );
+    }
+
+    #[test]
+    fn a_state_reads_tags_and_markdown_and_a_composite_title_only_tags() {
+        let diagram =
+            read("stateDiagram-v2\nA : <b>a</b> **b**\nA : *c*\nA --> B : <i>d</i> __e__\nstate \"<em>f</em> **g**\" as C {\n  D\n}\n");
+
+        let a = diagram.nodes.iter().find(|node| node.id == "A").unwrap();
+        assert_eq!(
+            (a.label.lines.as_slice(), a.compartments.as_slice()),
+            (["a b".to_owned()].as_slice(), [vec!["c".to_owned()]].as_slice())
+        );
+        assert_eq!(diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), Some("d e"));
+        assert_eq!(diagram.groups[0].title.lines, ["f **g**"]);
     }
 }

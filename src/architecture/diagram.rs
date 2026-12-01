@@ -29,7 +29,7 @@ fn graph(diagram: &ArchitectureDiagram) -> Diagram {
             id: group.id.clone(),
             title: Label::single_line(
                 &tagged(group.icon.as_deref().map(icon_name), group.title.as_deref().unwrap_or_default()).join(" "),
-                Markup::None,
+                Markup::Markdown,
             ),
             parent: in_group(group.parent.as_ref()),
             flow: Direction::Down,
@@ -82,8 +82,8 @@ fn node(node: &parse::Node, group: Option<usize>, order: usize) -> Node {
         }
         NodeKind::Junction => (String::new(), Figure::Junction),
     };
-    let label = if figure.shows_label() { Label::wrapped(&text, Markup::None) } else { Label::default() };
-    Node { id: node.id.clone(), label, text, markup: Markup::None, compartments: Vec::new(), figure, group, order }
+    let label = if figure.shows_label() { Label::wrapped(&text, Markup::Markdown) } else { Label::default() };
+    Node { id: node.id.clone(), label, text, markup: Markup::Markdown, compartments: Vec::new(), figure, group, order }
 }
 
 /// An icon's name without the set it comes from: `aws-s3` for `logos:aws-s3`.
@@ -102,7 +102,7 @@ fn edge(edge: &parse::Edge, from: End, to: End) -> Edge {
     Edge {
         from,
         to,
-        label: edge.title.as_deref().map(|title| Label::single_line(&entity::decoded(title), Markup::None)),
+        label: edge.title.as_deref().map(|title| Label::single_line(&entity::decoded(title), Markup::Markdown)),
         start_label: None,
         end_label: None,
         kind: LineKind::Light,
@@ -128,6 +128,15 @@ mod tests {
 
     fn label(diagram: &Diagram, id: &str) -> Vec<String> {
         diagram.nodes.iter().find(|node| node.id == id).unwrap().label.lines.clone()
+    }
+
+    #[test]
+    fn a_title_reads_markdown_and_shows_tags_as_written() {
+        let diagram =
+            read("architecture-beta\n  group g[**g** <b>h</b>]\n  service s[*s* t_u_v] in g\n  service t[T]\n  s:R -[**e**]- L:t").unwrap();
+
+        assert_eq!((label(&diagram, "s"), diagram.groups[0].title.lines[0].as_str()), (vec!["s t_u_v".to_owned()], "g <b>h</b>"));
+        assert_eq!(diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), Some("e"));
     }
 
     #[test]

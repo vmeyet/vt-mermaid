@@ -470,7 +470,7 @@ fn is_icon(word: &str) -> bool {
 /// becomes a space, tags go, and so do markdown emphasis and backticks.
 fn without_markup(text: &str) -> String {
     let text = BREAKS.iter().fold(text.to_owned(), |text, line_break| text.replace(line_break, " "));
-    without_tags(&text).replace(['`', '*'], "")
+    without_tags(&text).replace(['`', '*', '_'], "")
 }
 
 /// A `<` that opens no tag, as in `2 < 4`, is text.
@@ -504,6 +504,11 @@ mod tests {
     #[test]
     fn a_label_loses_its_markup_and_keeps_its_words() {
         assert_eq!(words("`The **cat**`<br>in &amp; <strong>out</strong>"), ["The", "cat", "in", "&", "out"]);
+    }
+
+    #[test]
+    fn underscores_go_as_markdown_emphasis_does() {
+        assert_eq!(words("_a_ __b__ snake_case"), ["a", "b", "snakecase"]);
     }
 
     #[test]

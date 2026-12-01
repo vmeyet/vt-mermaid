@@ -53,6 +53,14 @@ mod tests {
         insta::assert_snapshot!(ascii.join("\n"));
     }
 
+    /// Mermaid shows a member's tags as written and reads its Markdown; a class's label and a relation's read both.
+    #[test]
+    fn emphasis_markup_is_drawn_left_out_as_mermaid_renders_it() {
+        let source = "classDiagram\n  class A[\"<b>Lab</b> **cl**\"] {\n    +<b>bold</b> f()\n    +**md** *it* snake_case\n  }\n  A --> B : <i>rel</i> **r**";
+
+        insta::assert_snapshot!(rows(&render(source, 60).unwrap().canvas).join("\n"));
+    }
+
     #[test]
     fn listed_diagrams_keep_the_level_c_invariants() {
         let found: Vec<String> = sources("tests/class/diagrams.txt")

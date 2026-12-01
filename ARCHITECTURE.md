@@ -346,10 +346,36 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - It wraps at spaces past 30 columns, or past 20 or 14 when the drawing is too wide; a word of up to 30 columns then keeps its line.
 - A longer word is broken after the last of `. / - _ : , = &` in the second half of a line, else at 30 columns; with `LongWords::Cut` it keeps one line cut with `⋯`.
 - An edge label or a group title is one line of at most 60 columns, cut with `⋯`.
-- The parser leaves out the quotes and backticks around a label; a Markdown string's markup is drawn as written.
-- A label reads the emphasis markup its kind names (`markup::Markup`); for now every kind names none, so markup is drawn as written, and `Label::emphasized` keeps what a label emphasizes for the drawing to style.
+- The parser leaves out the quotes and backticks around a label.
+- Emphasis markup is left out where mermaid shows it as bold or italic, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
 - A Font Awesome icon (`fa:fa-car`) is left out with the spaces after it, as no cell draws the icon mermaid shows.
 - Entities (`#quot;`, `&amp;`) are shown as the character they name.
+
+### Emphasis markup
+
+What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**bold**`, `__bold__`, `*italic*` and `_italic_` (Markdown) in each label, read from its renderers and checked on their SVG:
+
+| Kind | Labels | Tags | Markdown |
+|---|---|---|---|
+| Flowchart | Nodes, edge labels, subgraph titles | Emphasis | Emphasis in a Markdown string only |
+| Sequence | Participants, messages, notes | As written | As written |
+| State | States, descriptions, transitions, notes | Emphasis | Emphasis |
+| State | Composite titles | Emphasis | As written |
+| Class | Class labels, notes, relation labels | Emphasis | Emphasis |
+| Class | Members | As written | Emphasis |
+| Class | Texts at a relation's ends, namespace titles | Emphasis | As written |
+| ER | Entities, attributes, roles, subgraph titles | Emphasis | Emphasis |
+| Block | Blocks, composite titles, edge labels | Emphasis | As written |
+| Architecture | Services, groups, edge titles | As written | Emphasis |
+
+- Tags are emphasis where mermaid writes an HTML label, which its sanitizer (DOMPurify) keeps them in; SVG text shows them as written.
+- Markdown is read by `marked`, through `markdownToHTML` for an HTML label and `markdownToLines` for SVG text.
+- `markup::Markup` names which of the two a label reads; `Markup::read` leaves them out in one pass, nested or not, and keeps each character's `Emphasis`.
+- A delimiter run opens or closes by CommonMark's flanking rules, so a `_` inside a word (`snake_case_word`) stays; an unmatched one stays as written.
+- A tag left open goes on to the end of the label and a closing tag with none open is left out, as a browser does; any other tag stays as written.
+- Emphasis goes on across a `<br>`.
+- `Label::emphasized` keeps the bold and italic parts of each line, for the drawing to style once the canvas can; for now every cell is drawn plain.
+  A compartment (a class's members, an entity's attributes, a state's descriptions) drops the markup and its emphasis.
 
 ### Nodes and groups
 

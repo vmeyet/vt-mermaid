@@ -119,9 +119,9 @@ fn node(block: &Block, group: Option<usize>, order: usize) -> Node {
     let text = entity::decoded(&block.label);
     Node {
         id: block.id.clone(),
-        label: Label::wrapped(&text, Markup::None),
+        label: Label::wrapped(&text, Markup::Tags),
         text,
-        markup: Markup::None,
+        markup: Markup::Tags,
         compartments: Vec::new(),
         figure: figure(block),
         group,
@@ -132,7 +132,7 @@ fn node(block: &Block, group: Option<usize>, order: usize) -> Node {
 fn frame(block: &Block, parent: Option<usize>) -> Group {
     Group {
         id: block.id.clone(),
-        title: Label::single_line(&entity::decoded(&block.label), Markup::None),
+        title: Label::single_line(&entity::decoded(&block.label), Markup::Tags),
         parent,
         flow: Direction::Down,
         kind: GroupKind::Framed,
@@ -179,7 +179,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
     Edge {
         from,
         to,
-        label: (!edge.label.is_empty()).then(|| Label::single_line(&entity::decoded(&edge.label), Markup::None)),
+        label: (!edge.label.is_empty()).then(|| Label::single_line(&entity::decoded(&edge.label), Markup::Tags)),
         start_label: None,
         end_label: None,
         kind: match edge.arrow.stroke {
@@ -270,5 +270,13 @@ mod tests {
 
         assert_eq!(diagram.nodes[0].label.lines, ["Fish & chips"]);
         assert_eq!(diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), Some("R&D"));
+    }
+
+    #[test]
+    fn a_label_reads_tags_and_shows_markdown_as_written() {
+        let (diagram, _) = read("block\n  a[\"<b>a</b> **b**\"] -- \"<i>c</i>\" --> b");
+
+        assert_eq!(diagram.nodes[0].label.lines, ["a **b**"]);
+        assert_eq!(diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), Some("c"));
     }
 }

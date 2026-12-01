@@ -2,7 +2,6 @@
 
 /// The emphasis a label's renderer in mermaid shows as bold or italic; what it does not read shows as written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(not(test), expect(dead_code, reason = "no kind reads markup yet: each picks its own next"))]
 pub(crate) enum Markup {
     /// Nothing: the label shows as written.
     None,

@@ -9,7 +9,6 @@ use super::shape;
 use crate::error::Error;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, without_cycles};
 use crate::label::{Label, Wrap};
-use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 
@@ -33,8 +32,8 @@ fn diagram(flowchart: &Flowchart) -> Diagram {
         .map(|(order, node)| Node {
             id: node.id.clone(),
             text: node.text.shown(),
-            markup: Markup::None,
-            label: Label::wrapped(&node.text.shown(), Markup::None),
+            markup: node.text.markup(),
+            label: Label::wrapped(&node.text.shown(), node.text.markup()),
             compartments: Vec::new(),
             figure: Figure::Shape(shape::named(node.shape.as_deref())),
             group: innermost(&subgraphs, &groups, &node.id),
@@ -69,7 +68,7 @@ fn groups(subgraphs: &[&parse::Subgraph], flow: Direction) -> Vec<Group> {
         .enumerate()
         .map(|(index, subgraph)| Group {
             id: subgraph.id.clone(),
-            title: Label::single_line(&subgraph.title.shown(), Markup::None),
+            title: Label::single_line(&subgraph.title.shown(), subgraph.title.markup()),
             parent: parents[index],
             flow: flow_of(index),
             kind: GroupKind::Framed,
@@ -112,7 +111,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
     Edge {
         from,
         to,
-        label: (!shown.is_empty()).then(|| Label::single_line(&shown, Markup::None)),
+        label: (!shown.is_empty()).then(|| Label::single_line(&shown, edge.text.markup())),
         start_label: None,
         end_label: None,
         kind: match edge.link.stroke {
@@ -296,6 +295,22 @@ mod tests {
 
         assert_eq!(node(&diagram, "A").label.lines, ["\"hi\" & #1"]);
         assert_eq!(diagram.edges[0].label.as_ref().map(|label| label.lines.clone()), Some(vec!["<go>".to_owned()]));
+    }
+
+    #[test]
+    fn tags_are_left_out_everywhere_and_markdown_only_in_a_markdown_string() {
+        let source = "flowchart LR\n  subgraph S[\"<i>sub</i>\"]\n    A[\"<b>Storage</b> **Admin**\"] -- \"<b>go</b>\" --> B[\"`**md** *it*`\"]\n  end";
+
+        let diagram = read(source).unwrap();
+
+        assert_eq!(
+            (node(&diagram, "A").label.lines[0].as_str(), node(&diagram, "B").label.lines[0].as_str()),
+            ("Storage **Admin**", "md it")
+        );
+        assert_eq!(
+            (diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), diagram.groups[0].title.lines[0].as_str()),
+            (Some("go"), "sub")
+        );
     }
 
     #[test]
