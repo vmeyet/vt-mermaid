@@ -347,7 +347,8 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 
 - vt-canvas draws each outline (`Canvas::shape`), so every glyph follows the glyph set.
 - A node is its label plus a space and the shape's inset on each side.
-- A node is a figure (`graph::diagram::Figure`): an outline around its label, a symbol on one cell (`Canvas::symbol`), a junction on one cell, or a heavy bar across the flow of its group, the last three without their label.
+- A node is a figure (`graph::diagram::Figure`): an outline around its label, a box pointing out of some of its sides, a symbol on one cell (`Canvas::symbol`), a junction on one cell, or a heavy bar across the flow of its group, the last three without their label.
+  A pointing box draws a hollow head (`▹`, `▿`…) in the middle of each side it points out of, so it is not read as an edge's arrow; it is at least 5 columns wide, so a head on its top or bottom stands off the corners.
   Every edge joins a symbol's or a junction's cell, from any side, and a bar's cells each way across it.
   A junction is drawn as the lines meeting on it (`┼`, `┤`…), or a dot when every edge ends on an arrow there.
 - Compartments: a node may hold lines under its label, each list in a compartment below a rule (`├───┤`), from the left.
@@ -557,15 +558,18 @@ Each path is the cheapest on the grid, priced in steps:
 
 - `block::diagram` turns the db into the graph drawn: each block a node, each composite a group framed with its label, if any, flowing down.
   A space is no node, only a cell of the grid left empty.
-- A block's shape maps to the closest vt-canvas shape; a block arrow is a hexagon, pointing out both ways whatever its direction.
+- A block's shape maps to the closest vt-canvas shape; a block arrow is a pointing box, pointing out of the sides its directions name, `x` left and right, `y` up and down.
 - An edge draws an arrow for a point, `╳` for a cross and `o` for a circle at each end; `==` is heavy and `-.-` dashed.
   An edge naming a block not drawn, as one a `class` hid, is left out.
 - `block::layout` places each container's blocks as mermaid's `calculateBlockPosition` does: row after row of its `columns`, a block wider than what is left of its row clamped to it.
   Without `columns`, or with `columns 0`, which mermaid fails to draw, they all stand on one row.
 - Each column is as wide as the widest block it holds alone, a column holding only spaces as the narrowest block; then each block spanning columns shares what it lacks among them, the narrowest spans first.
   Mermaid makes every column as wide as the widest block; here a narrow column stays narrow, so more fits the width.
-- Each row is as tall as its tallest block; a block fills the columns it spans and stands in the middle of its row; a composite fills its cell, its grid grown evenly to fill the frame.
-- Gaps: 4 columns between columns, 2 when tight; 3 rows between rows when the diagram has edges, 1 when it has none; a frame keeps 2 cells around its grid, 1 when tight; more for an edge's tips, as in a graph.
+- Each row is as tall as its tallest block; a block stands in the middle of its row; a composite fills its cell, its grid grown evenly to fill the frame.
+- A block fills the columns it spans, as mermaid's do, but for a circle, a diamond and a block arrow pointing only up or down: they keep their width in the middle of their columns, so they do not read long.
+  A block arrow pointing sideways grows along the way it points.
+- Gaps: 4 columns between columns, 2 when tight; 3 rows between rows when the diagram has edges, 1 when it has none.
+  A frame keeps 2 cells around its grid, 1 when tight, more for an edge's tips, as in a graph; without edges, its grid stands right under its top and over its bottom, as no edge needs a row there to turn in.
 - Two blocks side by side joined by a labelled edge stand apart by the label's columns and 3 more, so the label stands on its line; elsewhere `edge_label` finds the label its room.
 
 ### Architecture diagrams

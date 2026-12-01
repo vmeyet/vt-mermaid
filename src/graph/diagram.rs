@@ -50,6 +50,8 @@ pub(crate) struct Node {
 pub(crate) enum Figure {
     /// An outline around its label.
     Shape(Shape),
+    /// A box around its label, a hollow arrow head in the middle of each side it points out of: a block arrow.
+    Pointing(Ways),
     /// One cell, its label left out: every edge joins that cell, from any side.
     Symbol(Symbol),
     /// One cell edges meet at, drawn as the lines meeting there, its label left out.
@@ -61,8 +63,17 @@ pub(crate) enum Figure {
 impl Figure {
     /// Whether the node draws its label.
     pub(crate) fn shows_label(self) -> bool {
-        matches!(self, Self::Shape(_))
+        matches!(self, Self::Shape(_) | Self::Pointing(_))
     }
+}
+
+/// The sides a pointing box points out of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) struct Ways {
+    pub(crate) up: bool,
+    pub(crate) right: bool,
+    pub(crate) down: bool,
+    pub(crate) left: bool,
 }
 
 /// A group of nodes framed together: a subgraph, a composite state.

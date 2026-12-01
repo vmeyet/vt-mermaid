@@ -209,7 +209,7 @@ fn along(heading: Direction, point: Point) -> u16 {
 }
 
 /// The middle cell of the `side` of `rect`.
-fn middle(rect: Rect, side: Direction) -> Point {
+pub(super) fn middle(rect: Rect, side: Direction) -> Point {
     let centre = centre(rect);
     match side {
         Direction::Up => Point::new(centre.x, rect.y),
