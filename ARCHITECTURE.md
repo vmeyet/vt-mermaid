@@ -74,7 +74,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 
 - Read files, the environment or the clock; print; exit the process.
 - Write ANSI escapes or pick colours: it hands back cells with colour roles, and the caller maps them and writes the terminal.
-- Let a dependency's type into a public signature, except vt-canvas's `Canvas`, `GlyphSet` and `Run`.
+- Let a dependency's type into a public signature, except vt-canvas's `Canvas`, `GlyphSet`, `Run` and `Emphasis`.
   They are the cell format every vt crate hands back, re-exported so a caller needs no second dependency.
 - Load a font: a node is as wide as its label's columns, so the drawing is the same on every machine.
 
@@ -88,7 +88,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 | `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, and `Plain` for empty cells |
 | `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
-| `label` | Text cut into lines: where the source breaks it, then wrapped at spaces |
+| `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's emphasis |
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
@@ -347,7 +347,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A longer word is broken after the last of `. / - _ : , = &` in the second half of a line, else at 30 columns; with `LongWords::Cut` it keeps one line cut with `⋯`.
 - An edge label or a group title is one line of at most 60 columns, cut with `⋯`.
 - The parser leaves out the quotes and backticks around a label.
-- Emphasis markup is left out where mermaid shows it as bold or italic, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
+- Emphasis markup is left out and its text drawn bold or italic where mermaid shows it so, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
 - A Font Awesome icon (`fa:fa-car`) is left out with the spaces after it, as no cell draws the icon mermaid shows.
 - Entities (`#quot;`, `&amp;`) are shown as the character they name.
 
@@ -374,8 +374,9 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**
 - A delimiter run opens or closes by CommonMark's flanking rules, so a `_` inside a word (`snake_case_word`) stays; an unmatched one stays as written.
 - A tag left open goes on to the end of the label and a closing tag with none open is left out, as a browser does; any other tag stays as written.
 - Emphasis goes on across a `<br>`.
-- `Label::emphasized` keeps the bold and italic parts of each line, for the drawing to style once the canvas can; for now every cell is drawn plain.
-  A compartment (a class's members, an entity's attributes, a state's descriptions) drops the markup and its emphasis.
+- `Label::emphasized` keeps the bold and italic parts of each line, and `Line::write` writes each of `Label::styled_lines` with vt-canvas's `Emphasis`, so each cell's `Run::emphasis` says it is bold or italic.
+  A line cut with `⋯` keeps its emphasis up to the ellipsis, which is plain.
+- A compartment (a class's members, an entity's attributes, a state's descriptions) is a `Label` too: `Label::stacked` puts lines one under the other and `Label::beside` an entity's attribute cells side by side, each keeping its emphasis.
 
 ### Nodes and groups
 

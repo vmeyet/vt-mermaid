@@ -88,7 +88,7 @@ assert_eq!(
 ```
 
 - `GlyphSet::Ascii` draws the same in ASCII characters only.
-- `Canvas::rows` gives each row as runs of text sharing a `Role`, for you to colour.
+- `Canvas::rows` gives each row as runs of text sharing a `Role`, for you to colour, and an `Emphasis`: `run.emphasis.is_bold()` and `is_italic()` say where a label's markup asks for bold or italic text.
 
 ## In Claude Code
 

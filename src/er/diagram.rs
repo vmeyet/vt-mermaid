@@ -105,19 +105,19 @@ fn table(entity: &Entity, group: Option<usize>) -> Node {
 /// The attributes' columns, each as wide as its widest cell and [`GAP`] apart; a column no attribute fills is left
 /// out, and comments wrap at spaces onto rows of their own so a row stays within [`ROW_COLUMNS`] while they keep
 /// [`COMMENT_COLUMNS`].
-fn rows(attributes: &[Attribute]) -> Vec<String> {
+fn rows(attributes: &[Attribute]) -> Label {
     let cells: Vec<[String; 4]> = attributes
         .iter()
         .map(|attribute| {
-            [&attribute.kind, &attribute.name, &attribute.keys.join(","), &attribute.comment]
-                .map(|cell| MARKUP.read(&entity::decoded(cell)).text)
+            [&attribute.kind, &attribute.name, &attribute.keys.join(","), &attribute.comment].map(|cell| entity::decoded(cell))
         })
         .collect();
-    let widths: [usize; 4] = std::array::from_fn(|column| cells.iter().map(|row| vt_canvas::text_width(&row[column])).max().unwrap_or(0));
+    let shown = |cell: &str| vt_canvas::text_width(&MARKUP.read(cell).text);
+    let widths: [usize; 4] = std::array::from_fn(|column| cells.iter().map(|row| shown(&row[column])).max().unwrap_or(0));
     let before_comments: usize = widths[..3].iter().filter(|&&width| width > 0).map(|width| width + GAP.len()).sum();
     let comment_columns = ROW_COLUMNS.saturating_sub(before_comments).max(COMMENT_COLUMNS).min(widths[3]);
     let widths = [widths[0], widths[1], widths[2], comment_columns];
-    cells.iter().flat_map(|row| table_rows(row, widths)).collect()
+    Label::stacked(cells.iter().map(|row| table_rows(row, widths)))
 }
 
 /// Columns between two of an attribute's cells.
@@ -128,19 +128,11 @@ const ROW_COLUMNS: usize = 60;
 const COMMENT_COLUMNS: usize = 12;
 
 /// One attribute's cells padded to their columns, its comment wrapped over as many rows as it takes.
-fn table_rows(row: &[String; 4], widths: [usize; 4]) -> Vec<String> {
-    let comment = Label::wrapped_as(&row[3], Markup::None, Wrap::to(widths[3].max(1), LongWords::Break).tight()).lines;
-    let lines = comment.len().max(1);
-    (0..lines)
-        .map(|line| {
-            let cells = [&row[0], &row[1], &row[2]].map(|cell| if line == 0 { cell.as_str() } else { "" });
-            let comment = comment.get(line).map_or("", String::as_str);
-            let columns = cells.into_iter().chain([comment]).zip(widths).filter(|&(_, width)| width > 0);
-            let padded: Vec<String> =
-                columns.map(|(cell, width)| format!("{cell}{}", " ".repeat(width.saturating_sub(vt_canvas::text_width(cell))))).collect();
-            padded.join(GAP).trim_end().to_owned()
-        })
-        .collect()
+fn table_rows(row: &[String; 4], widths: [usize; 4]) -> Label {
+    let comment = Label::wrapped_as(&row[3], MARKUP, Wrap::to(widths[3].max(1), LongWords::Break).tight());
+    let cells = [Label::as_written(&row[0], MARKUP), Label::as_written(&row[1], MARKUP), Label::as_written(&row[2], MARKUP), comment];
+    let (columns, widths): (Vec<Label>, Vec<usize>) = cells.into_iter().zip(widths).filter(|&(_, width)| width > 0).unzip();
+    Label::beside(&columns, &widths, GAP)
 }
 
 /// Identifying is solid, non-identifying dashed; each end draws the crow's foot of its cardinality, the role on the
@@ -197,8 +189,8 @@ mod tests {
         let diagram = read(source).unwrap();
 
         assert_eq!(
-            (node(&diagram, "A").label.lines.as_slice(), node(&diagram, "A").compartments.as_slice()),
-            (["a b".to_owned()].as_slice(), [vec!["int  id  c d".to_owned()]].as_slice())
+            (node(&diagram, "A").label.lines.as_slice(), node(&diagram, "A").compartments[0].lines.as_slice()),
+            (["a b".to_owned()].as_slice(), ["int  id  c d".to_owned()].as_slice())
         );
         assert_eq!(diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), Some("e f"));
     }
@@ -211,10 +203,7 @@ mod tests {
 
         let customer = node(&diagram, "CUSTOMER");
         assert_eq!(customer.label.lines, ["Customer"]);
-        assert_eq!(
-            customer.compartments,
-            [vec!["string  name   PK  full name".to_owned(), "int     age".to_owned(), "string  email  UK".to_owned()]]
-        );
+        assert_eq!(customer.compartments[0].lines, ["string  name   PK  full name", "int     age", "string  email  UK"]);
     }
 
     #[test]
@@ -225,12 +214,12 @@ mod tests {
         let diagram = read(source).unwrap();
 
         assert_eq!(
-            node(&diagram, "PERSON").compartments,
-            [vec![
-                "string(99)  firstName      Only 99 characters are allowed in".to_owned(),
-                "                           a first name here".to_owned(),
-                "int         age        PK".to_owned()
-            ]]
+            node(&diagram, "PERSON").compartments[0].lines,
+            [
+                "string(99)  firstName      Only 99 characters are allowed in",
+                "                           a first name here",
+                "int         age        PK"
+            ]
         );
     }
 

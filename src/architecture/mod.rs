@@ -30,7 +30,7 @@ mod tests {
 
     use super::*;
     use crate::error::{MAX_AREA, MAX_EDGES, MAX_NODES, MAX_WIDTH};
-    use crate::graph::measure::{rows, violations};
+    use crate::graph::measure::{emphasized, rows, violations};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -44,6 +44,13 @@ mod tests {
         for (name, source) in sources("tests/architecture/diagrams.txt") {
             insta::assert_snapshot!(name, rows(&render(&source, 100).unwrap().canvas).join("\n"));
         }
+    }
+
+    #[test]
+    fn a_service_s_markdown_draws_its_text_bold_or_italic() {
+        let source = "architecture-beta\n  group g(cloud)[**Cloud** <b>x</b>]\n  service db(database)[*Data* base] in g";
+
+        assert_eq!(emphasized(&render(source, 60).unwrap().canvas), ["**Cloud**", "*Data*"]);
     }
 
     #[test]

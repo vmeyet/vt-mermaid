@@ -143,8 +143,7 @@ fn node(node: &parse::Node, shape: Option<Kind>, order: usize, bar: u16) -> Node
     let text = entity::decoded(&node.label);
     let markup = Markup::TagsAndMarkdown;
     let label = if figure.shows_label() { Label::wrapped(&text, markup) } else { Label::default() };
-    let descriptions: Vec<String> =
-        node.descriptions.iter().flat_map(|line| Label::wrapped(&entity::decoded(line), markup).lines).collect();
+    let descriptions = Label::stacked(node.descriptions.iter().map(|line| Label::wrapped(&entity::decoded(line), markup)));
     let compartments = if descriptions.is_empty() || !figure.shows_label() { Vec::new() } else { vec![descriptions] };
     Node { id: node.id.clone(), text, markup, label, compartments, figure, group: None, order }
 }
@@ -270,8 +269,8 @@ mod tests {
         let diagram = read("stateDiagram-v2\nA : one #amp; two\nA : three\n");
 
         assert_eq!(
-            (diagram.nodes[0].label.lines.as_slice(), diagram.nodes[0].compartments.as_slice()),
-            (["one & two".to_owned()].as_slice(), [vec!["three".to_owned()]].as_slice())
+            (diagram.nodes[0].label.lines.as_slice(), diagram.nodes[0].compartments[0].lines.as_slice()),
+            (["one & two".to_owned()].as_slice(), ["three".to_owned()].as_slice())
         );
     }
 
@@ -282,8 +281,8 @@ mod tests {
 
         let a = diagram.nodes.iter().find(|node| node.id == "A").unwrap();
         assert_eq!(
-            (a.label.lines.as_slice(), a.compartments.as_slice()),
-            (["a b".to_owned()].as_slice(), [vec!["c".to_owned()]].as_slice())
+            (a.label.lines.as_slice(), a.compartments[0].lines.as_slice()),
+            (["a b".to_owned()].as_slice(), ["c".to_owned()].as_slice())
         );
         assert_eq!(diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), Some("d e"));
         assert_eq!(diagram.groups[0].title.lines, ["f **g**"]);

@@ -54,9 +54,10 @@ fn class_node(class: &Class, group: Option<usize>) -> Node {
     let generic = if class.generic.is_empty() { String::new() } else { format!("<{}>", class.generic) };
     let name = format!("{}{generic}", class.label);
     let header = class.annotations.first().map_or_else(|| name.clone(), |annotation| format!("«{annotation}»<br>{name}"));
-    let members =
-        |members: &[Member]| members.iter().map(|member| Markup::Markdown.read(&entity::decoded(&member.shown())).text).collect::<Vec<_>>();
-    let compartments = [members(&class.attributes), members(&class.methods)].into_iter().filter(|lines| !lines.is_empty()).collect();
+    let members = |members: &[Member]| {
+        Label::stacked(members.iter().map(|member| Label::as_written(&entity::decoded(&member.shown()), Markup::Markdown)))
+    };
+    let compartments = [members(&class.attributes), members(&class.methods)].into_iter().filter(|members| !members.is_empty()).collect();
     Node { compartments, ..node(&class.id, &header, Shape::Rectangle, group) }
 }
 
@@ -143,7 +144,8 @@ mod tests {
 
         let shape = node(&diagram, "Shape");
         assert_eq!(shape.label.lines, ["«interface»", "Shape<T>"]);
-        assert_eq!(shape.compartments, [vec!["-int sides".to_owned()], vec!["+area() : double$".to_owned()]]);
+        let compartments: Vec<&[String]> = shape.compartments.iter().map(|compartment| compartment.lines.as_slice()).collect();
+        assert_eq!(compartments, [["-int sides".to_owned()], ["+area() : double$".to_owned()]]);
     }
 
     #[test]

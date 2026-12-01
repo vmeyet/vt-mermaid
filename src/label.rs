@@ -2,9 +2,10 @@
 
 use std::ops::Range;
 
-use vt_canvas::text_width;
+use vt_canvas::{Canvas, Emphasis, Point, Style, text_width};
 
-use crate::markup::{Emphasis, Marked, Markup};
+use crate::Role;
+use crate::markup::{Marked, Markup};
 use crate::settings::LongWords;
 
 /// Widest line of a wrapped label: longer text wraps at spaces, a longer word goes on as many lines as it takes.
@@ -30,6 +31,37 @@ pub(crate) struct Emphasized {
     pub(crate) line: usize,
     pub(crate) bytes: Range<usize>,
     pub(crate) emphasis: Emphasis,
+}
+
+impl Emphasized {
+    fn moved(&self, bytes: usize) -> Self {
+        Self { bytes: self.bytes.start + bytes..self.bytes.end + bytes, ..self.clone() }
+    }
+}
+
+/// One of a label's lines and its emphasized parts, in order.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct Line<'a> {
+    pub(crate) text: &'a str,
+    parts: &'a [Emphasized],
+}
+
+impl Line<'_> {
+    /// Writes the line from `at` as [`Canvas::text_cut`] does, then its emphasized parts over it, bold or italic, up
+    /// to the ellipsis when the line is cut.
+    pub(crate) fn write(self, canvas: &mut Canvas<Role>, at: Point, max_width: u16, role: Role) {
+        canvas.text_cut(at, self.text, max_width, role);
+        let room = usize::from(max_width.min(canvas.width().saturating_sub(at.x)));
+        let shown = if text_width(self.text) <= room { room } else { room.saturating_sub(1) };
+        let (mut column, mut byte) = (0, 0);
+        for part in self.parts {
+            column += text_width(&self.text[byte..part.bytes.start]);
+            byte = part.bytes.start;
+            let Some(left) = shown.checked_sub(column).filter(|&left| left > 0) else { break };
+            let x = at.x.saturating_add(u16::try_from(column).unwrap_or(u16::MAX));
+            canvas.text(Point::new(x, at.y), within(&self.text[part.bytes.clone()], left), Style { role, emphasis: part.emphasis });
+        }
+    }
 }
 
 /// How a label's text is cut into lines.
@@ -89,6 +121,74 @@ impl Label {
     pub(crate) fn single_line(text: &str, markup: Markup) -> Self {
         let marked = unwrapped(text, markup);
         Self::new(vec![explicit_lines(&marked.text).join(" ")], MAX_LINE_COLUMNS, &marked)
+    }
+
+    /// One line as written, only its markup left out.
+    pub(crate) fn as_written(text: &str, markup: Markup) -> Self {
+        let marked = markup.read(text);
+        Self::new(vec![marked.text.clone()], MAX_LINE_COLUMNS, &marked)
+    }
+
+    /// The lines of `labels`, one label under the other.
+    pub(crate) fn stacked(labels: impl IntoIterator<Item = Self>) -> Self {
+        let mut stack = Self::default();
+        for label in labels {
+            let below = stack.lines.len();
+            stack.width = stack.width.max(label.width);
+            stack.emphasized.extend(label.emphasized.into_iter().map(|part| Emphasized { line: below + part.line, ..part }));
+            stack.lines.extend(label.lines);
+        }
+        stack
+    }
+
+    /// The lines of `columns` side by side, each padded to its column's width in `widths` and `gap` apart, their
+    /// spaces at the end left out.
+    pub(crate) fn beside(columns: &[Self], widths: &[usize], gap: &str) -> Self {
+        let cells: Vec<Vec<Line<'_>>> = columns.iter().map(|column| column.styled_lines().collect()).collect();
+        let height = cells.iter().map(Vec::len).max().unwrap_or(0);
+        let mut lines = Vec::with_capacity(height);
+        let mut emphasized = Vec::new();
+        for line in 0..height {
+            let mut text = String::new();
+            for (index, (column, &width)) in cells.iter().zip(widths).enumerate() {
+                if index > 0 {
+                    text.push_str(gap);
+                }
+                let cell = column.get(line).copied().unwrap_or_default();
+                emphasized.extend(cell.parts.iter().map(|part| Emphasized { line, ..part.moved(text.len()) }));
+                text.push_str(cell.text);
+                text.push_str(&" ".repeat(width.saturating_sub(text_width(cell.text))));
+            }
+            lines.push(text.trim_end().to_owned());
+        }
+        let widest = lines.iter().map(|line| text_width(line)).max().unwrap_or(0);
+        Self { lines, width: u16::try_from(widest).unwrap_or(u16::MAX), emphasized }
+    }
+
+    /// The same with a space before and after each line.
+    pub(crate) fn padded(&self) -> Self {
+        Self {
+            lines: self.lines.iter().map(|line| format!(" {line} ")).collect(),
+            width: self.width.saturating_add(2),
+            emphasized: self.emphasized.iter().map(|part| part.moved(1)).collect(),
+        }
+    }
+
+    /// Each line with its emphasized parts, to write it.
+    pub(crate) fn styled_lines(&self) -> impl Iterator<Item = Line<'_>> {
+        self.lines.iter().enumerate().map(|(index, text)| {
+            let start = self.emphasized.partition_point(|part| part.line < index);
+            let end = self.emphasized.partition_point(|part| part.line <= index);
+            Line { text, parts: &self.emphasized[start..end] }
+        })
+    }
+
+    pub(crate) fn first_line(&self) -> Option<Line<'_>> {
+        self.styled_lines().next()
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.lines.is_empty()
     }
 
     pub(crate) fn height(&self) -> u16 {
@@ -185,6 +285,16 @@ fn filled(pieces: impl Iterator<Item = String>, max_width: usize) -> Vec<String>
     lines
 }
 
+/// The start of `text` that fits in `columns`.
+fn within(text: &str, columns: usize) -> &str {
+    let mut taken = 0;
+    let end = text.char_indices().find(|&(start, character)| {
+        taken += text_width(&text[start..start + character.len_utf8()]);
+        taken > columns
+    });
+    &text[..end.map_or(text.len(), |(start, _)| start)]
+}
+
 /// `word` whole, or cut into pieces of at most `max_width` columns when it is longer than a line.
 fn pieces(word: &str, max_width: usize) -> Vec<String> {
     let mut pieces = Vec::new();
@@ -219,6 +329,10 @@ fn cut(word: &str, max_width: usize) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
+    use vt_canvas::{GlyphSet, Run};
+
+    use crate::markup::letter;
+
     use super::*;
 
     #[test]
@@ -323,8 +437,8 @@ mod tests {
         assert_eq!(Label::single_line("`The dog`", Markup::None).lines, ["The dog"]);
     }
 
-    const BOLD: Emphasis = Emphasis { bold: true, italic: false };
-    const ITALIC: Emphasis = Emphasis { bold: false, italic: true };
+    const BOLD: Emphasis = Emphasis::BOLD;
+    const ITALIC: Emphasis = Emphasis::ITALIC;
 
     #[test]
     fn markup_is_left_out_and_its_emphasis_kept_on_the_lines_it_wraps_onto() {
@@ -360,5 +474,83 @@ mod tests {
     #[test]
     fn a_single_line_label_joins_its_lines_with_spaces() {
         assert_eq!(Label::single_line("Push to develop<br/>(e.g. a PR merge)", Markup::None).lines, ["Push to develop (e.g. a PR merge)"]);
+    }
+
+    #[test]
+    fn a_label_as_written_keeps_its_spaces_and_quotes_and_leaves_its_markup_out() {
+        let label = Label::as_written(" \"**a**  b\"", Markup::Markdown);
+
+        let emphasized = vec![Emphasized { line: 0, bytes: 2..3, emphasis: BOLD }];
+        assert_eq!(label, Label { lines: vec![" \"a  b\"".to_owned()], width: 7, emphasized });
+    }
+
+    #[test]
+    fn stacked_labels_keep_the_emphasis_of_each_on_its_own_lines() {
+        let stacked = Label::stacked([Label::wrapped("a<br>b", Markup::None), Label::wrapped("*long*", Markup::Markdown)]);
+
+        let emphasized = vec![Emphasized { line: 2, bytes: 0..4, emphasis: ITALIC }];
+        assert_eq!(stacked, Label { lines: vec!["a".to_owned(), "b".to_owned(), "long".to_owned()], width: 4, emphasized });
+    }
+
+    #[test]
+    fn labels_beside_each_other_are_padded_to_their_columns_their_emphasis_moved_along() {
+        let columns = [Label::as_written("*ab*", Markup::Markdown), Label::wrapped("c<br>**d**", Markup::Markdown)];
+
+        let beside = Label::beside(&columns, &[4, 1], "  ");
+
+        let emphasized = vec![Emphasized { line: 0, bytes: 0..2, emphasis: ITALIC }, Emphasized { line: 1, bytes: 6..7, emphasis: BOLD }];
+        assert_eq!(beside, Label { lines: vec!["ab    c".to_owned(), "      d".to_owned()], width: 7, emphasized });
+    }
+
+    #[test]
+    fn a_padded_label_moves_its_emphasis_past_the_space_before() {
+        let padded = Label::single_line("<b>t</b>", Markup::Tags).padded();
+
+        let emphasized = vec![Emphasized { line: 0, bytes: 1..2, emphasis: BOLD }];
+        assert_eq!(padded, Label { lines: vec![" t ".to_owned()], width: 3, emphasized });
+    }
+
+    /// Each row's cells spelt as [`letter`] does.
+    fn emphasis_drawn(canvas: &Canvas<Role>) -> Vec<String> {
+        let row = |runs: Vec<Run<Role>>| runs.iter().flat_map(|run| run.text.chars().map(|_| letter(run.emphasis))).collect();
+        canvas.rows(GlyphSet::Unicode).map(row).collect()
+    }
+
+    fn drawn(canvas: &Canvas<Role>) -> Vec<String> {
+        canvas.lines(GlyphSet::Unicode).collect()
+    }
+
+    #[test]
+    fn a_line_is_written_with_its_emphasis_on_its_cells() {
+        let label = Label::wrapped("<b>one</b> two<br><i>th<b>ree</b></i>", Markup::Tags);
+        let mut canvas = Canvas::new(9, 2).unwrap();
+
+        label.first_line().unwrap().write(&mut canvas, Point::new(1, 0), 9, Role::Label);
+        label.styled_lines().nth(1).unwrap().write(&mut canvas, Point::new(1, 1), 9, Role::Label);
+
+        assert_eq!(drawn(&canvas), [" one two ", " three   "]);
+        assert_eq!(emphasis_drawn(&canvas), [".bbb.....", ".iiBBB..."]);
+    }
+
+    #[test]
+    fn a_line_cut_keeps_its_emphasis_up_to_a_plain_ellipsis() {
+        let label = Label::single_line("**bold words**", Markup::Markdown);
+        let mut canvas = Canvas::new(6, 1).unwrap();
+
+        label.first_line().unwrap().write(&mut canvas, Point::new(0, 0), 6, Role::Label);
+
+        assert_eq!(drawn(&canvas), ["bold ⋯"]);
+        assert_eq!(emphasis_drawn(&canvas), ["bbbbb."]);
+    }
+
+    #[test]
+    fn a_line_cut_by_the_edge_of_the_canvas_keeps_its_emphasis_up_to_the_ellipsis() {
+        let label = Label::single_line("<i>italic</i>", Markup::Tags);
+        let mut canvas = Canvas::new(5, 1).unwrap();
+
+        label.first_line().unwrap().write(&mut canvas, Point::new(1, 0), 10, Role::Label);
+
+        assert_eq!(drawn(&canvas), [" ita⋯"]);
+        assert_eq!(emphasis_drawn(&canvas), [".iii."]);
     }
 }

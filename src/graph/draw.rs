@@ -8,7 +8,7 @@ use super::route::{Route, opposite};
 use super::shape;
 use crate::Role;
 use crate::error::{Error, MAX_CELLS};
-use crate::label::Label;
+use crate::label::{Label, Line};
 
 /// Where each part goes on the routing grid.
 #[derive(Debug, Clone)]
@@ -36,7 +36,7 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     let too_large = || Error::TooLarge { width: usize::from(width), height: usize::from(height), max_cells: MAX_CELLS };
     let mut canvas = Canvas::new(width, height).map_err(|_canvas_error| too_large())?;
     if let Some(title) = title {
-        canvas.text_cut(Point::new(title.x, 0), title.text, title.shown, Role::Label);
+        title.line.write(&mut canvas, Point::new(title.x, 0), title.shown, Role::Label);
     }
     for (_, rect) in diagram.groups.iter().zip(&parts.groups).filter(|(group, _)| group.kind == GroupKind::Framed) {
         canvas.frame(*rect, LineKind::Light, Corner::Rounded, Role::Group);
@@ -59,23 +59,31 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
         canvas.symbol(Point::new(rect.x, rect.y), Symbol::Dot, Role::Node);
     }
     for (group, at) in diagram.groups.iter().zip(&parts.titles) {
-        if let Some(title) = group.title.lines.first().filter(|title| !title.is_empty()) {
-            canvas.text_cut(Point::new(at.x + 1, at.y), &format!(" {title} "), group.title.width + 2, Role::Group);
+        if group.title.lines.first().is_some_and(|title| !title.is_empty()) {
+            let title = group.title.padded();
+            write_first_line(&mut canvas, &title, Rect::new(at.x + 1, at.y, title.width, 1), Role::Group);
         }
     }
     for (edge, ends) in diagram.edges.iter().zip(&parts.end_labels) {
         for (label, rect) in [(&edge.start_label, ends.start), (&edge.end_label, ends.end)] {
             if let (Some(label), Some(rect)) = (label, rect) {
-                canvas.text_cut(Point::new(rect.x, rect.y), &label.lines[0], rect.width, Role::Label);
+                write_first_line(&mut canvas, label, rect, Role::Label);
             }
         }
     }
     for (edge, rect) in diagram.edges.iter().zip(&parts.labels) {
         if let (Some(label), Some(rect)) = (&edge.label, rect) {
-            canvas.text_cut(Point::new(rect.x, rect.y), &label.lines[0], rect.width, Role::Label);
+            write_first_line(&mut canvas, label, *rect, Role::Label);
         }
     }
     Ok(Drawing { canvas, nodes: parts.nodes, groups: parts.groups, routes: parts.routes, labels: parts.labels, wrap: diagram.wrap })
+}
+
+/// A one-line label on the first row of `rect`, cut to its width.
+fn write_first_line(canvas: &mut Canvas<Role>, label: &Label, rect: Rect, role: Role) {
+    if let Some(line) = label.first_line() {
+        line.write(canvas, Point::new(rect.x, rect.y), rect.width, role);
+    }
 }
 
 /// The line, then its heads: a line meets a node's border only where it draws no head there.
@@ -114,7 +122,7 @@ fn bounds(parts: &Parts) -> Rect {
 /// row between it and the drawing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Title<'a> {
-    text: &'a str,
+    line: Line<'a>,
     x: u16,
     shown: u16,
     /// Rows it takes over the drawing.
@@ -127,7 +135,13 @@ impl<'a> Title<'a> {
     fn over(title: &'a Label, bounds: Rect, max_width: u16) -> Self {
         let shown = title.width.min(max_width);
         let width = bounds.width.max(shown);
-        Self { text: &title.lines[0], x: (width - shown) / 2, shown, rows: if bounds.height == 0 { 1 } else { 2 }, width }
+        Self {
+            line: title.first_line().unwrap_or_default(),
+            x: (width - shown) / 2,
+            shown,
+            rows: if bounds.height == 0 { 1 } else { 2 },
+            width,
+        }
     }
 }
 
