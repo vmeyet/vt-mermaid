@@ -24,7 +24,7 @@ The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusa
 
 | Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.1.0 | 95.7 | 97.9 | 98.9 | 97.8 | 99.2 | 99.6 | 96.6 |
+| vt-mermaid 0.1.0 | 95.7 | 97.9 | 98.9 | 97.8 | 99.2 | 99.6 | 97.0 |
 | mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 |
 | mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 |
 | beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.1 | 0.0 | 0.0 |
@@ -33,7 +33,7 @@ The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusa
 
 | Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.1.0 | 95.7 | 99.4 | 98.9 | 98.3 | 99.2 | 99.6 | 96.6 |
+| vt-mermaid 0.1.0 | 95.7 | 99.4 | 98.9 | 98.3 | 99.2 | 99.6 | 97.0 |
 | mermaid-text 0.58.0 | 84.8 | 44.1 | 66.7 | 22.7 | 45.2 | 93.2 | 54.9 |
 | mermaid-ascii 1.6.2 | 76.1 | 52.4 | 0.0 | 0.0 | 82.5 | 0.0 | 0.0 |
 | beautiful-mermaid 1.1.3 | 60.9 | 66.0 | 80.6 | 75.8 | 73.1 | 0.0 | 0.0 |
@@ -100,7 +100,7 @@ The last column is what `render` returned; the [README](../README.md#errors-and-
 | Class | 372 | 14 µs | 207 µs | 10.0 ms | drawn 313, Invalid 57, empty 2 |
 | ER | 315 | 27 µs | 211 µs | 1.6 ms | drawn 312, Invalid 3 |
 | Block | 121 | 7 µs | 21 µs | 77 µs | drawn 121 |
-| Architecture | 58 | 20 µs | 946 µs | 2.7 ms | drawn 39, empty 11, Invalid 8 |
+| Architecture | 58 | 20 µs | 946 µs | 2.7 ms | drawn 48, empty 2, Invalid 8 |
 
 ### Every tool, start-up included
 
@@ -508,7 +508,7 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.1.0 | 39 | 19 | 0 | 0 | 39 | 100.0% | 100.0% | 78.0% | 96.6 | 5 | 7 |
+| vt-mermaid 0.1.0 | 48 | 10 | 0 | 0 | 48 | 100.0% | 100.0% | 96.0% | 97.0 | 5 | 7 |
 | mermaid-text 0.58.0 | 23 | 35 | 0 | 0 | 23 | 56.4% | 0.0% | 30.0% | 52.5 | 6 | 8 |
 | mermaid-ascii 1.6.2 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 12 | 15 |
 | beautiful-mermaid 1.1.3 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 76 | 88 |
