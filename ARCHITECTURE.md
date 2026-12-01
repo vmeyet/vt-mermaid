@@ -394,8 +394,9 @@ A diagram whose edges name the side of each end they leave and join (`Edge::side
 - Blocks wanting one place spread across the way they came, in the order of their links, round that place, so three services feeding one stand in a row centred over it; a place taken sends a block to the nearest free one.
 - A block no link reaches starts again right of all the others.
 - Folded or packed, a link putting its target beside its source puts it under it instead, and a block no link reaches starts under all the others, so the grid takes fewer columns.
-- Each column is as wide as its widest block, each row as tall as its tallest, every block in the middle of its cell.
-- A block beside a bigger one, as a service beside a group, moves along its cell so its link to the node inside runs straight.
+- Blocks a link joins on one column stand where it runs straight, through the middles of the nodes it joins, from the widest block on: a group under a wider group moves so the link between their services runs straight, widening the column if it must.
+  Blocks a link joins on one row stand alike.
+- Any other block stands in the middle of its column and its row; each column is as wide as what its blocks span, each row as tall.
 - Gaps: 8 columns between columns, 4 when tight, 3 rows between rows; a label between two blocks side by side widens their gap to its columns and 4 more.
 - A label between two blocks side by side, or one above the other, joined on the sides facing each other, keeps its room in the middle of their gap.
 
