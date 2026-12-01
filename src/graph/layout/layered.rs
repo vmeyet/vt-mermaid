@@ -36,7 +36,7 @@ pub(super) struct Gaps {
 }
 
 /// A block's first cell along the flow and across it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(super) struct Position {
     pub(super) along: i32,
     pub(super) across: i32,
@@ -75,6 +75,121 @@ pub(super) struct Placed {
 ///
 /// A link's label takes a layer of its own between two ranks, so it has room whatever stands beside it.
 pub(super) fn placed(blocks: &[Span], links: &[Link], gaps: Gaps, fold: Option<Fold>) -> Placed {
+    match fold {
+        Some(fold) => shelved(blocks, links, gaps, fold),
+        None => in_layers(blocks, links, gaps, None),
+    }
+}
+
+/// Folded, each set of blocks joined to each other is laid out alone, the sets side by side while `fold.columns`
+/// holds them, then on a new row, so folding one never sends its blocks among another's.
+///
+/// Unfolded, the sets share their ranks instead: a set standing beside a rank of another takes no columns of its own.
+fn shelved(blocks: &[Span], links: &[Link], gaps: Gaps, fold: Fold) -> Placed {
+    let parts = parts(blocks, links);
+    let placed: Vec<Placed> = parts.iter().map(|part| in_layers(&part.spans, &part.links, gaps, Some(fold))).collect();
+    let extents: Vec<Span> = parts.iter().zip(&placed).map(|(part, placed)| extent(part, placed)).collect();
+    let corners = corners(&extents, gaps, fold.columns);
+    gathered(&parts, &placed, &corners, Placed { blocks: vec![Position::default(); blocks.len()], labels: vec![None; links.len()] })
+}
+
+/// A set of blocks joined to each other, with its links, numbered among themselves.
+struct Part {
+    /// The place of each block among all the blocks.
+    blocks: Vec<usize>,
+    spans: Vec<Span>,
+    links: Vec<Link>,
+    /// The place of each link among all the links.
+    origins: Vec<usize>,
+}
+
+/// The blocks each link reaches from one another, the sets in the order of their first block.
+fn parts(blocks: &[Span], links: &[Link]) -> Vec<Part> {
+    let mut neighbours = vec![Vec::new(); blocks.len()];
+    for link in links {
+        neighbours[link.from].push(link.to);
+        neighbours[link.to].push(link.from);
+    }
+    let mut seen = vec![false; blocks.len()];
+    let mut parts = Vec::new();
+    for start in 0..blocks.len() {
+        if seen[start] {
+            continue;
+        }
+        seen[start] = true;
+        let mut reached = vec![start];
+        let mut next = 0;
+        while let Some(&block) = reached.get(next) {
+            next += 1;
+            for &neighbour in &neighbours[block] {
+                if !seen[neighbour] {
+                    seen[neighbour] = true;
+                    reached.push(neighbour);
+                }
+            }
+        }
+        reached.sort_unstable();
+        parts.push(part(reached, blocks, links));
+    }
+    parts
+}
+
+/// The part holding `reached`, in order, its links renumbered among its blocks.
+fn part(reached: Vec<usize>, blocks: &[Span], links: &[Link]) -> Part {
+    let local = |block: usize| reached.binary_search(&block).ok();
+    let (origins, inside): (Vec<usize>, Vec<Link>) = links
+        .iter()
+        .enumerate()
+        .filter_map(|(index, link)| Some((index, Link { from: local(link.from)?, to: local(link.to)?, ..*link })))
+        .unzip();
+    Part { spans: reached.iter().map(|&block| blocks[block]).collect(), blocks: reached, links: inside, origins }
+}
+
+/// The cells a part placed alone covers along and across the flow, labels included.
+fn extent(part: &Part, placed: &Placed) -> Span {
+    let blocks = placed.blocks.iter().zip(&part.spans).map(|(position, span)| (position, *span));
+    let labels = placed.labels.iter().zip(&part.links).filter_map(|(position, link)| Some((position.as_ref()?, link.label?)));
+    blocks.chain(labels).fold(Span::default(), |extent, (position, span)| Span {
+        length: extent.length.max(position.along + span.length),
+        breadth: extent.breadth.max(position.across + span.breadth),
+    })
+}
+
+/// Each part's first cell: side by side, a part past `columns` starting a new row a rank's gap after the last.
+fn corners(extents: &[Span], gaps: Gaps, columns: i32) -> Vec<Position> {
+    let mut corner = Position::default();
+    let mut row_length = 0;
+    extents
+        .iter()
+        .map(|extent| {
+            if corner.across > 0 && corner.across + extent.breadth > columns {
+                corner = Position { along: corner.along + row_length + gaps.rank, across: 0 };
+                row_length = 0;
+            }
+            let placed = corner;
+            row_length = row_length.max(extent.length);
+            corner.across += extent.breadth + gaps.apart.blocks;
+            placed
+        })
+        .collect()
+}
+
+/// `whole` with each part's blocks and labels moved to its corner.
+fn gathered(parts: &[Part], placed: &[Placed], corners: &[Position], whole: Placed) -> Placed {
+    let mut whole = whole;
+    for ((part, placed), &corner) in parts.iter().zip(placed).zip(corners) {
+        let moved = |position: Position| Position { along: corner.along + position.along, across: corner.across + position.across };
+        for (&block, &position) in part.blocks.iter().zip(&placed.blocks) {
+            whole.blocks[block] = moved(position);
+        }
+        for (&link, &label) in part.origins.iter().zip(&placed.labels) {
+            whole.labels[link] = label.map(moved);
+        }
+    }
+    whole
+}
+
+fn in_layers(blocks: &[Span], links: &[Link], gaps: Gaps, fold: Option<Fold>) -> Placed {
     let closing = acyclic::closing(blocks.len(), links);
     let forward: Vec<Forward> = links
         .iter()
@@ -355,6 +470,34 @@ mod tests {
 
         let ranks = |placed: &Placed| placed.blocks.iter().map(|position| position.along).collect::<Vec<_>>();
         assert_eq!((ranks(&folded), ranks(&packed)), (vec![0, 6, 12, 12], vec![0, 6, 6, 12]));
+    }
+
+    #[test]
+    fn blocks_joined_by_links_make_one_part_each_in_the_order_of_their_first_block() {
+        let parts = parts(&[BLOCK; 6], &[link(4, 1), link(0, 3), link(3, 5)]);
+
+        assert_eq!(parts.iter().map(|part| part.blocks.clone()).collect::<Vec<_>>(), [vec![0, 3, 5], vec![1, 4], vec![2]]);
+        assert_eq!((parts[0].origins.clone(), parts[0].links[1].from), (vec![1, 2], 1));
+    }
+
+    #[test]
+    fn a_fold_puts_parts_side_by_side_while_the_row_holds_them_then_on_a_new_row() {
+        let pairs = [link(0, 1), link(2, 3), link(4, 5)];
+
+        let placed = placed(&[BLOCK; 6], &pairs, DOWN, Some(Fold { columns: 20, links_take_room: true }));
+
+        let corners: Vec<(i32, i32)> = placed.blocks.iter().map(|position| (position.along, position.across)).collect();
+        assert_eq!(corners, [(0, 0), (6, 0), (0, 11), (6, 11), (12, 0), (18, 0)]);
+    }
+
+    #[test]
+    fn a_label_moves_with_its_part() {
+        let label = Some(Span { length: 1, breadth: 5 });
+        let links = [link(0, 1), Link { label, ..link(2, 3) }];
+
+        let placed = placed(&[BLOCK; 4], &links, DOWN, Some(Fold { columns: 20, links_take_room: true }));
+
+        assert_eq!(placed.labels, [None, Some(Position { along: 4, across: placed.blocks[3].across + 1 })]);
     }
 
     #[test]

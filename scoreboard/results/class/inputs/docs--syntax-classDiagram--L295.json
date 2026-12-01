@@ -15,7 +15,7 @@
       "100": {"status":"refused","reason":"parse error: classDiagram: unrecognised relationship marker \"..\" in \"classO .. classP : Link(Dashed)\"","score":0}
     },
     "vt-mermaid": {
-      "80": {"status":"rendered","drawn":{"width":77,"rows":63,"area":4851,"fits":true,"node_labels":16,"edge_labels":8,"arrows":6,"crossings":1,"bends":16},"score":93,"exact":{"crossings":1,"bends":15,"edge_cells":499,"beside_nodes":0,"violations":[]}},
+      "80": {"status":"rendered","drawn":{"width":75,"rows":21,"area":1575,"fits":true,"node_labels":16,"edge_labels":8,"arrows":6,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":32,"beside_nodes":0,"violations":[]}},
       "100": {"status":"rendered","drawn":{"width":96,"rows":9,"area":864,"fits":true,"node_labels":16,"edge_labels":8,"arrows":6,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":32,"beside_nodes":0,"violations":[]}}
     }
   }

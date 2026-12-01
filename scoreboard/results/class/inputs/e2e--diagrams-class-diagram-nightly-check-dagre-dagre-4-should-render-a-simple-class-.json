@@ -15,7 +15,7 @@
       "100": {"status":"refused","reason":"parse error: classDiagram: unrecognised relationship marker \"..\" in \"Class07 .. Class08\"","score":0}
     },
     "vt-mermaid": {
-      "80": {"status":"rendered","drawn":{"width":75,"rows":84,"area":6300,"fits":true,"node_labels":19,"edge_labels":3,"arrows":8,"crossings":0,"bends":6},"score":96,"exact":{"crossings":0,"bends":6,"edge_cells":291,"beside_nodes":0,"violations":[]}},
+      "80": {"status":"rendered","drawn":{"width":56,"rows":43,"area":2408,"fits":true,"node_labels":19,"edge_labels":3,"arrows":8,"crossings":0,"bends":5},"score":96,"exact":{"crossings":0,"bends":5,"edge_cells":70,"beside_nodes":3,"violations":[]}},
       "100": {"status":"rendered","drawn":{"width":93,"rows":31,"area":2883,"fits":true,"node_labels":19,"edge_labels":3,"arrows":8,"crossings":0,"bends":5},"score":96,"exact":{"crossings":0,"bends":5,"edge_cells":112,"beside_nodes":0,"violations":[]}}
     }
   }

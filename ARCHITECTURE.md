@@ -382,6 +382,7 @@ A container at a time, the innermost first:
 - Gaps when it goes sideways: 6 columns between ranks, or a label's columns plus 5, and 1 row between blocks.
 - Folded: a rank going down wider than the columns allowed keeps the blocks that fit, with 2 columns for each block leading to the others, which move to a new rank after it.
   They stand where they take the least room, and the edges to them share a trunk through the ranks they pass.
+- Folded, each set of blocks joined to each other is laid out apart, then the sets stand side by side while the columns allowed hold them, the next one on a new row 3 rows under; so folding never sends one set's blocks among another's.
 - Packed: folded, and neither the links passing a rank nor the labels keep room, so blocks stand closer and edges find their way round them; edges then cross.
 - A group has 4 columns fewer than its parent.
   Its frame keeps 2 cells around what it holds, or one more than an edge's tips take at one end, so the edge turns before it crosses the frame; it is wide enough for its title.
