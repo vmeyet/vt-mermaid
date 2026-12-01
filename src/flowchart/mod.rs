@@ -74,6 +74,13 @@ mod tests {
     }
 
     #[test]
+    fn emphasis_markup_is_drawn_left_out_as_mermaid_renders_it() {
+        let source = "flowchart LR\n  A[\"<b>Storage</b>\"] --> B[\"**Admin** *form*\"]\n  C[\"<i>x</i> <strong>y</strong>\"] -- <b>go</b> --> D[\"`**a *b* c** **x snake_case_word`\"]\n  E[\"<b>one<br>two</b> <b><i>both</i></b>\"]";
+
+        insta::assert_snapshot!(rows(&render(source, 60).unwrap().canvas).join("\n"));
+    }
+
+    #[test]
     fn a_source_at_the_length_limit_is_read() {
         let diagram = "flowchart LR\n  A --> B\n";
         let source = format!("{diagram}%%{}", " ".repeat(MAX_SOURCE_BYTES - diagram.len() - 2));

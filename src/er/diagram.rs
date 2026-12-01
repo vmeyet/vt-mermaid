@@ -14,6 +14,9 @@ use crate::settings::LongWords;
 use crate::source::Prepared;
 use crate::source::entity;
 
+/// An ER diagram's labels read both tags and Markdown, as mermaid draws them.
+const MARKUP: Markup = Markup::TagsAndMarkdown;
+
 /// Reads `prepared`, refusing anything but an ER diagram within the limits `render` draws.
 pub(crate) fn read(prepared: &Prepared) -> Result<Diagram, Error> {
     Ok(graph(&parse::read(prepared, Limits::DRAWN)?))
@@ -64,7 +67,7 @@ fn groups(diagram: &ErDiagram, holder: &HashMap<&str, usize>, flow: Direction) -
         .zip(parents.iter().zip(&flows))
         .map(|(subgraph, (&parent, &flow))| Group {
             id: subgraph.id.clone(),
-            title: Label::single_line(&entity::decoded(&subgraph.title), Markup::None),
+            title: Label::single_line(&entity::decoded(&subgraph.title), MARKUP),
             parent,
             flow,
             kind: GroupKind::Framed,
@@ -89,9 +92,9 @@ fn table(entity: &Entity, group: Option<usize>) -> Node {
     let compartments = if rows.is_empty() { Vec::new() } else { vec![rows] };
     Node {
         id: entity.name.clone(),
-        label: Label::wrapped(&text, Markup::None),
+        label: Label::wrapped(&text, MARKUP),
+        markup: MARKUP,
         text,
-        markup: Markup::None,
         compartments,
         figure: Figure::Shape(Shape::Rectangle),
         group,
@@ -106,7 +109,8 @@ fn rows(attributes: &[Attribute]) -> Vec<String> {
     let cells: Vec<[String; 4]> = attributes
         .iter()
         .map(|attribute| {
-            [&attribute.kind, &attribute.name, &attribute.keys.join(","), &attribute.comment].map(|cell| entity::decoded(cell))
+            [&attribute.kind, &attribute.name, &attribute.keys.join(","), &attribute.comment]
+                .map(|cell| MARKUP.read(&entity::decoded(cell)).text)
         })
         .collect();
     let widths: [usize; 4] = std::array::from_fn(|column| cells.iter().map(|row| vt_canvas::text_width(&row[column])).max().unwrap_or(0));
@@ -146,7 +150,7 @@ fn edge(relationship: &Relationship, from: End, to: End) -> Edge {
     Edge {
         from,
         to,
-        label: (!role.trim().is_empty()).then(|| Label::single_line(&role, Markup::None)),
+        label: (!role.trim().is_empty()).then(|| Label::single_line(&role, MARKUP)),
         start_label: None,
         end_label: None,
         kind: if relationship.identifying { LineKind::Light } else { LineKind::Dashed },
@@ -184,6 +188,19 @@ mod tests {
 
     fn node<'a>(diagram: &'a Diagram, id: &str) -> &'a Node {
         diagram.nodes.iter().find(|node| node.id == id).unwrap()
+    }
+
+    #[test]
+    fn an_alias_an_attribute_and_a_role_read_tags_and_markdown() {
+        let source = "erDiagram\n  A[\"<b>a</b> **b**\"] {\n    *int* __id__ \"<i>c</i> *d*\"\n  }\n  A ||--o{ B : \"<em>e</em> __f__\"";
+
+        let diagram = read(source).unwrap();
+
+        assert_eq!(
+            (node(&diagram, "A").label.lines.as_slice(), node(&diagram, "A").compartments.as_slice()),
+            (["a b".to_owned()].as_slice(), [vec!["int  id  c d".to_owned()]].as_slice())
+        );
+        assert_eq!(diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), Some("e f"));
     }
 
     #[test]

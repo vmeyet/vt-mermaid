@@ -88,6 +88,15 @@ mod tests {
         insta::assert_snapshot!(rows(&canvas, GlyphSet::Ascii).join("\n"));
     }
 
+    /// Mermaid draws a sequence diagram's text as SVG text, which shows tags and Markdown as written.
+    #[test]
+    fn emphasis_markup_is_drawn_as_written() {
+        let canvas =
+            render("sequenceDiagram\n  participant A as <b>Alice</b>\n  A->>B: <b>hi</b> **md**\n  Note over A: <i>n</i>", 60).unwrap();
+
+        insta::assert_snapshot!(rows(&canvas, GlyphSet::Unicode).join("\n"));
+    }
+
     /// Every corpus diagram mermaid accepts is drawn within the width.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {

@@ -102,7 +102,7 @@ The mean is only over inputs whose oracle meaning has a node.
 ### Markup
 
 - `<br>`, `<br/>` and `<br />` are a space.
-- A tag (`<` with a letter or `/`, up to `>`) goes, as the oracle's sanitised labels drop it; so do `*` and backticks.
+- A tag (`<` with a letter or `/`, up to `>`) goes, as the oracle's sanitised labels drop it; so do `*`, `_` and backticks, as Markdown emphasis.
 - In a class diagram a drawing's `<` and `>` are spaces instead, as they hold a generic's type: `List~int~` is drawn `List<int>`.
 - A Font Awesome icon (`fa:fa-car`) is no word of a label, as mermaid draws an icon there.
 - The oracle's escaped characters (`&lt;`, `&amp;`…) are read back; a tool's are not, as a user would see them.

@@ -30,7 +30,7 @@ fn graph(diagram: &ClassDiagram) -> Diagram {
         .iter()
         .map(|namespace| Group {
             id: namespace.id.clone(),
-            title: Label::single_line(&entity::decoded(&namespace.label), Markup::None),
+            title: Label::single_line(&entity::decoded(&namespace.label), Markup::Tags),
             parent: group_of(namespace.parent.as_deref()),
             flow,
             kind: GroupKind::Framed,
@@ -54,18 +54,20 @@ fn class_node(class: &Class, group: Option<usize>) -> Node {
     let generic = if class.generic.is_empty() { String::new() } else { format!("<{}>", class.generic) };
     let name = format!("{}{generic}", class.label);
     let header = class.annotations.first().map_or_else(|| name.clone(), |annotation| format!("«{annotation}»<br>{name}"));
-    let members = |members: &[Member]| members.iter().map(|member| entity::decoded(&member.shown())).collect::<Vec<_>>();
+    let members =
+        |members: &[Member]| members.iter().map(|member| Markup::Markdown.read(&entity::decoded(&member.shown())).text).collect::<Vec<_>>();
     let compartments = [members(&class.attributes), members(&class.methods)].into_iter().filter(|lines| !lines.is_empty()).collect();
     Node { compartments, ..node(&class.id, &header, Shape::Rectangle, group) }
 }
 
 fn node(id: &str, text: &str, shape: Shape, group: Option<usize>) -> Node {
     let text = entity::decoded(text);
+    let markup = Markup::TagsAndMarkdown;
     Node {
         id: id.to_owned(),
-        label: Label::wrapped(&text, Markup::None),
+        label: Label::wrapped(&text, markup),
         text,
-        markup: Markup::None,
+        markup,
         compartments: Vec::new(),
         figure: Figure::Shape(shape),
         group,
@@ -75,15 +77,12 @@ fn node(id: &str, text: &str, shape: Shape, group: Option<usize>) -> Node {
 
 /// Dotted (`..`) is dashed; each end draws its relation's head, its quoted text beside it unless mermaid's `none`.
 fn edge(relation: &Relation, from: End, to: End) -> Edge {
-    let text = |text: &str| (text != "none" && !text.is_empty()).then(|| Label::single_line(&entity::decoded(text), Markup::None));
+    let text = |text: &str| (text != "none" && !text.is_empty()).then(|| Label::single_line(&entity::decoded(text), Markup::Tags));
+    let label = |label: &str| Label::single_line(&entity::decoded(label), Markup::TagsAndMarkdown);
     Edge {
         from,
         to,
-        label: relation
-            .label
-            .as_deref()
-            .filter(|label| !label.is_empty())
-            .map(|label| Label::single_line(&entity::decoded(label), Markup::None)),
+        label: relation.label.as_deref().filter(|label| !label.is_empty()).map(label),
         start_label: text(&relation.from_text),
         end_label: text(&relation.to_text),
         kind: if relation.dotted { LineKind::Dashed } else { LineKind::Light },

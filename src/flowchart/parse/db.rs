@@ -7,6 +7,7 @@ use super::prepare::Config;
 use super::shapes::SHAPES;
 use super::{Direction, Invalid, Limits, is_space};
 use crate::error::Error;
+use crate::markup::Markup;
 use crate::source::entity;
 use crate::source::yaml::{self, Block, Value};
 
@@ -44,6 +45,11 @@ impl Text {
     /// draws an icon there, which no cell can.
     pub(in crate::flowchart) fn shown(&self) -> String {
         entity::decoded(&without_icons(&self.value))
+    }
+
+    /// An HTML label: its tags emphasize, and so does Markdown in a Markdown string.
+    pub(in crate::flowchart) fn markup(&self) -> Markup {
+        if self.kind == TextKind::Markdown { Markup::TagsAndMarkdown } else { Markup::Tags }
     }
 }
 

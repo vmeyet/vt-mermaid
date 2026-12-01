@@ -1,0 +1,17 @@
+---
+source: src/class/mod.rs
+expression: "rows(&render(source, 60).unwrap().canvas).join(\"\\n\")"
+---
+┌───────────────────┐
+│      Lab cl       │
+├───────────────────┤
+│ +md it snake_case │
+├───────────────────┤
+│ +<b>bold</b> f()  │
+└─────────┬─────────┘
+          │          
+        rel r        
+          ▾          
+        ┌───┐        
+        │ B │        
+        └───┘

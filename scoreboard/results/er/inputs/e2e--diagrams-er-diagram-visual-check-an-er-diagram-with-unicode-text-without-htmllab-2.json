@@ -19,8 +19,8 @@
       "100": {"status":"refused","reason":"Error: Input produced no renderable diagram.","score":0}
     },
     "vt-mermaid": {
-      "80": {"status":"rendered","drawn":{"width":64,"rows":16,"area":1024,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":4},"score":83,"exact":{"crossings":0,"bends":0,"edge_cells":0,"beside_nodes":0,"violations":["node _**testẽζ➕Ø😀㌕ぼ**_ has 4 label lines not drawn whole"]}},
-      "100": {"status":"rendered","drawn":{"width":64,"rows":16,"area":1024,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":4},"score":83,"exact":{"crossings":0,"bends":0,"edge_cells":0,"beside_nodes":0,"violations":["node _**testẽζ➕Ø😀㌕ぼ**_ has 4 label lines not drawn whole"]}}
+      "80": {"status":"rendered","drawn":{"width":62,"rows":12,"area":744,"fits":true,"node_labels":6,"edge_labels":0,"arrows":0,"crossings":0,"bends":4},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":0,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":62,"rows":12,"area":744,"fits":true,"node_labels":6,"edge_labels":0,"arrows":0,"crossings":0,"bends":4},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":0,"beside_nodes":0,"violations":[]}}
     }
   }
 }

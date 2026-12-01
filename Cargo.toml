@@ -14,6 +14,7 @@ categories = ["command-line-interface", "visualization", "text-processing"]
 include = [
   "/src/**/*.rs",
   "/src/**/snapshots/*a_diagram_draws_in_ascii_too.snap",
+  "/src/**/snapshots/*emphasis_markup_*.snap",
   "/src/graph/snapshots/*.snap",
   "/README.md",
   "/LICENSE",
