@@ -452,7 +452,9 @@ Each path is the cheapest on the grid, priced in steps:
 
 - Edge labels go across the straight run through the room the layout kept.
 - Else across the longest run that has room, centred, or slid sideways on a vertical run as long as they still cover the line.
-- Else beside the run; else the same anywhere along a run, the nearest to its middle first; else nowhere.
+- Else beside the run; else the same anywhere along a run, the nearest to its middle first.
+- A label still without room tries again once every other label is placed, the room kept for others free by then.
+  Beside a run, it may now stand past the lines of other edges hugging it, a cell between two of them, and beside the cell its arrow is on; else nowhere.
 - A label slid along a horizontal run keeps a line cell on each side, so it never touches a crossing.
 - Texts at an edge's ends (a class relation's cardinalities) stand beside the straight run leaving each end, as near the node as there is room.
   Right of a vertical run, else left; above a horizontal run, else below; a cell clear on each side, after every edge label.
