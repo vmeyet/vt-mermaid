@@ -353,7 +353,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A node is a figure (`graph::diagram::Figure`): an outline around its label, a box pointing out of some of its sides, a symbol on one cell (`Canvas::symbol`), a junction on one cell, or a heavy bar across the flow of its group, the last three without their label.
   A pointing box draws a hollow head (`▹`, `▿`…) in the middle of each side it points out of, so it is not read as an edge's arrow; it is at least 5 columns wide, so a head on its top or bottom stands off the corners.
   Every edge joins a symbol's or a junction's cell, from any side, and a bar's cells each way across it.
-  A junction is drawn as the lines meeting on it (`┼`, `┤`…), or a dot when every edge ends on an arrow there.
+  A junction is drawn as a dot (`⬤`, `*` in ASCII) on the cell its edges meet at, so it reads apart from two edges crossing (`┼`).
 - Compartments: a node may hold lines under its label, each list in a compartment below a rule (`├───┤`), from the left.
   Flowcharts have none; class and ER diagrams draw their members and attributes so.
   A line past 60 columns, as wide as an edge label gets, is cut with `⋯`.
