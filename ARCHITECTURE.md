@@ -331,7 +331,7 @@ Each kind's `diagram` first turns mermaid's db into the graph drawn (`graph::dia
 |---|---|
 | `layout` | Nodes and groups to cells, in layers or on a grid as the diagram asks (`Layout`); each group is laid out as one block of its parent, so its nodes stay inside its frame |
 | `port` | The side and the cell each edge best leaves and joins a block at, and the edges that share a trunk |
-| `route` | Each edge as a cheapest right-angled path on the grid |
+| `route` | Each edge as a cheapest right-angled path on the grid: `route/grid` holds what each cell is, `route/search` finds one edge's path, `route/trunk` where edges sharing a way part and meet |
 | `edge_label` | Where each edge's label goes |
 | `draw` | Cuts the grid to what was drawn and draws it on a `Canvas` |
 
