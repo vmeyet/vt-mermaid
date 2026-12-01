@@ -1,6 +1,6 @@
 # Releasing
 
-1. Bump `version` in `Cargo.toml` in a pull request, with `Cargo.lock` updated, and merge it once CI is green.
+1. Bump `version` in `Cargo.toml` in a pull request, with `Cargo.lock` and `fuzz/Cargo.lock` updated, and merge it once CI is green.
    Run `scripts/wasm` in it too, and bump `version` in `claude-plugin/.claude-plugin/plugin.json` when the build changed: the Claude Code mod installs from `main` as committed.
 2. Tag the merged commit on `main` with `v` and that version, and push the tag:
 
