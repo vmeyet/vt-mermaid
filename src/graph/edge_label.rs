@@ -4,7 +4,7 @@
 use vt_canvas::{Direction, Point, Rect};
 
 use super::diagram::Diagram;
-use super::route::{Grid, Route, Use, step_direction};
+use super::route::{Grid, Route, Use, neighbour, step_direction};
 use crate::label::Label;
 
 /// Cells along an end's straight run its text may stand beside, from the cell next to the node.
@@ -20,23 +20,21 @@ pub(super) struct EndLabels {
 /// A label's top-left cell for each edge, `None` for an edge without a label or without room for it.
 ///
 /// The room the layout kept for a label is free for that label only, until it is placed.
+/// A label left without room tries again once every other is placed, and may then stand past the lines hugging its
+/// edge, or beside its arrow.
 pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, kept: &[Option<Rect>]) -> Vec<Option<Rect>> {
     let mut grid = grid.clone();
-    diagram
-        .edges
-        .iter()
-        .zip(routes)
-        .enumerate()
-        .map(|(index, (edge, route))| {
-            let width = edge.label.as_ref()?.width;
+    let place_one = |grid: &mut Grid, index: usize, kept: Option<Rect>, reach: Reach| {
+        let width = diagram.edges[index].label.as_ref()?.width;
+        if kept.is_some() {
             grid.release(index);
-            let rect = spot(&grid, route, width, kept[index])?;
-            for x in rect.x..rect.x + rect.width {
-                grid.set(Point::new(x, rect.y), Use::Blocked);
-            }
-            Some(rect)
-        })
-        .collect()
+        }
+        let rect = spot(grid, &routes[index], width, kept, reach)?;
+        block(grid, rect);
+        Some(rect)
+    };
+    let near: Vec<Option<Rect>> = (0..routes.len()).map(|index| place_one(&mut grid, index, kept[index], Reach::Near)).collect();
+    near.into_iter().enumerate().map(|(index, rect)| rect.or_else(|| place_one(&mut grid, index, None, Reach::Far))).collect()
 }
 
 /// Each edge's texts at its ends, beside the straight run leaving each end, as near the node as there is room and
@@ -88,15 +86,36 @@ fn block(grid: &mut Grid, rect: Rect) {
     }
 }
 
-/// The run through the room `kept` for the label comes first, then the longest.
-fn spot(grid: &Grid, route: &Route, width: u16, kept: Option<Rect>) -> Option<Rect> {
-    let mut runs: Vec<Run> = route.corners().windows(2).map(|ends| Run::new(ends[0], ends[1])).collect();
+/// The run through the room `kept` for the label comes first, then the longest; beside a run, the label stands as far
+/// as `reach` lets once nearer spots have no room.
+fn spot(grid: &Grid, route: &Route, width: u16, kept: Option<Rect>, reach: Reach) -> Option<Rect> {
+    let mut ends = route.corners();
+    ends.extend((reach == Reach::Far).then_some(route.end));
+    let mut runs: Vec<Run> = ends.windows(2).map(|ends| Run::new(ends[0], ends[1])).collect();
     runs.sort_by_key(|run| std::cmp::Reverse((kept.is_some_and(|kept| run.passes(kept)), run.inner)));
     let middle = || runs.iter().map(|run| (run, 0));
     let slid = || runs.iter().flat_map(|run| run.slides().map(move |slide| (run, slide)));
     let on = |(run, slide): (&Run, i32)| run.on(grid, width, slide);
-    let beside = |(run, slide): (&Run, i32)| run.beside(grid, width, slide);
-    middle().find_map(on).or_else(|| middle().find_map(beside)).or_else(|| slid().find_map(on)).or_else(|| slid().find_map(beside))
+    let beside = |reach: Reach| move |(run, slide): (&Run, i32)| run.beside(grid, width, slide, reach);
+    middle()
+        .find_map(on)
+        .or_else(|| middle().find_map(beside(Reach::Near)))
+        .or_else(|| slid().find_map(on))
+        .or_else(|| slid().find_map(beside(Reach::Near)))
+        .or_else(|| match reach {
+            Reach::Near => None,
+            Reach::Far => middle().chain(slid()).find_map(beside(Reach::Far)),
+        })
+}
+
+/// How far from its run a label beside it may stand.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Reach {
+    /// With one free cell between them.
+    Near,
+    /// Past the lines running alongside it there, when another edge's line hugs it, and beside the cell its arrow is
+    /// on too.
+    Far,
 }
 
 /// A straight piece of a path, its ends left out.
@@ -156,16 +175,24 @@ impl Run {
             .find(|rect| padded(*rect).is_some_and(|padded| cells(padded).all(|cell| cell == line || grid.get(cell) == Use::Free)))
     }
 
-    /// Next to the run, `slide` cells along it from its middle: right of a vertical run, else left; above a
-    /// horizontal run, else below.
-    fn beside(self, grid: &Grid, width: u16, slide: i32) -> Option<Rect> {
+    /// Next to the run, `slide` cells along it from its middle, as far as `reach` lets: right of a vertical run, else
+    /// left; above a horizontal run, else below.
+    fn beside(self, grid: &Grid, width: u16, slide: i32, reach: Reach) -> Option<Rect> {
         let along = slid(1 + self.inner / 2, slide, 1..=self.inner.max(1))?;
+        let past = |cell: Point, direction: Direction| match reach {
+            Reach::Near => 0,
+            Reach::Far => lines_alongside(grid, cell, direction),
+        };
         let spots = if self.horizontal {
-            let x = (self.from.x + along).checked_sub(width / 2);
-            [x.zip(self.from.y.checked_sub(1)), x.map(|x| (x, self.from.y + 1))]
+            let cell = Point::new(self.from.x + along, self.from.y);
+            let x = cell.x.checked_sub(width / 2);
+            [x.zip(cell.y.checked_sub(1 + past(cell, Direction::Up))), x.map(|x| (x, cell.y + 1 + past(cell, Direction::Down)))]
         } else {
-            let y = self.from.y + along;
-            [Some((self.from.x + 2, y)), self.from.x.checked_sub(width + 1).map(|x| (x, y))]
+            let cell = Point::new(self.from.x, self.from.y + along);
+            [
+                Some((cell.x + 2 + past(cell, Direction::Right), cell.y)),
+                cell.x.checked_sub(width + 1 + past(cell, Direction::Left)).map(|x| (x, cell.y)),
+            ]
         };
         spots
             .into_iter()
@@ -173,6 +200,21 @@ impl Run {
             .map(|(x, y)| Rect::new(x, y, width, 1))
             .find(|rect| padded(*rect).is_some_and(|padded| cells(padded).all(|cell| grid.get(cell) == Use::Free)))
     }
+}
+
+/// Cells from `cell` towards `direction` the lines running alongside it take, a free cell between two of them included.
+fn lines_alongside(grid: &Grid, cell: Point, direction: Direction) -> u16 {
+    let line = Use::Line { horizontal: matches!(direction, Direction::Up | Direction::Down) };
+    let uses = std::iter::successors(neighbour(cell, direction), |&cell| neighbour(cell, direction)).map(|cell| grid.get(cell));
+    let mut past = 0;
+    for (index, used) in (1..).zip(uses) {
+        if used == line {
+            past = index;
+        } else if used != Use::Free || index > past + 1 {
+            break;
+        }
+    }
+    past
 }
 
 /// `middle` moved by `slide` cells, when that stays `within` the run.
@@ -214,14 +256,14 @@ mod tests {
     fn a_label_goes_across_a_long_enough_horizontal_run() {
         let (grid, route) = grid_with_run(Point::new(0, 5), Point::new(12, 5));
 
-        assert_eq!(spot(&grid, &route, 3, None), Some(Rect::new(5, 5, 3, 1)));
+        assert_eq!(spot(&grid, &route, 3, None, Reach::Near), Some(Rect::new(5, 5, 3, 1)));
     }
 
     #[test]
     fn a_label_goes_across_a_vertical_run_in_its_lower_half() {
         let (grid, route) = grid_with_run(Point::new(10, 0), Point::new(10, 4));
 
-        assert_eq!(spot(&grid, &route, 3, None), Some(Rect::new(9, 2, 3, 1)));
+        assert_eq!(spot(&grid, &route, 3, None, Reach::Near), Some(Rect::new(9, 2, 3, 1)));
     }
 
     #[test]
@@ -229,15 +271,15 @@ mod tests {
         let (mut grid, route) = grid_with_run(Point::new(10, 0), Point::new(10, 4));
         grid.set(Point::new(7, 2), Use::Blocked);
 
-        assert_eq!(spot(&grid, &route, 3, None), Some(Rect::new(9, 2, 3, 1)));
-        assert_eq!(spot(&grid, &route, 5, None), Some(Rect::new(9, 2, 5, 1)));
+        assert_eq!(spot(&grid, &route, 3, None, Reach::Near), Some(Rect::new(9, 2, 3, 1)));
+        assert_eq!(spot(&grid, &route, 5, None, Reach::Near), Some(Rect::new(9, 2, 5, 1)));
     }
 
     #[test]
     fn a_label_too_wide_for_a_horizontal_run_goes_above_it() {
         let (grid, route) = grid_with_run(Point::new(4, 5), Point::new(10, 5));
 
-        assert_eq!(spot(&grid, &route, 6, None), Some(Rect::new(4, 4, 6, 1)));
+        assert_eq!(spot(&grid, &route, 6, None, Reach::Near), Some(Rect::new(4, 4, 6, 1)));
     }
 
     #[test]
@@ -250,7 +292,7 @@ mod tests {
             }
         }
 
-        assert_eq!(spot(&grid, &route, 3, None), Some(Rect::new(8, 5, 3, 1)));
+        assert_eq!(spot(&grid, &route, 3, None, Reach::Near), Some(Rect::new(8, 5, 3, 1)));
     }
 
     #[test]
@@ -262,7 +304,7 @@ mod tests {
             }
         }
 
-        assert_eq!(spot(&grid, &route, 3, None), Some(Rect::new(9, 6, 3, 1)));
+        assert_eq!(spot(&grid, &route, 3, None, Reach::Near), Some(Rect::new(9, 6, 3, 1)));
     }
 
     #[test]
@@ -274,8 +316,8 @@ mod tests {
         }
         let route = Route { cells: down.cells.iter().chain(&across.cells[1..]).copied().collect(), end: across.end };
 
-        assert_eq!(spot(&grid, &route, 3, None), Some(Rect::new(16, 8, 3, 1)));
-        assert_eq!(spot(&grid, &route, 3, Some(Rect::new(9, 7, 3, 1))), Some(Rect::new(9, 7, 3, 1)));
+        assert_eq!(spot(&grid, &route, 3, None, Reach::Near), Some(Rect::new(16, 8, 3, 1)));
+        assert_eq!(spot(&grid, &route, 3, Some(Rect::new(9, 7, 3, 1)), Reach::Near), Some(Rect::new(9, 7, 3, 1)));
     }
 
     #[test]
@@ -286,15 +328,40 @@ mod tests {
         let mut released = grid.clone();
         released.release(7);
 
-        assert_eq!(spot(&grid, &route, 3, None), Some(Rect::new(12, 2, 3, 1)));
-        assert_eq!(spot(&released, &route, 3, None), Some(Rect::new(9, 2, 3, 1)));
+        assert_eq!(spot(&grid, &route, 3, None, Reach::Near), Some(Rect::new(12, 2, 3, 1)));
+        assert_eq!(spot(&released, &route, 3, None, Reach::Near), Some(Rect::new(9, 2, 3, 1)));
     }
 
     #[test]
     fn a_label_goes_beside_a_run_with_no_cell_between_its_ends() {
         let (grid, route) = grid_with_run(Point::new(4, 5), Point::new(5, 5));
 
-        assert_eq!(spot(&grid, &route, 2, None), Some(Rect::new(4, 4, 2, 1)));
+        assert_eq!(spot(&grid, &route, 2, None, Reach::Near), Some(Rect::new(4, 4, 2, 1)));
+    }
+
+    #[test]
+    fn a_label_hugged_by_another_edge_s_line_goes_past_that_line() {
+        let (mut grid, run) = grid_with_run(Point::new(10, 0), Point::new(10, 4));
+        let route = Route { cells: run.cells[..4].to_vec(), end: run.end };
+        for y in 0..=4 {
+            grid.set(Point::new(11, y), Use::Line { horizontal: false });
+            grid.set(Point::new(9, y), Use::Blocked);
+        }
+
+        assert_eq!(spot(&grid, &route, 3, None, Reach::Near), None);
+        assert_eq!(spot(&grid, &route, 3, None, Reach::Far), Some(Rect::new(13, 2, 3, 1)));
+    }
+
+    #[test]
+    fn a_label_with_no_room_along_a_loop_goes_beside_its_arrow() {
+        let mut grid = Grid { width: 30, height: 12, cells: vec![Use::Blocked; 30 * 12] };
+        let route = Route { cells: vec![Point::new(5, 5), Point::new(5, 6), Point::new(6, 6)], end: Point::new(6, 5) };
+        for x in 7..20 {
+            grid.set(Point::new(x, 6), Use::Free);
+        }
+
+        assert_eq!(spot(&grid, &route, 6, None, Reach::Near), None);
+        assert_eq!(spot(&grid, &route, 6, None, Reach::Far), Some(Rect::new(8, 6, 6, 1)));
     }
 
     #[test]
@@ -306,6 +373,6 @@ mod tests {
             }
         }
 
-        assert_eq!(spot(&grid, &route, 6, None), None);
+        assert_eq!(spot(&grid, &route, 6, None, Reach::Near), None);
     }
 }

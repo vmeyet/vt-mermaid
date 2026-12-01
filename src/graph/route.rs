@@ -771,7 +771,7 @@ fn directions_at(route: &Route, position: usize) -> Option<(Direction, Direction
     Some((arriving, leaving))
 }
 
-fn neighbour(cell: Point, direction: Direction) -> Option<Point> {
+pub(super) fn neighbour(cell: Point, direction: Direction) -> Option<Point> {
     match direction {
         Direction::Up => cell.y.checked_sub(1).map(|y| Point::new(cell.x, y)),
         Direction::Right => cell.x.checked_add(1).map(|x| Point::new(x, cell.y)),

@@ -1,0 +1,44 @@
+---
+source: src/state/mod.rs
+expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n\")"
+---
+                               ⬤            
+                               │            
+                               │            
+                               ▾            
+                           ┌────────┐       
+                           │ State1 │       
+                           └─┬┬─────┘       
+                             │└──────┐      
+                         Succeeded   │      
+                             ▾       │      
+                          ┌────────┐ │      
+                          │ State2 │ Aborted
+                          └┬─────┬─┘ │      
+                           │     │   │      
+                    Succeeded    │   │      
+                           ▾     └─┬─┘      
+     ╭─ State3 ───────────────────╮│        
+     │                            ││        
+     │             ⬤              ││        
+     │            ┌┘              ││        
+     │            │┌┐             ││        
+     │            ▾▾│ New Data    ││        
+     │ ┌────────────┴───────────┐ ││        
+     │ │ Accumulate Enough Data │ ││        
+     │ │    Long State Name     │ ││        
+     │ ├────────────────────────┤ ││        
+     │ │ Just a test            │ ││        
+     │ └───────────┬────────────┘ ││ Aborted
+     │             │              ││        
+     │        Enough Data         ││        
+     │             ▾              ││        
+     │      ┌─────────────┐       ││        
+     │      │ ProcessData │       ││        
+     │      └─────────────┘       ││        
+     │                            ││        
+     ╰─────┬───────┬──────────┬───╯│        
+           │       └▴ Failed  │    │        
+Succeeded / Save Result    Aborted │        
+           └────────────────▾ │    │        
+                            ◉◂┴────┘
