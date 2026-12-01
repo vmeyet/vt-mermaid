@@ -42,7 +42,7 @@ The numbers are mean scores out of 100 from [`docs/comparison.md`](https://githu
 
 | Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.1.0 | 95.7 | 97.9 | 98.9 | 97.8 | 99.2 | 99.6 | 96.6 |
+| vt-mermaid 0.1.0 | 95.7 | 97.9 | 98.9 | 97.8 | 99.2 | 99.6 | 97.0 |
 | mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 |
 | mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 |
 | beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.1 | 0.0 | 0.0 |

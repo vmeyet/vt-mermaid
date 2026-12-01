@@ -395,7 +395,8 @@ A diagram whose edges name the side of each end they leave and join (`Edge::side
 - The block with the most links stands first; each block its links reach goes past the side they name, `R` to `L` one column right, `B` to `T` one row down, `R` to `T` on the diagonal, `R` to `R` beside it.
 - Blocks wanting one place spread across the way they came, in the order of their links, round that place, so three services feeding one stand in a row centred over it; a place taken sends a block to the nearest free one.
 - A block no link reaches starts again right of all the others.
-- Folded or packed, a link putting its target beside its source puts it under it instead, and a block no link reaches starts under all the others, so the grid takes fewer columns.
+- Folded, the diagram's own grid, and packed, every group's too, takes fewer columns once wider than allowed: turned a quarter, each link's sides reflected across the diagonal so a row goes down a column and a column across a row; else stacked, a link putting its target beside its source putting it under it instead; else whichever is the narrowest.
+  Either way a block no link reaches starts under all the others, and no block widens its line past the longest block on it.
 - Blocks a link joins on one column stand where it runs straight, through the middles of the nodes it joins, from the widest block on: a group under a wider group moves so the link between their services runs straight, widening the column if it must.
   Blocks a link joins on one row stand alike.
 - Any other block stands in the middle of its column and its row; each column is as wide as what its blocks span, each row as tall.
@@ -405,7 +406,7 @@ A diagram whose edges name the side of each end they leave and join (`Edge::side
 ### Ports
 
 - No edge joins a node's side on the row of a compartment's rule.
-- An edge leaves and joins a block through the side it names, else through the side facing the other end, along the flow of the innermost group holding both.
+- An edge leaves and joins a block through the side it names, turned a quarter with the grid it is laid on (`Placement::sides`), else through the side facing the other end, along the flow of the innermost group holding both.
 - The edges of a side each get a cell, in the order of where they go, 2 cells apart while the side has room, the one going straight on the middle.
 - A side without a cell for each, as the 1-cell side of a 3-row node, gives one cell and one trunk to its edges that draw alike; a folded or packed layout does so on every side.
 - Edges with a hollow head at a side (inheritance) share one cell, one trunk and one head there whatever the room, as UML draws them; an edge leaving that trunk leaves it past the head.

@@ -2,7 +2,7 @@
 //! architecture db turns an edge's sides into places before its layout runs.
 
 use std::cmp::Reverse;
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use vt_canvas::Direction;
 
@@ -40,7 +40,10 @@ pub(super) struct Gaps {
 pub(super) enum Sideways {
     /// Beside it, as named.
     Beside,
-    /// Under it, or above it for a link going left, so the grid takes fewer columns.
+    /// Under it, the whole grid turned a quarter: every link's sides reflected across the diagonal ([`turned`]), so a
+    /// row goes down a column and a column across a row, and its edge routes through the sides turned.
+    Turned,
+    /// Under it, or above it for a link going left, a link going down or up staying so.
     Stacked,
 }
 
@@ -49,6 +52,47 @@ pub(super) enum Sideways {
 pub(super) struct Placed {
     pub(super) corners: Vec<(i32, i32)>,
     pub(super) labels: Vec<Kept>,
+    /// Whether the grid was turned a quarter, so its edges route through their sides [`turned`].
+    pub(super) turned: bool,
+}
+
+impl Placed {
+    /// The columns from the first to past the last block or label, the blocks `sizes` wide.
+    fn width(&self, sizes: &[(i32, i32)]) -> i32 {
+        let blocks = self.corners.iter().zip(sizes).map(|(&(x, _), &(width, _))| x + width);
+        blocks.chain(self.labels.iter().map(|label| label.x + label.width)).max().unwrap_or(0)
+    }
+}
+
+/// `sides` reflected across the diagonal, as a grid turned a quarter draws them: right and down swap, left and up.
+pub(super) fn turned(sides: Sides) -> Sides {
+    let turned = |side: Direction| match side {
+        Direction::Right => Direction::Down,
+        Direction::Down => Direction::Right,
+        Direction::Left => Direction::Up,
+        Direction::Up => Direction::Left,
+    };
+    Sides { from: turned(sides.from), to: turned(sides.to) }
+}
+
+/// The blocks placed as [`placed`] does, beside each other as named when that takes no more than `columns`, else
+/// turned a quarter, else stacked when either does; else however takes the fewest columns. Folded or packed, a grid
+/// past the width the most of its blocks stand under each other so, and no block widens its line past the longest
+/// block on it.
+pub(super) fn fitted(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps, columns: i32) -> Placed {
+    let beside = placed(sizes, links, gaps, Sideways::Beside);
+    let mut narrowest = (beside.width(sizes), beside);
+    for sideways in [Sideways::Turned, Sideways::Stacked] {
+        if narrowest.0 <= columns {
+            break;
+        }
+        let placed = placed(sizes, links, gaps, sideways);
+        let width = placed.width(sizes);
+        if width < narrowest.0 || width <= columns {
+            narrowest = (width, placed);
+        }
+    }
+    narrowest.1
 }
 
 /// A place on the grid, or a step from one place to the next.
@@ -65,6 +109,13 @@ const AROUND_LABEL: i32 = 2;
 /// row, and sizes each column and row to the blocks it holds; a label between two blocks side by side widens the gap
 /// between their columns.
 pub(super) fn placed(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps, sideways: Sideways) -> Placed {
+    let turned_links: Vec<Link>;
+    let links = if sideways == Sideways::Turned {
+        turned_links = links.iter().map(|link| Link { sides: turned(link.sides), ..*link }).collect();
+        &turned_links
+    } else {
+        links
+    };
     let places = places(sizes.len(), links, sideways);
     let xs = distinct(places.iter().map(|place| place.x));
     let ys = distinct(places.iter().map(|place| place.y));
@@ -76,13 +127,14 @@ pub(super) fn placed(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps, sideways:
             column_gaps[left] = column_gaps[left].max(label.width + 2 * AROUND_LABEL);
         }
     }
-    let (on_columns, on_rows) = (lined(&places, sizes, links, Along::Columns), lined(&places, sizes, links, Along::Rows));
+    let on = |along: Along| lined(&places, sizes, links, along, sideways);
+    let (on_columns, on_rows) = (on(Along::Columns), on(Along::Rows));
     let columns = Axis::new(xs, &on_columns, &column_gaps);
     let rows = Axis::new(ys, &on_rows, &[gaps.rows]);
     let corners: Vec<(i32, i32)> = on_columns.iter().zip(&on_rows).map(|(&x, &y)| (columns.start(x), rows.start(y))).collect();
     let grid = Grid { places: &places, corners: &corners, sizes, columns: &columns, rows: &rows };
     let labels = links.iter().filter_map(|link| grid.kept(link)).collect();
-    Placed { corners, labels }
+    Placed { corners, labels, turned: sideways == Sideways::Turned }
 }
 
 /// Each block's place: from the block with the most links, its neighbours past the sides their links name, then
@@ -119,7 +171,7 @@ fn next_start(taken: &HashSet<Place>, sideways: Sideways) -> Place {
     let (xs, ys) = (taken.iter().map(|place| place.x), taken.iter().map(|place| place.y));
     let corner = match sideways {
         Sideways::Beside => xs.max().map(|x| x + 1).zip(ys.min()),
-        Sideways::Stacked => xs.min().zip(ys.max().map(|y| y + 1)),
+        Sideways::Turned | Sideways::Stacked => xs.min().zip(ys.max().map(|y| y + 1)),
     };
     corner.map_or(Place { x: 0, y: 0 }, |(x, y)| Place { x, y })
 }
@@ -153,7 +205,7 @@ fn step(sides: Sides, sideways: Sideways) -> Place {
     let step = Place { x: (out.x + into.x).clamp(-1, 1), y: (out.y + into.y).clamp(-1, 1) };
     let step = if step == (Place { x: 0, y: 0 }) { across(out) } else { step };
     match sideways {
-        Sideways::Beside => step,
+        Sideways::Beside | Sideways::Turned => step,
         Sideways::Stacked => Place { x: 0, y: if step.y == 0 { step.x } else { step.y } },
     }
 }
@@ -228,9 +280,23 @@ struct OnLine {
 }
 
 /// Each block on its column, or its row: from the longest, each block a link joins to one already placed on that
-/// line stands where the link runs straight, through the middles of the nodes it joins; any other is centred.
-fn lined(places: &[Place], sizes: &[(i32, i32)], links: &[Link], along: Along) -> Vec<OnLine> {
+/// line stands where the link runs straight, through the middles of the nodes it joins, within the longest block on
+/// the line unless the grid stands beside as named; any other is centred.
+fn lined(places: &[Place], sizes: &[(i32, i32)], links: &[Link], along: Along, sideways: Sideways) -> Vec<OnLine> {
     let length = |block: usize| along.of(sizes[block]);
+    let mut longest_on: HashMap<i32, i32> = HashMap::new();
+    for (place, &size) in places.iter().zip(sizes) {
+        let longest = longest_on.entry(along.line(*place)).or_default();
+        *longest = (*longest).max(along.of(size));
+    }
+    let centred = |length: i32| -(length - 1) / 2;
+    let within = |block: usize, offset: i32| match sideways {
+        Sideways::Beside => offset,
+        Sideways::Turned | Sideways::Stacked => {
+            let longest = longest_on.get(&along.line(places[block])).copied().unwrap_or_default();
+            offset.clamp(centred(longest), centred(longest) + longest - length(block))
+        }
+    };
     let on_one_line: Vec<&Link> = links.iter().filter(|link| along.line(places[link.from]) == along.line(places[link.to])).collect();
     let mut offsets: Vec<Option<i32>> = vec![None; sizes.len()];
     let mut longest_first: Vec<usize> = (0..sizes.len()).collect();
@@ -239,7 +305,7 @@ fn lined(places: &[Place], sizes: &[(i32, i32)], links: &[Link], along: Along) -
         if offsets[root].is_some() {
             continue;
         }
-        offsets[root] = Some(-(length(root) - 1) / 2);
+        offsets[root] = Some(centred(length(root)));
         let mut queue = VecDeque::from([root]);
         while let Some(block) = queue.pop_front() {
             let offset = offsets[block].unwrap_or_default();
@@ -250,7 +316,7 @@ fn lined(places: &[Place], sizes: &[(i32, i32)], links: &[Link], along: Along) -
                     _ => continue,
                 };
                 if offsets[other].is_none() {
-                    offsets[other] = Some(offset + along.of(middle) - along.of(other_middle));
+                    offsets[other] = Some(within(other, offset + along.of(middle) - along.of(other_middle)));
                     queue.push_back(other);
                 }
             }
@@ -355,6 +421,53 @@ mod tests {
     }
 
     #[test]
+    fn turning_sides_a_quarter_swaps_right_with_down_and_left_with_up() {
+        let sides = |from, to| Sides { from, to };
+
+        assert_eq!(turned(sides(Direction::Right, Direction::Left)), sides(Direction::Down, Direction::Up));
+        assert_eq!(turned(sides(Direction::Up, Direction::Down)), sides(Direction::Left, Direction::Right));
+    }
+
+    #[test]
+    fn a_grid_turned_a_quarter_puts_a_row_down_a_column_and_a_column_across_a_row() {
+        let links = [link(0, 1, [Direction::Right, Direction::Left]), link(0, 2, [Direction::Down, Direction::Up])];
+
+        let placed = placed(&[BOX; 3], &links, Gaps { columns: 4, rows: 3 }, Sideways::Turned);
+
+        assert_eq!(placed.corners, [(0, 0), (0, 6), (13, 0)]);
+        assert!(placed.turned);
+    }
+
+    #[test]
+    fn a_grid_fitted_stands_beside_as_named_while_that_fits_the_columns() {
+        let row = [link(0, 1, [Direction::Right, Direction::Left]), link(1, 2, [Direction::Right, Direction::Left])];
+
+        let fitted = fitted(&[BOX; 3], &row, Gaps { columns: 4, rows: 3 }, 35);
+
+        assert_eq!((fitted.corners, fitted.turned), (vec![(0, 0), (13, 0), (26, 0)], false));
+    }
+
+    #[test]
+    fn a_grid_fitted_turns_a_quarter_once_beside_is_wider_than_the_columns() {
+        let row = [link(0, 1, [Direction::Right, Direction::Left]), link(1, 2, [Direction::Right, Direction::Left])];
+
+        let fitted = fitted(&[BOX; 3], &row, Gaps { columns: 4, rows: 3 }, 34);
+
+        assert_eq!((fitted.corners, fitted.turned), (vec![(0, 0), (0, 6), (0, 12)], true));
+    }
+
+    #[test]
+    fn a_grid_fitted_stacks_its_blocks_when_only_that_fits_the_columns() {
+        let right = [Direction::Right, Direction::Left];
+        let down = [Direction::Down, Direction::Up];
+        let links = [link(0, 1, right), link(1, 2, right), link(0, 3, down), link(3, 4, down)];
+
+        let fitted = fitted(&[BOX; 5], &links, Gaps { columns: 4, rows: 3 }, 22);
+
+        assert_eq!((fitted.corners, fitted.turned), (vec![(0, 0), (0, 6), (0, 12), (13, 6), (13, 12)], false));
+    }
+
+    #[test]
     fn a_link_from_a_right_side_to_a_left_side_puts_its_target_right_of_its_source() {
         assert_eq!(places_of(2, &[link(0, 1, [Direction::Right, Direction::Left])]), [(0, 0), (1, 0)]);
         assert_eq!(places_of(2, &[link(0, 1, [Direction::Up, Direction::Down])]), [(0, 0), (0, -1)]);
@@ -429,6 +542,15 @@ mod tests {
         let placed = placed(&[(60, 8), (54, 8)], &[between_groups], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 
         assert_eq!(placed.corners, [(0, 0), (23, 11)]);
+    }
+
+    #[test]
+    fn a_block_under_a_bigger_one_on_a_stacked_grid_stays_within_it() {
+        let between_groups = Link { middles: [(29, 6), (6, 2)], ..link(0, 1, [Direction::Down, Direction::Up]) };
+
+        let placed = placed(&[(60, 8), (54, 8)], &[between_groups], Gaps { columns: 4, rows: 3 }, Sideways::Stacked);
+
+        assert_eq!(placed.corners, [(0, 0), (6, 11)]);
     }
 
     #[test]
