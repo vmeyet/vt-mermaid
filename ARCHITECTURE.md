@@ -125,6 +125,7 @@ That is at most thirty-eight placements, each routed only when its blocks fit.
 - The ladder stops once the same edge found no path in two placements (`Error::Unroutable`).
 - It also stops once every placement together took `max_steps` steps, 6 million at most (`MAX_STEPS`, `Error::TooComplex`).
   A path search takes a step for each cell off its queue; a layout, counted once laid out, a step for every two cells the placement covers, as it takes about as long.
+  A placement too wide or too large is refused before its layout is counted, so it takes none of the steps.
   The searches share their memory (`graph::budget`), a stamp per state telling one search's costs from the last.
 
 **Block diagrams** (`graph`, placed by `block::layout`).
@@ -409,6 +410,8 @@ A diagram whose edges name the side of each end they leave and join (`Edge::side
 
 - No edge joins a node's side on the row of a compartment's rule.
 - An edge leaves and joins a block through the side it names, turned a quarter with the grid it is laid on (`Placement::sides`), else through the side facing the other end, along the flow of the innermost group holding both.
+  An edge naming its sides goes through no other.
+- A loop naming one side at both ends leaves and comes back through the cells each side of its middle; a side without them, as the 1-cell side of a 3-row box, takes it back through the next side round, clockwise.
 - The edges of a side each get a cell, in the order of where they go, 2 cells apart while the side has room, the one going straight on the middle.
 - A side without a cell for each, as the 1-cell side of a 3-row node, gives one cell and one trunk to its edges that draw alike; a folded or packed layout does so on every side.
 - Edges with a hollow head at a side (inheritance) share one cell, one trunk and one head there whatever the room, as UML draws them; an edge leaving that trunk leaves it past the head.
@@ -425,7 +428,7 @@ Each path is the cheapest on the grid, priced in steps:
 | A bend | 4 |
 | Crossing another line | 6 |
 | Leaving or joining through another cell of the side than the edge's own, per cell away | 2 |
-| Leaving or joining through another side than the one facing the other end | 12, plus 1 per cell off its middle |
+| Leaving or joining through another side than the one facing the other end, for an edge not naming its sides | 12, plus 1 per cell off its middle |
 | Turning on the arrow's cell, on top of the bend | 3 |
 | Running through the room kept for another edge's label | 3 |
 | The same for an edge without a label, which the layout gave a place beside that room | 14 |
@@ -456,7 +459,7 @@ Each path is the cheapest on the grid, priced in steps:
 - Else across the longest run that has room, centred, or slid sideways on a vertical run as long as they still cover the line.
 - Else beside the run; else the same anywhere along a run, the nearest to its middle first.
 - A label still without room tries again once every other label is placed, the room kept for others free by then.
-  Beside a run, it may now stand past the lines of other edges hugging it, a cell between two of them, and beside the cell its arrow is on; else nowhere.
+  Beside a run, it may now stand past the lines of other edges hugging it, a cell between two of them and a free cell between the last and the label, and beside the cell its arrow is on; else nowhere.
 - A label slid along a horizontal run keeps a line cell on each side, so it never touches a crossing.
 - Texts at an edge's ends (a class relation's cardinalities) stand beside the straight run leaving each end, as near the node as there is room.
   Right of a vertical run, else left; above a horizontal run, else below; a cell clear on each side, after every edge label.
