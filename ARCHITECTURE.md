@@ -155,7 +155,7 @@ One still too wide is `Error::TooWide`.
 
 ## Limits and how work is bounded
 
-Every limit is an `Error` the caller can match.
+Every limit is an `Error` the caller can match, and `Error::is_limit` tells it from the other refusals.
 
 | Constant | Value | Counts |
 |---|--:|---|
@@ -740,12 +740,13 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 
 `wasm/` wraps `render` for the Claude Code plugin, which runs it in a JavaScript engine without WASI or a DOM.
 - Its one export, `render(source, width)`, returns JSON: the rows of runs with their role, or the kind of error and its message; its module doc gives the shape.
-- It maps roles to names and errors to kinds; the library gains nothing for it, and the plugin maps names to colours.
+- It maps roles to names and errors to kinds, the plugin maps names to colours.
+  A limit is any error `Error::is_limit` says is one, which the library decides with an exhaustive match, so a new limit never lands in `other`.
 - wasm-bindgen writes the export and its glue, so the crate holds no `unsafe`; the plugin hands the compiled module to the glue's `initSync`.
 - No deadline import: the library has no point to check one, so the limits alone bound a call, which the host cannot interrupt.
 - `scripts/wasm` builds it with the `wasm` profile, link-time optimised, into `claude-plugin/vt.wasm` with `vt.js` and `vt.d.ts`; it needs the `wasm-bindgen` CLI at the version `Cargo.lock` pins.
 - The build is the same bytes on any machine: `scripts/wasm` pins its own Rust toolchain and maps the Cargo home out of the paths it embeds.
-- The three files are committed, as a marketplace install builds nothing, and rebuilt on a release; `wasm.yml` and `scripts/check` check a change to them against a fresh build.
+- The three files are committed, as a marketplace install builds nothing; `wasm.yml` and `scripts/check` check a change to them, or to `src/`, `wasm/`, `Cargo.toml` or `Cargo.lock`, against a fresh build.
 - `scripts/check` and CI lint it for `wasm32-unknown-unknown`, so a change breaking that target fails there.
 
 ### The Claude Code mod
@@ -754,6 +755,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 - At the opening line it answers a dim placeholder, which holds the source back while the block streams.
 - Closed, it draws the rows `render` returns as `Text` runs, each role a theme key so light and dark themes both work, and control characters stripped.
 - The width is the screen's, `e.viewport.columns`, less the two columns of the reply's `⏺`; a new width asks again.
+  A screen with no column left answers `next(e)`: the width crosses to WebAssembly as a `u32`, where a negative one wraps round to the widest.
 - Any refusal, a throw or a missing module answers `next(e)`, the engine's plain code block.
 - The module is compiled once per load and handed to the glue's `initSync`; a call cannot be interrupted, and the limits bound it.
 - Its tests run under `claude plugin test claude-plugin`, by hand: CI has no `claude` CLI.

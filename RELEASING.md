@@ -22,5 +22,6 @@ A version is published once: to fix a bad release, bump the version and tag agai
 
 `claude-plugin/vt.wasm`, `vt.js` and `vt.d.ts` are committed, since a marketplace install clones the repository and builds nothing.
 `scripts/wasm` builds them byte for byte the same on any machine, with its own pinned Rust toolchain and wasm-bindgen at the version `Cargo.lock` pins.
-A pull request changing them runs [`wasm.yml`](.github/workflows/wasm.yml), and `scripts/check`, which fail unless they match a fresh build.
+A pull request changing them, or the library, `wasm/`, `Cargo.toml` or `Cargo.lock` they are built from, runs [`wasm.yml`](.github/workflows/wasm.yml), and `scripts/check`, which fail unless they match a fresh build.
+So a pull request changing what the build is made of commits the rebuild with it.
 Bump the pinned toolchain in `scripts/wasm` when the library needs a newer Rust, and commit the rebuild with it.

@@ -137,4 +137,55 @@ impl fmt::Display for Error {
     }
 }
 
+impl Error {
+    /// Whether the diagram is over a bound on its size or on the work drawing it takes, rather than unreadable, not
+    /// drawn yet, too wide for the caller or without a path.
+    pub const fn is_limit(&self) -> bool {
+        match self {
+            Self::TooLong { .. }
+            | Self::TooManyNodes { .. }
+            | Self::TooManyEdges { .. }
+            | Self::TooManyParticipants { .. }
+            | Self::TooManyMessages { .. }
+            | Self::TooManyColumns { .. }
+            | Self::TooLarge { .. }
+            | Self::TooComplex => true,
+            Self::Invalid { .. } | Self::Unsupported { .. } | Self::TooWide { .. } | Self::Unroutable { .. } => false,
+        }
+    }
+}
+
 impl std::error::Error for Error {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn errors_over_a_bound_are_limits() {
+        let limits = [
+            Error::TooLong { bytes: MAX_SOURCE_BYTES + 1 },
+            Error::TooManyNodes { nodes: MAX_NODES + 1 },
+            Error::TooManyEdges { edges: MAX_EDGES + 1 },
+            Error::TooManyParticipants { participants: MAX_PARTICIPANTS + 1 },
+            Error::TooManyMessages { messages: MAX_MESSAGES + 1 },
+            Error::TooManyColumns { columns: MAX_COLUMNS + 1 },
+            Error::TooLarge { width: MAX_AREA, height: 2, max_cells: MAX_AREA },
+            Error::TooComplex,
+        ];
+
+        assert!(limits.iter().all(Error::is_limit));
+    }
+
+    #[test]
+    fn errors_about_the_source_the_width_or_a_path_are_not_limits() {
+        let others = [
+            Error::Invalid { reason: String::new() },
+            Error::Unsupported { kind: "pie".to_owned() },
+            Error::TooWide { width: 81, max_width: 80 },
+            Error::Unroutable { from: "a".to_owned(), to: "b".to_owned() },
+        ];
+
+        assert!(!others.iter().any(Error::is_limit));
+    }
+}

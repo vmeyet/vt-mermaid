@@ -18,8 +18,8 @@
 //! - `unsupported`: a Mermaid kind not drawn as text yet;
 //! - `invalid`: the source does not parse;
 //! - `too-wide`: the drawing does not fit the width;
-//! - `limit`: the source is over a bound on its size, its nodes, edges, participants or messages, or the work to lay it
-//!   out and route it, kept to about 0.1 s here;
+//! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages or block columns, or the
+//!   work to lay it out and route it, kept to about 0.1 s here;
 //! - `unroutable`: two nodes have no path between them;
 //! - `other`: a refusal newer than this list.
 //!
@@ -71,13 +71,7 @@ fn error_kind(error: &Error) -> &'static str {
         Error::Unsupported { .. } => "unsupported",
         Error::Invalid { .. } => "invalid",
         Error::TooWide { .. } => "too-wide",
-        Error::TooLong { .. }
-        | Error::TooManyNodes { .. }
-        | Error::TooManyEdges { .. }
-        | Error::TooManyParticipants { .. }
-        | Error::TooManyMessages { .. }
-        | Error::TooLarge { .. }
-        | Error::TooComplex => "limit",
+        error if error.is_limit() => "limit",
         Error::Unroutable { .. } => "unroutable",
         _ => "other",
     }
@@ -174,6 +168,11 @@ mod tests {
         let source = format!("flowchart TD\n{}", (0..=MAX_NODES).map(|index| format!("  n{index}\n")).collect::<String>());
 
         assert_eq!(rendered(&source, 80)["error"], "limit");
+    }
+
+    #[test]
+    fn a_block_diagram_over_the_column_limit_is_a_limit() {
+        assert_eq!(rendered("block\n  columns 251\n  a", 80)["error"], "limit");
     }
 
     #[test]
