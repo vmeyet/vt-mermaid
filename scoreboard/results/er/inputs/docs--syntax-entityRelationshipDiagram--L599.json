@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: relationship line missing `--` or `..` connector: \"PERSON:::foo ||--|| CAR : owns\"","score":0},
       "100": {"status":"refused","reason":"parse error: relationship line missing `--` or `..` connector: \"PERSON:::foo ||--|| CAR : owns\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":55,"rows":7,"area":385,"fits":true,"node_labels":8,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":86},
+      "100": {"status":"rendered","drawn":{"width":55,"rows":7,"area":385,"fits":true,"node_labels":8,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":86}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":43,"rows":21,"area":903,"fits":true,"node_labels":9,"edge_labels":2,"arrows":0,"crossings":0,"bends":4},"score":100,"exact":{"crossings":0,"bends":4,"edge_cells":38,"beside_nodes":0,"violations":[]}},
       "100": {"status":"rendered","drawn":{"width":43,"rows":21,"area":903,"fits":true,"node_labels":9,"edge_labels":2,"arrows":0,"crossings":0,"bends":4},"score":100,"exact":{"crossings":0,"bends":4,"edge_cells":38,"beside_nodes":0,"violations":[]}}

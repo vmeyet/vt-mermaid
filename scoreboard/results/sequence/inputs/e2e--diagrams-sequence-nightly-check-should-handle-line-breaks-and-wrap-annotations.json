@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Bob-x John: Hey John -<br/>we're still waiting to know<br/>how you're ","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Bob-x John: Hey John -<br/>we're still waiting to know<br/>how you're ","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":73,"rows":52,"area":3796,"fits":true,"node_labels":3,"edge_labels":9,"arrows":2,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":97,"rows":41,"area":3977,"fits":true,"node_labels":3,"edge_labels":9,"arrows":2,"crossings":0,"bends":0},"score":100}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":71,"rows":58,"area":4118,"fits":true,"node_labels":3,"edge_labels":9,"arrows":2,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":95,"rows":49,"area":4655,"fits":true,"node_labels":3,"edge_labels":9,"arrows":2,"crossings":0,"bends":0},"score":100}

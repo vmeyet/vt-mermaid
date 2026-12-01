@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"rendered diagram is 126 columns wide, exceeding the strict budget of 80","score":0},
       "100": {"status":"refused","reason":"rendered diagram is 136 columns wide, exceeding the strict budget of 100","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":139,"rows":76,"area":10564,"fits":false,"node_labels":10,"edge_labels":9,"arrows":11,"crossings":1,"bends":7},"score":69},
+      "100": {"status":"rendered","drawn":{"width":139,"rows":76,"area":10564,"fits":false,"node_labels":10,"edge_labels":9,"arrows":11,"crossings":1,"bends":7},"score":69}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":78,"rows":37,"area":2886,"fits":true,"node_labels":10,"edge_labels":8,"arrows":11,"crossings":2,"bends":14},"score":84,"exact":{"crossings":4,"bends":21,"edge_cells":258,"beside_nodes":9,"violations":["edge 2 start → push_develop label found no room","edge 5 pr_label → pr_scoped label found no room"]}},
       "100": {"status":"rendered","drawn":{"width":68,"rows":37,"area":2516,"fits":true,"node_labels":10,"edge_labels":7,"arrows":11,"crossings":3,"bends":12},"score":80,"exact":{"crossings":2,"bends":18,"edge_cells":224,"beside_nodes":10,"violations":["edge 2 start → push_develop label found no room","edge 4 start → nightly_run label found no room"]}}

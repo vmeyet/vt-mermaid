@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: unknown direction 'TQ'"},
       "100": {"status":"refused","reason":"parse error: unknown direction 'TQ'"}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":28,"rows":13,"area":364,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":28,"rows":13,"area":364,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 1"},
       "100": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 1"}

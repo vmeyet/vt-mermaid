@@ -13,6 +13,10 @@
       "80": {"status":"timed_out","reason":""},
       "100": {"status":"timed_out","reason":""}
     },
+    "termaid": {
+      "80": {"status":"timed_out","reason":""},
+      "100": {"status":"timed_out","reason":""}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram is 136003 bytes, over the 65536 byte limit"},
       "100": {"status":"refused","reason":"the diagram is 136003 bytes, over the 65536 byte limit"}

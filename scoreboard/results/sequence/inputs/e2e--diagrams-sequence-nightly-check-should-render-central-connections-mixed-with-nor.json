@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Bob -x Charlie: Normal cross message\"","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Bob -x Charlie: Normal cross message\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":59,"rows":10,"area":590,"fits":true,"node_labels":3,"edge_labels":3,"arrows":2,"crossings":0,"bends":0},"score":79},
+      "100": {"status":"rendered","drawn":{"width":59,"rows":10,"area":590,"fits":true,"node_labels":3,"edge_labels":3,"arrows":2,"crossings":0,"bends":0},"score":79}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":59,"rows":22,"area":1298,"fits":true,"node_labels":3,"edge_labels":5,"arrows":5,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":59,"rows":22,"area":1298,"fits":true,"node_labels":3,"edge_labels":5,"arrows":5,"crossings":0,"bends":0},"score":100}

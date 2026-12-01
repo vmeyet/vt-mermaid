@@ -37,11 +37,15 @@ cargo run --release --example scoreboard -- --markdown docs/comparison.md  # eve
 | [mermaid-text](https://crates.io/crates/mermaid-text) | 0.58.0 | In-process, in a child of the runner; a dev-dependency |
 | [mermaid-ascii](https://github.com/AlexanderGrooff/mermaid-ascii) | 1.6.2 | The release binary, `--max-width <width>`; its sha256 is checked |
 | [beautiful-mermaid](https://github.com/lukilabs/beautiful-mermaid) | 1.1.3 | `renderMermaidASCII` in Node through [`beautiful-mermaid.mjs`](beautiful-mermaid.mjs); `node/package-lock.json` pins it |
+| [termaid](https://github.com/fasouto/termaid) | 0.14.1 | Its command line, `--width <width>`, in a Python virtual environment; [`python/requirements.txt`](python/requirements.txt) pins it with its sha256 |
 
-- `install.sh` puts mermaid-ascii and beautiful-mermaid in `$XDG_CACHE_HOME/vt-scoreboard` (`~/.cache/vt-scoreboard` by default, `VT_SCOREBOARD_CACHE` overrides it).
+- `install.sh` puts mermaid-ascii, beautiful-mermaid and termaid in `$XDG_CACHE_HOME/vt-scoreboard` (`~/.cache/vt-scoreboard` by default, `VT_SCOREBOARD_CACHE` overrides it).
   A tool not installed is skipped and keeps its last results.
 - Every tool runs in a child process with a 10 second deadline per input, so a hang is killed and a crash is told apart from a refusal.
-- The competitors get the source without its front matter (`---` … `---`), which they refuse; vt-mermaid gets it whole.
+- mermaid-text, mermaid-ascii and beautiful-mermaid get the source without its front matter (`---` … `---`), which they refuse; vt-mermaid and termaid get it whole.
+- termaid exits 1 both when it refuses and when its renderer throws, which it catches and prints as `Error rendering diagram: …`; that message or a Python traceback is a crash, any other failure a refusal, such as `Input produced no renderable diagram.` for a syntax it does not read.
+  Its one stated limit, a block diagram too large to draw, comes out the same way and would count as a crash; no input of the corpus reaches it.
+- termaid draws past `--width` when it cannot fit, with a warning, so such a drawing counts as rendered and not fitting.
 - mermaid-ascii only reads edge labels written `-->|label|`; a `-- label -->` edge counts against it, as it would for a user.
 - mermaid-ascii draws no state or class diagram, so it refuses all of them, and the table of inputs every tool drew leaves it out.
 - mermaid-text 0.58.0 does not always draw the same thing twice: a handful of flowcharts with subgraphs change between runs.
@@ -57,7 +61,7 @@ What a drawing must show comes from the oracle's level B results: what mermaid i
 |---|---|---|
 | Rendered | Exit 0 with a non-blank drawing | No |
 | Refused | The tool declined: a parse error, a limit, too wide for `--max-width` when the tool refuses rather than overflows, or nothing drawn | No |
-| Crashed | Killed by a signal, a Rust panic (exit 101), a Go `panic:` or `fatal error:`, or any Node throw that is not a plain `Error` | Partly: the line between a refusal and a crash is each tool's own |
+| Crashed | Killed by a signal, a Rust panic (exit 101), a Go `panic:` or `fatal error:`, any Node throw that is not a plain `Error`, or a Python exception termaid did not stop | Partly: the line between a refusal and a crash is each tool's own |
 | Timed out | Still running at the 10 second deadline | No |
 | Width, rows, area | Display columns of the widest row, rows, their product; trailing spaces and blank rows above and below are left out | No |
 | Fits | Width at most the columns asked for | No |
@@ -66,7 +70,7 @@ What a drawing must show comes from the oracle's level B results: what mermaid i
 | Crossings | `┼`-like glyphs, those where a trunk parts or gathers both ways left out | Yes: an edge through a group frame draws one too; see [Lines followed](#lines-followed) |
 | Bends | Corner glyphs left once every closed rectangle's four corners are taken out | Yes: merged edges and odd shapes miscount |
 | Score | See [Score](#score) | Yes: a weighting, made to rank, not to judge |
-| Median ms, p95 ms | Wall time of the child process over every input, start-up included: Node and ELK add about half a second to beautiful-mermaid | Noisy: the runs share all cores |
+| Median ms, p95 ms | Wall time of the child process over every input, start-up included: Node and ELK add about half a second to beautiful-mermaid, Python about 60 ms to termaid | Noisy: the runs share all cores |
 
 ### Score
 

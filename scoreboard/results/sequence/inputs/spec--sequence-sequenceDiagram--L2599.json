@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"abase }\""},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"abase }\""}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram."},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram."}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: the @{ } block of D is not valid YAML"},
       "100": {"status":"refused","reason":"the diagram does not parse: the @{ } block of D is not valid YAML"}

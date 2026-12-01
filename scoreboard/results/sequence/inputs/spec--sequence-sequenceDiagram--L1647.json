@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"properties a: {\\\"class\\\": \\\"internal-service-actor\\\", \\\"icon\\\": \\\"@clo","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"properties a: {\\\"class\\\": \\\"internal-service-actor\\\", \\\"icon\\\": \\\"@clo","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":45,"rows":4,"area":180,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":45,"rows":4,"area":180,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":33,"rows":7,"area":231,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":33,"rows":7,"area":231,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}

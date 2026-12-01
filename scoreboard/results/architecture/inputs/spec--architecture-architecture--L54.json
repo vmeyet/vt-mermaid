@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised architecture-beta line: \"Accessibility Description\""},
       "100": {"status":"refused","reason":"parse error: unrecognised architecture-beta line: \"Accessibility Description\""}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram."},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram."}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":""},
       "100": {"status":"refused","reason":""}

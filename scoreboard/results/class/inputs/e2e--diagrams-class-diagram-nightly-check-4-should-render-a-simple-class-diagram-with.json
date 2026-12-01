@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: classDiagram: unrecognised line: \"&lt;&lt;interface&gt;&gt; Class01\""},
       "100": {"status":"refused","reason":"parse error: classDiagram: unrecognised line: \"&lt;&lt;interface&gt;&gt; Class01\""}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":101,"rows":23,"area":2323,"fits":false,"node_labels":0,"edge_labels":0,"arrows":9,"crossings":2,"bends":15}},
+      "100": {"status":"rendered","drawn":{"width":101,"rows":23,"area":2323,"fits":false,"node_labels":0,"edge_labels":0,"arrows":9,"crossings":2,"bends":15}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 3"},
       "100": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 3"}

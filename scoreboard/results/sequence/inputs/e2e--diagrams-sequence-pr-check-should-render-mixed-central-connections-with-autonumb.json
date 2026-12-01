@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Bob/|-()Alice: Reverse with CENTRAL_CONNECTION LTR\"","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Bob/|-()Alice: Reverse with CENTRAL_CONNECTION LTR\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":71,"rows":196,"area":13916,"fits":true,"node_labels":0,"edge_labels":0,"arrows":10,"crossings":0,"bends":0},"score":44},
+      "100": {"status":"rendered","drawn":{"width":93,"rows":118,"area":10974,"fits":true,"node_labels":1,"edge_labels":1,"arrows":10,"crossings":0,"bends":0},"score":49}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":77,"rows":71,"area":5467,"fits":true,"node_labels":4,"edge_labels":19,"arrows":16,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":84,"rows":67,"area":5628,"fits":true,"node_labels":4,"edge_labels":19,"arrows":16,"crossings":0,"bends":0},"score":100}

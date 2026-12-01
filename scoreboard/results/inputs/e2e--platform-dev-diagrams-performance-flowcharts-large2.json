@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"rendered diagram is 114 columns wide, exceeding the strict budget of 80","score":0},
       "100": {"status":"refused","reason":"rendered diagram is 136 columns wide, exceeding the strict budget of 100","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":413,"rows":41,"area":16933,"fits":false,"node_labels":26,"edge_labels":3,"arrows":31,"crossings":30,"bends":28},"score":53},
+      "100": {"status":"rendered","drawn":{"width":413,"rows":41,"area":16933,"fits":false,"node_labels":26,"edge_labels":3,"arrows":31,"crossings":30,"bends":28},"score":53}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram is 71628 bytes, over the 65536 byte limit","score":0},
       "100": {"status":"refused","reason":"the diagram is 71628 bytes, over the 65536 byte limit","score":0}

@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Alice()/|-()Bob: Circles at both ends with solid top reverse (RTL)\"","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Alice()/|-()Bob: Circles at both ends with solid top reverse (RTL)\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":45,"rows":4,"area":180,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":49},
+      "100": {"status":"rendered","drawn":{"width":45,"rows":4,"area":180,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":49}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":73,"rows":39,"area":2847,"fits":true,"node_labels":3,"edge_labels":8,"arrows":8,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":87,"rows":31,"area":2697,"fits":true,"node_labels":3,"edge_labels":8,"arrows":8,"crossings":0,"bends":0},"score":100}

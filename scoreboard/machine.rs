@@ -1,8 +1,11 @@
 //! The day, machine and toolchain of a run, for the comparison page, read from the system's own commands.
 
+use std::ffi::OsStr;
 use std::fs;
 use std::process::Command;
 use std::thread;
+
+use crate::tool;
 
 #[derive(Debug)]
 pub(crate) struct Machine {
@@ -12,6 +15,7 @@ pub(crate) struct Machine {
     pub(crate) os: String,
     pub(crate) rustc: String,
     pub(crate) node: String,
+    pub(crate) python: String,
 }
 
 pub(crate) fn describe() -> Machine {
@@ -22,6 +26,7 @@ pub(crate) fn describe() -> Machine {
         os: os(),
         rustc: output("rustc", &["--version"]),
         node: output("node", &["--version"]),
+        python: output(tool::termaid_python(), &["--version"]),
     }
 }
 
@@ -39,7 +44,7 @@ fn os() -> String {
 }
 
 /// What the command printed, trimmed, or `unknown` when it is missing or fails.
-fn output(program: &str, args: &[&str]) -> String {
+fn output(program: impl AsRef<OsStr>, args: &[&str]) -> String {
     Command::new(program)
         .args(args)
         .output()

@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: unknown direction 'title'"},
       "100": {"status":"refused","reason":"parse error: unknown direction 'title'"}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram."},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram."}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 1"},
       "100": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 1"}

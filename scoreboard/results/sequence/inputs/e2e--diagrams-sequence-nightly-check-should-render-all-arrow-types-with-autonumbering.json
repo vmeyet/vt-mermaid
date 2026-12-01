@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Alice-xBob: Solid cross (-x)\"","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Alice-xBob: Solid cross (-x)\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":78,"rows":35,"area":2730,"fits":true,"node_labels":2,"edge_labels":13,"arrows":9,"crossings":0,"bends":0},"score":64},
+      "100": {"status":"rendered","drawn":{"width":98,"rows":32,"area":3136,"fits":true,"node_labels":2,"edge_labels":13,"arrows":9,"crossings":0,"bends":0},"score":64}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":49,"rows":94,"area":4606,"fits":true,"node_labels":2,"edge_labels":29,"arrows":27,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":49,"rows":94,"area":4606,"fits":true,"node_labels":2,"edge_labels":29,"arrows":27,"crossings":0,"bends":0},"score":100}

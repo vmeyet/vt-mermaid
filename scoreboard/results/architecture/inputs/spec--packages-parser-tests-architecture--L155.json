@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":""},
       "100": {"status":"refused","reason":""}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":26,"rows":5,"area":130,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":26,"rows":5,"area":130,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: no group \"cloud\" declared to hold \"api\""},
       "100": {"status":"refused","reason":"the diagram does not parse: no group \"cloud\" declared to hold \"api\""}

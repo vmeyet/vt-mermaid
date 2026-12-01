@@ -13,6 +13,10 @@
       "80": {"status":"rendered","drawn":{"width":10,"rows":7,"area":70,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
       "100": {"status":"rendered","drawn":{"width":10,"rows":7,"area":70,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":25,"rows":11,"area":275,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":1,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":25,"rows":11,"area":275,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":1,"bends":0}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: no group \"__proto__\" declared to hold \"a\""},
       "100": {"status":"refused","reason":"the diagram does not parse: no group \"__proto__\" declared to hold \"a\""}

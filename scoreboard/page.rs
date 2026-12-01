@@ -88,7 +88,7 @@ fn intro(page: &Page) -> String {
     let machine = &page.machine;
     format!(
         "# How vt-mermaid compares\n\n\
-         vt-mermaid and three other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram in mermaid's own test [corpus](../corpus/README.md).\n\
+         vt-mermaid and four other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram in mermaid's own test [corpus](../corpus/README.md).\n\
          This page is written by the [scoreboard](../scoreboard/README.md) from one run: do not edit it by hand.\n\
          The run was on {}, took {} minutes, on {} ({} cores) with {}.\n\n\
          - [At a glance](#at-a-glance)\n\
@@ -162,7 +162,7 @@ fn rules(page: &Page) -> String {
          - It does not judge how easy a drawing is to follow, nor its size: the per-kind summaries count rows, area and bends on the inputs every tool drew.\n\
          - Words can match elsewhere in the drawing, and a label cut short with `⋯` counts as missing.\n\
          - Glyph counts are proxies; vt-mermaid's exact geometry, in the same summaries, shows how far off they are.\n\
-         - The other tools get the source without its front matter (`---` … `---`), which they refuse.\n\
+         - mermaid-text, mermaid-ascii and beautiful-mermaid get the source without its front matter (`---` … `---`), which they refuse; termaid gets it whole, as vt-mermaid does.\n\
          - The full rules are in the [scoreboard's metrics](../scoreboard/README.md#metrics).\n",
         page.mermaid,
         scored.join(", ")
@@ -215,7 +215,7 @@ fn speed(page: &Page) -> String {
     text.push_str(&format!(
         "\n### Every tool, start-up included\n\n\
          Wall time of one child process per input at {} columns, as median / p95 / slowest in milliseconds.\n\
-         The runs share all cores, and start-up counts: Node starts again for every input of beautiful-mermaid.\n\
+         The runs share all cores, and start-up counts: Node starts again for every input of beautiful-mermaid, Python for every input of termaid.\n\
          Only the order of magnitude means something here.\n\n",
         WIDTHS[0]
     ));
@@ -325,8 +325,8 @@ fn tools(page: &Page) -> String {
     for tool in Tool::ALL {
         text.push_str(&format!("| [{}]({}) | {} | {} |\n", tool.name(), tool.home(), tool.version(), tool.runs_as()));
     }
-    text.push_str(&format!("\n- Date: {}\n- CPU: {}, {} cores\n- OS: {}\n- Rust: {}\n- Node: {}\n- Corpus and oracle: mermaid {}\n- Deadline: 10 seconds per input; a tool still running is killed and counts as timed out.\n",
-        machine.date, machine.cpu, machine.cores, machine.os, machine.rustc, machine.node, page.mermaid
+    text.push_str(&format!("\n- Date: {}\n- CPU: {}, {} cores\n- OS: {}\n- Rust: {}\n- Node: {}\n- Python: {}\n- Corpus and oracle: mermaid {}\n- Deadline: 10 seconds per input; a tool still running is killed and counts as timed out.\n",
+        machine.date, machine.cpu, machine.cores, machine.os, machine.rustc, machine.node, machine.python, page.mermaid
     ));
     text
 }
@@ -338,9 +338,9 @@ fn reproduce(page: &Page) -> String {
          scoreboard/install.sh\n\
          cargo run --release --example scoreboard -- --markdown docs/comparison.md\n\
          ```\n\n\
-         - Needs Rust (the toolchain in `rust-toolchain.toml`), `curl` and `shasum` for mermaid-ascii, and Node.js with npm for beautiful-mermaid.\n\
+         - Needs Rust (the toolchain in `rust-toolchain.toml`), `curl` and `shasum` for mermaid-ascii, Node.js with npm for beautiful-mermaid, and Python 3 for termaid.\n\
          - `install.sh` is the only step that uses the network.\n  \
-           It installs the pinned versions outside the repository, in `~/.cache/vt-scoreboard`, and checks mermaid-ascii's sha256.\n\
+           It installs the pinned versions outside the repository, in `~/.cache/vt-scoreboard`, and checks the sha256 of mermaid-ascii and termaid.\n\
          - A tool that is not installed is skipped and keeps its last committed results.\n\
          - The run also rewrites `scoreboard/results/`, and took {} minutes here.\n\
          - Scores do not change between runs on the same code, except for a few flowcharts that mermaid-text 0.58.0 draws differently each time; times and the machine do.\n",

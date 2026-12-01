@@ -14,6 +14,10 @@
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Auth --x Web: Access denied\"","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Auth --x Web: Access denied\"","score":0}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":80,"rows":44,"area":3520,"fits":true,"node_labels":2,"edge_labels":12,"arrows":10,"crossings":0,"bends":0},"score":91},
+      "100": {"status":"rendered","drawn":{"width":86,"rows":44,"area":3784,"fits":true,"node_labels":2,"edge_labels":12,"arrows":10,"crossings":0,"bends":0},"score":91}
+    },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":66,"rows":69,"area":4554,"fits":true,"node_labels":5,"edge_labels":12,"arrows":10,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":87,"rows":58,"area":5046,"fits":true,"node_labels":5,"edge_labels":12,"arrows":10,"crossings":0,"bends":0},"score":100}

@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: classDiagram: unrecognised line: \"Title\""},
       "100": {"status":"refused","reason":"parse error: classDiagram: unrecognised line: \"Title\""}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram."},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram."}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 14"},
       "100": {"status":"refused","reason":"the diagram does not parse: unrecognized text on line 14"}

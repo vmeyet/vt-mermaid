@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"unsupported diagram type: 'graphics-document'"},
       "100": {"status":"refused","reason":"unsupported diagram type: 'graphics-document'"}
     },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Unknown diagram type 'graphics-document'. Start the diagram with its type, such as flowchart TD, sequenceDiagram "},
+      "100": {"status":"refused","reason":"Error: Unknown diagram type 'graphics-document'. Start the diagram with its type, such as flowchart TD, sequenceDiagram "}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: unexpected `graphics-document` on line 1"},
       "100": {"status":"refused","reason":"the diagram does not parse: unexpected `graphics-document` on line 1"}

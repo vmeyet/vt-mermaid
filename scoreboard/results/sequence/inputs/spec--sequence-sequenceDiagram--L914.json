@@ -13,6 +13,10 @@
       "80": {"status":"refused","reason":"parse error: deactivate `Server` with no matching activate"},
       "100": {"status":"refused","reason":"parse error: deactivate `Server` with no matching activate"}
     },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":63,"rows":16,"area":1008,"fits":true,"node_labels":0,"edge_labels":0,"arrows":6,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":63,"rows":16,"area":1008,"fits":true,"node_labels":0,"edge_labels":0,"arrows":6,"crossings":0,"bends":0}}
+    },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram does not parse: Server is deactivated but not active"},
       "100": {"status":"refused","reason":"the diagram does not parse: Server is deactivated but not active"}
