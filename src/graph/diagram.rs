@@ -40,9 +40,9 @@ pub(crate) struct Node {
     /// The emphasis its text is written with.
     pub(crate) markup: Markup,
     pub(crate) label: Label,
-    /// Lines under its label, each list in a compartment of its own below a rule, left-aligned: a class's
-    /// attributes and methods, an entity's attributes.
-    pub(crate) compartments: Vec<Vec<String>>,
+    /// Text under its label, each in a compartment of its own below a rule, left-aligned: a class's attributes and
+    /// methods, an entity's attributes.
+    pub(crate) compartments: Vec<Label>,
     pub(crate) figure: Figure,
     /// The innermost group holding it.
     pub(crate) group: Option<usize>,

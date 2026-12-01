@@ -29,7 +29,7 @@ pub use error::{
 use kind::Kind;
 pub use role::Role;
 pub use settings::{LongWords, Settings};
-pub use vt_canvas::{Canvas, GlyphSet, Run};
+pub use vt_canvas::{Canvas, Emphasis, GlyphSet, Run};
 
 /// Exact measures of a drawing, for the scoreboard: unstable and not part of the API, behind the `measure` feature.
 #[cfg(feature = "measure")]

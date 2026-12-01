@@ -88,6 +88,17 @@ pub(crate) fn rows(canvas: &Canvas<Role>) -> Vec<String> {
     canvas.lines(GlyphSet::Unicode).collect()
 }
 
+/// The runs drawn bold or italic, in reading order, spelt as Markdown: `**bold**`, `*italic*`, `***both***`.
+#[cfg(test)]
+pub(crate) fn emphasized(canvas: &Canvas<Role>) -> Vec<String> {
+    let runs = canvas.rows(GlyphSet::Unicode).flatten().filter(|run| run.emphasis != vt_canvas::Emphasis::default());
+    runs.map(|run| {
+        let marks = "*".repeat(usize::from(run.emphasis.is_italic()) + 2 * usize::from(run.emphasis.is_bold()));
+        format!("{marks}{}{marks}", run.text)
+    })
+    .collect()
+}
+
 /// The text of `rect`'s first row as drawn.
 fn text_at(rows: &[String], rect: Rect) -> String {
     rows[usize::from(rect.y)].chars().skip(usize::from(rect.x)).take(usize::from(rect.width)).collect()
@@ -133,8 +144,8 @@ pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
     for (index, (node, &node_rect)) in diagram.nodes.iter().zip(&drawing.nodes).enumerate() {
         let drawn: String =
             (node_rect.y..node_rect.y + node_rect.height).map(|y| text_at(&rows, Rect::new(node_rect.x, y, node_rect.width, 1))).collect();
-        let missing =
-            node.label.lines.iter().chain(node.compartments.iter().flatten()).filter(|line| !drawn.contains(line.as_str())).count();
+        let lines = node.label.lines.iter().chain(node.compartments.iter().flat_map(|compartment| &compartment.lines));
+        let missing = lines.filter(|line| !drawn.contains(line.as_str())).count();
         if missing > 0 {
             found.push(format!("node {} has {missing} label lines not drawn whole", node.id));
         }

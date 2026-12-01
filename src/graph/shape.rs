@@ -14,7 +14,7 @@ pub(crate) struct Size {
 
 /// Columns and rows of a node, its outline included, so its text has a space on each side; each compartment adds
 /// its rule and its lines; a bar lies across `flow`.
-pub(crate) fn size(figure: Figure, label: &Label, compartments: &[Vec<String>], flow: Direction) -> Size {
+pub(crate) fn size(figure: Figure, label: &Label, compartments: &[Label], flow: Direction) -> Size {
     match figure {
         Figure::Shape(shape) => outlined(shape, label, compartments),
         Figure::Pointing(_) => {
@@ -31,17 +31,14 @@ pub(crate) fn size(figure: Figure, label: &Label, compartments: &[Vec<String>], 
 /// stands off the corners.
 const POINTING_WIDTH: u16 = 5;
 
-fn outlined(shape: Shape, label: &Label, compartments: &[Vec<String>]) -> Size {
+fn outlined(shape: Shape, label: &Label, compartments: &[Label]) -> Size {
     let inset = shape.inset();
-    let rows: usize = compartments.iter().map(|lines| 1 + lines.len()).sum();
-    Size {
-        width: inner_width(label, compartments) + 2 * (inset.sides + 1),
-        height: label.height() + to_u16(rows) + inset.top + inset.bottom,
-    }
+    let rows: u16 = compartments.iter().map(|compartment| 1 + compartment.height()).sum();
+    Size { width: inner_width(label, compartments) + 2 * (inset.sides + 1), height: label.height() + rows + inset.top + inset.bottom }
 }
 
 /// The figure on `rect`, with its label and compartments when it shows them.
-pub(super) fn draw(canvas: &mut Canvas<Role>, rect: Rect, figure: Figure, label: &Label, compartments: &[Vec<String>]) {
+pub(super) fn draw(canvas: &mut Canvas<Role>, rect: Rect, figure: Figure, label: &Label, compartments: &[Label]) {
     match figure {
         Figure::Shape(shape) => draw_outlined(canvas, rect, shape, label, compartments),
         Figure::Pointing(ways) => draw_pointing(canvas, rect, ways, label, compartments),
@@ -56,25 +53,25 @@ pub(super) fn draw(canvas: &mut Canvas<Role>, rect: Rect, figure: Figure, label:
 
 /// The outline, each line of the label centred inside it however wide it stands, then each compartment under a rule,
 /// its lines from the left.
-fn draw_outlined(canvas: &mut Canvas<Role>, rect: Rect, shape: Shape, label: &Label, compartments: &[Vec<String>]) {
+fn draw_outlined(canvas: &mut Canvas<Role>, rect: Rect, shape: Shape, label: &Label, compartments: &[Label]) {
     canvas.shape(rect, shape, Role::Node);
     let inset = shape.inset();
     let (left, width) = (rect.x + inset.sides + 1, inner_width(label, compartments));
     let room = rect.width.saturating_sub(2 * (inset.sides + 1)).max(width);
-    for (row, text) in (rect.y + inset.top..).zip(&label.lines) {
-        let text_width = to_u16(vt_canvas::text_width(text)).min(width);
-        canvas.text_cut(Point::new(left + (room - text_width) / 2, row), text, width, Role::Label);
+    for (row, line) in (rect.y + inset.top..).zip(label.styled_lines()) {
+        let text_width = to_u16(vt_canvas::text_width(line.text)).min(width);
+        line.write(canvas, Point::new(left + (room - text_width) / 2, row), width, Role::Label);
     }
-    for (rule, lines) in rules(rect, shape, label, compartments).zip(compartments) {
+    for (rule, compartment) in rules(rect, shape, label, compartments).zip(compartments) {
         canvas.horizontal(rule, rect.x, rect.x + rect.width.saturating_sub(1), LineKind::Light, Role::Node);
-        for (line_row, text) in (rule + 1..).zip(lines) {
-            canvas.text_cut(Point::new(left, line_row), text, width, Role::Label);
+        for (row, line) in (rule + 1..).zip(compartment.styled_lines()) {
+            line.write(canvas, Point::new(left, row), width, Role::Label);
         }
     }
 }
 
 /// A box, then a head on the middle of each side it points out of, hollow so it is not read as an edge's.
-fn draw_pointing(canvas: &mut Canvas<Role>, rect: Rect, ways: Ways, label: &Label, compartments: &[Vec<String>]) {
+fn draw_pointing(canvas: &mut Canvas<Role>, rect: Rect, ways: Ways, label: &Label, compartments: &[Label]) {
     draw_outlined(canvas, rect, Shape::Rectangle, label, compartments);
     let sides = [(ways.up, Direction::Up), (ways.right, Direction::Right), (ways.down, Direction::Down), (ways.left, Direction::Left)];
     for (_, side) in sides.into_iter().filter(|(points, _)| *points) {
@@ -83,11 +80,11 @@ fn draw_pointing(canvas: &mut Canvas<Role>, rect: Rect, ways: Ways, label: &Labe
 }
 
 /// The rows of the rules above each compartment of a node outlined by `shape` on `rect`: no edge joins its sides there.
-pub(super) fn rules<'a>(rect: Rect, shape: Shape, label: &Label, compartments: &'a [Vec<String>]) -> impl Iterator<Item = u16> + 'a {
+pub(super) fn rules<'a>(rect: Rect, shape: Shape, label: &Label, compartments: &'a [Label]) -> impl Iterator<Item = u16> + 'a {
     let first = rect.y + shape.inset().top + label.height();
-    compartments.iter().scan(first, |row, lines| {
+    compartments.iter().scan(first, |row, compartment| {
         let rule = *row;
-        *row += 1 + to_u16(lines.len());
+        *row += 1 + compartment.height();
         Some(rule)
     })
 }
@@ -98,8 +95,9 @@ const COMPARTMENT_COLUMNS: u16 = 60;
 
 /// Columns between the spaces inside the outline: the widest of the label and the compartments' lines, each at most
 /// [`COMPARTMENT_COLUMNS`].
-fn inner_width(label: &Label, compartments: &[Vec<String>]) -> u16 {
-    let widest = compartments.iter().flatten().map(|line| to_u16(vt_canvas::text_width(line)).min(COMPARTMENT_COLUMNS)).max().unwrap_or(0);
+fn inner_width(label: &Label, compartments: &[Label]) -> u16 {
+    let lines = compartments.iter().flat_map(|compartment| &compartment.lines);
+    let widest = lines.map(|line| to_u16(vt_canvas::text_width(line)).min(COMPARTMENT_COLUMNS)).max().unwrap_or(0);
     label.width.max(widest)
 }
 
@@ -118,7 +116,11 @@ mod tests {
         drawn_with(figure, label, &[])
     }
 
-    fn drawn_with(figure: Figure, label: &Label, compartments: &[Vec<String>]) -> Vec<String> {
+    fn compartment(lines: &[&str]) -> Label {
+        Label::stacked(lines.iter().map(|line| Label::as_written(line, Markup::None)))
+    }
+
+    fn drawn_with(figure: Figure, label: &Label, compartments: &[Label]) -> Vec<String> {
         let size = size(figure, label, compartments, Direction::Down);
         let mut canvas = Canvas::new(size.width, size.height).unwrap();
         draw(&mut canvas, Rect::new(0, 0, size.width, size.height), figure, label, compartments);
@@ -192,7 +194,7 @@ mod tests {
 
     #[test]
     fn compartments_stand_under_rules_their_lines_from_the_left() {
-        let compartments = [vec!["+int age".to_owned()], vec!["+swim()".to_owned(), "+quack() bool".to_owned()]];
+        let compartments = [compartment(&["+int age"]), compartment(&["+swim()", "+quack() bool"])];
 
         let rows = drawn_with(Figure::Shape(Shape::Rectangle), &Label::wrapped("Duck", Markup::None), &compartments);
 
@@ -215,7 +217,7 @@ mod tests {
     fn a_compartment_line_past_sixty_columns_is_cut() {
         let line = format!("+{}", "word ".repeat(13));
 
-        let rows = drawn_with(Figure::Shape(Shape::Rectangle), &Label::wrapped("A", Markup::None), &[vec![line]]);
+        let rows = drawn_with(Figure::Shape(Shape::Rectangle), &Label::wrapped("A", Markup::None), &[compartment(&[&line])]);
 
         assert_eq!(rows[3], format!("│ +{}wor⋯ │", "word ".repeat(11)));
         assert_eq!(vt_canvas::text_width(&rows[3]), 64);

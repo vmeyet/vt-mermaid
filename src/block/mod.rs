@@ -34,7 +34,7 @@ mod tests {
 
     use super::*;
     use crate::error::{MAX_COLUMNS, MAX_NODES, MAX_WIDTH};
-    use crate::graph::measure::{rows, violations};
+    use crate::graph::measure::{emphasized, rows, violations};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -53,6 +53,13 @@ mod tests {
         for (name, source) in sources("tests/block/diagrams.txt") {
             insta::assert_snapshot!(name, rows(&render(&source, 100).unwrap().canvas).join("\n"));
         }
+    }
+
+    #[test]
+    fn a_block_s_tags_draw_its_text_bold_or_italic() {
+        let source = "block-beta\n  a[\"<b>bold</b> **md**\"] b[\"<i>it</i>\"]\n  a -- \"<em>go</em>\" --> b";
+
+        assert_eq!(emphasized(&render(source, 60).unwrap().canvas), ["**bold**", "*go*", "*it*"]);
     }
 
     #[test]

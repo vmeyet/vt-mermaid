@@ -125,18 +125,18 @@ impl Pen {
 
     /// Each line of `label` centred in `width` columns from `left`, cut with an ellipsis to the label's width.
     fn centred(&mut self, label: &Label, left: i32, top: i32, width: i32, role: Role) {
-        for (row, line) in (top..).zip(&label.lines) {
-            let line_width = i32::try_from(vt_canvas::text_width(line)).unwrap_or(i32::MAX).min(i32::from(label.width));
+        for (row, line) in (top..).zip(label.styled_lines()) {
+            let line_width = i32::try_from(vt_canvas::text_width(line.text)).unwrap_or(i32::MAX).min(i32::from(label.width));
             let at = self.point(left + (width - line_width).max(0) / 2, row);
-            self.canvas.text_cut(at, line, label.width, role);
+            line.write(&mut self.canvas, at, label.width, role);
         }
     }
 
     /// Each line of `label` from `at`, cut with an ellipsis to the label's width.
     fn left_aligned(&mut self, label: &Label, at: Cell, role: Role) {
-        for (row, line) in (at.y..).zip(&label.lines) {
+        for (row, line) in (at.y..).zip(label.styled_lines()) {
             let start = self.point(at.x, row);
-            self.canvas.text_cut(start, line, label.width, role);
+            line.write(&mut self.canvas, start, label.width, role);
         }
     }
 

@@ -1,5 +1,7 @@
 //! Emphasis written in a label, as HTML tags or Markdown: left out of the text, kept as each character's emphasis.
 
+use vt_canvas::Emphasis;
+
 /// The emphasis a label's renderer in mermaid shows as bold or italic; what it does not read shows as written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Markup {
@@ -10,13 +12,6 @@ pub(crate) enum Markup {
     /// `**bold**` and `__bold__`, `*italic*` and `_italic_`, as mermaid's Markdown (marked) reads them.
     Markdown,
     TagsAndMarkdown,
-}
-
-/// How a character is drawn: plain, bold, italic or both.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub(crate) struct Emphasis {
-    pub(crate) bold: bool,
-    pub(crate) italic: bool,
 }
 
 /// Text with its markup left out, and the emphasis of each of its characters.
@@ -176,7 +171,13 @@ fn marked(tokens: &[Token], runs: &[Run]) -> Marked {
     let mut open = [0_usize; 2];
     let mut text = String::new();
     let mut emphasis = Vec::new();
-    let now = |open: [usize; 2]| Emphasis { bold: open[0] > 0, italic: open[1] > 0 };
+    let now = |open: [usize; 2]| {
+        [Emphasis::BOLD, Emphasis::ITALIC]
+            .into_iter()
+            .zip(open)
+            .filter(|&(_, count)| count > 0)
+            .fold(Emphasis::default(), |all, (one, _)| all | one)
+    };
     for token in tokens {
         let (closes, kept, opens): (&[Style], usize, &[Style]) = match token {
             Token::Character(character) => {
@@ -202,20 +203,25 @@ fn marked(tokens: &[Token], runs: &[Run]) -> Marked {
     Marked { text, emphasis }
 }
 
+/// An emphasis spelt one letter, for tests: `.` plain, `b` bold, `i` italic, `B` both.
+#[cfg(test)]
+pub(crate) fn letter(emphasis: Emphasis) -> char {
+    match (emphasis.is_bold(), emphasis.is_italic()) {
+        (false, false) => '.',
+        (true, false) => 'b',
+        (false, true) => 'i',
+        (true, true) => 'B',
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// The text, and its characters' emphasis spelt one letter each: `.` plain, `b` bold, `i` italic, `B` both.
+    /// The text, and its characters' emphasis spelt as [`letter`] does.
     fn read(markup: Markup, text: &str) -> (String, String) {
         let marked = markup.read(text);
-        let letter = |emphasis: &Emphasis| match (emphasis.bold, emphasis.italic) {
-            (false, false) => '.',
-            (true, false) => 'b',
-            (false, true) => 'i',
-            (true, true) => 'B',
-        };
-        (marked.text, marked.emphasis.iter().map(letter).collect())
+        (marked.text, marked.emphasis.into_iter().map(letter).collect())
     }
 
     fn expected(text: &str, emphasis: &str) -> (String, String) {

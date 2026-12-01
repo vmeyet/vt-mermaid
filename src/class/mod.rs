@@ -29,7 +29,7 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
-    use crate::graph::measure::{rows, violations};
+    use crate::graph::measure::{emphasized, rows, violations};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -59,6 +59,13 @@ mod tests {
         let source = "classDiagram\n  class A[\"<b>Lab</b> **cl**\"] {\n    +<b>bold</b> f()\n    +**md** *it* snake_case\n  }\n  A --> B : <i>rel</i> **r**";
 
         insta::assert_snapshot!(rows(&render(source, 60).unwrap().canvas).join("\n"));
+    }
+
+    #[test]
+    fn a_member_s_markdown_draws_its_text_bold_or_italic() {
+        let source = "classDiagram\n  class A[\"<b>Lab</b> **cl**\"] {\n    +**md** *it* snake_case\n  }\n  A --> B : <i>rel</i> **r**";
+
+        assert_eq!(emphasized(&render(source, 60).unwrap().canvas), ["**Lab cl**", "**md**", "*it*", "*rel*", "**r**"]);
     }
 
     #[test]

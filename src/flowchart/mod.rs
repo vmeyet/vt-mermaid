@@ -40,7 +40,8 @@ pub fn counts(source: &str) -> Result<Counts, Error> {
 mod tests {
     use super::*;
     use crate::error::MAX_SOURCE_BYTES;
-    use crate::graph::measure::{rows, violations};
+    use crate::graph::measure::{emphasized, rows, violations};
+    use crate::settings::{LongWords, Settings};
     use crate::source::listed;
 
     /// Wide enough for every spike flowchart: the comparison with mermaid-text judges the width.
@@ -78,6 +79,32 @@ mod tests {
         let source = "flowchart LR\n  A[\"<b>Storage</b>\"] --> B[\"**Admin** *form*\"]\n  C[\"<i>x</i> <strong>y</strong>\"] -- <b>go</b> --> D[\"`**a *b* c** **x snake_case_word`\"]\n  E[\"<b>one<br>two</b> <b><i>both</i></b>\"]";
 
         insta::assert_snapshot!(rows(&render(source, 60).unwrap().canvas).join("\n"));
+    }
+
+    #[test]
+    fn emphasis_markup_draws_its_text_bold_or_italic() {
+        let source = "flowchart LR\n  A[\"<b>Storage</b>\"] -- <i>go</i> --> B[\"`**a *b* c** *x*`\"]\n  E[\"<b>one<br>two</b> <b><i>both</i></b>\"]";
+
+        let expected = ["**Storage**", "*go*", "**a**", "***b***", "**c**", "*x*", "**one**", "**two**", "***both***"];
+        assert_eq!(emphasized(&render(source, 60).unwrap().canvas), expected);
+    }
+
+    #[test]
+    fn a_group_title_draws_its_emphasis_between_its_spaces() {
+        let source = "flowchart LR\n  subgraph S [\"<i>group</i> name\"]\n    A\n  end";
+
+        assert_eq!(emphasized(&render(source, 60).unwrap().canvas), ["*group*"]);
+    }
+
+    #[test]
+    fn a_cut_label_keeps_its_emphasis_up_to_the_ellipsis() {
+        let source = "flowchart LR\n  A[\"<b>a-bold-word-far-too-long-for-one-line</b>\"]";
+        let settings = Settings::new(80).long_words(LongWords::Cut);
+
+        let drawing = crate::graph::render(&read_source(source).unwrap(), settings).unwrap();
+
+        assert_eq!(emphasized(&drawing.canvas), ["**a-bold-word-far-too-long-for-**"]);
+        assert!(rows(&drawing.canvas)[1].contains("long-for-⋯ │"));
     }
 
     #[test]

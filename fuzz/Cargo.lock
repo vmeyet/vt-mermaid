@@ -89,9 +89,9 @@ checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
 name = "vt-canvas"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa153785588942d9d3aa4de90c880bfd1d64af652f5df0ff48f445e1119e6e97"
+checksum = "82e2adf9530a6562f75e0a36febd0355cef256cc4c3cd87e017d39b90e9f4018"
 dependencies = [
  "unicode-width",
 ]

@@ -28,7 +28,7 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
-    use crate::graph::measure::{rows, violations};
+    use crate::graph::measure::{emphasized, rows, violations};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -42,6 +42,14 @@ mod tests {
         for (name, source) in sources("tests/er/diagrams.txt") {
             insta::assert_snapshot!(name, rows(&render(&source, 100).unwrap().canvas).join("\n"));
         }
+    }
+
+    #[test]
+    fn an_attribute_s_markup_draws_its_cells_bold_or_italic() {
+        let source =
+            "erDiagram\n  A[\"<b>a</b> b\"] {\n    *int* __id__ PK \"<i>long</i> comment **wrapping** over\"\n    string name\n  }";
+
+        assert_eq!(emphasized(&render(source, 60).unwrap().canvas), ["**a**", "*int*", "**id**", "*long*", "**wrapping**"]);
     }
 
     #[test]

@@ -29,7 +29,10 @@ mod tests {
 
     use super::*;
     use crate::Role;
-    use crate::graph::{self, measure::rows};
+    use crate::graph::{
+        self,
+        measure::{emphasized, rows},
+    };
     use crate::settings::Settings;
     use crate::source::listed;
 
@@ -42,6 +45,13 @@ mod tests {
         for (name, source) in listed("tests/state/diagrams.txt") {
             insta::assert_snapshot!(name, rows(&render_with(&source, Settings::new(100)).unwrap()).join("\n"));
         }
+    }
+
+    #[test]
+    fn a_state_s_description_and_a_composite_title_draw_their_emphasis() {
+        let source = "stateDiagram-v2\n  A : <b>a</b> b\n  A : *c*\n  A --> C : <i>d</i>\n  state \"<em>f</em> **g**\" as C {\n    D\n  }";
+
+        assert_eq!(emphasized(&render_with(source, Settings::new(60)).unwrap()), ["**a**", "*c*", "*d*", "*f*"]);
     }
 
     #[test]
