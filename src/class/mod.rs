@@ -68,10 +68,8 @@ mod tests {
         assert_eq!(found, [""; 0]);
     }
 
-    /// Every corpus class diagram mermaid accepts is drawn within 80 columns; only the four with eight pairs of classes
-    /// leave out a label, of a pair joined both ways.
     #[test]
-    fn corpus_diagrams_are_drawn_within_80_columns() {
+    fn corpus_diagrams_are_drawn_within_80_columns_keeping_the_level_c_invariants() {
         let mut found = Vec::new();
         for (name, source) in sources("corpus/class") {
             let Ok(read) = read_source(&source) else { continue };
@@ -80,9 +78,26 @@ mod tests {
             found.extend(violations(&read.wrapped(drawing.wrap), &drawing).into_iter().map(|found| format!("{name}: {found}")));
         }
 
-        assert!(
-            found.len() <= 8 && found.iter().all(|found| found.contains("theme: edge") && found.ends_with("found no room")),
-            "{found:#?}"
+        assert_eq!(found, [""; 0]);
+    }
+
+    #[test]
+    fn a_pair_of_classes_joined_both_ways_keeps_the_label_of_one_relation() {
+        let drawing = render("classDiagram\n  classA <|-- classB\n  classA --|> classB : Inheritance", 80).unwrap();
+
+        assert_eq!(
+            rows(&drawing.canvas),
+            [
+                "┌────────┐     ",
+                "│ classA │     ",
+                "└───────┬┘     ",
+                "  ▵     │      ",
+                "  │ Inheritance",
+                "  └────┐▿      ",
+                "    ┌──┴─────┐ ",
+                "    │ classB │ ",
+                "    └────────┘ ",
+            ]
         );
     }
 }
