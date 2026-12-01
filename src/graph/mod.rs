@@ -15,7 +15,7 @@ pub(crate) mod shape;
 use vt_canvas::{Canvas, Rect};
 
 use crate::Role;
-use crate::error::{Error, MAX_AREA, MAX_EDGES, MAX_NODES, MAX_ROUTING_STEPS, MAX_SOURCE_BYTES};
+use crate::error::{Error, MAX_AREA, MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
 use crate::label::Wrap;
 use crate::settings::Settings;
 use budget::Budget;
@@ -76,6 +76,8 @@ const NARROWEST: usize = 14;
 const FOLDED: [i32; 5] = [8, 7, 6, 5, 4];
 const FOLDED_NARROWEST: [i32; 7] = [8, 7, 6, 5, 4, 3, 2];
 const PACKED: [i32; 3] = [8, 6, 4];
+/// Laying out a placement takes about as long as a path search taking a step for every this many cells it covers.
+const CELLS_PER_STEP: usize = 2;
 /// Placements an edge may be left without a path in before the ladder stops: past that, the edge is walled in
 /// whatever the placement.
 const UNROUTABLE_TRIES: usize = 2;
@@ -84,7 +86,7 @@ const UNROUTABLE_TRIES: usize = 2;
 /// then tight with its labels wrapped narrower, then with its wide ranks folded narrower and narrower, the labels
 /// wide then at their narrowest, then packed without room for the links passing a rank; each time as written, then
 /// turned top-down when it flows sideways; stopped once one edge found no path in [`UNROUTABLE_TRIES`] placements, or
-/// the searches spent [`MAX_ROUTING_STEPS`].
+/// the layouts and searches spent the steps `settings` allow.
 pub(crate) fn render(written: &Diagram, settings: Settings) -> Result<Drawing, Error> {
     let max_width = settings.max_width;
     let wide = Wrap::wide(settings.long_words);
@@ -94,13 +96,13 @@ pub(crate) fn render(written: &Diagram, settings: Settings) -> Result<Drawing, E
     let packed = PACKED.map(|eighths| Fit::Packed { columns: columns(eighths) });
     let [loose, narrow, narrowest] = unfolded(wide);
     let ladder = [loose, narrow, narrowest, (wide, &folded), (wide.narrowed(NARROWEST), &folded_narrowest), (wide, &packed)];
-    climb(written, &ladder, &layout::place, max_width)
+    climb(written, &ladder, &layout::place, settings)
 }
 
 /// Draws a graph whose source places its blocks as [`render`] does, up to labels wrapped at their narrowest: there
 /// are no ranks to fold.
 pub(crate) fn render_placed(placed: &Placed, settings: Settings) -> Result<Drawing, Error> {
-    climb(&placed.diagram, &unfolded(Wrap::wide(settings.long_words)), &*placed.place, settings.max_width)
+    climb(&placed.diagram, &unfolded(Wrap::wide(settings.long_words)), &*placed.place, settings)
 }
 
 /// The rungs of the ladder before any rank is folded: loose, then tight, then tight with labels wrapped narrower.
@@ -109,8 +111,9 @@ fn unfolded(wide: Wrap) -> [(Wrap, &'static [Fit]); 3] {
 }
 
 /// Draws `written` placed by `place` at each rung of `ladder` in turn, until one fits and routes.
-fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, max_width: u16) -> Result<Drawing, Error> {
-    let mut budget = Budget::new(MAX_ROUTING_STEPS);
+fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, settings: Settings) -> Result<Drawing, Error> {
+    let max_width = settings.max_width;
+    let mut budget = Budget::new(settings.max_steps);
     let mut unroutable = Vec::new();
     let mut drawing = Err(Error::TooWide { width: usize::MAX, max_width: usize::from(max_width) });
     for &(wrap, fits) in ladder {
@@ -123,7 +126,7 @@ fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, max_width:
             if !may_fit_tighter(&drawing, &unroutable) {
                 break;
             }
-            drawing = drawn(diagram, place(diagram, fit), max_width, &mut budget);
+            drawing = laid_out(diagram, fit, place, &mut budget).and_then(|placement| drawn(diagram, placement, max_width, &mut budget));
             if let Err(error @ Error::Unroutable { .. }) = &drawing {
                 unroutable.push(error.clone());
             }
@@ -178,6 +181,14 @@ fn drawn(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut B
     draw::draw(diagram, parts, max_width)
 }
 
+/// Places `diagram` as `fit` says, then takes the steps that took out of `budget`: the layout is counted after the
+/// fact, as the limits bound it on their own.
+fn laid_out(diagram: &Diagram, fit: Fit, place: &Place, budget: &mut Budget) -> Result<Placement, Error> {
+    let placement = place(diagram, fit);
+    budget.spend(usize::from(placement.size.width) * usize::from(placement.size.height) / CELLS_PER_STEP)?;
+    Ok(placement)
+}
+
 /// Blocks wider than allowed are refused before their edges are routed: routes only add to the width.
 fn check_width(placement: &Placement, max_width: u16) -> Result<(), Error> {
     let width = placement.size.width.saturating_sub(2 * MARGIN);
@@ -194,6 +205,7 @@ mod tests {
 
     use super::measure::rows;
     use super::*;
+    use crate::error::MAX_ROUTING_STEPS;
     use crate::flowchart::{self, render};
     use crate::graph::diagram::{Layout, Sides};
     use crate::label::Label;
@@ -340,6 +352,25 @@ mod tests {
             rows(&cut.canvas)[1..4],
             ["│              see               │", "│ state-diagram-new-arrow-florb⋯ │", "│              now               │"]
         );
+    }
+
+    #[test]
+    fn laying_a_placement_out_takes_a_step_for_every_two_cells_it_covers() {
+        let diagram = flowchart::read_source("flowchart LR\n  A").unwrap();
+        let size = layout::place(&diagram, Fit::Tight).size;
+        let steps = usize::from(size.width) * usize::from(size.height) / 2;
+
+        assert!(laid_out(&diagram, Fit::Tight, &layout::place, &mut Budget::new(steps)).is_ok());
+        assert!(matches!(laid_out(&diagram, Fit::Tight, &layout::place, &mut Budget::new(steps - 1)), Err(Error::TooComplex)));
+    }
+
+    #[test]
+    fn a_graph_taking_more_steps_than_the_settings_allow_is_too_complex() {
+        let source = "flowchart LR\n  A --> B --> C\n  A --> C";
+        let drawn_within = |steps| render_with(source, Settings::new(WIDTH).max_steps(steps));
+
+        assert!(drawn_within(MAX_ROUTING_STEPS).is_ok());
+        assert!(matches!(drawn_within(100), Err(Error::TooComplex)));
     }
 
     #[test]

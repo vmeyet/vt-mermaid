@@ -12,8 +12,10 @@ pub const MAX_AREA: usize = 250_000;
 pub const MAX_CELLS: usize = vt_canvas::MAX_CELLS;
 /// Most columns a drawing may take: a wider `max_width` counts as this one.
 pub const MAX_WIDTH: u16 = vt_canvas::MAX_WIDTH;
-/// Most steps the edge routing of a flowchart, a state, a class or an ER diagram may take, over every layout tried:
-/// a step takes one cell, with the way it is entered from, off a path search's queue.
+/// Most steps the layout and edge routing of a flowchart, a state, a class, an ER, a block or an architecture diagram
+/// may take, over every layout tried: a step takes one cell, with the way it is entered from, off a path search's
+/// queue, and laying a placement out takes a step for every two cells it covers.
+/// [`Settings::max_steps`](crate::Settings::max_steps) sets fewer.
 pub const MAX_ROUTING_STEPS: usize = 6_000_000;
 /// Most participants a sequence diagram may have.
 pub const MAX_PARTICIPANTS: usize = 50;
@@ -97,7 +99,8 @@ pub enum Error {
         /// Columns allowed.
         max_width: usize,
     },
-    /// Routing the edges took more than [`MAX_ROUTING_STEPS`] steps, over every layout tried.
+    /// Laying the diagram out and routing its edges took more steps than
+    /// [`Settings::max_steps`](crate::Settings::max_steps) allows, [`MAX_ROUTING_STEPS`] at most, over every layout tried.
     TooComplex,
     /// No path on the grid joins two nodes without crossing a third.
     #[non_exhaustive]
@@ -128,7 +131,7 @@ impl fmt::Display for Error {
             }
             Self::TooLarge { width, height, max_cells } => write!(f, "a {width}x{height} drawing is over the {max_cells} cell limit"),
             Self::TooWide { width, max_width } => write!(f, "the drawing needs {width} columns, more than the {max_width} allowed"),
-            Self::TooComplex => write!(f, "routing the edges took over {MAX_ROUTING_STEPS} steps"),
+            Self::TooComplex => write!(f, "laying the diagram out and routing its edges took more steps than allowed"),
             Self::Unroutable { from, to } => write!(f, "no path joins {from} to {to}"),
         }
     }
