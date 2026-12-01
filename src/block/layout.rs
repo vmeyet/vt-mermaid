@@ -177,6 +177,7 @@ pub(super) fn place(grid: &Grid, diagram: &Diagram, fit: Fit) -> Placement {
         nodes: vec![Rect::new(0, 0, 0, 0); diagram.nodes.len()],
         groups: vec![Rect::new(0, 0, 0, 0); diagram.groups.len()],
         labels: vec![None; diagram.edges.len()],
+        sides: diagram.edges.iter().map(|edge| edge.sides).collect(),
         shares_ways: false,
         dividers: Vec::new(),
         size: Size { width: to_cells(size.width + 2 * margin), height: to_cells(size.height + 2 * margin) },

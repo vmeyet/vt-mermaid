@@ -46,7 +46,7 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
     for (index, edge) in diagram.edges.iter().enumerate() {
         let (from, to) = (rect(edge.from), rect(edge.to));
         let flow = diagram.flow_between(edge.from, edge.to);
-        let (exit, entry) = match edge.sides {
+        let (exit, entry) = match placement.sides[index] {
             Some(sides) => (sides.from, opposite(sides.to)),
             None if edge.from == edge.to => (flow, flow),
             None => (heading(from, to, flow), opposite(heading(to, from, flow))),
