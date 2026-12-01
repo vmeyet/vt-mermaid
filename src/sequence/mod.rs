@@ -13,7 +13,7 @@ use crate::label::Wrap;
 use crate::settings::Settings;
 use crate::source::Prepared;
 use diagram::Diagram;
-use layout::{Fit, LOOSE, TIGHT};
+use layout::{Fit, LOOSE, PADDED, SNUG, TIGHT};
 
 /// Widths labels wrap to at spaces, from not at all to narrow, tried in turn until the drawing fits.
 const WRAPS: [usize; 12] = [usize::MAX, 60, 48, 40, 32, 26, 20, 16, 12, 10, 8, 6];
@@ -21,14 +21,15 @@ const WRAPS: [usize; 12] = [usize::MAX, 60, 48, 40, 32, 26, 20, 16, 12, 10, 8, 6
 const CUTS: std::ops::RangeInclusive<usize> = 6..=30;
 
 /// Draws `source` in the first form that fits: labels as written, then wrapped narrower and narrower at spaces, then
-/// the same with heads closer together, then with words wider than the lines broken or cut as `settings` say.
+/// the same with heads closer together, then with no space inside the heads around their names, then with words
+/// wider than the lines broken or cut as `settings` say.
 pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Role>, Error> {
     let diagram = Diagram::read(prepared)?;
     let max_width = settings.max_width;
-    let wraps = |gap| WRAPS.map(move |columns| Fit { wrap: Wrap::to(columns, settings.long_words), gap });
-    let tight = CUTS.rev().map(|columns| Fit { wrap: Wrap::to(columns, settings.long_words).tight(), gap: TIGHT });
+    let wraps = |gap, padding| WRAPS.map(move |columns| Fit { wrap: Wrap::to(columns, settings.long_words), gap, padding });
+    let cut = CUTS.rev().map(|columns| Fit { wrap: Wrap::to(columns, settings.long_words).tight(), gap: TIGHT, padding: SNUG });
     let mut narrowest = usize::MAX;
-    for fit in wraps(LOOSE).into_iter().chain(wraps(TIGHT)).chain(tight) {
+    for fit in wraps(LOOSE, PADDED).into_iter().chain(wraps(TIGHT, PADDED)).chain(wraps(TIGHT, SNUG)).chain(cut) {
         match draw::draw(&layout::place(&diagram, fit), max_width) {
             Err(Error::TooWide { width, .. }) => narrowest = narrowest.min(width),
             drawn => return drawn,
@@ -87,7 +88,7 @@ mod tests {
         insta::assert_snapshot!(rows(&canvas, GlyphSet::Ascii).join("\n"));
     }
 
-    /// Every corpus diagram mermaid accepts is drawn within the width, but two with eight and ten participants side by side.
+    /// Every corpus diagram mermaid accepts is drawn within the width.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("corpus/sequence");
@@ -102,13 +103,7 @@ mod tests {
         }
         too_wide.sort();
 
-        assert_eq!(
-            too_wide,
-            [
-                "e2e--diagrams-sequence-nightly-check-v2-classic-all-participant-types.mmd",
-                "e2e--diagrams-sequence-nightly-check-v2-classic-participant-creation-and-destruction.mmd"
-            ]
-        );
+        assert_eq!(too_wide, [""; 0]);
     }
 
     #[test]
@@ -124,13 +119,24 @@ mod tests {
     }
 
     #[test]
+    fn heads_hug_their_names_before_a_word_is_broken() {
+        let source = "sequenceDiagram\n  participant Checkout\n  participant Payments\n  participant Shipping";
+
+        let padded = rows(&render(source, 40).unwrap(), GlyphSet::Unicode);
+        let snug = rows(&render(source, 32).unwrap(), GlyphSet::Unicode);
+
+        assert_eq!(padded[1], "│ Checkout │ │ Payments │ │ Shipping │");
+        assert_eq!(snug[1], "│Checkout│ │Payments│ │Shipping│");
+    }
+
+    #[test]
     fn a_long_word_is_broken_or_cut_as_the_settings_say_once_nothing_else_fits() {
         let source = "sequenceDiagram\n  A->>B: Supercalifragilisticexpialidocious";
 
         let broken = rows(&render(source, 20).unwrap(), GlyphSet::Unicode);
         let cut = rows(&render_with(&source::prepare(source), Settings::new(20).long_words(LongWords::Cut)).unwrap(), GlyphSet::Unicode);
 
-        assert!(broken.iter().any(|row| row.contains("Supercal")) && broken.iter().any(|row| row.contains("docious")), "{broken:#?}");
+        assert!(broken.iter().any(|row| row.contains("Supercal")) && broken.iter().any(|row| row.contains("ocious")), "{broken:#?}");
         assert!(cut.iter().any(|row| row.contains('⋯')), "{cut:#?}");
     }
 
@@ -138,7 +144,7 @@ mod tests {
     fn a_diagram_that_cannot_fit_is_refused_with_its_narrowest_width() {
         let source = "sequenceDiagram\n  participant A\n  participant B\n  participant C\n  participant D";
 
-        assert_eq!(render(source, 10).err(), Some(Error::TooWide { width: 23, max_width: 10 }));
+        assert_eq!(render(source, 10).err(), Some(Error::TooWide { width: 15, max_width: 10 }));
     }
 
     #[test]

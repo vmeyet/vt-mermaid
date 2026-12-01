@@ -15,8 +15,8 @@
       "100": {"status":"refused","reason":"rendered diagram is 469 columns wide, exceeding the strict budget of 100","score":0}
     },
     "vt-mermaid": {
-      "80": {"status":"rendered","drawn":{"width":77,"rows":63,"area":4851,"fits":true,"node_labels":1,"edge_labels":5,"arrows":10,"crossings":0,"bends":0},"score":68},
-      "100": {"status":"rendered","drawn":{"width":98,"rows":56,"area":5488,"fits":true,"node_labels":4,"edge_labels":8,"arrows":10,"crossings":0,"bends":0},"score":85}
+      "80": {"status":"rendered","drawn":{"width":80,"rows":58,"area":4640,"fits":true,"node_labels":4,"edge_labels":8,"arrows":10,"crossings":0,"bends":0},"score":85},
+      "100": {"status":"rendered","drawn":{"width":97,"rows":56,"area":5432,"fits":true,"node_labels":7,"edge_labels":10,"arrows":10,"crossings":0,"bends":0},"score":100}
     }
   }
 }

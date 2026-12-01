@@ -6,5 +6,6 @@ corpus/sequence/docs--syntax-sequenceDiagram--L658.mmd
 corpus/sequence/e2e--diagrams-sequence-nightly-check-should-render-all-arrow-types-with-autonumbering.mmd
 corpus/sequence/e2e--diagrams-sequence-nightly-check-should-render-rect-around-and-inside-breaks.mmd
 corpus/sequence/e2e--diagrams-sequence-nightly-check-should-render-rect-around-and-inside-criticals.mmd
+corpus/sequence/e2e--diagrams-sequence-nightly-check-v2-classic-participant-creation-and-destruction.mmd
 corpus/sequence/e2e--diagrams-sequence-nightly-check-v2-complex-sequence-with-all-features.mmd
 tests/sequence/checkout.mmd

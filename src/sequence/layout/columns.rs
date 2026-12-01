@@ -143,16 +143,14 @@ fn joined(one: Option<Reach>, other: Option<Reach>) -> Option<Reach> {
 mod tests {
     use super::*;
     use crate::label::Wrap;
-    use crate::sequence::layout::{LOOSE, event_label, head};
+    use crate::sequence::layout::{Fit, LOOSE, PADDED, event_label, heads};
     use crate::settings::LongWords;
 
     fn columns_of(body: &str) -> Vec<i32> {
         let diagram = Diagram::read_source(&format!("sequenceDiagram\n{body}")).unwrap();
-        let wrap = Wrap::wide(LongWords::Break);
-        let heads: Vec<Head> =
-            diagram.participants.iter().map(|participant| head(participant.figure, Label::wrapped_as(&participant.label, wrap))).collect();
-        let labels: Vec<Label> = diagram.events.iter().map(|event| event_label(event, wrap)).collect();
-        columns(&diagram, &heads, &labels, LOOSE)
+        let fit = Fit { wrap: Wrap::wide(LongWords::Break), gap: LOOSE, padding: PADDED };
+        let labels: Vec<Label> = diagram.events.iter().map(|event| event_label(event, fit.wrap)).collect();
+        columns(&diagram, &heads(&diagram, fit), &labels, fit.gap)
     }
 
     #[test]
