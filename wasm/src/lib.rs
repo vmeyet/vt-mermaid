@@ -1,12 +1,13 @@
 //! vt-mermaid built for WebAssembly: [`render`] draws a Mermaid diagram and hands it back as JSON.
 //!
-//! A drawing is its rows, top to bottom, each a list of runs: cells side by side with the same role.
+//! A drawing is its rows, top to bottom, each a list of runs: cells side by side with the same role and emphasis.
 //!
 //! ```json
-//! { "rows": [[{ "text": "┌───┐", "role": "node" }, { "text": "  ", "role": "plain" }]] }
+//! { "rows": [[{ "text": "┌───┐", "role": "node" }, { "text": "Storage", "role": "label", "bold": true }]] }
 //! ```
 //!
 //! `role` is `plain`, `node`, `edge`, `label` or `group`; the caller maps each to a colour.
+//! `bold` and `italic` are there, `true`, only on text a label's markup sets so, to keep the JSON small.
 //!
 //! A diagram not drawn is the kind of error and its message.
 //!
@@ -26,7 +27,7 @@
 //! Texts and messages quote the source, which is untrusted: strip control characters before they reach a terminal.
 
 use serde_json::{Value, json};
-use vt_mermaid::{Canvas, Error, GlyphSet, Role, Settings};
+use vt_mermaid::{Canvas, Error, GlyphSet, Role, Run, Settings};
 use wasm_bindgen::prelude::wasm_bindgen;
 
 /// The host cannot interrupt a call, so a call gets about 0.1 s of layout and routing; every diagram of the corpus
@@ -45,11 +46,19 @@ pub fn render(source: &str, width: u32) -> String {
 }
 
 fn drawn(canvas: &Canvas<Role>) -> Value {
-    let rows: Vec<Vec<Value>> = canvas
-        .rows(GlyphSet::Unicode)
-        .map(|row| row.into_iter().map(|run| json!({ "text": run.text, "role": role_name(run.role) })).collect())
-        .collect();
+    let rows: Vec<Vec<Value>> = canvas.rows(GlyphSet::Unicode).map(|row| row.iter().map(run_json).collect()).collect();
     json!({ "rows": rows })
+}
+
+fn run_json(run: &Run<Role>) -> Value {
+    let mut json = json!({ "text": run.text, "role": role_name(run.role) });
+    if run.emphasis.is_bold() {
+        json["bold"] = Value::Bool(true);
+    }
+    if run.emphasis.is_italic() {
+        json["italic"] = Value::Bool(true);
+    }
+    json
 }
 
 fn refused(error: &Error) -> Value {
@@ -125,12 +134,29 @@ mod tests {
     }
 
     #[test]
-    fn runs_side_by_side_in_a_row_have_different_roles() {
+    fn runs_side_by_side_in_a_row_without_markup_have_different_roles() {
         let drawing = rendered("flowchart TD\n  A -->|go| B --> C", 80);
 
         for row in rows(&drawing) {
             assert!(row.windows(2).all(|pair| pair[0].0 != pair[1].0), "{row:?}");
         }
+    }
+
+    #[test]
+    fn a_run_says_bold_or_italic_only_where_a_label_sets_it() {
+        let drawing = rendered("flowchart LR\n  A[\"<b>bold</b> <i>it</i> <b><i>both</i></b> plain\"]", 80);
+
+        let runs: Vec<&Value> = drawing["rows"][1].as_array().unwrap().iter().collect();
+        let styled: Vec<(&str, Option<&Value>, Option<&Value>)> = runs
+            .iter()
+            .filter(|run| run["role"] == "label")
+            .map(|run| (run["text"].as_str().unwrap(), run.get("bold"), run.get("italic")))
+            .collect();
+        let yes = Some(&Value::Bool(true));
+        assert_eq!(
+            styled,
+            [("bold", yes, None), (" ", None, None), ("it", None, yes), (" ", None, None), ("both", yes, yes), (" plain", None, None)]
+        );
     }
 
     #[test]
