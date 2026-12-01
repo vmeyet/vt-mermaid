@@ -121,7 +121,7 @@ let canvas = vt_mermaid::render_with("flowchart TB\n  A[a-word-far-too-long-for-
 |---|---|---|
 | `max_width` | The most columns the drawing may take; over vt-canvas's 1000 (`MAX_WIDTH`) it counts as 1000 | Given to `Settings::new` |
 | `long_words` | A word wider than a label's line is broken over lines (`LongWords::Break`) or cut with `⋯` (`LongWords::Cut`) | `Break` |
-| `max_steps` | The most steps a graph's layout and routing may take before `TooComplex`; a host that cannot interrupt a call sets it lower | 6 million (`MAX_ROUTING_STEPS`), also the most |
+| `max_steps` | The most steps a graph's layout and routing may take before `TooComplex`; a host that cannot interrupt a call sets it lower | 6 million (`MAX_STEPS`), also the most |
 
 ## Roles
 
@@ -148,7 +148,7 @@ Mermaid source is untrusted input: every size is bounded before work starts, and
 | `TooLarge` | The routing grid over 250000 cells (`MAX_AREA`) or the canvas over a million (`MAX_CELLS`); `max_cells` says which |
 | `TooWide` | No form of the drawing fits `max_width`; `width` is the narrowest found, for a caller that falls back |
 | `Unroutable` | An edge finds no path whatever the placement |
-| `TooComplex` | Laying out and routing the edges took more steps than `max_steps`, 6 million at most (`MAX_ROUTING_STEPS`): a bound on the work, the same on every machine |
+| `TooComplex` | Laying out and routing the edges took more steps than `max_steps`, 6 million at most (`MAX_STEPS`): a bound on the work, the same on every machine |
 
 Mermaid's own corpus is drawn in tens of microseconds at the median and under 30 ms at the slowest.
 An input spending the whole budget is refused after about 0.3 s on an Apple M5; 800000 steps take under 80 ms.

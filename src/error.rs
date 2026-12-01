@@ -16,7 +16,7 @@ pub const MAX_WIDTH: u16 = vt_canvas::MAX_WIDTH;
 /// may take, over every layout tried: a step takes one cell, with the way it is entered from, off a path search's
 /// queue, and laying a placement out takes a step for every two cells it covers.
 /// [`Settings::max_steps`](crate::Settings::max_steps) sets fewer.
-pub const MAX_ROUTING_STEPS: usize = 6_000_000;
+pub const MAX_STEPS: usize = 6_000_000;
 /// Most participants a sequence diagram may have.
 pub const MAX_PARTICIPANTS: usize = 50;
 /// Most messages a sequence diagram may have, notes, activations and the starts, sections and ends of blocks included.
@@ -100,7 +100,7 @@ pub enum Error {
         max_width: usize,
     },
     /// Laying the diagram out and routing its edges took more steps than
-    /// [`Settings::max_steps`](crate::Settings::max_steps) allows, [`MAX_ROUTING_STEPS`] at most, over every layout tried.
+    /// [`Settings::max_steps`](crate::Settings::max_steps) allows, [`MAX_STEPS`] at most, over every layout tried.
     TooComplex,
     /// No path on the grid joins two nodes without crossing a third.
     #[non_exhaustive]

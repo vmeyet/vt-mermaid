@@ -31,12 +31,14 @@ library='.packages[] | select(.name == "vt-mermaid")'
 target=$(jq -r '.target_directory' <<<"$metadata")
 crate="vt-mermaid-$(jq -r "$library | .version" <<<"$metadata")"
 cargo package --allow-dirty
-# Unpacked outside the repository: under a `CARGO_TARGET_DIR` inside it, as worktrees share, cargo takes it for a member.
+# Unpacked outside the repository, else cargo takes it for a member.
 unpacked=$(mktemp -d)
 trap 'rm -rf "$unpacked"' EXIT
 tar -xzf "$target/package/$crate.crate" -C "$unpacked"
 # The tests reading the corpus, the oracle or the listed diagrams stay in the repository.
-cargo test --manifest-path "$unpacked/$crate/Cargo.toml" --target-dir "$target" --lib --locked -- --skip corpus --skip listed --skip spike
+# Built in a target dir of its own: the unpacked files keep their packed times, so a shared one reuses a test binary
+# built from an earlier unpacked copy, whose snapshot paths are gone.
+cargo test --manifest-path "$unpacked/$crate/Cargo.toml" --target-dir "$unpacked/target" --lib --locked -- --skip corpus --skip listed --skip spike
 
 msrv=$(jq -r "$library | .rust_version" <<<"$metadata")
 if rustup toolchain list | grep -q "^$msrv-"; then

@@ -205,7 +205,7 @@ mod tests {
 
     use super::measure::rows;
     use super::*;
-    use crate::error::MAX_ROUTING_STEPS;
+    use crate::error::MAX_STEPS;
     use crate::flowchart::{self, render};
     use crate::graph::diagram::{Layout, Sides};
     use crate::label::Label;
@@ -332,7 +332,7 @@ mod tests {
         let source = include_str!("../../corpus/flowchart/e2e--platform-dev-diagrams-layout-tests-project-sox2.mmd");
         let diagram = flowchart::read_source(source).unwrap();
 
-        let folded = drawn(&diagram, layout::place(&diagram, Fit::Folded { columns: 40 }), 80, &mut Budget::new(MAX_ROUTING_STEPS));
+        let folded = drawn(&diagram, layout::place(&diagram, Fit::Folded { columns: 40 }), 80, &mut Budget::new(MAX_STEPS));
         let packed = render(source, 80);
 
         assert!(matches!(folded, Err(Error::TooWide { .. })), "{:?}", folded.map(|drawing| rows(&drawing.canvas)));
@@ -344,7 +344,7 @@ mod tests {
         let source = include_str!("../../corpus/flowchart/e2e--platform-dev-diagrams-layout-tests-life-choices.mmd");
         let diagram = flowchart::read_source(source).unwrap();
 
-        let wide = drawn(&diagram, layout::place(&diagram, Fit::Tight), 100, &mut Budget::new(MAX_ROUTING_STEPS));
+        let wide = drawn(&diagram, layout::place(&diagram, Fit::Tight), 100, &mut Budget::new(MAX_STEPS));
         let narrowed = render(source, 100).unwrap();
 
         assert!(matches!(wide, Err(Error::TooWide { .. })));
@@ -401,7 +401,7 @@ mod tests {
         let source = "flowchart LR\n  A --> B --> C\n  A --> C";
         let drawn_within = |steps| render_with(source, Settings::new(WIDTH).max_steps(steps));
 
-        assert!(drawn_within(MAX_ROUTING_STEPS).is_ok());
+        assert!(drawn_within(MAX_STEPS).is_ok());
         assert!(matches!(drawn_within(100), Err(Error::TooComplex)));
     }
 

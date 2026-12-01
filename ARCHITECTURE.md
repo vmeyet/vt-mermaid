@@ -101,7 +101,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 
 - `render(source, max_width)` returns the drawing as a `Canvas`, at most `max_width` columns wide.
   A `max_width` over vt-canvas's 1000 columns (`MAX_WIDTH`) counts as 1000, in `Settings::new` and again in `render_with`, as the field is public.
-- `render_with(source, settings)` does the same as `Settings` say: `max_width`, `long_words`, `Break` unless set, and `max_steps`, `MAX_ROUTING_STEPS` unless set and at most.
+- `render_with(source, settings)` does the same as `Settings` say: `max_width`, `long_words`, `Break` unless set, and `max_steps`, `MAX_STEPS` unless set and at most.
   `max_steps` is how a host that cannot interrupt a call, as `wasm/`, keeps it short.
 - A flowchart with nothing after its header (`graph`) is an empty canvas, 0 by 0: mermaid accepts it and draws nothing.
 
@@ -123,7 +123,7 @@ That is at most thirty-eight placements, each routed only when its blocks fit.
 
 - One still too wide is `Error::TooWide`, so the caller can fall back.
 - The ladder stops once the same edge found no path in two placements (`Error::Unroutable`).
-- It also stops once every placement together took `max_steps` steps, 6 million at most (`MAX_ROUTING_STEPS`, `Error::TooComplex`).
+- It also stops once every placement together took `max_steps` steps, 6 million at most (`MAX_STEPS`, `Error::TooComplex`).
   A path search takes a step for each cell off its queue; a layout, counted once laid out, a step for every two cells the placement covers, as it takes about as long.
   The searches share their memory (`graph::budget`), a stamp per state telling one search's costs from the last.
 
@@ -165,7 +165,7 @@ Every limit is an `Error` the caller can match.
 | `MAX_CELLS` | 1000000 | Cells of the canvas |
 | `MAX_PARTICIPANTS` | 50 | Participants of a sequence diagram |
 | `MAX_MESSAGES` | 1000 | Messages of a sequence diagram, notes, activations and the starts, sections and ends of blocks included |
-| `MAX_ROUTING_STEPS` | 6000000 | Cells the path searches take off their queues, and half the cells of each layout, over every placement tried; the most `max_steps` may be |
+| `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, and half the cells of each layout, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
 
 - `TooLarge` names the one of `MAX_AREA` and `MAX_CELLS` it is over.
@@ -759,7 +759,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 
 The package holds `src/`, the README, the licence, this page, and only the inputs and snapshots the library's own tests read, with `corpus/LICENSE-mermaid` for the mermaid inputs among them.
 `scripts/check` packs it and runs its tests, except those reading the corpus, the oracle or a list of diagrams, whose names say `corpus`, `listed` or `spike`.
-It unpacks the package outside the repository first, so a shared `CARGO_TARGET_DIR` inside it works too.
+It unpacks the package outside the repository first and builds it in a target dir of its own, so no test binary of an earlier copy is reused.
 
 ## Dependencies
 

@@ -31,12 +31,12 @@ use wasm_bindgen::prelude::wasm_bindgen;
 
 /// The host cannot interrupt a call, so a call gets about 0.1 s of layout and routing; every diagram of the corpus
 /// takes fewer steps.
-const MAX_STEPS: usize = 800_000;
+const STEPS_PER_CALL: usize = 800_000;
 
 /// Draws the diagram in `source` no wider than `width` columns, as the JSON the crate's doc describes.
 #[wasm_bindgen]
 pub fn render(source: &str, width: u32) -> String {
-    let settings = Settings::new(u16::try_from(width).unwrap_or(u16::MAX)).max_steps(MAX_STEPS);
+    let settings = Settings::new(u16::try_from(width).unwrap_or(u16::MAX)).max_steps(STEPS_PER_CALL);
     match vt_mermaid::render_with(source, settings) {
         Ok(canvas) => drawn(&canvas),
         Err(error) => refused(&error),
