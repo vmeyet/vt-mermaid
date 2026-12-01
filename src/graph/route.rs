@@ -22,6 +22,9 @@ const TURN_AT_THE_ARROW: u32 = 3 * STEP;
 const OTHER_SIDE: u32 = 12 * STEP;
 /// Running through the room kept for another edge's label, or across the room kept for its own.
 const KEPT: u32 = 3 * STEP;
+/// Running through the room kept for a label, for an edge without one: the layout gave it a place beside that room,
+/// so it pays more than going round with two bends.
+const KEPT_UNLABELLED: u32 = 14 * STEP;
 /// Cells of a straight leg at an end of a route its trunk's edges may leave or join it at.
 const STUB: usize = 2;
 /// Leaving or joining a trunk where it runs straight, which adds a junction; where it turns there is one already.
@@ -389,6 +392,7 @@ fn laid(
             routes: &routes,
             turns: if joins[index].entry.trunk.is_some() && joins[index].exit.trunk.is_none() { Turns::Late } else { Turns::Early },
             straight: Straight { from: edge.start.straight(), to: edge.end.straight() },
+            labelled: edge.label.is_some(),
         };
         let shared = twin.and_then(|twin| routes[twin].clone()).map(|route| Found { route, own: 0..0, left: None, joined: None });
         let found = match shared {
@@ -487,6 +491,7 @@ struct Search<'a> {
     routes: &'a [Option<Route>],
     turns: Turns,
     straight: Straight,
+    labelled: bool,
 }
 
 /// The cells next to each end an edge runs straight through, without turning or crossing, so its tips stand on a
@@ -630,6 +635,7 @@ impl Search<'_> {
         let entering = match self.grid.get(next) {
             Use::Free => STEP,
             Use::Kept { edge, horizontal: line } if edge == self.edge && line == horizontal => STEP,
+            Use::Kept { .. } if !self.labelled => STEP + KEPT_UNLABELLED,
             Use::Kept { .. } => STEP + KEPT,
             Use::Line { horizontal: line } | Use::Trunk { horizontal: line } if line != horizontal => STEP + CROSSING,
             Use::Title if !horizontal => STEP + CROSSING + BEHIND_A_TITLE,
@@ -851,10 +857,23 @@ mod tests {
     fn search_straight(grid: &Grid, from: Rect, to: Rect, straight: Straight) -> Option<Route> {
         let exit = Join { heading: Direction::Down, cell: Point::new(from.x + from.width / 2, from.y + from.height - 1), trunk: None };
         let entry = Join { heading: Direction::Down, cell: Point::new(to.x + to.width / 2, to.y), trunk: None };
-        Search { grid, edge: 0, from, to, exit, entry, leaving: &[], joining: &[], routes: &[], turns: Turns::Early, straight }
-            .run(&mut Budget::new(usize::MAX))
-            .unwrap()
-            .map(|found| found.route)
+        Search {
+            grid,
+            edge: 0,
+            from,
+            to,
+            exit,
+            entry,
+            leaving: &[],
+            joining: &[],
+            routes: &[],
+            turns: Turns::Early,
+            straight,
+            labelled: false,
+        }
+        .run(&mut Budget::new(usize::MAX))
+        .unwrap()
+        .map(|found| found.route)
     }
 
     #[test]
