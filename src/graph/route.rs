@@ -393,6 +393,7 @@ fn laid(
             turns: if joins[index].entry.trunk.is_some() && joins[index].exit.trunk.is_none() { Turns::Late } else { Turns::Early },
             straight: Straight { from: edge.start.straight(), to: edge.end.straight() },
             labelled: edge.label.is_some(),
+            named: placement.sides[index].is_some(),
         };
         let shared = twin.and_then(|twin| routes[twin].clone()).map(|route| Found { route, own: 0..0, left: None, joined: None });
         let found = match shared {
@@ -492,6 +493,8 @@ struct Search<'a> {
     turns: Turns,
     straight: Straight,
     labelled: bool,
+    /// Whether the edge names its sides: it then leaves and joins through the sides of its joins only.
+    named: bool,
 }
 
 /// The cells next to each end an edge runs straight through, without turning or crossing, so its tips stand on a
@@ -517,7 +520,8 @@ impl Search<'_> {
         let mut best: Option<(u32, usize, Finish)> = None;
         let joining: HashMap<Point, Tap> = self.joining.iter().map(|tap| (tap.cell, *tap)).collect();
         let target = self.joining.iter().fold(self.to, |target, tap| around(target, tap.cell));
-        let ports = self.ports_of(self.from).map(|(cell, outward)| (cell, outward, away(self.from, self.exit, cell, outward)));
+        let ports =
+            self.ports_of(self.from).filter_map(|(cell, outward)| Some((cell, outward, self.away(self.from, self.exit, cell, outward)?)));
         for (cell, heading, price) in ports.chain(self.leaving.iter().flat_map(|tap| self.ways_off(*tap))) {
             let state = self.state(cell, heading);
             if price < budget.cost(state) {
@@ -615,7 +619,7 @@ impl Search<'_> {
             (false, _) => None,
         };
         let cost = turn.filter(|_| inward && matches!(self.grid.get(cell), Use::Free | Use::Kept { .. }))?;
-        Some(cost + away(self.to, self.entry, next, direction))
+        Some(cost + self.away(self.to, self.entry, next, direction)?)
     }
 
     /// What moving from `cell` to `next` costs, `None` where it may not go.
@@ -689,6 +693,12 @@ impl Search<'_> {
     /// A node's border or a frame's side no earlier edge joins; under a frame's title too, which the arrow stays clear of.
     fn joinable(&self, cell: Point) -> bool {
         matches!(self.grid.get(cell), Use::Border | Use::Hub | Use::Line { .. } | Use::Trunk { .. } | Use::Title)
+    }
+
+    /// What going through `cell` of `rect`'s border `heading` costs, `None` through another side than the one an
+    /// edge naming its sides joins `rect` through.
+    fn away(&self, rect: Rect, best: Join, cell: Point, heading: Direction) -> Option<u32> {
+        (!self.named || heading == best.heading).then(|| away(rect, best, cell, heading))
     }
 
     fn path(&self, budget: &Budget, last: usize) -> Vec<Point> {
@@ -870,6 +880,7 @@ mod tests {
             turns: Turns::Early,
             straight,
             labelled: false,
+            named: false,
         }
         .run(&mut Budget::new(usize::MAX))
         .unwrap()

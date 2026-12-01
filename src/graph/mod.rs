@@ -126,7 +126,7 @@ fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, settings: 
             if !may_fit_tighter(&drawing, &unroutable) {
                 break;
             }
-            drawing = laid_out(diagram, fit, place, &mut budget).and_then(|placement| drawn(diagram, placement, max_width, &mut budget));
+            drawing = drawn(diagram, place(diagram, fit), max_width, &mut budget);
             if let Err(error @ Error::Unroutable { .. }) = &drawing {
                 unroutable.push(error.clone());
             }
@@ -163,9 +163,11 @@ fn measure_drawn(written: &Diagram, drawing: Result<Drawing, Error>) -> Result<m
     Ok(measure::measures(&written.wrapped(drawing.wrap), &drawing))
 }
 
+/// Routes and draws `placement`, refused before it takes a step when its blocks are too wide or too large.
 fn drawn(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
     check_width(&placement, max_width)?;
     check_area(usize::from(placement.size.width), usize::from(placement.size.height))?;
+    spend_layout(&placement, budget)?;
     let routed = route::route(diagram, &placement, budget)?;
     let labels = edge_label::place(diagram, &routed.routes, &routed.grid, &placement.labels);
     let end_labels = edge_label::place_ends(diagram, &routed.routes, &routed.grid, &labels);
@@ -181,12 +183,10 @@ fn drawn(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut B
     draw::draw(diagram, parts, max_width)
 }
 
-/// Places `diagram` as `fit` says, then takes the steps that took out of `budget`: the layout is counted after the
-/// fact, as the limits bound it on their own.
-fn laid_out(diagram: &Diagram, fit: Fit, place: &Place, budget: &mut Budget) -> Result<Placement, Error> {
-    let placement = place(diagram, fit);
-    budget.spend(usize::from(placement.size.width) * usize::from(placement.size.height) / CELLS_PER_STEP)?;
-    Ok(placement)
+/// Takes the steps laying out `placement` took out of `budget`: the layout is counted after the fact, as the limits
+/// bound it on their own.
+fn spend_layout(placement: &Placement, budget: &mut Budget) -> Result<(), Error> {
+    budget.spend(usize::from(placement.size.width) * usize::from(placement.size.height) / CELLS_PER_STEP)
 }
 
 /// Blocks wider than allowed are refused before their edges are routed: routes only add to the width.
@@ -229,6 +229,18 @@ mod tests {
             check_area(MAX_AREA / 100 + 1, 100),
             Err(Error::TooLarge { width: MAX_AREA / 100 + 1, height: 100, max_cells: MAX_AREA })
         );
+    }
+
+    #[test]
+    fn a_placement_too_wide_is_refused_without_taking_a_step() {
+        let diagram = flowchart::read_source("flowchart LR\n  A[First step] --> B[Second step] --> C[Third step]").unwrap();
+        let placement = layout::place(&diagram, Fit::Loose);
+        let mut budget = Budget::new(1);
+
+        let drawn = drawn(&diagram, placement, 20, &mut budget);
+
+        assert!(matches!(drawn, Err(Error::TooWide { .. })), "{drawn:?}");
+        assert_eq!(budget.spend(1), Ok(()));
     }
 
     #[test]
@@ -389,11 +401,11 @@ mod tests {
     #[test]
     fn laying_a_placement_out_takes_a_step_for_every_two_cells_it_covers() {
         let diagram = flowchart::read_source("flowchart LR\n  A").unwrap();
-        let size = layout::place(&diagram, Fit::Tight).size;
-        let steps = usize::from(size.width) * usize::from(size.height) / 2;
+        let placement = layout::place(&diagram, Fit::Tight);
+        let steps = usize::from(placement.size.width) * usize::from(placement.size.height) / 2;
 
-        assert!(laid_out(&diagram, Fit::Tight, &layout::place, &mut Budget::new(steps)).is_ok());
-        assert!(matches!(laid_out(&diagram, Fit::Tight, &layout::place, &mut Budget::new(steps - 1)), Err(Error::TooComplex)));
+        assert!(spend_layout(&placement, &mut Budget::new(steps)).is_ok());
+        assert_eq!(spend_layout(&placement, &mut Budget::new(steps - 1)), Err(Error::TooComplex));
     }
 
     #[test]

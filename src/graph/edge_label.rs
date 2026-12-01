@@ -175,30 +175,33 @@ impl Run {
             .find(|rect| padded(*rect).is_some_and(|padded| cells(padded).all(|cell| cell == line || grid.get(cell) == Use::Free)))
     }
 
-    /// Next to the run, `slide` cells along it from its middle, as far as `reach` lets: right of a vertical run, else
-    /// left; above a horizontal run, else below.
+    /// Next to the run, `slide` cells along it from its middle, as far as `reach` lets, a free cell between the label
+    /// and the last line it stands past: right of a vertical run, else left; above a horizontal run, else below.
     fn beside(self, grid: &Grid, width: u16, slide: i32, reach: Reach) -> Option<Rect> {
         let along = slid(1 + self.inner / 2, slide, 1..=self.inner.max(1))?;
         let past = |cell: Point, direction: Direction| match reach {
             Reach::Near => 0,
             Reach::Far => lines_alongside(grid, cell, direction),
         };
-        let spots = if self.horizontal {
+        let free = |rect: Rect| padded(rect).is_some_and(|padded| cells(padded).all(|cell| grid.get(cell) == Use::Free));
+        if self.horizontal {
             let cell = Point::new(self.from.x + along, self.from.y);
-            let x = cell.x.checked_sub(width / 2);
-            [x.zip(cell.y.checked_sub(1 + past(cell, Direction::Up))), x.map(|x| (x, cell.y + 1 + past(cell, Direction::Down)))]
-        } else {
-            let cell = Point::new(self.from.x, self.from.y + along);
-            [
-                Some((cell.x + 2 + past(cell, Direction::Right), cell.y)),
-                cell.x.checked_sub(width + 1 + past(cell, Direction::Left)).map(|x| (x, cell.y)),
-            ]
-        };
-        spots
-            .into_iter()
-            .flatten()
-            .map(|(x, y)| Rect::new(x, y, width, 1))
-            .find(|rect| padded(*rect).is_some_and(|padded| cells(padded).all(|cell| grid.get(cell) == Use::Free)))
+            let x = cell.x.checked_sub(width / 2)?;
+            let row = |direction: Direction| {
+                let row_at = |rows: u16| if direction == Direction::Up { cell.y.checked_sub(rows) } else { Some(cell.y + rows) };
+                let lines = past(cell, direction);
+                let label = Rect::new(x, row_at(if lines == 0 { 1 } else { lines + 2 })?, width, 1);
+                let clear = lines == 0 || free(Rect { y: row_at(lines + 1)?, ..label });
+                (clear && free(label)).then_some(label)
+            };
+            return row(Direction::Up).or_else(|| row(Direction::Down));
+        }
+        let cell = Point::new(self.from.x, self.from.y + along);
+        let spots = [
+            Some((cell.x + 2 + past(cell, Direction::Right), cell.y)),
+            cell.x.checked_sub(width + 1 + past(cell, Direction::Left)).map(|x| (x, cell.y)),
+        ];
+        spots.into_iter().flatten().map(|(x, y)| Rect::new(x, y, width, 1)).find(|rect| free(*rect))
     }
 }
 
@@ -350,6 +353,30 @@ mod tests {
 
         assert_eq!(spot(&grid, &route, 3, None, Reach::Near), None);
         assert_eq!(spot(&grid, &route, 3, None, Reach::Far), Some(Rect::new(13, 2, 3, 1)));
+    }
+
+    #[test]
+    fn a_label_past_a_line_hugging_a_horizontal_run_keeps_a_row_clear_of_that_line() {
+        let (mut grid, route) = grid_with_run(Point::new(4, 5), Point::new(10, 5));
+        for x in 0..30 {
+            grid.set(Point::new(x, 4), Use::Line { horizontal: true });
+            grid.set(Point::new(x, 6), Use::Blocked);
+        }
+
+        assert_eq!(spot(&grid, &route, 6, None, Reach::Near), None);
+        assert_eq!(spot(&grid, &route, 6, None, Reach::Far), Some(Rect::new(4, 2, 6, 1)));
+    }
+
+    #[test]
+    fn a_label_past_a_line_hugging_a_horizontal_run_stays_off_a_row_between_that_is_not_free() {
+        let (mut grid, route) = grid_with_run(Point::new(4, 5), Point::new(10, 5));
+        for x in 0..30 {
+            grid.set(Point::new(x, 3), Use::Border);
+            grid.set(Point::new(x, 4), Use::Line { horizontal: true });
+            grid.set(Point::new(x, 6), Use::Blocked);
+        }
+
+        assert_eq!(spot(&grid, &route, 6, None, Reach::Far), None);
     }
 
     #[test]

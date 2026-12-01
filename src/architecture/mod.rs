@@ -125,6 +125,28 @@ mod tests {
     }
 
     #[test]
+    fn an_edge_leaves_and_joins_through_the_sides_it_names_though_others_are_nearer() {
+        let drawing = render("architecture-beta\n  service a\n  service b\n  a:T -- B:b\n  a:L -- R:b", 80).unwrap();
+
+        assert_eq!(rows(&drawing.canvas)[..3], [" ┌───┐  ", " │ b ├─┐", " └─┬─┘ │"]);
+        assert_eq!(rows(&drawing.canvas)[6..], [" ┌─┴─┐ │", "┌┤ a │ │", "│└───┘ │", "└──────┘"]);
+    }
+
+    #[test]
+    fn a_loop_through_one_side_comes_back_through_another_cell_of_it() {
+        let drawing = render("architecture-beta\n  service a\n  a:T -- T:a", 80).unwrap();
+
+        assert_eq!(rows(&drawing.canvas), [" ┌─┐ ", " │ │ ", "┌┴─┴┐", "│ a │", "└───┘"]);
+    }
+
+    #[test]
+    fn a_loop_through_a_side_of_one_cell_comes_back_through_the_next_side_round() {
+        let drawing = render("architecture-beta\n  service a\n  a:R -- R:a", 80).unwrap();
+
+        assert_eq!(rows(&drawing.canvas), ["┌───┐ ", "│ a ├┐", "└─┬─┘│", "  │  │", "  └──┘"]);
+    }
+
+    #[test]
     fn a_diagram_with_only_a_title_draws_its_title() {
         let drawing = render("architecture-beta title Payments", 80).unwrap();
 

@@ -47,6 +47,10 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
         let (from, to) = (rect(edge.from), rect(edge.to));
         let flow = diagram.flow_between(edge.from, edge.to);
         let (exit, entry) = match placement.sides[index] {
+            Some(sides) if edge.from == edge.to && sides.from == sides.to => {
+                joins.push(looped(from, sides.from));
+                continue;
+            }
             Some(sides) => (sides.from, opposite(sides.to)),
             None if edge.from == edge.to => (flow, flow),
             None => (heading(from, to, flow), opposite(heading(to, from, flow))),
@@ -83,6 +87,19 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
         }
     }
     in_line_with_labels(joins, diagram, placement)
+}
+
+/// The joins of an edge leaving `rect` through `side` and coming back through it: on the cells each side of its
+/// middle when it has them, else back in through the next side round, so the loop still shows.
+fn looped(rect: Rect, side: Direction) -> Joins {
+    let join = |heading: Direction, cell: Point| Join { heading, cell, trunk: None };
+    let looping = Side { rect, side };
+    let (centre, first, last) = looping.room();
+    if first < centre && centre < last {
+        return Joins { exit: join(side, on(looping, centre - 1)), entry: join(opposite(side), on(looping, centre + 1)) };
+    }
+    let next = SIDES[(SIDES.iter().position(|&known| known == side).unwrap_or(0) + 1) % SIDES.len()];
+    Joins { exit: join(side, middle(rect, side)), entry: join(opposite(next), middle(rect, next)) }
 }
 
 /// The joins with those of an edge going down or up through the room kept for its label moved under that room, as
@@ -228,17 +245,13 @@ fn cells(side: Side, towards: &[u16]) -> Vec<Point> {
         let places = spread_from(centre, towards, Spread { step: 1, straight: false });
         places.into_iter().map(|place| place.clamp(first.min(last), last.max(first))).collect()
     });
+    places.into_iter().map(|place| on(side, place)).collect()
+}
+
+/// The cell of `side` at `place` along it.
+fn on(side: Side, place: i32) -> Point {
     let middle = middle(side.rect, side.side);
-    places
-        .into_iter()
-        .map(|place| {
-            if matches!(side.side, Direction::Up | Direction::Down) {
-                Point::new(cell(place), middle.y)
-            } else {
-                Point::new(middle.x, cell(place))
-            }
-        })
-        .collect()
+    if matches!(side.side, Direction::Up | Direction::Down) { Point::new(cell(place), middle.y) } else { Point::new(middle.x, cell(place)) }
 }
 
 /// How units are spread along a side.
