@@ -138,9 +138,10 @@ A grid has no ranks to turn, so that is at most nineteen placements.
 
 1. Labels as written, then wrapped at spaces to 60, 48, 40, 32, 26, 20, 16, 12, 10, 8 and 6 columns, a word up to 30 columns kept whole.
 2. The same with heads 1 space apart instead of 3.
-3. Wrapped to 30 columns down to 6, one at a time, every word wider than the lines broken or cut as `long_words` says.
+3. The same with no space inside a head around its name.
+4. Wrapped to 30 columns down to 6, one at a time, every word wider than the lines broken or cut as `long_words` says.
 
-That is at most forty-nine placements, each a few passes over the events.
+That is at most sixty-one placements, each a few passes over the events.
 One still too wide is `Error::TooWide`.
 
 ### Hidden extras
@@ -470,6 +471,7 @@ Each path is the cheapest on the grid, priced in steps:
 ### Diagram
 
 - A participant is a box, a stick figure for `actor`, or a cylinder for `database`.
+- A box or a cylinder keeps a space on each side of its name, none once the drawing is snug.
 - Texts are decoded, and messages numbered as mermaid counts them.
 - Each creation is tied to the first message another participant sends it, each destruction to the first message involving it.
 - Boxes without participants are left out.

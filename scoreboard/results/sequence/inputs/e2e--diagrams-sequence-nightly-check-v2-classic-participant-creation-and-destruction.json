@@ -15,8 +15,8 @@
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"create participant participant0@{ \\\"type\\\" : \\\"participant\\\" }\"","score":0}
     },
     "vt-mermaid": {
-      "80": {"status":"refused","reason":"the drawing needs 95 columns, more than the 80 allowed","score":0},
-      "100": {"status":"rendered","drawn":{"width":95,"rows":70,"area":6650,"fits":true,"node_labels":4,"edge_labels":3,"arrows":8,"crossings":0,"bends":0},"score":69}
+      "80": {"status":"rendered","drawn":{"width":79,"rows":70,"area":5530,"fits":true,"node_labels":4,"edge_labels":3,"arrows":8,"crossings":0,"bends":0},"score":69},
+      "100": {"status":"rendered","drawn":{"width":100,"rows":62,"area":6200,"fits":true,"node_labels":8,"edge_labels":6,"arrows":8,"crossings":0,"bends":0},"score":89}
     }
   }
 }

@@ -159,12 +159,12 @@ impl Pen {
             Figure::Box => {
                 let rect = self.rect(area);
                 self.canvas.frame(rect, LineKind::Light, Corner::Square, Role::Node);
-                self.centred(&head.label, area.left + 2, area.top + 1, width - 4, Role::Label);
+                self.centred(&head.label, area.left + 1, area.top + 1, width - 2, Role::Label);
             }
             Figure::Database => {
                 let rect = self.rect(area);
                 self.canvas.shape(rect, Shape::Cylinder, Role::Node);
-                self.centred(&head.label, area.left + 2, area.top + 2, width - 4, Role::Label);
+                self.centred(&head.label, area.left + 1, area.top + 2, width - 2, Role::Label);
             }
             Figure::Person => {
                 let middle = area.left + (width - 1) / 2;

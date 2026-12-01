@@ -158,7 +158,7 @@ mod tests {
 
         assert_eq!(
             rendered(source, 10),
-            json!({ "error": "too-wide", "message": "the drawing needs 23 columns, more than the 10 allowed" })
+            json!({ "error": "too-wide", "message": "the drawing needs 15 columns, more than the 10 allowed" })
         );
     }
 

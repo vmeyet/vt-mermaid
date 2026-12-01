@@ -10,16 +10,20 @@ use crate::label::{Label, Wrap};
 /// Spaces between two participants' heads, loose then tight.
 pub(super) const LOOSE: i32 = 3;
 pub(super) const TIGHT: i32 = 1;
+/// Spaces inside a head on each side of its name, padded then snug.
+pub(super) const PADDED: i32 = 1;
+pub(super) const SNUG: i32 = 0;
 /// Columns a block's frame keeps on each side of what it holds, for each level of block inside it.
 pub(super) const FRAME_PADDING: i32 = 2;
 /// Columns between a box of participants and the heads it holds.
 const GROUP_PADDING: i32 = 2;
 
-/// How tight a layout is: how labels wrap and the spaces between heads.
+/// How tight a layout is: how labels wrap, the spaces between heads and inside them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Fit {
     pub(super) wrap: Wrap,
     pub(super) gap: i32,
+    pub(super) padding: i32,
 }
 
 /// Cells from `left` to `right` and `top` to `bottom`, all included.
@@ -136,19 +140,28 @@ pub(super) struct Titled {
 
 /// Lays `diagram` out as tight as `fit` asks.
 pub(super) fn place(diagram: &Diagram, fit: Fit) -> Layout {
-    let heads: Vec<Head> =
-        diagram.participants.iter().map(|participant| head(participant.figure, Label::wrapped_as(&participant.label, fit.wrap))).collect();
+    let heads = heads(diagram, fit);
     let labels: Vec<Label> = diagram.events.iter().map(|event| event_label(event, fit.wrap)).collect();
     let columns = columns::columns(diagram, &heads, &labels, fit.gap);
     Rows::new(diagram, &heads, &columns, fit.wrap.columns).placed(&labels)
 }
 
-/// A head sized for its label, at the origin.
-fn head(figure: Figure, label: Label) -> Head {
+/// Each participant's head, at the origin, its name wrapped and padded as `fit` says.
+fn heads(diagram: &Diagram, fit: Fit) -> Vec<Head> {
+    diagram
+        .participants
+        .iter()
+        .map(|participant| head(participant.figure, Label::wrapped_as(&participant.label, fit.wrap), fit.padding))
+        .collect()
+}
+
+/// A head sized for its label and `padding` spaces on each side of it inside the outline, at the origin.
+fn head(figure: Figure, label: Label, padding: i32) -> Head {
+    let outlined = i32::from(label.width) + 2 + 2 * padding;
     let (width, height) = match figure {
-        Figure::Box => (i32::from(label.width) + 4, i32::from(label.height()) + 2),
+        Figure::Box => (outlined, i32::from(label.height()) + 2),
         Figure::Person => (i32::from(label.width).max(3), i32::from(label.height()) + 3),
-        Figure::Database => (i32::from(label.width) + 4, i32::from(label.height()) + 3),
+        Figure::Database => (outlined, i32::from(label.height()) + 3),
     };
     Head { area: Area::sized(0, 0, width, height), figure, label }
 }
@@ -491,7 +504,10 @@ mod tests {
     use crate::settings::LongWords;
 
     fn placed(body: &str) -> Layout {
-        place(&Diagram::read_source(&format!("sequenceDiagram\n{body}")).unwrap(), Fit { wrap: Wrap::wide(LongWords::Break), gap: LOOSE })
+        place(
+            &Diagram::read_source(&format!("sequenceDiagram\n{body}")).unwrap(),
+            Fit { wrap: Wrap::wide(LongWords::Break), gap: LOOSE, padding: PADDED },
+        )
     }
 
     #[test]
