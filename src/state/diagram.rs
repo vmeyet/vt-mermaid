@@ -10,6 +10,7 @@ use super::parse::{self, Limits, Shape as Kind};
 use crate::error::Error;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, without_cycles};
 use crate::label::{Label, Wrap};
+use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 use crate::source::entity;
@@ -124,7 +125,7 @@ fn noted_states(state: &parse::Diagram) -> HashMap<&str, Vec<&str>> {
 
 fn group(node: &parse::Node) -> Group {
     let kind = if node.shape == Some(Kind::Divider) { GroupKind::Region } else { GroupKind::Framed };
-    let title = if kind == GroupKind::Framed { Label::single_line(&entity::decoded(&node.label)) } else { Label::default() };
+    let title = if kind == GroupKind::Framed { Label::single_line(&entity::decoded(&node.label), Markup::None) } else { Label::default() };
     let flow = node.direction.map_or(Direction::Down, direction);
     Group { id: node.id.clone(), title, parent: None, flow, kind }
 }
@@ -140,10 +141,11 @@ fn node(node: &parse::Node, shape: Option<Kind>, order: usize, bar: u16) -> Node
         _ => Figure::Shape(Shape::Rectangle),
     };
     let text = entity::decoded(&node.label);
-    let label = if figure.shows_label() { Label::wrapped(&text) } else { Label::default() };
-    let descriptions: Vec<String> = node.descriptions.iter().flat_map(|line| Label::wrapped(&entity::decoded(line)).lines).collect();
+    let label = if figure.shows_label() { Label::wrapped(&text, Markup::None) } else { Label::default() };
+    let descriptions: Vec<String> =
+        node.descriptions.iter().flat_map(|line| Label::wrapped(&entity::decoded(line), Markup::None).lines).collect();
     let compartments = if descriptions.is_empty() || !figure.shows_label() { Vec::new() } else { vec![descriptions] };
-    Node { id: node.id.clone(), text, label, compartments, figure, group: None, order }
+    Node { id: node.id.clone(), text, markup: Markup::None, label, compartments, figure, group: None, order }
 }
 
 /// A bar has a cell for each edge on its busier side, two apart, and a cell past them at each end.
@@ -159,7 +161,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
     Edge {
         from,
         to,
-        label: (!shown.is_empty()).then(|| Label::single_line(&shown)),
+        label: (!shown.is_empty()).then(|| Label::single_line(&shown, Markup::None)),
         start_label: None,
         end_label: None,
         kind: if edge.note { LineKind::Dashed } else { LineKind::Light },

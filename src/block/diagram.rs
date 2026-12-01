@@ -11,6 +11,7 @@ use crate::error::Error;
 use crate::graph::Placed;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node, Ways};
 use crate::label::{Label, Wrap};
+use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 use crate::source::entity;
@@ -116,13 +117,22 @@ fn container(columns: Option<usize>, blocks: &[Block], parent: Option<usize>, ta
 
 fn node(block: &Block, group: Option<usize>, order: usize) -> Node {
     let text = entity::decoded(&block.label);
-    Node { id: block.id.clone(), label: Label::wrapped(&text), text, compartments: Vec::new(), figure: figure(block), group, order }
+    Node {
+        id: block.id.clone(),
+        label: Label::wrapped(&text, Markup::None),
+        text,
+        markup: Markup::None,
+        compartments: Vec::new(),
+        figure: figure(block),
+        group,
+        order,
+    }
 }
 
 fn frame(block: &Block, parent: Option<usize>) -> Group {
     Group {
         id: block.id.clone(),
-        title: Label::single_line(&entity::decoded(&block.label)),
+        title: Label::single_line(&entity::decoded(&block.label), Markup::None),
         parent,
         flow: Direction::Down,
         kind: GroupKind::Framed,
@@ -169,7 +179,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
     Edge {
         from,
         to,
-        label: (!edge.label.is_empty()).then(|| Label::single_line(&entity::decoded(&edge.label))),
+        label: (!edge.label.is_empty()).then(|| Label::single_line(&entity::decoded(&edge.label), Markup::None)),
         start_label: None,
         end_label: None,
         kind: match edge.arrow.stroke {

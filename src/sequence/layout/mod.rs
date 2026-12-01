@@ -6,6 +6,7 @@ mod columns;
 use super::diagram::{Diagram, Event, Figure};
 use super::parse::{Arrow, Block, Placement, Tip};
 use crate::label::{Label, Wrap};
+use crate::markup::Markup;
 
 /// Spaces between two participants' heads, loose then tight.
 pub(super) const LOOSE: i32 = 3;
@@ -151,7 +152,7 @@ fn heads(diagram: &Diagram, fit: Fit) -> Vec<Head> {
     diagram
         .participants
         .iter()
-        .map(|participant| head(participant.figure, Label::wrapped_as(&participant.label, fit.wrap), fit.padding))
+        .map(|participant| head(participant.figure, Label::wrapped_as(&participant.label, Markup::None, fit.wrap), fit.padding))
         .collect()
 }
 
@@ -168,8 +169,8 @@ fn head(figure: Figure, label: Label, padding: i32) -> Head {
 
 fn event_label(event: &Event, wrap: Wrap) -> Label {
     match event {
-        Event::Message { text, .. } | Event::Note { text, .. } => Label::wrapped_as(text, wrap),
-        _ => Label::wrapped_as("", wrap),
+        Event::Message { text, .. } | Event::Note { text, .. } => Label::wrapped_as(text, Markup::None, wrap),
+        _ => Label::wrapped_as("", Markup::None, wrap),
     }
 }
 

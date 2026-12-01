@@ -89,6 +89,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 | `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces |
+| `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's emphasis |
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
@@ -346,6 +347,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A longer word is broken after the last of `. / - _ : , = &` in the second half of a line, else at 30 columns; with `LongWords::Cut` it keeps one line cut with `⋯`.
 - An edge label or a group title is one line of at most 60 columns, cut with `⋯`.
 - The parser leaves out the quotes and backticks around a label; a Markdown string's markup is drawn as written.
+- A label reads the emphasis markup its kind names (`markup::Markup`); for now every kind names none, so markup is drawn as written, and `Label::emphasized` keeps what a label emphasizes for the drawing to style.
 - A Font Awesome icon (`fa:fa-car`) is left out with the spaces after it, as no cell draws the icon mermaid shows.
 - Entities (`#quot;`, `&amp;`) are shown as the character they name.
 

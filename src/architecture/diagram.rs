@@ -10,6 +10,7 @@ use super::parse::{self, Alignment, ArchitectureDiagram, Axis, Icon, Limits, Nod
 use crate::error::{Error, MAX_EDGES};
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, Sides};
 use crate::label::{Label, Wrap};
+use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::{Prepared, entity};
 
@@ -26,7 +27,10 @@ fn graph(diagram: &ArchitectureDiagram) -> Diagram {
         .iter()
         .map(|group| Group {
             id: group.id.clone(),
-            title: Label::single_line(&tagged(group.icon.as_deref().map(icon_name), group.title.as_deref().unwrap_or_default()).join(" ")),
+            title: Label::single_line(
+                &tagged(group.icon.as_deref().map(icon_name), group.title.as_deref().unwrap_or_default()).join(" "),
+                Markup::None,
+            ),
             parent: in_group(group.parent.as_ref()),
             flow: Direction::Down,
             kind: GroupKind::Framed,
@@ -42,7 +46,12 @@ fn graph(diagram: &ArchitectureDiagram) -> Diagram {
     };
     let edges = diagram.edges.iter().filter_map(|edge| Some(self::edge(edge, end(&edge.from)?, end(&edge.to)?))).collect();
     let invisible = diagram.alignments.iter().flat_map(|alignment| aligned(alignment, &node_index)).take(MAX_HINTS).collect();
-    let title = diagram.title.as_deref().map(entity::decoded).filter(|title| !title.is_empty()).map(|title| Label::single_line(&title));
+    let title = diagram
+        .title
+        .as_deref()
+        .map(entity::decoded)
+        .filter(|title| !title.is_empty())
+        .map(|title| Label::single_line(&title, Markup::None));
     Diagram { nodes, groups, edges, invisible, flow: Direction::Down, wrap: Wrap::wide(LongWords::Break), layout: Layout::Grid, title }
 }
 
@@ -73,8 +82,8 @@ fn node(node: &parse::Node, group: Option<usize>, order: usize) -> Node {
         }
         NodeKind::Junction => (String::new(), Figure::Junction),
     };
-    let label = if figure.shows_label() { Label::wrapped(&text) } else { Label::default() };
-    Node { id: node.id.clone(), label, text, compartments: Vec::new(), figure, group, order }
+    let label = if figure.shows_label() { Label::wrapped(&text, Markup::None) } else { Label::default() };
+    Node { id: node.id.clone(), label, text, markup: Markup::None, compartments: Vec::new(), figure, group, order }
 }
 
 /// An icon's name without the set it comes from: `aws-s3` for `logos:aws-s3`.
@@ -93,7 +102,7 @@ fn edge(edge: &parse::Edge, from: End, to: End) -> Edge {
     Edge {
         from,
         to,
-        label: edge.title.as_deref().map(|title| Label::single_line(&entity::decoded(title))),
+        label: edge.title.as_deref().map(|title| Label::single_line(&entity::decoded(title), Markup::None)),
         start_label: None,
         end_label: None,
         kind: LineKind::Light,
