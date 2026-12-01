@@ -88,6 +88,15 @@ impl Kind {
     pub(crate) fn crossings_joined_all_round(self) -> bool {
         self == Self::Er
     }
+
+    /// A drawing's text with its markup gone; in a class diagram `<` and `>` hold a generic's type, so they are spaces,
+    /// as the oracle's `~` are.
+    pub(crate) fn shown(self, drawing: &str) -> String {
+        match self {
+            Self::Class => without_markup(&drawing.replace(['<', '>'], " ")),
+            _ => without_markup(drawing),
+        }
+    }
 }
 
 /// Arrowheads, then the triangles and diamonds class relations end on, in any tool's glyphs.
@@ -459,7 +468,7 @@ fn is_icon(word: &str) -> bool {
 
 /// Text with its markup gone, the same for the oracle's labels and every tool's drawing: `<br>` in any spelling
 /// becomes a space, tags go, and so do markdown emphasis and backticks.
-pub(crate) fn without_markup(text: &str) -> String {
+fn without_markup(text: &str) -> String {
     let text = BREAKS.iter().fold(text.to_owned(), |text, line_break| text.replace(line_break, " "));
     without_tags(&text).replace(['`', '*'], "")
 }
