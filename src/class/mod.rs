@@ -68,8 +68,8 @@ mod tests {
         assert_eq!(found, [""; 0]);
     }
 
-    /// Every corpus class diagram mermaid accepts is drawn within 80 columns; only the four packed with eight pairs of
-    /// classes side by side leave labels out.
+    /// Every corpus class diagram mermaid accepts is drawn within 80 columns; only the four with eight pairs of classes
+    /// leave out a label, of a pair joined both ways.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {
         let mut found = Vec::new();
@@ -81,7 +81,7 @@ mod tests {
         }
 
         assert!(
-            found.len() <= 16 && found.iter().all(|found| found.contains("theme: edge") && found.ends_with("found no room")),
+            found.len() <= 8 && found.iter().all(|found| found.contains("theme: edge") && found.ends_with("found no room")),
             "{found:#?}"
         );
     }

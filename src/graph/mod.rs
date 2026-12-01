@@ -284,6 +284,38 @@ mod tests {
     }
 
     #[test]
+    fn a_fold_moves_blocks_joined_to_each_other_whole_to_the_next_row() {
+        let folded = render("flowchart TB\n  A --> B\n  C --> D\n  E --> F", 16).unwrap();
+
+        assert_eq!(
+            rows(&folded.canvas),
+            [
+                "┌───┐  ┌───┐",
+                "│ A │  │ C │",
+                "└─┬─┘  └─┬─┘",
+                "  │      │  ",
+                "  │      │  ",
+                "  ▾      ▾  ",
+                "┌───┐  ┌───┐",
+                "│ B │  │ D │",
+                "└───┘  └───┘",
+                "            ",
+                "            ",
+                "            ",
+                "┌───┐       ",
+                "│ E │       ",
+                "└─┬─┘       ",
+                "  │         ",
+                "  │         ",
+                "  ▾         ",
+                "┌───┐       ",
+                "│ F │       ",
+                "└───┘       ",
+            ]
+        );
+    }
+
+    #[test]
     fn a_folded_drawing_still_too_wide_is_folded_narrower() {
         let source = "flowchart TB\n  A[Start] --> B[First option] & C[Second option] & D[Third option]";
 
