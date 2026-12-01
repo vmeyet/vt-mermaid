@@ -9,7 +9,7 @@ mod lexer;
 
 use std::fmt;
 
-pub(super) use db::{ArchitectureDiagram, Edge, End, Icon, Node, NodeKind};
+pub(super) use db::{Alignment, ArchitectureDiagram, Axis, Edge, End, Icon, Node, NodeKind};
 pub(super) use lexer::Side;
 
 use crate::error::Error;

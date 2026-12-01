@@ -170,6 +170,8 @@ impl Head {
 pub(crate) struct Invisible {
     pub(crate) from: End,
     pub(crate) to: End,
+    /// The sides it would leave and join through, which place its ends on a grid as an edge's do.
+    pub(crate) sides: Option<Sides>,
 }
 
 impl Diagram {

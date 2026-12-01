@@ -10,7 +10,7 @@ use super::Kept;
 use crate::graph::diagram::Sides;
 use crate::graph::route::opposite;
 
-/// A link between two blocks, with the sides its edge names.
+/// A link between two blocks, an edge's or an invisible one's, with the sides it names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Link {
     pub(super) from: usize,
@@ -18,9 +18,14 @@ pub(super) struct Link {
     /// The cells from each block's top-left corner to the middle of the node the link joins there.
     pub(super) middles: [(i32, i32); 2],
     pub(super) sides: Sides,
+    pub(super) label: Option<Labelled>,
+}
+
+/// The label of an edge's link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Labelled {
     pub(super) edge: usize,
-    /// Its label's columns, when it has one.
-    pub(super) label: Option<i32>,
+    pub(super) width: i32,
 }
 
 /// Cells kept free between two columns and between two rows.
@@ -68,7 +73,7 @@ pub(super) fn placed(sizes: &[(i32, i32)], links: &[Link], gaps: Gaps, sideways:
         let (from, to) = (places[link.from], places[link.to]);
         let (left, right) = (index(&xs, from.x.min(to.x)), index(&xs, from.x.max(to.x)));
         if let Some(label) = link.label.filter(|_| from.y == to.y && right == left + 1) {
-            column_gaps[left] = column_gaps[left].max(label + 2 * AROUND_LABEL);
+            column_gaps[left] = column_gaps[left].max(label.width + 2 * AROUND_LABEL);
         }
     }
     let (on_columns, on_rows) = (lined(&places, sizes, links, Along::Columns), lined(&places, sizes, links, Along::Rows));
@@ -317,7 +322,7 @@ impl Grid<'_> {
     /// The room for a link's label between two blocks side by side, or one above the other, that it joins on the
     /// sides facing each other: in the middle of the gap, on the line leaving the source.
     fn kept(&self, link: &Link) -> Option<Kept> {
-        let width = link.label?;
+        let Labelled { edge, width } = link.label?;
         let (from, to) = (self.places[link.from], self.places[link.to]);
         let ((column, to_column), (row, to_row)) =
             ((self.columns.line(from.x), self.columns.line(to.x)), (self.rows.line(from.y), self.rows.line(to.y)));
@@ -325,10 +330,10 @@ impl Grid<'_> {
         let sideways = |side: Direction| matches!(side, Direction::Left | Direction::Right);
         if row == to_row && column.abs_diff(to_column) == 1 && sideways(link.sides.from) && sideways(link.sides.to) {
             let (start, gap) = self.columns.gap_after(column.min(to_column));
-            Some(Kept { edge: link.edge, x: start + (gap - width) / 2, y: y + (block_height - 1) / 2, width })
+            Some(Kept { edge, x: start + (gap - width) / 2, y: y + (block_height - 1) / 2, width })
         } else if column == to_column && row.abs_diff(to_row) == 1 && !sideways(link.sides.from) && !sideways(link.sides.to) {
             let (start, gap) = self.rows.gap_after(row.min(to_row));
-            Some(Kept { edge: link.edge, x: (x + (block_width - 1) / 2 - (width - 1) / 2).max(0), y: start + gap / 2, width })
+            Some(Kept { edge, x: (x + (block_width - 1) / 2 - (width - 1) / 2).max(0), y: start + gap / 2, width })
         } else {
             None
         }
@@ -342,7 +347,7 @@ mod tests {
     const BOX: (i32, i32) = (9, 3);
 
     fn link(from: usize, to: usize, sides: [Direction; 2]) -> Link {
-        Link { from, to, middles: [(4, 1), (4, 1)], sides: Sides { from: sides[0], to: sides[1] }, edge: 0, label: None }
+        Link { from, to, middles: [(4, 1), (4, 1)], sides: Sides { from: sides[0], to: sides[1] }, label: None }
     }
 
     fn places_of(blocks: usize, links: &[Link]) -> Vec<(i32, i32)> {
@@ -440,7 +445,7 @@ mod tests {
 
     #[test]
     fn a_label_between_two_blocks_side_by_side_widens_their_gap_and_keeps_its_room() {
-        let labelled = Link { label: Some(10), ..link(0, 1, [Direction::Right, Direction::Left]) };
+        let labelled = Link { label: Some(Labelled { edge: 0, width: 10 }), ..link(0, 1, [Direction::Right, Direction::Left]) };
 
         let placed = placed(&[BOX, BOX], &[labelled], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 
@@ -450,7 +455,7 @@ mod tests {
 
     #[test]
     fn a_label_between_two_blocks_one_above_the_other_keeps_the_middle_row_of_their_gap() {
-        let labelled = Link { label: Some(5), ..link(0, 1, [Direction::Down, Direction::Up]) };
+        let labelled = Link { label: Some(Labelled { edge: 0, width: 5 }), ..link(0, 1, [Direction::Down, Direction::Up]) };
 
         let placed = placed(&[BOX, BOX], &[labelled], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 

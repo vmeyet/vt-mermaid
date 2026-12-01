@@ -44,7 +44,7 @@ fn diagram(flowchart: &Flowchart) -> Diagram {
         flowchart.edges.iter().filter_map(|edge| Some((ends.named(&edge.start)?, ends.named(&edge.end)?, edge))).collect();
     let (hidden, drawn): (Vec<_>, Vec<_>) = links.into_iter().partition(|(_, _, edge)| edge.link.stroke == Stroke::Invisible);
     let edges = drawn.into_iter().map(|(from, to, edge)| self::edge(from, to, edge)).collect();
-    let invisible = hidden.into_iter().map(|(from, to, _)| Invisible { from, to }).collect();
+    let invisible = hidden.into_iter().map(|(from, to, _)| Invisible { from, to, sides: None }).collect();
     Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered }
 }
 
@@ -249,7 +249,7 @@ mod tests {
     fn an_invisible_link_is_kept_between_its_ends() {
         let diagram = read("flowchart LR\n  A ~~~ B --> C").unwrap();
 
-        assert_eq!(diagram.invisible, [Invisible { from: End::Node(0), to: End::Node(1) }]);
+        assert_eq!(diagram.invisible, [Invisible { from: End::Node(0), to: End::Node(1), sides: None }]);
     }
 
     #[test]

@@ -390,6 +390,7 @@ A container at a time, the innermost first:
 
 A diagram whose edges name the side of each end they leave and join (`Edge::sides`) is placed on a grid instead (`layout/grid`), a container at a time, as mermaid's architecture db turns those sides into places:
 
+- Links are a block's edges, then its invisible links naming sides, as an alignment's, which place what its edges leave.
 - The block with the most links stands first; each block its links reach goes past the side they name, `R` to `L` one column right, `B` to `T` one row down, `R` to `T` on the diagonal, `R` to `R` beside it.
 - Blocks wanting one place spread across the way they came, in the order of their links, round that place, so three services feeding one stand in a row centred over it; a place taken sends a block to the nearest free one.
 - A block no link reaches starts again right of all the others.
@@ -585,7 +586,8 @@ Each path is the cheapest on the grid, priced in steps:
 - A group is a frame titled with its icon's name in brackets and its title, held by its parent.
 - An edge is light, an arrow at each end written with one, its title on it as a flowchart edge's label.
   A `{group}` end joins the frame of the group holding its node.
-- Alignments (`align row`, `align column`) are left out: services fanning out from one or into one already stand in a row or a column round it.
+- An alignment is an invisible link from each member to the next (`Invisible::sides`), `align row` from its right side to the next one's left, `align column` from its bottom to the next one's top.
+  So it places the members no edge places, and lines them up as an edge does; as hints, they give at most `MAX_EDGES` links, the rest left out.
 
 ## Time
 

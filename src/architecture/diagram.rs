@@ -6,9 +6,9 @@ use std::collections::HashMap;
 
 use vt_canvas::{Direction, LineKind, Shape};
 
-use super::parse::{self, ArchitectureDiagram, Icon, Limits, NodeKind, Side};
-use crate::error::Error;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node, Sides};
+use super::parse::{self, Alignment, ArchitectureDiagram, Axis, Icon, Limits, NodeKind, Side};
+use crate::error::{Error, MAX_EDGES};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, Sides};
 use crate::label::{Label, Wrap};
 use crate::settings::LongWords;
 use crate::source::{Prepared, entity};
@@ -41,7 +41,23 @@ fn graph(diagram: &ArchitectureDiagram) -> Diagram {
         Some(frame.map_or(End::Node(node), End::Group))
     };
     let edges = diagram.edges.iter().filter_map(|edge| Some(self::edge(edge, end(&edge.from)?, end(&edge.to)?))).collect();
-    Diagram { nodes, groups, edges, invisible: Vec::new(), flow: Direction::Down, wrap: Wrap::wide(LongWords::Break), layout: Layout::Grid }
+    let invisible = diagram.alignments.iter().flat_map(|alignment| aligned(alignment, &node_index)).take(MAX_HINTS).collect();
+    Diagram { nodes, groups, edges, invisible, flow: Direction::Down, wrap: Wrap::wide(LongWords::Break), layout: Layout::Grid }
+}
+
+/// Alignments are hints: past this many links between their members, the rest are left out, so the work to place
+/// them stays bounded.
+const MAX_HINTS: usize = MAX_EDGES;
+
+/// An invisible link from each member of `alignment` to the next: from its right side to the next one's left in a
+/// row, from its bottom to the next one's top in a column.
+fn aligned(alignment: &Alignment, node_index: &HashMap<&str, usize>) -> Vec<Invisible> {
+    let sides = match alignment.axis {
+        Axis::Row => Sides { from: Direction::Right, to: Direction::Left },
+        Axis::Column => Sides { from: Direction::Down, to: Direction::Up },
+    };
+    let members: Vec<usize> = alignment.members.iter().filter_map(|member| node_index.get(member.as_str()).copied()).collect();
+    members.windows(2).map(|pair| Invisible { from: End::Node(pair[0]), to: End::Node(pair[1]), sides: Some(sides) }).collect()
 }
 
 /// A service is a box, its icon's name over its title, else its id; a junction the cell its edges meet at.
@@ -154,5 +170,33 @@ mod tests {
         let diagram = read(source).unwrap();
 
         assert_eq!((diagram.edges[0].from, diagram.edges[0].to), (End::Group(0), End::Node(1)));
+    }
+
+    #[test]
+    fn an_alignment_links_each_member_to_the_next_through_the_sides_of_its_axis() {
+        let diagram = read("architecture-beta\n  service a\n  service b\n  service c\n  align row a b c\n  align column c a").unwrap();
+
+        let right = Some(Sides { from: Direction::Right, to: Direction::Left });
+        let down = Some(Sides { from: Direction::Down, to: Direction::Up });
+        assert_eq!(
+            diagram.invisible,
+            [
+                Invisible { from: End::Node(0), to: End::Node(1), sides: right },
+                Invisible { from: End::Node(1), to: End::Node(2), sides: right },
+                Invisible { from: End::Node(2), to: End::Node(0), sides: down },
+            ]
+        );
+    }
+
+    fn row_of(members: usize) -> String {
+        let services: String = (0..members).map(|index| format!("  service s{index}\n")).collect();
+        let row: String = (0..members).map(|index| format!(" s{index}")).collect();
+        format!("architecture-beta\n{services}  align row{row}")
+    }
+
+    #[test]
+    fn alignments_give_at_most_max_hints_links_the_rest_left_out() {
+        assert_eq!(read(&row_of(MAX_HINTS + 1)).unwrap().invisible.len(), MAX_HINTS);
+        assert_eq!(read(&row_of(MAX_HINTS + 2)).unwrap().invisible.len(), MAX_HINTS);
     }
 }

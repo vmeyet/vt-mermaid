@@ -115,6 +115,15 @@ mod tests {
         assert_eq!(row[usize::from(junction.x)], '⬤');
     }
 
+    #[test]
+    fn an_alignment_places_members_no_edge_places() {
+        let drawing = render("architecture-beta\n  service a\n  service b\n  service c\n  align column a b\n  align row b c", 80).unwrap();
+
+        let [a, b, c] = [0, 1, 2].map(|index| drawing.nodes[index]);
+        assert_eq!((a.x, b.y), (b.x, c.y));
+        assert!(b.y > a.y && c.x > b.x, "{:?}", drawing.nodes);
+    }
+
     /// Every corpus architecture diagram mermaid accepts is drawn within 80 columns, keeping the level C invariants.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {
