@@ -114,7 +114,7 @@ struct Open {
     outer: Vec<Item>,
 }
 
-impl Parser<'_> {
+impl<'a> Parser<'a> {
     fn peek(&self) -> Kind {
         self.peek_at(0)
     }
@@ -354,7 +354,7 @@ impl Parser<'_> {
         if self.peek() == Kind::StyleSeparator {
             self.advance();
             let class = self.joined(&ID)?;
-            self.db.set_class(&id, &class);
+            self.db.set_class(&id, &class)?;
         }
         Ok(id)
     }
@@ -441,13 +441,11 @@ impl Parser<'_> {
             }
             Kind::ClassDef => {
                 let styles = self.styles()?;
-                self.db.add_class(&id, &styles);
-                Ok(())
+                self.db.add_class(&id, styles)
             }
             _ => {
                 let class = self.joined(&ID)?;
-                self.db.set_class(&id, &class);
-                Ok(())
+                self.db.set_class(&id, &class)
             }
         }
     }
@@ -470,24 +468,37 @@ impl Parser<'_> {
             self.advance();
             self.expect(Kind::Space)?;
             self.joined(&ALPHA_NUM)?;
-            self.db.style_links(&positions, &[])?;
+            self.db.style_links(&positions, "")?;
             if self.peek() != Kind::Space {
                 return Ok(());
             }
             self.advance();
         }
         let styles = self.styles()?;
-        self.db.style_links(&positions, &styles)
+        self.db.style_links(&positions, styles)
     }
 
-    /// `stylesOpt`: styles separated by commas.
-    fn styles(&mut self) -> Result<Vec<String>, Error> {
-        let mut styles = vec![self.joined(&STYLE)?];
+    /// `stylesOpt`: styles separated by commas, as the text they are written in.
+    fn styles(&mut self) -> Result<&'a str, Error> {
+        let start = self.tokens.get(self.at).map_or(self.text.len(), |token| token.start);
+        self.skip(&STYLE)?;
         while self.peek() == Kind::Comma {
             self.advance();
-            styles.push(self.joined(&STYLE)?);
+            self.skip(&STYLE)?;
         }
-        Ok(styles)
+        let end = self.tokens.get(self.at.saturating_sub(1)).map_or(start, |token| token.end);
+        Ok(&self.text[start..end])
+    }
+
+    /// Reads past the tokens of `kinds` at hand, at least one, as [`Self::joined`] does without keeping their text.
+    fn skip(&mut self, kinds: &[Kind]) -> Result<(), Error> {
+        if !kinds.contains(&self.peek()) {
+            return Err(self.unexpected());
+        }
+        while kinds.contains(&self.peek()) {
+            self.advance();
+        }
+        Ok(())
     }
 
     /// `click id`, then a callback, a link or a function name, each with an optional tooltip and target.
@@ -551,6 +562,7 @@ fn with_line_breaks(text: &str) -> String {
 mod tests {
     use super::super::{Limits, parse};
     use super::*;
+    use crate::error::MAX_STYLED_IDS;
 
     const LIMITS: Limits = Limits { bytes: usize::MAX, nodes: 100, edges: 100 };
 
@@ -601,6 +613,21 @@ mod tests {
         let source = "graph TD\n  A --> B\n  classDef hot fill:#f00,stroke-width:2px\n  class A hot\n  style B fill:#0f0\n  linkStyle 0 stroke:red\n  click A callback \"tip\"\n";
 
         assert_eq!(read(source).nodes.len(), 2);
+    }
+
+    #[test]
+    fn a_statements_styles_are_read_as_written_spaces_included() {
+        let flowchart = read("graph TD\n  A --> B\n  style A fill: #f00 ,stroke-width: 4px\n");
+
+        assert_eq!(flowchart.nodes[0].own, crate::style::Declarations::read("fill:#f00;stroke-width:4px").unwrap());
+    }
+
+    #[test]
+    fn a_link_style_listing_ids_up_to_the_limit_is_read_and_one_more_refused() {
+        let source = |count: usize| format!("graph TD\n  A --> B\n  linkStyle {} stroke:#0f0\n", vec!["0"; count].join(","));
+
+        assert!(parse(&source(MAX_STYLED_IDS), LIMITS).is_ok());
+        assert_eq!(parse(&source(MAX_STYLED_IDS + 1), LIMITS), Err(Error::TooManyStyledIds { ids: MAX_STYLED_IDS + 1 }));
     }
 
     #[test]

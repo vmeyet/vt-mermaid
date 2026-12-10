@@ -106,7 +106,7 @@ impl Parser<'_> {
     }
 
     /// One `line` of a document: a statement, or a line end, which adds nothing.
-    fn statement(&mut self) -> Result<Read, Invalid> {
+    fn statement(&mut self) -> Result<Read, Error> {
         let statement = match self.peek() {
             Kind::Newline => {
                 self.advance();
@@ -114,17 +114,17 @@ impl Parser<'_> {
             }
             Kind::ClassDef => {
                 let [class, styles] = self.named_then([Kind::ClassDefId, Kind::ClassDefStyleOpts])?;
-                self.styling.classes.extend(Styling::rules(&class, &styles));
+                self.styling.define(&class, &styles)?;
                 Statement::Other
             }
             Kind::Style => {
                 let [states, styles] = self.named_then([Kind::StyleIds, Kind::StyleDefStyleOpts])?;
-                self.styling.styles.extend(Styling::rules(&states, &styles));
+                self.styling.set_own(&states, &styles)?;
                 Statement::Other
             }
             Kind::Class => {
                 let [states, class] = self.named_then([Kind::ClassEntityIds, Kind::StyleClass])?;
-                self.styling.given.extend(Styling::rules(&states, &class));
+                self.styling.give(&states, &class)?;
                 Statement::Other
             }
             Kind::Id | Kind::EdgeState => self.state_or_relation()?,
@@ -140,7 +140,7 @@ impl Parser<'_> {
                 self.advance();
                 return Ok(Read::Opens(State::named(id)));
             }
-            Kind::StateDescr => return self.described_state(),
+            Kind::StateDescr => return Ok(self.described_state()?),
             Kind::Fork | Kind::Join | Kind::Choice => {
                 let kind = match self.peek() {
                     Kind::Fork => StateKind::Fork,
@@ -161,7 +161,7 @@ impl Parser<'_> {
                 Statement::Direction(direction)
             }
             Kind::Click => self.click()?,
-            _ => return Err(self.unexpected()),
+            _ => return Err(self.unexpected().into()),
         };
         Ok(Read::Statement(statement))
     }
@@ -183,7 +183,7 @@ impl Parser<'_> {
     }
 
     /// `idStatement`, then a description or `-->`, another `idStatement` and its description.
-    fn state_or_relation(&mut self) -> Result<Statement, Invalid> {
+    fn state_or_relation(&mut self) -> Result<Statement, Error> {
         let from = self.id_statement()?;
         match self.peek() {
             Kind::Descr => {
@@ -201,15 +201,15 @@ impl Parser<'_> {
     }
 
     /// `ID`, `[*]`, either followed by `:::` and a class name.
-    fn id_statement(&mut self) -> Result<State, Invalid> {
+    fn id_statement(&mut self) -> Result<State, Error> {
         if !matches!(self.peek(), Kind::Id | Kind::EdgeState) {
-            return Err(self.unexpected());
+            return Err(self.unexpected().into());
         }
         let id = self.advance().trim_matches(is_space).to_owned();
         if self.peek() == Kind::StyleSeparator {
             self.advance();
             let class = self.expect(Kind::Id)?.to_owned();
-            self.styling.given.extend(Styling::rules(&id, &class));
+            self.styling.give(&id, &class)?;
         }
         Ok(State::named(id))
     }
@@ -255,7 +255,7 @@ impl Parser<'_> {
     }
 
     /// `click id "url" "tooltip"` or `click id href "url"`, then a line end.
-    fn click(&mut self) -> Result<Statement, Invalid> {
+    fn click(&mut self) -> Result<Statement, Error> {
         self.advance();
         self.id_statement()?;
         if self.peek() == Kind::Href {

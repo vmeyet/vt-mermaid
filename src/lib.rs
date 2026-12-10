@@ -26,7 +26,8 @@ mod state;
 mod style;
 
 pub use error::{
-    Error, MAX_AREA, MAX_CELLS, MAX_COLUMNS, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_WIDTH,
+    Error, MAX_AREA, MAX_CELLS, MAX_CLASSES, MAX_COLUMNS, MAX_DECLARATIONS, MAX_EDGES, MAX_MESSAGES, MAX_NODE_CLASSES, MAX_NODES,
+    MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_STYLED_IDS, MAX_WIDTH,
 };
 use kind::Kind;
 pub use paint::{Paint, Rgb};
@@ -61,7 +62,7 @@ pub use {
 pub fn measure(source: &str, max_width: u16) -> Result<Measures, Error> {
     let prepared = source::prepared(source)?;
     match Kind::of(&prepared)? {
-        Kind::Graph(read) => graph::measured(&read(&prepared)?, max_width),
+        Kind::Graph(read) => graph::measured(&read(&prepared, Styles::Drawn)?, max_width),
         Kind::Placed(read) => graph::measured_placed(&read(&prepared)?, max_width),
         Kind::Own(_) => Err(Error::Unsupported { kind: source::header(&prepared.text) }),
     }

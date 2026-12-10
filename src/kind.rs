@@ -5,7 +5,7 @@ use vt_canvas::Canvas;
 use crate::error::Error;
 use crate::graph::Placed;
 use crate::graph::diagram::Diagram;
-use crate::settings::Settings;
+use crate::settings::{Settings, Styles};
 use crate::source::{self, Prepared};
 use crate::{Paint, architecture, block, class, er, flowchart, graph, sequence, state};
 
@@ -13,7 +13,7 @@ use crate::{Paint, architecture, block, class, er, flowchart, graph, sequence, s
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Kind {
     /// Read into a graph, then laid out, routed and drawn as every graph is.
-    Graph(fn(&Prepared) -> Result<Diagram, Error>),
+    Graph(fn(&Prepared, Styles) -> Result<Diagram, Error>),
     /// Read into a graph whose blocks stand where its source puts them, then routed and drawn as every graph is.
     Placed(fn(&Prepared) -> Result<Placed, Error>),
     /// Drawn its own way.
@@ -93,7 +93,7 @@ impl Kind {
     /// Draws `prepared`, a diagram of this kind, as `settings` say.
     pub(crate) fn render(self, prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
         match self {
-            Self::Graph(read) => graph::render(&read(prepared)?, settings).map(|drawing| drawing.canvas),
+            Self::Graph(read) => graph::render(&read(prepared, settings.styles)?, settings).map(|drawing| drawing.canvas),
             Self::Placed(read) => graph::render_placed(&read(prepared)?, settings).map(|drawing| drawing.canvas),
             Self::Own(render) => render(prepared, settings),
         }

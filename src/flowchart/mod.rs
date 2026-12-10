@@ -14,7 +14,7 @@ pub(crate) use diagram::read;
 /// Reads `source` as [`read`] does, for the tests that start from a source.
 #[cfg(test)]
 pub(crate) fn read_source(source: &str) -> Result<crate::graph::diagram::Diagram, Error> {
-    read(&crate::source::prepare(source))
+    read(&crate::source::prepare(source), crate::settings::Styles::Drawn)
 }
 
 /// Draws `source` as [`render`](crate::render) does, long words broken.
@@ -42,7 +42,7 @@ mod tests {
 
     use super::*;
     use crate::Paint;
-    use crate::error::MAX_SOURCE_BYTES;
+    use crate::error::{MAX_DECLARATIONS, MAX_NODE_CLASSES, MAX_SOURCE_BYTES};
     use crate::graph::measure::{emphasized, rows, violations};
     use crate::paint::painted;
     use crate::settings::{LongWords, Settings, Styles};
@@ -155,7 +155,7 @@ mod tests {
         let styles = "\n  classDef x fill:#ffc9c9,stroke:#e03131,stroke-width:4px\n  class A,C x\n  style B stroke-dasharray:6 4\n  linkStyle 0,1 stroke:#2f9e44";
         let ignored = Settings::new(80).styles(Styles::Ignored);
 
-        let drawn = |source: &str, settings| crate::graph::render(&read_source(source).unwrap(), settings).unwrap().canvas;
+        let drawn = |source: &str, settings| crate::render_with(source, settings).unwrap();
 
         let rows = |canvas: Canvas<Paint>| canvas.rows(GlyphSet::Unicode).collect::<Vec<_>>();
         assert_eq!(rows(drawn(&format!("{unstyled}{styles}"), ignored)), rows(drawn(unstyled, ignored)));
@@ -164,9 +164,9 @@ mod tests {
 
     /// Each class is read once: read again for each time a node is given it, this took seconds and gigabytes.
     #[test]
-    fn a_long_class_given_to_a_node_thousands_of_times_is_read_once() {
-        let given = format!("  class {} x\n", vec!["A"; 3_000].join(","));
-        let class = format!("  classDef x {}\n", vec!["stroke:#e03131"; 1_000].join(","));
+    fn a_class_at_the_declaration_limit_given_to_a_node_up_to_the_node_class_limit_is_drawn() {
+        let given = format!("  class {} x\n", vec!["A"; MAX_NODE_CLASSES].join(","));
+        let class = format!("  classDef x {}\n", vec!["stroke:#e03131"; MAX_DECLARATIONS].join(","));
         let source = format!("flowchart LR\n  A --> B\n{given}{class}");
 
         assert!(source.len() <= MAX_SOURCE_BYTES);

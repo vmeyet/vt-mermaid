@@ -8,7 +8,7 @@ use super::lexer::Direction;
 use super::{Invalid, Limits};
 use crate::error::Error;
 use crate::source::is_space;
-use crate::style::{Classes, Declarations, Style};
+use crate::style::{self, Classes, Declarations, Style};
 
 /// A statement of a document, as the grammar's actions build it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -25,47 +25,57 @@ pub(super) enum Statement {
     Other,
 }
 
-/// The classes and styles a diagram gives its states, in the order written: kept apart, as no statement of its
-/// documents reads them.
+/// The classes and styles a diagram gives its states, each statement read once, however many states it names: kept
+/// apart, as no statement of its documents reads them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(in crate::state) struct Styling {
-    /// `classDef`: a class and its styles.
-    pub(in crate::state) classes: Vec<Rule>,
-    /// `class` and `:::`: a state and a class it is given.
-    pub(in crate::state) given: Vec<Rule>,
-    /// `style`: a state and its own styles.
-    pub(in crate::state) styles: Vec<Rule>,
-}
-
-/// What a rule names, and what it says of it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::state) struct Rule {
-    pub(in crate::state) name: String,
-    pub(in crate::state) value: String,
+    /// `classDef`.
+    classes: Classes,
+    /// `class` and `:::`: the classes each state is given, in turn.
+    given: HashMap<String, Vec<String>>,
+    /// `style`: each state's own declarations, the later over the earlier.
+    own: HashMap<String, Declarations>,
 }
 
 impl Styling {
-    /// The style of each state as mermaid applies them: `classDef default`, then each class it is given in turn, then
-    /// its own `style`; each rule is read once, however many states it names.
-    pub(in crate::state) fn styles(&self) -> impl Fn(&str) -> Style + '_ {
-        let classes: Classes = self.classes.iter().map(|rule| (rule.name.as_str(), Declarations::read([&rule.value]))).collect();
-        let mut given: HashMap<&str, Vec<&str>> = HashMap::new();
-        for rule in &self.given {
-            given.entry(&rule.name).or_default().push(&rule.value);
-        }
-        let mut own: HashMap<&str, Declarations> = HashMap::new();
-        for rule in &self.styles {
-            let declared = own.entry(&rule.name).or_default();
-            *declared = declared.then(Declarations::read([&rule.value]));
-        }
-        move |id| classes.style(given.get(id).into_iter().flatten().copied(), own.get(id).copied().unwrap_or_default())
+    /// `classDef ids written`: each class `ids` lists defined with the declarations `written`.
+    pub(super) fn define(&mut self, ids: &str, written: &str) -> Result<(), Error> {
+        let declarations = Declarations::read(written)?;
+        split_ids(ids)?.try_for_each(|id| self.classes.define(id, declarations))
     }
 
-    /// A rule for each of the names `names` lists, split at commas.
-    pub(super) fn rules(names: &str, value: &str) -> impl Iterator<Item = Rule> {
-        let value = value.trim_matches(is_space).to_owned();
-        names.split(',').map(move |name| Rule { name: name.trim_matches(is_space).to_owned(), value: value.clone() })
+    /// `class ids class` and `id:::class`: each state `ids` lists given `class`.
+    pub(super) fn give(&mut self, ids: &str, class: &str) -> Result<(), Error> {
+        let class = class.trim_matches(is_space);
+        for id in split_ids(ids)? {
+            let given = self.given.entry(id.to_owned()).or_default();
+            style::check_node_classes(given.len() + 1)?;
+            given.push(class.to_owned());
+        }
+        Ok(())
     }
+
+    /// `style ids written`: each state `ids` lists given the declarations `written` over its earlier ones.
+    pub(super) fn set_own(&mut self, ids: &str, written: &str) -> Result<(), Error> {
+        let declarations = Declarations::read(written)?;
+        for id in split_ids(ids)? {
+            let own = self.own.entry(id.to_owned()).or_default();
+            *own = own.then(declarations);
+        }
+        Ok(())
+    }
+
+    /// The style of state `id` as mermaid applies them: `classDef default`, then each class it is given in turn, then
+    /// its own `style`.
+    pub(in crate::state) fn of(&self, id: &str) -> Style {
+        let given = self.given.get(id).into_iter().flatten().map(String::as_str);
+        self.classes.style(given, self.own.get(id).copied().unwrap_or_default())
+    }
+}
+
+/// The ids `list` names, split at commas, spaces around each left out.
+fn split_ids(list: &str) -> Result<impl Iterator<Item = &str>, Error> {
+    Ok(style::split_styled_ids(list)?.map(|id| id.trim_matches(is_space)))
 }
 
 /// A state statement: a state named, described, given a note, or opening a body.
@@ -422,26 +432,41 @@ mod tests {
 
     #[test]
     fn a_states_style_is_the_default_class_then_its_classes_then_its_own_style() {
-        let rule = |name: &str, value: &str| Rule { name: name.to_owned(), value: value.to_owned() };
-        let styling = Styling {
-            classes: vec![rule("hot", "stroke:#f00"), rule("default", "fill:#fff"), rule("cold", "stroke:#00f,color:#000")],
-            given: vec![rule("A", "hot"), rule("B", "hot"), rule("A", "cold")],
-            styles: vec![rule("A", "color:#0f0")],
-        };
-
-        let styles = styling.styles();
+        let mut styling = Styling::default();
+        styling.define("hot", "stroke:#f00").unwrap();
+        styling.define("default", "fill:#fff").unwrap();
+        styling.define("cold", "stroke:#00f,color:#000").unwrap();
+        styling.give("A,B", "hot").unwrap();
+        styling.give("A", "cold").unwrap();
+        styling.set_own("A", "color:#0f0").unwrap();
 
         let colour = |red, green, blue| Some(crate::Rgb::new(red, green, blue));
         let white = colour(255, 255, 255);
-        assert_eq!(styles("A"), Style { stroke: colour(0, 0, 255), colour: colour(0, 255, 0), fill: white, line: None });
-        assert_eq!(styles("C"), Style { fill: white, ..Style::default() });
+        assert_eq!(styling.of("A"), Style { stroke: colour(0, 0, 255), colour: colour(0, 255, 0), fill: white, line: None });
+        assert_eq!(styling.of("C"), Style { fill: white, ..Style::default() });
     }
 
     #[test]
-    fn a_rule_names_each_state_its_list_names() {
-        let rules: Vec<Rule> = Styling::rules("a, b", " hot ").collect();
+    fn a_statement_names_each_state_its_list_names_spaces_left_out() {
+        let mut styling = Styling::default();
 
-        assert_eq!(rules, [Rule { name: "a".to_owned(), value: "hot".to_owned() }, Rule { name: "b".to_owned(), value: "hot".to_owned() }]);
+        styling.give("a, b", " hot ").unwrap();
+        styling.set_own(" b ,c", "color:#000").unwrap();
+
+        let given = |id: &str| styling.given.get(id).cloned().unwrap_or_default();
+        assert_eq!((given("a"), given("b")), (vec!["hot".to_owned()], vec!["hot".to_owned()]));
+        assert_eq!(styling.of("c").colour, Some(crate::Rgb::new(0, 0, 0)));
+    }
+
+    #[test]
+    fn a_style_naming_one_state_many_times_is_read_once() {
+        let mut styling = Styling::default();
+        let repeated = vec!["A"; crate::error::MAX_STYLED_IDS].join(",");
+
+        styling.set_own(&repeated, "fill:#fff;stroke:#000").unwrap();
+
+        assert_eq!(styling.own.len(), 1);
+        assert_eq!(styling.of("A").fill, Some(crate::Rgb::new(255, 255, 255)));
     }
 
     fn read(source: &str) -> Diagram {

@@ -171,6 +171,10 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_MESSAGES` | 1000 | Messages of a sequence diagram, notes, activations and the starts, sections and ends of blocks included |
 | `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, and half the cells of each layout, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
+| `MAX_CLASSES` | 200 | Classes a flowchart or a state diagram defines (`classDef`), a name defined again counted once |
+| `MAX_STYLED_IDS` | 200 | Ids one `classDef`, `class`, `style` or `linkStyle` statement lists |
+| `MAX_DECLARATIONS` | 100 | Declarations of one style |
+| `MAX_NODE_CLASSES` | 50 | Classes one node is given (`class`, `:::`), a class given twice counted twice |
 
 - `TooLarge` names the one of `MAX_AREA` and `MAX_CELLS` it is over.
 - A state diagram counts towards `MAX_NODES` the nodes mermaid's renderer gets: start and end dots, notes, their groups and concurrent regions included, and each composite state's opening while it is read.
@@ -241,7 +245,9 @@ They share one shape, after the shared preparation:
   - a link (`link`) becomes edges between every node on either side;
   - a subgraph keeps only the nodes no earlier subgraph holds;
   - a repeated id merges;
-  - an unknown shape or a `linkStyle` past the last edge is refused.
+  - an unknown shape or a `linkStyle` past the last edge is refused;
+  - a `classDef`, `style` or `linkStyle` reads its styles once, as the text they are written in, however many ids it lists: a class defined again, or a node styled again, takes the new declarations over its earlier ones, each found through an index.
+- The lexer's rule looking for a `direction` ahead on the line keeps the line's end for the tokens after it, so a long line is searched once.
 - mermaid-rs-renderer's parser, which this one replaces, accepts and refuses 908 of the 946 as mermaid does, and reads the same nodes, edges and labels in 814, even through the pre-parse shim it needed.
 
 ### Sequence parser
@@ -266,6 +272,7 @@ They share one shape, after the shared preparation:
   A note's text up to `end note` is one pass, each run of spaces before a line read once.
 - `grammar` builds the document mermaid's actions build; each composite state's opening counts towards `MAX_NODES`.
   It keeps the `classDef`, `class`, `:::` and `style` statements apart (`Styling`), as no statement of a document reads them; each still makes a concurrent region of its own.
+  A `classDef` or a `style` reads its styles once, however many states it lists.
 - `db` does what `stateDb.ts` hands mermaid's renderer:
   - `docTranslator` names each `[*]` after the document holding it, `_start` where it leads and `_end` where it is led to;
   - it splits a composite state's body at its dividers into regions, the statements after the last a region of its own unless the body ends with a divider;
@@ -402,7 +409,7 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**
 - A node with a fill has spaces in it on every cell inside its border, under its label; its outline, rules and heads are in the stroke colour, its text in its colour on the fill.
 - A node whose style names a line kind has its border drawn again over the outline in that kind, so a rounded corner stays rounded where the kind has one (dashed), and slants and brackets stay as they are.
 - An edge's line and tips are in its stroke colour and line kind, its label in its colour without a fill.
-- `Styles::Ignored` empties every part's `Style` before the first placement, so the cells are those of the same source without styles, byte for byte.
+- A graph kind reads its parts' styles only when `Styles::Drawn` (`Styles::drawn`); with `Styles::Ignored` every part's `Style` is empty, so the cells are those of the same source without styles, byte for byte.
 - A colour's alpha only says whether it shows, under 0.1 it does not: a terminal has no backdrop to blend it into.
 
 ### Layout

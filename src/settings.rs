@@ -1,6 +1,7 @@
 //! How a diagram is drawn, beyond its source.
 
 use crate::error::{MAX_STEPS, MAX_WIDTH};
+use crate::style::Style;
 
 /// What becomes of a word longer than a line of its label.
 #[non_exhaustive]
@@ -22,6 +23,16 @@ pub enum Styles {
     Drawn,
     /// Every part is drawn as if the source had no styles, its cells carrying their role alone.
     Ignored,
+}
+
+impl Styles {
+    /// The style `read` gives where styles are drawn; none where they are ignored, without calling `read`.
+    pub(crate) fn drawn(self, read: impl FnOnce() -> Style) -> Style {
+        match self {
+            Self::Drawn => read(),
+            Self::Ignored => Style::default(),
+        }
+    }
 }
 
 /// How [`render_with`](crate::render_with) draws a diagram.
@@ -82,6 +93,14 @@ mod tests {
         assert_eq!(Settings::new(MAX_WIDTH).max_width, MAX_WIDTH);
         assert_eq!(Settings::new(MAX_WIDTH + 1).max_width, MAX_WIDTH);
         assert_eq!(Settings::new(u16::MAX).max_width, MAX_WIDTH);
+    }
+
+    #[test]
+    fn styles_drawn_read_the_style_and_styles_ignored_never_do() {
+        let red = Style { fill: Some(crate::Rgb::new(255, 0, 0)), ..Style::default() };
+
+        assert_eq!(Styles::Drawn.drawn(|| red), red);
+        assert_eq!(Styles::Ignored.drawn(|| unreachable!("an ignored style is never read")), Style::default());
     }
 
     #[test]

@@ -10,6 +10,7 @@ use crate::error::Error;
 use crate::markup::Markup;
 use crate::source::entity;
 use crate::source::yaml::{self, Block, Value};
+use crate::style::{self, Classes, Declarations};
 
 /// A flowchart as mermaid's db holds it once the source is read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,7 +21,7 @@ pub(in crate::flowchart) struct Flowchart {
     pub(in crate::flowchart) edges: Vec<Edge>,
     /// In the order they close: a nested subgraph comes before the one holding it.
     pub(in crate::flowchart) subgraphs: Vec<Subgraph>,
-    pub(in crate::flowchart) classes: Vec<Class>,
+    pub(in crate::flowchart) classes: Classes,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,7 +30,8 @@ pub(in crate::flowchart) struct Node {
     pub(in crate::flowchart) text: Text,
     /// Mermaid's name for it: `square`, `round`, `diamond`… from brackets, any of [`SHAPES`] from a block.
     pub(in crate::flowchart) shape: Option<String>,
-    pub(in crate::flowchart) styles: Vec<String>,
+    /// Its `style` statements, the later over the earlier.
+    pub(in crate::flowchart) own: Declarations,
     pub(in crate::flowchart) classes: Vec<String>,
 }
 
@@ -88,7 +90,8 @@ pub(in crate::flowchart) struct Edge {
     pub(in crate::flowchart) end: String,
     pub(in crate::flowchart) link: Link,
     pub(in crate::flowchart) text: Text,
-    pub(in crate::flowchart) styles: Vec<String>,
+    /// Its last `linkStyle`.
+    pub(in crate::flowchart) own: Declarations,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -100,13 +103,6 @@ pub(in crate::flowchart) struct Subgraph {
     pub(in crate::flowchart) direction: Option<Direction>,
     /// How many subgraphs the source opens before it.
     pub(in crate::flowchart) opened: usize,
-}
-
-/// A `classDef`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::flowchart) struct Class {
-    pub(in crate::flowchart) id: String,
-    pub(in crate::flowchart) styles: Vec<String>,
 }
 
 /// What a statement in a subgraph's body adds to its list of nodes, as the grammar returns it.
@@ -151,7 +147,7 @@ pub(super) struct Db {
     edges: Vec<Edge>,
     edge_ids: HashSet<String>,
     subgraphs: Vec<Subgraph>,
-    classes: Vec<Class>,
+    classes: Classes,
     untitled: usize,
     config: Config,
 }
@@ -166,7 +162,7 @@ impl Db {
             edges: Vec::new(),
             edge_ids: HashSet::new(),
             subgraphs: Vec::new(),
-            classes: Vec::new(),
+            classes: Classes::default(),
             untitled: 0,
             config,
         }
@@ -205,12 +201,14 @@ impl Db {
     }
 
     /// `style A …`: the node is created if it is new.
-    pub(super) fn add_styles(&mut self, id: &str, styles: Vec<String>) -> Result<(), Error> {
+    pub(super) fn add_styles(&mut self, id: &str, written: &str) -> Result<(), Error> {
+        let declarations = Declarations::read(written)?;
         if id.trim_matches(is_space).is_empty() || self.edge_ids.contains(id) {
             return Ok(());
         }
         let index = self.node(id)?;
-        self.nodes[index].styles.extend(styles);
+        let node = &mut self.nodes[index];
+        node.own = node.own.then(declarations);
         Ok(())
     }
 
@@ -220,7 +218,7 @@ impl Db {
         }
         self.check_nodes(1)?;
         let text = Text { value: id.to_owned(), kind: TextKind::Text };
-        self.nodes.push(Node { id: id.to_owned(), text, shape: None, styles: Vec::new(), classes: Vec::new() });
+        self.nodes.push(Node { id: id.to_owned(), text, shape: None, own: Declarations::default(), classes: Vec::new() });
         self.node_index.insert(id.to_owned(), self.nodes.len() - 1);
         Ok(self.nodes.len() - 1)
     }
@@ -258,39 +256,38 @@ impl Db {
             format!("L_{start}_{end}_{}", if same_ends == 0 { 0 } else { same_ends + 1 })
         };
         self.edge_ids.insert(id);
-        self.edges.push(Edge { start: start.to_owned(), end: end.to_owned(), link: data.link, text, styles: Vec::new() });
+        self.edges.push(Edge { start: start.to_owned(), end: end.to_owned(), link: data.link, text, own: Declarations::default() });
     }
 
     /// `updateLink` and `updateLinkInterpolate`: an index must name an edge already read.
-    pub(super) fn style_links(&mut self, positions: &[Position], styles: &[String]) -> Result<(), Error> {
+    pub(super) fn style_links(&mut self, positions: &[Position], written: &str) -> Result<(), Error> {
+        style::check_styled_ids(positions.len())?;
+        let declarations = Declarations::read(written)?;
         for position in positions {
             let Position::Index(written) = position else { continue };
             let index = written.parse::<usize>().ok().filter(|index| index.to_string() == *written && *index < self.edges.len());
             let edge = index.and_then(|index| self.edges.get_mut(index)).ok_or_else(|| Invalid::LinkStyle { index: written.clone() })?;
-            edge.styles = styles.to_vec();
+            edge.own = declarations;
         }
         Ok(())
     }
 
-    /// `addClass`: each comma-separated id gets the styles, split at commas not escaped.
-    pub(super) fn add_class(&mut self, ids: &str, styles: &[String]) {
-        let joined = styles.join(",").replace("\\,", "\u{0}").replace(',', ";").replace('\u{0}', ",");
-        let styles: Vec<String> = joined.split(';').map(str::to_owned).collect();
-        for id in ids.split(',') {
-            match self.classes.iter_mut().find(|class| class.id == id) {
-                Some(class) => class.styles.extend(styles.iter().cloned()),
-                None => self.classes.push(Class { id: id.to_owned(), styles: styles.clone() }),
-            }
-        }
+    /// `addClass`: each comma-separated id gets the styles, an escaped comma read as a comma.
+    pub(super) fn add_class(&mut self, ids: &str, written: &str) -> Result<(), Error> {
+        let declarations = Declarations::read(&written.replace("\\,", ","))?;
+        style::split_styled_ids(ids)?.try_for_each(|id| self.classes.define(id, declarations))
     }
 
     /// `setClass`: each comma-separated node gets the class.
-    pub(super) fn set_class(&mut self, ids: &str, class: &str) {
-        for id in ids.split(',') {
+    pub(super) fn set_class(&mut self, ids: &str, class: &str) -> Result<(), Error> {
+        for id in style::split_styled_ids(ids)? {
             if let Some(&index) = self.node_index.get(id) {
-                self.nodes[index].classes.push(class.to_owned());
+                let classes = &mut self.nodes[index].classes;
+                style::check_node_classes(classes.len() + 1)?;
+                classes.push(class.to_owned());
             }
         }
+        Ok(())
     }
 
     pub(super) fn check_subgraph(&self) -> Result<(), Error> {
@@ -467,9 +464,9 @@ mod tests {
         let mut db = Db::new(LIMITS, Config::default());
         db.add_link(&names(&["A"]), &names(&["B"]), &arrow()).unwrap();
 
-        assert_eq!(db.style_links(&[Position::Index("0".to_owned()), Position::Default], &[]), Ok(()));
-        assert!(db.style_links(&[Position::Index("1".to_owned())], &[]).is_err());
-        assert!(db.style_links(&[Position::Index("00".to_owned())], &[]).is_err());
+        assert_eq!(db.style_links(&[Position::Index("0".to_owned()), Position::Default], ""), Ok(()));
+        assert!(db.style_links(&[Position::Index("1".to_owned())], "").is_err());
+        assert!(db.style_links(&[Position::Index("00".to_owned())], "").is_err());
     }
 
     #[test]
@@ -487,20 +484,48 @@ mod tests {
         assert_eq!(directions(true, Vec::new()), Some(Direction::LR));
     }
 
+    fn declarations(written: &str) -> Declarations {
+        Declarations::read(written).unwrap()
+    }
+
     #[test]
     fn styles_and_classes_are_kept() {
         let mut db = Db::new(LIMITS, Config::default());
 
-        db.add_styles("A", names(&["fill:#f00"])).unwrap();
-        db.add_class("hot,cold", &names(&["fill:#f00", "stroke:a\\,b"]));
-        db.set_class("A,B", "hot");
+        db.add_styles("A", "fill:#f00").unwrap();
+        db.add_styles("A", "stroke:#0f0").unwrap();
+        db.add_class("hot,cold", "fill:rgb(0\\,0\\,255)").unwrap();
+        db.set_class("A,B", "hot").unwrap();
 
         let flowchart = db.into_flowchart();
         assert_eq!(
-            (flowchart.nodes[0].styles.as_slice(), flowchart.nodes[0].classes.as_slice()),
-            (names(&["fill:#f00"]).as_slice(), names(&["hot"]).as_slice())
+            (flowchart.nodes[0].own, flowchart.nodes[0].classes.as_slice()),
+            (declarations("fill:#f00,stroke:#0f0"), names(&["hot"]).as_slice())
         );
-        assert_eq!(flowchart.classes[1], Class { id: "cold".to_owned(), styles: names(&["fill:#f00", "stroke:a,b"]) });
+        assert_eq!(flowchart.classes.style(["cold"], Declarations::default()), declarations("fill:#00f").style());
+    }
+
+    #[test]
+    fn a_class_defined_for_an_id_listed_again_is_read_once_and_merged() {
+        let mut db = Db::new(LIMITS, Config::default());
+        let repeated = vec!["x"; crate::error::MAX_STYLED_IDS].join(",");
+
+        db.add_class(&repeated, "fill:#f00").unwrap();
+        db.add_class("x", "stroke:#0f0").unwrap();
+
+        let classes = db.into_flowchart().classes;
+        assert_eq!(classes.style(["x"], Declarations::default()), declarations("fill:#f00,stroke:#0f0").style());
+    }
+
+    #[test]
+    fn a_node_given_one_class_too_many_is_refused() {
+        let mut db = Db::new(LIMITS, Config::default());
+        db.add_vertex("A", None, None, None).unwrap();
+        let repeated = vec!["A"; crate::error::MAX_NODE_CLASSES].join(",");
+
+        db.set_class(&repeated, "hot").unwrap();
+
+        assert_eq!(db.set_class("A", "hot"), Err(Error::TooManyNodeClasses { classes: crate::error::MAX_NODE_CLASSES + 1 }));
     }
 
     #[test]

@@ -21,7 +21,7 @@ pub fn counts(source: &str) -> Result<Counts, Error> {
 /// Reads `source` as [`read`] does, for the tests that start from a source.
 #[cfg(test)]
 pub(crate) fn read_source(source: &str) -> Result<crate::graph::diagram::Diagram, Error> {
-    read(&crate::source::prepare(source))
+    read(&crate::source::prepare(source), crate::settings::Styles::Drawn)
 }
 
 #[cfg(test)]
