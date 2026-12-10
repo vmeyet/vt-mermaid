@@ -253,7 +253,7 @@ They share one shape, after the shared preparation:
   - a participant is added the first time a statement names it;
   - a later `participant` sets its alias and type again in its first place;
   - an `@{ … }` block's `type` and `alias` count;
-  - a box keeps its participants and names itself after its first word unless that word is a CSS colour (`colour`);
+  - a box keeps its participants and names itself after its first word unless that word is a CSS colour (`colour`), which it keeps as its colour;
   - a participant in two boxes, a `create` of one already there, a message after `create` or `destroy` that does not involve it, and a deactivation of one not active are refused.
 - `arrow` says how mermaid writes each arrow, its name in the db, and what its ends are drawn with.
 - mermaid-rs-renderer's parser accepts and refuses 79% of them as mermaid does.
@@ -549,6 +549,8 @@ Each path is the cheapest on the grid, priced in steps:
   A filled, open or half arrow head draws `▸`, an open one (`->`) none, a cross (`-x`) `╳`, and a two-way message has a head at each end.
   A half arrow written head first (`/|-`) points back at the sender.
 - Boxes of participants frame their heads, with the box's name, and their feet; block frames are square, notes rounded, and `rect` dashed without a title.
+- A box's frame is in its colour, and so is a `rect`'s, with the messages inside it, those of a block in it included: a colour `style` reads (`Style::coloured`).
+  A colour named, as `Purple`, is not read, so it draws none.
 
 ## How each graph kind is drawn
 

@@ -24,7 +24,7 @@ const CUTS: std::ops::RangeInclusive<usize> = 6..=30;
 /// the same with heads closer together, then with no space inside the heads around their names, then with words
 /// wider than the lines broken or cut as `settings` say.
 pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
-    let diagram = Diagram::read(prepared)?;
+    let diagram = Diagram::read(prepared)?.styled(settings.styles);
     let max_width = settings.max_width;
     let wraps = |gap, padding| WRAPS.map(move |columns| Fit { wrap: Wrap::to(columns, settings.long_words), gap, padding });
     let cut = CUTS.rev().map(|columns| Fit { wrap: Wrap::to(columns, settings.long_words).tight(), gap: TIGHT, padding: SNUG });
@@ -63,7 +63,8 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
-    use crate::settings::LongWords;
+    use crate::paint::painted;
+    use crate::settings::{LongWords, Styles};
     use crate::source::{self, listed};
 
     fn rows(canvas: &Canvas<Paint>, glyphs: GlyphSet) -> Vec<String> {
@@ -171,5 +172,19 @@ mod tests {
 
         let arrow = drawn.iter().find(|row| row.contains('▸')).unwrap();
         assert!(!arrow.contains('┼') && arrow.trim().starts_with("│─"), "{arrow}");
+    }
+
+    const COLOURED: &str = "sequenceDiagram\n  box rgb(25, 113, 194) Our app\n    participant Enroll\n  end\n  participant Slack\n  Slack->>Enroll: click with trigger_id\n  rect rgba(47, 158, 68, 0.18)\n    Slack->>Enroll: view_submission\n  end";
+
+    #[test]
+    fn a_box_and_a_rect_style_their_frames_and_the_messages_inside_in_their_colours() {
+        insta::assert_snapshot!(painted(&render(COLOURED, 100).unwrap()));
+    }
+
+    #[test]
+    fn colours_ignored_leave_every_cell_without_one() {
+        let canvas = render_with(&source::prepare(COLOURED), Settings::new(100).styles(Styles::Ignored)).unwrap();
+
+        assert!(canvas.rows(GlyphSet::Unicode).flatten().all(|run| run.role.colour.is_none() && run.role.fill.is_none()));
     }
 }
