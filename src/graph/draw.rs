@@ -1,3 +1,5 @@
+use std::collections::{HashMap, HashSet};
+
 use vt_canvas::{Canvas, Corner, LineKind, Point, Rect, Symbol};
 
 use super::Drawing;
@@ -53,8 +55,9 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     for (node, rect) in diagram.nodes.iter().zip(&parts.nodes) {
         shape::draw(&mut canvas, *rect, node.figure, &node.label, &node.compartments, node.style);
     }
+    let shared = shared_cells(&diagram.edges, &parts.routes);
     for (edge, route) in diagram.edges.iter().zip(&parts.routes) {
-        draw_edge(&mut canvas, edge, route, edge.style);
+        draw_edge(&mut canvas, edge, route, &shared);
     }
     for (node, rect) in diagram.nodes.iter().zip(&parts.nodes).filter(|(node, _)| node.figure == Figure::Junction) {
         canvas.symbol(Point::new(rect.x, rect.y), Symbol::Dot, node.style.lines(Role::Node));
@@ -68,7 +71,7 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     for (edge, ends) in diagram.edges.iter().zip(&parts.end_labels) {
         for (label, rect) in [(&edge.start_label, ends.start), (&edge.end_label, ends.end)] {
             if let (Some(label), Some(rect)) = (label, rect) {
-                write_first_line(&mut canvas, label, rect, Role::Label.into());
+                write_first_line(&mut canvas, label, rect, edge.style.text());
             }
         }
     }
@@ -87,8 +90,24 @@ fn write_first_line(canvas: &mut Canvas<Paint>, label: &Label, rect: Rect, paint
     }
 }
 
-/// The line, then its heads, in `style`: a line meets a node's border only where it draws no head there.
-fn draw_edge(canvas: &mut Canvas<Paint>, edge: &Edge, route: &Route, style: Style) {
+/// The cells off the nodes' borders that edges of different styles both pass through.
+fn shared_cells(edges: &[Edge], routes: &[Route]) -> HashSet<Point> {
+    let mut first: HashMap<Point, Style> = HashMap::new();
+    let mut shared = HashSet::new();
+    for (edge, route) in edges.iter().zip(routes) {
+        for &cell in route.cells.get(1..).unwrap_or_default() {
+            if *first.entry(cell).or_insert(edge.style) != edge.style {
+                shared.insert(cell);
+            }
+        }
+    }
+    shared
+}
+
+/// The line, then its heads: a `shared` cell takes none of the edge's colours, and a line meets a node's border only
+/// where it draws no head there.
+fn draw_edge(canvas: &mut Canvas<Paint>, edge: &Edge, route: &Route, shared: &HashSet<Point>) {
+    let style = edge.style;
     let mut points = route.corners();
     if edge.end == Head::None {
         points.push(route.end);
@@ -96,7 +115,12 @@ fn draw_edge(canvas: &mut Canvas<Paint>, edge: &Edge, route: &Route, style: Styl
     if let (Head::Tips(_), Some(&first_out)) = (edge.start, route.cells.get(1)) {
         points[0] = first_out;
     }
-    canvas.path(&points, style.line_or(edge.kind), style.lines(Role::Edge)).unwrap_or_default();
+    canvas.path(&points, style.line_or(edge.kind), Role::Edge.into()).unwrap_or_default();
+    let outside = route.cells.get(1..).unwrap_or_default();
+    let styled = outside.windows(2).filter(|pair| !pair.iter().any(|cell| shared.contains(cell)));
+    for pair in styled {
+        canvas.path(pair, style.line_or(edge.kind), style.lines(Role::Edge)).unwrap_or_default();
+    }
     let ends = [(edge.end, route.cells.iter().rev().copied().collect::<Vec<_>>(), route.arrival())];
     let starts = [(edge.start, route.cells.iter().skip(1).copied().collect::<Vec<_>>(), opposite(route.departure()))];
     for (head, cells, heading) in ends.into_iter().chain(starts) {

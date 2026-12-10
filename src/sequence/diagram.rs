@@ -301,6 +301,13 @@ mod tests {
     }
 
     #[test]
+    fn a_box_named_by_a_colour_name_is_framed_in_that_colour() {
+        let diagram = Diagram::read_source("sequenceDiagram\nbox Purple Team\nparticipant X\nend\n").unwrap();
+
+        assert_eq!(diagram.groups, [Group { name: Some("Team".to_owned()), colour: Some(Rgb::new(0x80, 0, 0x80)) }]);
+    }
+
+    #[test]
     fn a_participant_created_by_a_message_to_itself_has_its_head_at_the_next_from_another() {
         let diagram = Diagram::read_source("sequenceDiagram\nA->>B: hi\ncreate participant C\nC->>C: self\nB->>C: new\n").unwrap();
 

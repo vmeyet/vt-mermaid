@@ -25,8 +25,12 @@ pub(crate) struct Style {
 /// Pixels of `stroke-width` from which a line draws heavy: mermaid's lines are 1 or 2 pixels wide unless styled.
 const HEAVY_PIXELS: f32 = 3.0;
 
-/// The alpha under which a colour is left out: too faint to tell from no colour.
+/// The alpha under which a line or text colour is left out: too faint to tell from no colour.
 const FAINTEST: f32 = 0.1;
+
+/// The alpha under which a fill is left out: a fill fills every cell of a node, so a faint one, which barely tints
+/// mermaid's node, would draw a solid block.
+const FAINTEST_FILL: f32 = 0.5;
 
 /// What a part's declarations set, each property its last value, `None` where none sets it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -53,19 +57,20 @@ impl Declarations {
         })
     }
 
-    /// These with `property` set to `value`; a property the reader does not know sets nothing.
+    /// These with `property` set to `value`; a property the reader does not know, or a value it cannot read, sets
+    /// nothing, as CSS drops an invalid declaration.
     fn with(self, property: &str, value: &str) -> Self {
         let is = |name: &str| property.eq_ignore_ascii_case(name);
         if is("stroke") {
-            Self { stroke: Some(Declared::read(value)), ..self }
+            Self { stroke: Declared::read(value, FAINTEST).or(self.stroke), ..self }
         } else if is("color") {
-            Self { colour: Some(Declared::read(value)), ..self }
+            Self { colour: Declared::read(value, FAINTEST).or(self.colour), ..self }
         } else if is("fill") {
-            Self { fill: Some(Declared::read(value)), ..self }
+            Self { fill: Declared::read(value, FAINTEST_FILL).or(self.fill), ..self }
         } else if is("stroke-width") {
-            Self { heavy: pixels(value).map(|width| width >= HEAVY_PIXELS), ..self }
+            Self { heavy: pixels(value).map(|width| width >= HEAVY_PIXELS).or(self.heavy), ..self }
         } else if is("stroke-dasharray") {
-            Self { dashed: Some(!matches!(value, "none" | "0")), ..self }
+            Self { dashed: dashes(value).or(self.dashed), ..self }
         } else {
             self
         }
@@ -96,8 +101,8 @@ impl Declarations {
     }
 }
 
-/// A colour as a declaration sets it: one drawn, or one that draws none, as `none`, which clears what an earlier
-/// declaration set.
+/// A colour as a declaration sets it: one drawn, or one that draws none, as `none` or one too faint, which clears what
+/// an earlier declaration set.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Declared {
     Colour(Rgb),
@@ -105,8 +110,13 @@ enum Declared {
 }
 
 impl Declared {
-    fn read(value: &str) -> Self {
-        colour(value).map_or(Self::Nothing, Self::Colour)
+    /// None when `value` is no colour; a colour fainter than `faintest` draws nothing.
+    fn read(value: &str, faintest: f32) -> Option<Self> {
+        if value.eq_ignore_ascii_case("none") {
+            return Some(Self::Nothing);
+        }
+        let (rgb, alpha) = css_colour(value)?;
+        Some(if alpha >= faintest { Self::Colour(rgb) } else { Self::Nothing })
     }
 
     const fn colour(self) -> Option<Rgb> {
@@ -160,6 +170,11 @@ impl Style {
         Paint { role, colour: self.stroke, fill: None }
     }
 
+    /// Lines drawn for `role` inside a node's border, in the stroke colour on the fill.
+    pub(crate) const fn lines_on_fill(self, role: Role) -> Paint {
+        Paint { role, colour: self.stroke, fill: self.fill }
+    }
+
     /// Text, in its colour on the fill.
     pub(crate) const fn text(self) -> Paint {
         Paint { role: Role::Label, colour: self.colour, fill: self.fill }
@@ -187,7 +202,8 @@ pub(crate) const fn check_node_classes(classes: usize) -> Result<(), Error> {
     if classes > MAX_NODE_CLASSES { Err(Error::TooManyNodeClasses { classes }) } else { Ok(()) }
 }
 
-/// Each `property: value` of `text`, split at `;` and at commas outside parentheses, `!important` left out.
+/// Each `property: value` of `text`, split at `;` and at commas outside parentheses, `!important` left out whatever
+/// its case and spacing.
 fn declarations(text: &str) -> impl Iterator<Item = (&str, &str)> {
     let mut depth = 0_usize;
     let split = text.split(move |char| {
@@ -200,20 +216,34 @@ fn declarations(text: &str) -> impl Iterator<Item = (&str, &str)> {
     });
     split.filter_map(|declaration| {
         let (property, value) = declaration.split_once(':')?;
-        let value = value.trim();
-        Some((property.trim(), value.strip_suffix("!important").unwrap_or(value).trim_end()))
+        Some((property.trim(), without_important(value.trim())))
     })
 }
 
-/// A CSS colour written `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(…)` or `rgba(…)`; none once fainter than [`FAINTEST`].
+fn without_important(value: &str) -> &str {
+    match value.rsplit_once('!') {
+        Some((before, after)) if after.trim().eq_ignore_ascii_case("important") => before.trim_end(),
+        _ => value,
+    }
+}
+
+/// A CSS colour as a line or text colour, none once fainter than [`FAINTEST`].
 ///
 /// A terminal has no backdrop to blend a faint colour into, so the alpha only says whether the colour shows.
 pub(crate) fn colour(value: &str) -> Option<Rgb> {
-    let (rgb, alpha) = match value.strip_prefix('#') {
-        Some(hex) => hex_colour(hex)?,
-        None => function_colour(value)?,
-    };
+    let (rgb, alpha) = css_colour(value)?;
     (alpha >= FAINTEST).then_some(rgb)
+}
+
+/// A CSS colour and its alpha, from 0 to 1: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(…)`, `rgba(…)`, `hsl(…)`,
+/// `hsla(…)`, a name or `transparent`.
+fn css_colour(value: &str) -> Option<(Rgb, f32)> {
+    match value.strip_prefix('#') {
+        Some(hex) => hex_colour(hex),
+        None if value.ends_with(')') => function_colour(value),
+        None if value.eq_ignore_ascii_case("transparent") => Some((Rgb::new(0, 0, 0), 0.0)),
+        None => named_colour(value).map(|rgb| (rgb, 1.0)),
+    }
 }
 
 /// A short form, a digit per part, reads each digit twice.
@@ -233,24 +263,56 @@ fn hex_colour(hex: &str) -> Option<(Rgb, f32)> {
     Some((Rgb::new(part(0)?, part(1)?, part(2)?), alpha))
 }
 
-/// `rgb(r, g, b)`, `rgba(r, g, b, a)` or the same parted by spaces and a `/` before the alpha; parts are numbers or
-/// percentages.
+/// `rgb(…)`, `rgba(…)`, `hsl(…)` or `hsla(…)`, the name right before its arguments: red, green and blue as numbers or
+/// percentages; hue in degrees, saturation and lightness as percentages.
 fn function_colour(value: &str) -> Option<(Rgb, f32)> {
-    let (name, arguments) = value.split_at(value.find('(')?);
-    let name = name.trim_end();
-    if !(name.eq_ignore_ascii_case("rgb") || name.eq_ignore_ascii_case("rgba")) {
+    let (name, inside) = value.strip_suffix(')')?.split_once('(')?;
+    let ([first, second, third], alpha) = arguments(inside)?;
+    let alpha = alpha.map_or(Some(1.0), |alpha| number(alpha, 1.0))?;
+    let is = |wanted: &str| name.eq_ignore_ascii_case(wanted);
+    let channel = |part| number(part, 255.0).map(|value| byte(value / 255.0));
+    let rgb = if is("rgb") || is("rgba") {
+        Rgb::new(channel(first)?, channel(second)?, channel(third)?)
+    } else if is("hsl") || is("hsla") {
+        let hue = decimal(first.strip_suffix("deg").unwrap_or(first)).filter(|hue| hue.is_finite())?;
+        hsl(hue, percentage(second)?, percentage(third)?)
+    } else {
         return None;
-    }
-    let inside = arguments.strip_prefix('(')?.strip_suffix(')')?;
-    let mut parts = inside.split([',', '/', ' ']).filter(|part| !part.is_empty());
-    let [red, green, blue] = [parts.next()?, parts.next()?, parts.next()?];
-    let alpha = parts.next().map_or(Some(1.0), |alpha| number(alpha, 1.0))?;
-    if parts.next().is_some() {
-        return None;
-    }
-    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "`number` keeps the value within 0 to 255")]
-    let channel = |part: &str| number(part, 255.0).map(|value| value.round() as u8);
-    Some((Rgb::new(channel(red)?, channel(green)?, channel(blue)?), alpha))
+    };
+    Some((rgb, alpha))
+}
+
+/// A colour function's three parts and its alpha, written `a, b, c[, alpha]` or `a b c[ / alpha]`, none left empty.
+fn arguments(inside: &str) -> Option<([&str; 3], Option<&str>)> {
+    let commas = inside.contains(',');
+    let (parts, after_slash) = match inside.split_once('/') {
+        Some((parts, alpha)) if !commas => (parts, Some(alpha.trim())),
+        _ => (inside, None),
+    };
+    let apart = |char: char| if commas { char == ',' } else { char.is_whitespace() };
+    let mut parts = parts.split(apart).map(str::trim).filter(|part| commas || !part.is_empty());
+    let three = [parts.next()?, parts.next()?, parts.next()?];
+    let alpha = if commas { parts.next() } else { after_slash };
+    let filled = three.iter().chain(alpha.iter()).all(|part| !part.is_empty() && !part.contains(char::is_whitespace));
+    (filled && parts.next().is_none()).then_some((three, alpha))
+}
+
+/// The colour of `hue` degrees at `saturation` and `lightness`, each from 0 to 1, as CSS converts it.
+fn hsl(hue: f32, saturation: f32, lightness: f32) -> Rgb {
+    let hue = hue.rem_euclid(360.0) / 30.0;
+    let reach = saturation * lightness.min(1.0 - lightness);
+    let part = |offset: f32| {
+        let turn = (offset + hue) % 12.0;
+        lightness - reach * (turn - 3.0).min(9.0 - turn).clamp(-1.0, 1.0)
+    };
+    Rgb::new(byte(part(0.0)), byte(part(8.0)), byte(part(4.0)))
+}
+
+/// `share`, from 0 to 1, of 255.
+fn byte(share: f32) -> u8 {
+    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped within 0 to 255")]
+    let byte = (share.clamp(0.0, 1.0) * 255.0).round() as u8;
+    byte
 }
 
 /// A number from 0 to `whole`, which a percentage is a part of; past either end, that end.
@@ -259,13 +321,86 @@ fn number(text: &str, whole: f32) -> Option<f32> {
         Some(percent) => (percent, whole / 100.0),
         None => (text, 1.0),
     };
-    let value = digits.trim().parse::<f32>().ok().filter(|value| value.is_finite())?;
-    Some((value * scale).clamp(0.0, whole))
+    Some((decimal(digits)? * scale).clamp(0.0, whole))
+}
+
+/// A percentage from 0 to 1, its `%` left out or not, as CSS reads a saturation or a lightness.
+fn percentage(text: &str) -> Option<f32> {
+    number(text.strip_suffix('%').unwrap_or(text), 100.0).map(|percent| percent / 100.0)
+}
+
+/// A decimal number, written with digits, a point, a sign and an exponent only; infinite past `f32`'s range.
+fn decimal(text: &str) -> Option<f32> {
+    let text = text.trim();
+    let plain = !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit() || matches!(byte, b'.' | b'-' | b'+' | b'e' | b'E'));
+    if !plain {
+        return None;
+    }
+    text.parse().ok()
+}
+
+/// A CSS colour name, whatever its case.
+pub(crate) fn named_colour(name: &str) -> Option<Rgb> {
+    let at = NAMED_COLOURS.binary_search_by(|(known, _)| known.bytes().cmp(name.bytes().map(|byte| byte.to_ascii_lowercase()))).ok()?;
+    let [_, red, green, blue] = NAMED_COLOURS[at].1.to_be_bytes();
+    Some(Rgb::new(red, green, blue))
+}
+
+/// CSS's named colours, sorted by name.
+#[rustfmt::skip]
+const NAMED_COLOURS: [(&str, u32); 148] = [
+    ("aliceblue", 0xf0f8ff), ("antiquewhite", 0xfaebd7), ("aqua", 0x00ffff), ("aquamarine", 0x7fffd4),
+    ("azure", 0xf0ffff), ("beige", 0xf5f5dc), ("bisque", 0xffe4c4), ("black", 0x000000), ("blanchedalmond", 0xffebcd),
+    ("blue", 0x0000ff), ("blueviolet", 0x8a2be2), ("brown", 0xa52a2a), ("burlywood", 0xdeb887),
+    ("cadetblue", 0x5f9ea0), ("chartreuse", 0x7fff00), ("chocolate", 0xd2691e), ("coral", 0xff7f50),
+    ("cornflowerblue", 0x6495ed), ("cornsilk", 0xfff8dc), ("crimson", 0xdc143c), ("cyan", 0x00ffff),
+    ("darkblue", 0x00008b), ("darkcyan", 0x008b8b), ("darkgoldenrod", 0xb8860b), ("darkgray", 0xa9a9a9),
+    ("darkgreen", 0x006400), ("darkgrey", 0xa9a9a9), ("darkkhaki", 0xbdb76b), ("darkmagenta", 0x8b008b),
+    ("darkolivegreen", 0x556b2f), ("darkorange", 0xff8c00), ("darkorchid", 0x9932cc), ("darkred", 0x8b0000),
+    ("darksalmon", 0xe9967a), ("darkseagreen", 0x8fbc8f), ("darkslateblue", 0x483d8b), ("darkslategray", 0x2f4f4f),
+    ("darkslategrey", 0x2f4f4f), ("darkturquoise", 0x00ced1), ("darkviolet", 0x9400d3), ("deeppink", 0xff1493),
+    ("deepskyblue", 0x00bfff), ("dimgray", 0x696969), ("dimgrey", 0x696969), ("dodgerblue", 0x1e90ff),
+    ("firebrick", 0xb22222), ("floralwhite", 0xfffaf0), ("forestgreen", 0x228b22), ("fuchsia", 0xff00ff),
+    ("gainsboro", 0xdcdcdc), ("ghostwhite", 0xf8f8ff), ("gold", 0xffd700), ("goldenrod", 0xdaa520),
+    ("gray", 0x808080), ("green", 0x008000), ("greenyellow", 0xadff2f), ("grey", 0x808080), ("honeydew", 0xf0fff0),
+    ("hotpink", 0xff69b4), ("indianred", 0xcd5c5c), ("indigo", 0x4b0082), ("ivory", 0xfffff0), ("khaki", 0xf0e68c),
+    ("lavender", 0xe6e6fa), ("lavenderblush", 0xfff0f5), ("lawngreen", 0x7cfc00), ("lemonchiffon", 0xfffacd),
+    ("lightblue", 0xadd8e6), ("lightcoral", 0xf08080), ("lightcyan", 0xe0ffff), ("lightgoldenrodyellow", 0xfafad2),
+    ("lightgray", 0xd3d3d3), ("lightgreen", 0x90ee90), ("lightgrey", 0xd3d3d3), ("lightpink", 0xffb6c1),
+    ("lightsalmon", 0xffa07a), ("lightseagreen", 0x20b2aa), ("lightskyblue", 0x87cefa), ("lightslategray", 0x778899),
+    ("lightslategrey", 0x778899), ("lightsteelblue", 0xb0c4de), ("lightyellow", 0xffffe0), ("lime", 0x00ff00),
+    ("limegreen", 0x32cd32), ("linen", 0xfaf0e6), ("magenta", 0xff00ff), ("maroon", 0x800000),
+    ("mediumaquamarine", 0x66cdaa), ("mediumblue", 0x0000cd), ("mediumorchid", 0xba55d3), ("mediumpurple", 0x9370db),
+    ("mediumseagreen", 0x3cb371), ("mediumslateblue", 0x7b68ee), ("mediumspringgreen", 0x00fa9a),
+    ("mediumturquoise", 0x48d1cc), ("mediumvioletred", 0xc71585), ("midnightblue", 0x191970), ("mintcream", 0xf5fffa),
+    ("mistyrose", 0xffe4e1), ("moccasin", 0xffe4b5), ("navajowhite", 0xffdead), ("navy", 0x000080),
+    ("oldlace", 0xfdf5e6), ("olive", 0x808000), ("olivedrab", 0x6b8e23), ("orange", 0xffa500),
+    ("orangered", 0xff4500), ("orchid", 0xda70d6), ("palegoldenrod", 0xeee8aa), ("palegreen", 0x98fb98),
+    ("paleturquoise", 0xafeeee), ("palevioletred", 0xdb7093), ("papayawhip", 0xffefd5), ("peachpuff", 0xffdab9),
+    ("peru", 0xcd853f), ("pink", 0xffc0cb), ("plum", 0xdda0dd), ("powderblue", 0xb0e0e6), ("purple", 0x800080),
+    ("rebeccapurple", 0x663399), ("red", 0xff0000), ("rosybrown", 0xbc8f8f), ("royalblue", 0x4169e1),
+    ("saddlebrown", 0x8b4513), ("salmon", 0xfa8072), ("sandybrown", 0xf4a460), ("seagreen", 0x2e8b57),
+    ("seashell", 0xfff5ee), ("sienna", 0xa0522d), ("silver", 0xc0c0c0), ("skyblue", 0x87ceeb),
+    ("slateblue", 0x6a5acd), ("slategray", 0x708090), ("slategrey", 0x708090), ("snow", 0xfffafa),
+    ("springgreen", 0x00ff7f), ("steelblue", 0x4682b4), ("tan", 0xd2b48c), ("teal", 0x008080), ("thistle", 0xd8bfd8),
+    ("tomato", 0xff6347), ("turquoise", 0x40e0d0), ("violet", 0xee82ee), ("wheat", 0xf5deb3), ("white", 0xffffff),
+    ("whitesmoke", 0xf5f5f5), ("yellow", 0xffff00), ("yellowgreen", 0x9acd32),
+];
+
+/// Whether a `stroke-dasharray` dashes the line: some length of it is over 0; `none` or none written does not.
+fn dashes(value: &str) -> Option<bool> {
+    if value.eq_ignore_ascii_case("none") {
+        return Some(false);
+    }
+    value.split([',', ' ']).filter(|part| !part.is_empty()).try_fold(false, |dashed, part| {
+        let length = pixels(part).filter(|length| *length >= 0.0)?;
+        Some(dashed || length > 0.0)
+    })
 }
 
 /// The pixels of a `stroke-width`: a number, `px` or none after it.
 fn pixels(value: &str) -> Option<f32> {
-    value.strip_suffix("px").unwrap_or(value).trim().parse::<f32>().ok().filter(|value| value.is_finite())
+    decimal(value.strip_suffix("px").unwrap_or(value)).filter(|pixels| pixels.is_finite())
 }
 
 #[cfg(test)]
@@ -310,8 +445,9 @@ mod tests {
     #[test]
     fn a_value_that_is_no_colour_read_here_is_none() {
         for value in [
-            "red",
+            "reddish",
             "none",
+            "transparent",
             "#12",
             "#12345",
             "#ggg",
@@ -319,11 +455,75 @@ mod tests {
             "rgb(1, 2)",
             "rgb(1, 2, 3, 4, 5)",
             "rgb(1, 2, nan)",
+            "rgb(1, 2, inf)",
             "rgb(1, 2, 3",
-            "hsl(1, 2%, 3%)",
+            "rgb (1, 2, 3)",
+            "rgb(1,,2,3)",
+            "rgb(1 2 3 4)",
+            "rgb(1, 2 3)",
+            "hsl(1, 2%)",
+            "lab(1, 2, 3)",
         ] {
             assert_eq!(colour_of(value), None, "{value}");
         }
+    }
+
+    #[test]
+    fn a_channel_past_the_range_of_a_number_is_brought_down_to_255() {
+        assert_eq!(colour_of("rgb(1e39, 0, 0)"), Some(Rgb::new(255, 0, 0)));
+    }
+
+    #[test]
+    fn named_colours_are_read_whatever_their_case() {
+        assert_eq!(colour_of("red"), Some(Rgb::new(255, 0, 0)));
+        assert_eq!(colour_of("Purple"), Some(Rgb::new(0x80, 0, 0x80)));
+        assert_eq!(colour_of("WHITE"), Some(Rgb::new(255, 255, 255)));
+        assert_eq!(colour_of("rebeccapurple"), Some(Rgb::new(0x66, 0x33, 0x99)));
+    }
+
+    #[test]
+    fn named_colours_are_sorted_lowercase_for_the_search() {
+        assert!(NAMED_COLOURS.windows(2).all(|pair| pair[0].0 < pair[1].0));
+        assert!(NAMED_COLOURS.iter().all(|(name, _)| name.bytes().all(|byte| byte.is_ascii_lowercase())));
+    }
+
+    #[test]
+    fn hsl_colours_are_read_with_commas_spaces_degrees_or_bare_percentages() {
+        assert_eq!(colour_of("hsl(0, 100%, 50%)"), Some(Rgb::new(255, 0, 0)));
+        assert_eq!(colour_of("HSLA(120deg 100% 25% / 0.5)"), Some(Rgb::new(0, 128, 0)));
+        assert_eq!(colour_of("hsl(-120, 100, 50)"), Some(Rgb::new(0, 0, 255)));
+        assert_eq!(colour_of("hsl(0, 0%, 100%)"), Some(Rgb::new(255, 255, 255)));
+    }
+
+    #[test]
+    fn a_fill_fainter_than_a_half_is_left_out_while_a_line_keeps_its_colour_down_to_a_tenth() {
+        assert_eq!(read("fill:#ff000020").fill, None);
+        assert_eq!(read("fill:rgba(255, 0, 0, 0.5)").fill, Some(Rgb::new(255, 0, 0)));
+        assert_eq!(read("stroke:rgba(255, 0, 0, 0.18)").stroke, Some(Rgb::new(255, 0, 0)));
+        assert_eq!(read("fill:#00f;fill:#ff000020").fill, None);
+    }
+
+    #[test]
+    fn a_value_that_cannot_be_read_leaves_the_earlier_one() {
+        assert_eq!(read("stroke:#f00;stroke:reddish").stroke, Some(Rgb::new(255, 0, 0)));
+        for width in ["thick", "1em", "4pt"] {
+            assert_eq!(read(&format!("stroke-width:4px;stroke-width:{width}")).line, Some(LineKind::Heavy), "{width}");
+        }
+        assert_eq!(read("stroke-dasharray:5;stroke-dasharray:dotted").line, Some(LineKind::Dashed));
+    }
+
+    #[test]
+    fn a_dasharray_without_a_length_over_zero_is_not_dashed() {
+        for value in ["", "0 0", "0px", "none", "0, 0"] {
+            assert_eq!(read(&format!("stroke-dasharray:{value}")).line, Some(LineKind::Light), "{value:?}");
+        }
+        assert_eq!(read("stroke-dasharray:0 4px").line, Some(LineKind::Dashed));
+    }
+
+    #[test]
+    fn important_is_left_out_whatever_its_case_and_spacing() {
+        assert_eq!(read("stroke:#f00 ! IMPORTANT").stroke, Some(Rgb::new(255, 0, 0)));
+        assert_eq!(read("stroke:#0f0!Important ").stroke, Some(Rgb::new(0, 255, 0)));
     }
 
     #[test]

@@ -3,24 +3,7 @@
 
 use super::db::Text;
 use crate::source::{is_space, is_word};
-
-/// CSS's named colours, lowercase, each followed by a space.
-const NAMED: &str = concat!(
-    "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood ",
-    "cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray ",
-    "darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen ",
-    "darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue ",
-    "firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew ",
-    "hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan ",
-    "lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray ",
-    "lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue ",
-    "mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred ",
-    "midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid ",
-    "palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple ",
-    "rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue ",
-    "slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white ",
-    "whitesmoke yellow yellowgreen transparent currentcolor "
-);
+use crate::style;
 
 /// The name of a box whose line after `box` is `written`: without its first word when that word is a colour, without
 /// a `wrap:` prefix; none when nothing is left.
@@ -50,14 +33,13 @@ fn split_colour(text: &str) -> (&str, &str) {
 /// What a browser takes as a colour: a named one in any case, or a colour function of three or four numbers; nothing
 /// at all counts too, as mermaid then falls back to its own colour and keeps the whole line as the name.
 fn is_colour(text: &str) -> bool {
-    let lower = text.to_ascii_lowercase();
-    let named = NAMED.split_whitespace().any(|name| name == lower);
+    let named = style::named_colour(text).is_some() || ["transparent", "currentcolor"].iter().any(|name| text.eq_ignore_ascii_case(name));
     let function = text.find('(').is_some_and(|open| {
         let arguments: Vec<&str> = text[open + 1..text.len() - 1].split([',', '/', ' ']).filter(|argument| !argument.is_empty()).collect();
         (3..=4).contains(&arguments.len())
             && arguments.iter().all(|argument| is_number(argument.trim_end_matches(['%']).trim_end_matches("deg")))
     });
-    named || function || lower.is_empty()
+    named || function || text.is_empty()
 }
 
 fn is_number(text: &str) -> bool {

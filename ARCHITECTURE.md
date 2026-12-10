@@ -406,11 +406,15 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**
 
 - A node and an edge each carry the `Style` their kind reads from the source; the layout never reads it, so a style changes no cell's place.
 - A class is read once into its `Declarations`, each property its last value; a part's style folds the classes it is given over them in turn (`Classes`), a step for each, so a class given thousands of times costs no more than its name.
-- A node with a fill has spaces in it on every cell inside its border, under its label; its outline, rules and heads are in the stroke colour, its text in its colour on the fill.
+- A node with a fill has spaces in it on every cell inside its border, under its label; its outline, rules and heads are in the stroke colour, its text in its colour on the fill, and so are a compartment's rule and a cylinder's lid inside the border.
 - A node whose style names a line kind has its border drawn again over the outline in that kind, so a rounded corner stays rounded where the kind has one (dashed), and slants and brackets stay as they are.
-- An edge's line and tips are in its stroke colour and line kind, its label in its colour without a fill.
-- A graph kind reads its parts' styles only when `Styles::Drawn` (`Styles::drawn`); with `Styles::Ignored` every part's `Style` is empty, so the cells are those of the same source without styles, byte for byte.
-- A colour's alpha only says whether it shows, under 0.1 it does not: a terminal has no backdrop to blend it into.
+- An edge's line and tips are in its stroke colour and line kind, its labels in its colour without a fill.
+  A cell edges of different styles share takes none of their colours: each edge is drawn in its line kind without colours, then in its colours from cell to cell, those cells left out.
+- A graph kind reads its parts' styles only when `Styles::Drawn` (`Styles::drawn`); with `Styles::Ignored` every part's `Style` is empty, so it is drawn without the colours and lines styles set.
+  The statements still count: `style Z …` still makes node `Z`, as mermaid does, and a `linkStyle` past the last edge is still refused.
+- A colour's alpha only says whether it shows: a terminal has no backdrop to blend it into.
+  A line or text colour under 0.1 does not, and a fill under 0.5 does not, as a faint fill, which barely tints mermaid's node, would draw a solid block.
+- A value read as no colour, no width or no dash pattern is dropped, as CSS drops an invalid declaration, so the earlier value stays; `none` and a colour too faint clear it.
 
 ### Layout
 
@@ -558,7 +562,6 @@ Each path is the cheapest on the grid, priced in steps:
   A half arrow written head first (`/|-`) points back at the sender.
 - Boxes of participants frame their heads, with the box's name, and their feet; block frames are square, notes rounded, and `rect` dashed without a title.
 - A box's frame is in its colour, and so is a `rect`'s, with the messages inside it, those of a block in it included: a colour `style` reads (`Style::coloured`).
-  A colour named, as `Purple`, is not read, so it draws none.
 
 ## How each graph kind is drawn
 
@@ -569,12 +572,13 @@ Each path is the cheapest on the grid, priced in steps:
 - `((text))` is a circle, `(((text)))` a double circle; only a pointed head draws an arrow.
 - A node named like a subgraph is that subgraph, as mermaid merges them.
 - A subgraph whose id an edge names inside another subgraph moves into it, as mermaid draws it.
-- A node's style is `classDef default`, then each of its classes (`class`, `:::`) in turn, then its own `style`, a later declaration of a property winning, as mermaid compiles them; an edge's is its `linkStyle`.
+- A node's style is `classDef default`, then each of its classes (`class`, `:::`) in turn, then its own `style`, a later declaration of a property winning, as mermaid compiles them; an edge's is `linkStyle default`, then its own `linkStyle`.
 
 ### State diagrams
 
 - A state is a rectangle, its descriptions under its label below a rule (a compartment, `Node::compartments`), as mermaid draws them.
-- A state's style is `classDef default`, then each class `class` and `:::` give it in turn, then its own `style`, as a flowchart node's; a class given a state no statement names makes none.
+- A state's style is each class `class` and `:::` give it in turn, then its own `style`; a class given a state no statement names makes none.
+  The state grammar refuses `classDef default`, as mermaid's does.
 - A start is a dot `⬤`, an end a ringed dot `◉`, a choice a diamond `⬥`, each on one cell.
   `●` and `◇` would be East Asian ambiguous; `⬤ ◉ ⬥` are one column wide everywhere.
 - A fork or a join is a heavy bar with a cell for each edge of its busier side, two apart, five cells at the least.

@@ -47,7 +47,12 @@ fn diagram(flowchart: &Flowchart, styles: Styles) -> Diagram {
     let links: Vec<(End, End, &parse::Edge)> =
         flowchart.edges.iter().filter_map(|edge| Some((ends.named(&edge.start)?, ends.named(&edge.end)?, edge))).collect();
     let (hidden, drawn): (Vec<_>, Vec<_>) = links.into_iter().partition(|(_, _, edge)| edge.link.stroke == Stroke::Invisible);
-    let edges = drawn.into_iter().map(|(from, to, edge)| self::edge(from, to, edge, styles)).collect();
+    let edges = drawn
+        .into_iter()
+        .map(|(from, to, edge)| {
+            self::edge(from, to, edge, styles.drawn(|| Style { fill: None, ..flowchart.default_link.then(edge.own).style() }))
+        })
+        .collect();
     let invisible = hidden.into_iter().map(|(from, to, _)| Invisible { from, to, sides: None }).collect();
     Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered, title: None }
 }
@@ -109,7 +114,7 @@ impl Ends<'_> {
 }
 
 /// Only a pointed head draws an arrow: an open, circle or cross end draws none.
-fn edge(from: End, to: End, edge: &parse::Edge, styles: Styles) -> Edge {
+fn edge(from: End, to: End, edge: &parse::Edge, style: Style) -> Edge {
     let shown = edge.text.shown();
     Edge {
         from,
@@ -125,7 +130,7 @@ fn edge(from: End, to: End, edge: &parse::Edge, styles: Styles) -> Edge {
         start: if edge.link.arrow == Arrow::DoublePoint { Head::Arrow } else { Head::None },
         end: if matches!(edge.link.arrow, Arrow::Point | Arrow::DoublePoint) { Head::Arrow } else { Head::None },
         sides: None,
-        style: styles.drawn(|| Style { fill: None, ..edge.own.style() }),
+        style,
     }
 }
 
@@ -330,6 +335,15 @@ mod tests {
             (node(&diagram, "A").style, node(&diagram, "B").style),
             (a, Style { stroke: Some(black), fill: Some(white), ..Style::default() })
         );
+    }
+
+    #[test]
+    fn a_default_link_style_colours_every_edge_under_its_own_link_style() {
+        let diagram = read("flowchart LR\n  A --> B --> C\n  linkStyle default stroke:#0f0\n  linkStyle 1 color:#f00").unwrap();
+
+        let (green, red) = (Some(Rgb::new(0, 255, 0)), Some(Rgb::new(255, 0, 0)));
+        assert_eq!(diagram.edges[0].style, Style { stroke: green, ..Style::default() });
+        assert_eq!(diagram.edges[1].style, Style { stroke: green, colour: red, ..Style::default() });
     }
 
     #[test]

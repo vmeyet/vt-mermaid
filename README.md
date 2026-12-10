@@ -151,7 +151,7 @@ let canvas = vt_mermaid::render_with("flowchart TB\n  A[a-word-far-too-long-for-
 
 ## Styles
 
-A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle`, and a state diagram's `classDef`, `class`, `:::` and `style`, are drawn as mermaid applies them: `style` over the classes, the classes over `classDef default`.
+A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle`, and a state diagram's `classDef`, `class`, `:::` and `style`, are drawn as mermaid applies them: `style` over the classes, a flowchart's classes over `classDef default`, an edge's `linkStyle` over `linkStyle default`.
 
 | Declaration | Drawn |
 |---|---|
@@ -163,7 +163,9 @@ A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle`, and a state d
 
 A sequence diagram draws a `box`'s frame in its colour, and a `rect`'s frame and the messages inside it in the `rect`'s colour.
 
-Colours are read as `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa`, `rgb(…)` and `rgba(…)`; one with an alpha under 0.1 is none, as it would not show, and named colours are not read.
+Colours are read as `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa`, `rgb(…)`, `rgba(…)`, `hsl(…)`, `hsla(…)` and CSS's names.
+A terminal cell cannot blend a colour, so its alpha only says whether it is drawn: a line or text colour under 0.1 is none, and a fill under 0.5 is none, as a faint fill would draw a solid block.
+A value that is no colour, or a `stroke-width` or `stroke-dasharray` that cannot be read, is dropped, as CSS drops it, and the earlier value stays; `none` clears it.
 
 ## Errors and limits
 

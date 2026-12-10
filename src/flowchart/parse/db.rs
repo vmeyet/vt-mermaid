@@ -22,6 +22,8 @@ pub(in crate::flowchart) struct Flowchart {
     /// In the order they close: a nested subgraph comes before the one holding it.
     pub(in crate::flowchart) subgraphs: Vec<Subgraph>,
     pub(in crate::flowchart) classes: Classes,
+    /// `linkStyle default`: under each edge's own `linkStyle`.
+    pub(in crate::flowchart) default_link: Declarations,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -148,6 +150,7 @@ pub(super) struct Db {
     edge_ids: HashSet<String>,
     subgraphs: Vec<Subgraph>,
     classes: Classes,
+    default_link: Declarations,
     untitled: usize,
     config: Config,
 }
@@ -163,13 +166,21 @@ impl Db {
             edge_ids: HashSet::new(),
             subgraphs: Vec::new(),
             classes: Classes::default(),
+            default_link: Declarations::default(),
             untitled: 0,
             config,
         }
     }
 
     pub(super) fn into_flowchart(self) -> Flowchart {
-        Flowchart { direction: self.direction, nodes: self.nodes, edges: self.edges, subgraphs: self.subgraphs, classes: self.classes }
+        Flowchart {
+            direction: self.direction,
+            nodes: self.nodes,
+            edges: self.edges,
+            subgraphs: self.subgraphs,
+            classes: self.classes,
+            default_link: self.default_link,
+        }
     }
 
     pub(super) fn set_direction(&mut self, direction: Direction) {
@@ -259,17 +270,37 @@ impl Db {
         self.edges.push(Edge { start: start.to_owned(), end: end.to_owned(), link: data.link, text, own: Declarations::default() });
     }
 
-    /// `updateLink` and `updateLinkInterpolate`: an index must name an edge already read.
+    /// `updateLink`: an index must name an edge already read, and `default` styles every edge under its own styles.
     pub(super) fn style_links(&mut self, positions: &[Position], written: &str) -> Result<(), Error> {
         style::check_styled_ids(positions.len())?;
         let declarations = Declarations::read(written)?;
         for position in positions {
-            let Position::Index(written) = position else { continue };
-            let index = written.parse::<usize>().ok().filter(|index| index.to_string() == *written && *index < self.edges.len());
-            let edge = index.and_then(|index| self.edges.get_mut(index)).ok_or_else(|| Invalid::LinkStyle { index: written.clone() })?;
-            edge.own = declarations;
+            match position {
+                Position::Default => self.default_link = declarations,
+                Position::Index(written) => {
+                    let index = self.edge_index(written)?;
+                    self.edges[index].own = declarations;
+                }
+            }
         }
         Ok(())
+    }
+
+    /// `updateLinkInterpolate`: an index must name an edge already read; the curve draws nothing here.
+    pub(super) fn interpolate_links(&self, positions: &[Position]) -> Result<(), Error> {
+        style::check_styled_ids(positions.len())?;
+        for position in positions {
+            if let Position::Index(written) = position {
+                self.edge_index(written)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The edge a `linkStyle` index names: mermaid looks it up as a property name, so `01` names no edge.
+    fn edge_index(&self, written: &str) -> Result<usize, Error> {
+        let index = written.parse::<usize>().ok().filter(|index| index.to_string() == written && *index < self.edges.len());
+        index.ok_or_else(|| Invalid::LinkStyle { index: written.to_owned() }.into())
     }
 
     /// `addClass`: each comma-separated id gets the styles, an escaped comma read as a comma.
@@ -467,6 +498,20 @@ mod tests {
         assert_eq!(db.style_links(&[Position::Index("0".to_owned()), Position::Default], ""), Ok(()));
         assert!(db.style_links(&[Position::Index("1".to_owned())], "").is_err());
         assert!(db.style_links(&[Position::Index("00".to_owned())], "").is_err());
+        assert!(db.interpolate_links(&[Position::Index("1".to_owned())]).is_err());
+    }
+
+    #[test]
+    fn a_default_link_style_is_kept_apart_and_an_interpolation_leaves_an_edges_style() {
+        let mut db = Db::new(LIMITS, Config::default());
+        db.add_link(&names(&["A"]), &names(&["B"]), &arrow()).unwrap();
+
+        db.style_links(&[Position::Default], "stroke:#0f0").unwrap();
+        db.style_links(&[Position::Index("0".to_owned())], "color:#f00").unwrap();
+        db.interpolate_links(&[Position::Index("0".to_owned()), Position::Default]).unwrap();
+
+        let flowchart = db.into_flowchart();
+        assert_eq!((flowchart.default_link, flowchart.edges[0].own), (declarations("stroke:#0f0"), declarations("color:#f00")));
     }
 
     #[test]
