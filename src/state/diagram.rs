@@ -36,6 +36,7 @@ enum Becomes {
 
 fn graph(state: &parse::Diagram) -> Diagram {
     let notes = noted_states(state);
+    let style_of = state.styling.styles();
     let mut becomes: Vec<Becomes> = Vec::with_capacity(state.nodes.len());
     let (mut nodes, mut groups) = (Vec::new(), Vec::new());
     for node in &state.nodes {
@@ -47,7 +48,7 @@ fn graph(state: &parse::Diagram) -> Diagram {
                 Becomes::Group(groups.len() - 1)
             }
             shape => {
-                nodes.push(self::node(node, shape, nodes.len(), bar_length(state, &node.id)));
+                nodes.push(self::node(node, shape, nodes.len(), bar_length(state, &node.id), style_of(&node.id)));
                 Becomes::Node(nodes.len() - 1)
             }
         });
@@ -132,7 +133,7 @@ fn group(node: &parse::Node) -> Group {
 }
 
 /// A state is a rectangle, its descriptions under its label below a rule, as mermaid draws them; a note is rounded.
-fn node(node: &parse::Node, shape: Option<Kind>, order: usize, bar: u16) -> Node {
+fn node(node: &parse::Node, shape: Option<Kind>, order: usize, bar: u16, style: Style) -> Node {
     let figure = match shape {
         Some(Kind::Start) => Figure::Symbol(Symbol::Dot),
         Some(Kind::End) => Figure::Symbol(Symbol::RingedDot),
@@ -146,7 +147,7 @@ fn node(node: &parse::Node, shape: Option<Kind>, order: usize, bar: u16) -> Node
     let label = if figure.shows_label() { Label::wrapped(&text, markup) } else { Label::default() };
     let descriptions = Label::stacked(node.descriptions.iter().map(|line| Label::wrapped(&entity::decoded(line), markup)));
     let compartments = if descriptions.is_empty() || !figure.shows_label() { Vec::new() } else { vec![descriptions] };
-    Node { id: node.id.clone(), text, markup, label, compartments, figure, group: None, order, style: Style::default() }
+    Node { id: node.id.clone(), text, markup, label, compartments, figure, group: None, order, style }
 }
 
 /// A bar has a cell for each edge on its busier side, two apart, and a cell past them at each end.

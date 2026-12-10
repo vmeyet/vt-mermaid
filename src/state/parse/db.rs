@@ -7,6 +7,8 @@ use std::collections::HashMap;
 use super::lexer::Direction;
 use super::{Invalid, Limits};
 use crate::error::Error;
+use crate::source::is_space;
+use crate::style::{Classes, Declarations, Style};
 
 /// A statement of a document, as the grammar's actions build it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,6 +23,49 @@ pub(super) enum Statement {
     /// A statement the drawing never reads (a class, a style, a click, a floating note…), kept because it still
     /// makes a concurrent region of its own.
     Other,
+}
+
+/// The classes and styles a diagram gives its states, in the order written: kept apart, as no statement of its
+/// documents reads them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(in crate::state) struct Styling {
+    /// `classDef`: a class and its styles.
+    pub(in crate::state) classes: Vec<Rule>,
+    /// `class` and `:::`: a state and a class it is given.
+    pub(in crate::state) given: Vec<Rule>,
+    /// `style`: a state and its own styles.
+    pub(in crate::state) styles: Vec<Rule>,
+}
+
+/// What a rule names, and what it says of it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::state) struct Rule {
+    pub(in crate::state) name: String,
+    pub(in crate::state) value: String,
+}
+
+impl Styling {
+    /// The style of each state as mermaid applies them: `classDef default`, then each class it is given in turn, then
+    /// its own `style`; each rule is read once, however many states it names.
+    pub(in crate::state) fn styles(&self) -> impl Fn(&str) -> Style + '_ {
+        let classes: Classes = self.classes.iter().map(|rule| (rule.name.as_str(), Declarations::read([&rule.value]))).collect();
+        let mut given: HashMap<&str, Vec<&str>> = HashMap::new();
+        for rule in &self.given {
+            given.entry(&rule.name).or_default().push(&rule.value);
+        }
+        let mut own: HashMap<&str, Declarations> = HashMap::new();
+        for rule in &self.styles {
+            let declared = own.entry(&rule.name).or_default();
+            *declared = declared.then(Declarations::read([&rule.value]));
+        }
+        move |id| classes.style(given.get(id).into_iter().flatten().copied(), own.get(id).copied().unwrap_or_default())
+    }
+
+    /// A rule for each of the names `names` lists, split at commas.
+    pub(super) fn rules(names: &str, value: &str) -> impl Iterator<Item = Rule> {
+        let value = value.trim_matches(is_space).to_owned();
+        names.split(',').map(move |name| Rule { name: name.trim_matches(is_space).to_owned(), value: value.clone() })
+    }
 }
 
 /// A state statement: a state named, described, given a note, or opening a body.
@@ -111,6 +156,7 @@ pub(in crate::state) struct Diagram {
     pub(in crate::state) direction: Direction,
     pub(in crate::state) nodes: Vec<Node>,
     pub(in crate::state) edges: Vec<Edge>,
+    pub(in crate::state) styling: Styling,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -140,14 +186,14 @@ pub(in crate::state) struct Edge {
 
 /// The nodes and edges of the root document, refused as mermaid refuses a composite state with a description or once
 /// more than `limits` allow.
-pub(super) fn apply(root: Vec<Statement>, limits: Limits) -> Result<Diagram, Error> {
+pub(super) fn apply(root: Vec<Statement>, styling: Styling, limits: Limits) -> Result<Diagram, Error> {
     let direction = direction_of(&root).unwrap_or(Direction::TB);
     let mut regions = 0;
     let root = translated_doc("root", root, &mut regions);
     let mut fetcher = Fetcher { limits, known: HashMap::new(), nodes: Vec::new(), places: HashMap::new(), edges: Vec::new(), items: 0 };
     fetcher.doc(None, &root)?;
     let nodes = fetcher.nodes.into_iter().map(described).collect::<Result<_, _>>()?;
-    Ok(Diagram { direction, nodes, edges: fetcher.edges })
+    Ok(Diagram { direction, nodes, edges: fetcher.edges, styling })
 }
 
 /// Mermaid's `getDir`: the last `direction` of a document.
@@ -179,7 +225,7 @@ fn translated(parent: &str, state: State, first: bool, regions: &mut usize) -> S
     let (id, start) = if state.id == "[*]" {
         (format!("{parent}_{}", if first { "start" } else { "end" }), Some(first))
     } else {
-        (state.id.trim_matches(crate::source::is_space).to_owned(), state.start)
+        (state.id.trim_matches(is_space).to_owned(), state.start)
     };
     let doc = state.doc.map(|doc| translated_doc(&id, doc, regions));
     State { id, doc, start, ..state }
@@ -373,6 +419,30 @@ fn described(node: Node) -> Result<Node, Error> {
 mod tests {
     use super::super::parse;
     use super::*;
+
+    #[test]
+    fn a_states_style_is_the_default_class_then_its_classes_then_its_own_style() {
+        let rule = |name: &str, value: &str| Rule { name: name.to_owned(), value: value.to_owned() };
+        let styling = Styling {
+            classes: vec![rule("hot", "stroke:#f00"), rule("default", "fill:#fff"), rule("cold", "stroke:#00f,color:#000")],
+            given: vec![rule("A", "hot"), rule("B", "hot"), rule("A", "cold")],
+            styles: vec![rule("A", "color:#0f0")],
+        };
+
+        let styles = styling.styles();
+
+        let colour = |red, green, blue| Some(crate::Rgb::new(red, green, blue));
+        let white = colour(255, 255, 255);
+        assert_eq!(styles("A"), Style { stroke: colour(0, 0, 255), colour: colour(0, 255, 0), fill: white, line: None });
+        assert_eq!(styles("C"), Style { fill: white, ..Style::default() });
+    }
+
+    #[test]
+    fn a_rule_names_each_state_its_list_names() {
+        let rules: Vec<Rule> = Styling::rules("a, b", " hot ").collect();
+
+        assert_eq!(rules, [Rule { name: "a".to_owned(), value: "hot".to_owned() }, Rule { name: "b".to_owned(), value: "hot".to_owned() }]);
+    }
 
     fn read(source: &str) -> Diagram {
         parse(source, Limits::DRAWN).unwrap()

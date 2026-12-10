@@ -265,6 +265,7 @@ They share one shape, after the shared preparation:
   The rules looking past the token at hand (a `direction` or a `<<fork>>` later on the line, a `{` after two words) read an index of the text built once, so a long line is never scanned again for each token on it.
   A note's text up to `end note` is one pass, each run of spaces before a line read once.
 - `grammar` builds the document mermaid's actions build; each composite state's opening counts towards `MAX_NODES`.
+  It keeps the `classDef`, `class`, `:::` and `style` statements apart (`Styling`), as no statement of a document reads them; each still makes a concurrent region of its own.
 - `db` does what `stateDb.ts` hands mermaid's renderer:
   - `docTranslator` names each `[*]` after the document holding it, `_start` where it leads and `_end` where it is led to;
   - it splits a composite state's body at its dividers into regions, the statements after the last a region of its own unless the body ends with a divider;
@@ -566,6 +567,7 @@ Each path is the cheapest on the grid, priced in steps:
 ### State diagrams
 
 - A state is a rectangle, its descriptions under its label below a rule (a compartment, `Node::compartments`), as mermaid draws them.
+- A state's style is `classDef default`, then each class `class` and `:::` give it in turn, then its own `style`, as a flowchart node's; a class given a state no statement names makes none.
 - A start is a dot `⬤`, an end a ringed dot `◉`, a choice a diamond `⬥`, each on one cell.
   `●` and `◇` would be East Asian ambiguous; `⬤ ◉ ⬥` are one column wide everywhere.
 - A fork or a join is a heavy bar with a cell for each edge of its busier side, two apart, five cells at the least.

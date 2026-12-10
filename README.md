@@ -151,7 +151,7 @@ let canvas = vt_mermaid::render_with("flowchart TB\n  A[a-word-far-too-long-for-
 
 ## Styles
 
-A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle` are drawn as mermaid applies them: `style` over the classes, the classes over `classDef default`.
+A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle`, and a state diagram's `classDef`, `class`, `:::` and `style`, are drawn as mermaid applies them: `style` over the classes, the classes over `classDef default`.
 
 | Declaration | Drawn |
 |---|---|
