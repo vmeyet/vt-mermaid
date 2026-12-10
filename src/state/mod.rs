@@ -40,6 +40,13 @@ mod tests {
     const STYLED: &str = "stateDiagram-v2\n  [*] --> Pressed\n  Pressed --> Dropped:::gone\n  classDef gone fill:#ffc9c9,stroke:#e03131,color:#1a1a1a\n  classDef added stroke:#2f9e44,stroke-width:4px\n  class Pressed added";
 
     #[test]
+    fn a_filled_state_keeps_its_fill_on_the_rule_under_its_label() {
+        let source = "stateDiagram-v2\n  state \"Long name\" as A\n  A: line one\n  A: line two\n  A --> B\n  style A fill:#ff0000";
+
+        insta::assert_snapshot!(painted(&render_with(source, Settings::new(60)).unwrap()));
+    }
+
+    #[test]
     fn a_class_style_draws_its_colours_and_line_on_the_states_given_it() {
         insta::assert_snapshot!(painted(&render_with(STYLED, Settings::new(60)).unwrap()));
     }

@@ -60,6 +60,9 @@ fn draw_outlined(canvas: &mut Canvas<Paint>, rect: Rect, shape: Shape, label: &L
         fill_inside(canvas, rect, inside);
     }
     draw_border(canvas, rect, shape, style);
+    if shape == Shape::Cylinder {
+        draw_rule(canvas, rect, rect.y + 1, style);
+    }
     let inset = shape.inset();
     let (left, width) = (rect.x + inset.sides + 1, inner_width(label, compartments));
     let room = rect.width.saturating_sub(2 * (inset.sides + 1)).max(width);
@@ -68,11 +71,19 @@ fn draw_outlined(canvas: &mut Canvas<Paint>, rect: Rect, shape: Shape, label: &L
         line.write(canvas, Point::new(left + (room - text_width) / 2, row), width, style.text());
     }
     for (rule, compartment) in rules(rect, shape, label, compartments).zip(compartments) {
-        canvas.horizontal(rule, rect.x, rect.x + rect.width.saturating_sub(1), LineKind::Light, style.lines(Role::Node));
+        draw_rule(canvas, rect, rule, style);
         for (row, line) in (rule + 1..).zip(compartment.styled_lines()) {
             line.write(canvas, Point::new(left, row), width, style.text());
         }
     }
+}
+
+/// A light line across `rect` on `row`, a cylinder's lid or a compartment's rule: its ends join the border, and the
+/// cells between them stand on the fill.
+fn draw_rule(canvas: &mut Canvas<Paint>, rect: Rect, row: u16, style: Style) {
+    let right = rect.x + rect.width.saturating_sub(1);
+    canvas.horizontal(row, rect.x, right, LineKind::Light, style.lines(Role::Node));
+    canvas.horizontal(row, rect.x + 1, right.saturating_sub(1), LineKind::Light, style.lines_on_fill(Role::Node));
 }
 
 /// Spaces in `paint` on every cell inside the border of `rect`.

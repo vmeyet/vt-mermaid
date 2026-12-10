@@ -468,7 +468,7 @@ impl<'a> Parser<'a> {
             self.advance();
             self.expect(Kind::Space)?;
             self.joined(&ALPHA_NUM)?;
-            self.db.style_links(&positions, "")?;
+            self.db.interpolate_links(&positions)?;
             if self.peek() != Kind::Space {
                 return Ok(());
             }

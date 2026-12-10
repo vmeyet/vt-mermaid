@@ -142,6 +142,20 @@ mod tests {
     }
 
     #[test]
+    fn a_trunk_two_edges_of_different_styles_share_takes_neither_colour() {
+        let source = "flowchart LR\n  A --> B\n  A --> C\n  linkStyle 0 stroke:#00ff00,stroke-width:4px";
+
+        insta::assert_snapshot!(painted(&render(source, 80).unwrap().canvas));
+    }
+
+    #[test]
+    fn a_filled_cylinder_keeps_its_fill_on_its_lid() {
+        let source = "flowchart LR\n  A[(cyl<br>two)]\n  style A fill:#ff0000";
+
+        insta::assert_snapshot!(painted(&render(source, 80).unwrap().canvas));
+    }
+
+    #[test]
     fn a_node_style_draws_dashed_and_a_link_style_colours_its_edge() {
         let source =
             "flowchart LR\n  A -- go --> B\n  style A stroke:#e03131,stroke-dasharray:6 4\n  linkStyle 0 stroke:#2f9e44,color:#1971c2";

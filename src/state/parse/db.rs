@@ -65,8 +65,7 @@ impl Styling {
         Ok(())
     }
 
-    /// The style of state `id` as mermaid applies them: `classDef default`, then each class it is given in turn, then
-    /// its own `style`.
+    /// The style of state `id` as mermaid applies them: each class it is given in turn, then its own `style`.
     pub(in crate::state) fn of(&self, id: &str) -> Style {
         let given = self.given.get(id).into_iter().flatten().map(String::as_str);
         self.classes.style(given, self.own.get(id).copied().unwrap_or_default())
@@ -431,19 +430,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_states_style_is_the_default_class_then_its_classes_then_its_own_style() {
+    fn a_states_style_is_its_classes_then_its_own_style() {
         let mut styling = Styling::default();
         styling.define("hot", "stroke:#f00").unwrap();
-        styling.define("default", "fill:#fff").unwrap();
         styling.define("cold", "stroke:#00f,color:#000").unwrap();
         styling.give("A,B", "hot").unwrap();
         styling.give("A", "cold").unwrap();
         styling.set_own("A", "color:#0f0").unwrap();
 
         let colour = |red, green, blue| Some(crate::Rgb::new(red, green, blue));
-        let white = colour(255, 255, 255);
-        assert_eq!(styling.of("A"), Style { stroke: colour(0, 0, 255), colour: colour(0, 255, 0), fill: white, line: None });
-        assert_eq!(styling.of("C"), Style { fill: white, ..Style::default() });
+        assert_eq!(styling.of("A"), Style { stroke: colour(0, 0, 255), colour: colour(0, 255, 0), ..Style::default() });
+        assert_eq!(styling.of("B"), Style { stroke: colour(255, 0, 0), ..Style::default() });
+        assert_eq!(styling.of("C"), Style::default());
     }
 
     #[test]

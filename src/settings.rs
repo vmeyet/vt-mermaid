@@ -21,7 +21,8 @@ pub enum Styles {
     /// Cells carry the colours the styles ask for, and lines are heavy or dashed where they say.
     #[default]
     Drawn,
-    /// Every part is drawn as if the source had no styles, its cells carrying their role alone.
+    /// Every part is drawn without the colours and lines styles set, its cells carrying their role alone; the styling
+    /// statements still count, so `style Z …` still makes node `Z` and a `linkStyle` past the last edge is still refused.
     Ignored,
 }
 
