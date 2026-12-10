@@ -2,7 +2,7 @@
 //! inputs built at each limit: `cargo bench --bench limits`.
 
 use divan::black_box;
-use vt_mermaid::{Canvas, Error, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, Role};
+use vt_mermaid::{Canvas, Error, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, Paint};
 
 /// The widest canvas vt-canvas draws, so no input here is refused for its width.
 const WIDTH: u16 = 1_000;
@@ -14,24 +14,24 @@ fn main() {
     }
 }
 
-fn render(source: &str) -> Result<Canvas<Role>, Error> {
+fn render(source: &str) -> Result<Canvas<Paint>, Error> {
     vt_mermaid::render(black_box(source), WIDTH)
 }
 
 #[divan::bench]
-fn cached() -> Result<Canvas<Role>, Error> {
+fn cached() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/spike/cached.mmd"))
 }
 
 /// 64 KiB of edges: the parser lexes it all, then refuses it at the node limit.
 #[divan::bench(sample_count = 10)]
-fn source_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn source_at_the_limit() -> Result<Canvas<Paint>, Error> {
     render(&at_the_length_limit(&(0..).map(|index| format!("  n{index} --> n{}\n", index + 1)).take(5_000).collect::<String>()))
 }
 
 /// The node limit, each node with an edge but for the last 50: one more edge would be over the edge limit.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn nodes_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn nodes_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let nodes: String = (0..MAX_NODES).map(|index| format!("  n{index}[Node {index}]\n")).collect();
     let edges: String = (1..=MAX_EDGES).map(|index| format!("  n{} --> n{index}\n", (index - 1) / 2)).collect();
     render(&format!("flowchart TD\n{nodes}{edges}"))
@@ -39,71 +39,71 @@ fn nodes_at_the_limit() -> Result<Canvas<Role>, Error> {
 
 /// The edge limit on 20 nodes, every node joined to five others: the grid is small and every edge crosses others.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn edges_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn edges_at_the_limit() -> Result<Canvas<Paint>, Error> {
     render(&dense(20))
 }
 
 /// A sideways tree of 133 nodes whose 121 leaves are 13 lines tall: about 233000 cells to route on.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn area_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn area_at_the_limit() -> Result<Canvas<Paint>, Error> {
     render(&tall_tree())
 }
 
 /// The slowest input fuzzing found, a mutation of `corpus/flowchart/e2e--platform-dev-diagrams-performance-flowcharts-medium3.mmd`
 /// mended where it broke mermaid's grammar: 19 subgraphs and 149 edges.
 #[divan::bench(sample_count = 1, sample_size = 1)]
-fn found_by_fuzzing() -> Result<Canvas<Role>, Error> {
+fn found_by_fuzzing() -> Result<Canvas<Paint>, Error> {
     render(include_str!("inputs/fuzzed-subgraphs.mmd"))
 }
 
 /// The edge limit as a chain of 100 nodes and 51 edges from its first node to its last: the most layers a link
 /// passes, about 5000 places kept for links, on a grid 600 rows tall.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn long_links_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn long_links_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let chain: String = (1..100).map(|index| format!("  n{} --> n{index}\n", index - 1)).collect();
     let long: String = "  n0 --> n99\n".repeat(MAX_EDGES - 99);
     render(&format!("flowchart TD\n{chain}{long}"))
 }
 
 #[divan::bench]
-fn checkout() -> Result<Canvas<Role>, Error> {
+fn checkout() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/sequence/checkout.mmd"))
 }
 
 /// Both sequence limits: every participant, and every message going from the first to the last, labelled.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn sequence_at_the_limits() -> Result<Canvas<Role>, Error> {
+fn sequence_at_the_limits() -> Result<Canvas<Paint>, Error> {
     render(&across(MAX_MESSAGES))
 }
 
 /// The same at 80 columns: no placement fits, so every one of them is tried before the drawing is refused.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn sequence_too_wide_at_the_limits() -> Result<Canvas<Role>, Error> {
+fn sequence_too_wide_at_the_limits() -> Result<Canvas<Paint>, Error> {
     vt_mermaid::render(black_box(&across(MAX_MESSAGES)), 80)
 }
 
 /// Blocks nested as deep as the message limit allows, around one message.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn sequence_nested_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn sequence_nested_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let depth = (MAX_MESSAGES - 1) / 2;
     render(&format!("sequenceDiagram\n{}  A->>B: deep\n{}", "  loop again\n".repeat(depth), "  end\n".repeat(depth)))
 }
 
 /// 64 KiB of messages: the parser reads it all, then the db refuses it at the message limit.
 #[divan::bench(sample_count = 10)]
-fn sequence_source_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn sequence_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let source = format!("sequenceDiagram\n{}", "  Alice->>Bob: hello there\n".repeat(3_000));
     render(&source.chars().take(MAX_SOURCE_BYTES).collect::<String>())
 }
 
 #[divan::bench]
-fn player() -> Result<Canvas<Role>, Error> {
+fn player() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/state/player.mmd"))
 }
 
 /// Both limits on a state diagram: every node a state, every edge a labelled transition down a tree of them.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn state_at_the_limits() -> Result<Canvas<Role>, Error> {
+fn state_at_the_limits() -> Result<Canvas<Paint>, Error> {
     let states: String = (0..MAX_NODES).map(|index| format!("  s{index} : State {index}\n")).collect();
     let transitions: String = (1..=MAX_EDGES).map(|index| format!("  s{} --> s{index} : go {index}\n", (index - 1) / 2)).collect();
     render(&format!("stateDiagram-v2\n{states}{transitions}"))
@@ -111,27 +111,27 @@ fn state_at_the_limits() -> Result<Canvas<Role>, Error> {
 
 /// Composite states nested as deep as the node limit allows, around one state: refused as too large to route.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn state_nested_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn state_nested_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let opened: String = (0..MAX_NODES - 1).map(|index| format!("  state c{index} {{\n")).collect();
     render(&format!("stateDiagram-v2\n{opened}  deep\n{}", "  }\n".repeat(MAX_NODES - 1)))
 }
 
 /// 64 KiB of transitions, whole lines only: the parser reads it all, then the db refuses it at the edge limit.
 #[divan::bench(sample_count = 10)]
-fn state_source_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn state_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let line = "  Idle --> Busy : start work\n";
     let header = "stateDiagram-v2\n";
     render(&format!("{header}{}", line.repeat((MAX_SOURCE_BYTES - header.len()) / line.len())))
 }
 
 #[divan::bench]
-fn library() -> Result<Canvas<Role>, Error> {
+fn library() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/class/library.mmd"))
 }
 
 /// The node and edge limits: 200 classes with a member each, 150 of them inheriting from the first ten in turn.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn class_at_the_limits() -> Result<Canvas<Role>, Error> {
+fn class_at_the_limits() -> Result<Canvas<Paint>, Error> {
     let classes: String = (0..MAX_NODES).map(|index| format!("  class C{index} {{\n    +int field{index}\n  }}\n")).collect();
     let relations: String = (0..MAX_EDGES).map(|index| format!("  C{} <|-- C{}\n", index % 10, index + 10)).collect();
     render(&format!("classDiagram\n{classes}{relations}"))
@@ -139,20 +139,20 @@ fn class_at_the_limits() -> Result<Canvas<Role>, Error> {
 
 /// 64 KiB of attributes in one class: one box nearly 3000 rows tall.
 #[divan::bench(sample_count = 10)]
-fn class_source_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn class_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let end = "\n  }\n";
     let source = format!("classDiagram\n  class Huge {{\n{}", "    +String attribute\n".repeat(4_000));
     render(&format!("{}{end}", source.chars().take(MAX_SOURCE_BYTES - end.len()).collect::<String>()))
 }
 
 #[divan::bench]
-fn shop() -> Result<Canvas<Role>, Error> {
+fn shop() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/er/shop.mmd"))
 }
 
 /// The node and edge limits: 200 entities with an attribute each, 150 relationships from the first ten in turn.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn er_at_the_limits() -> Result<Canvas<Role>, Error> {
+fn er_at_the_limits() -> Result<Canvas<Paint>, Error> {
     let entities: String = (0..MAX_NODES).map(|index| format!("  E{index} {{\n    int id{index} PK\n  }}\n")).collect();
     let relationships: String = (0..MAX_EDGES).map(|index| format!("  E{} ||--o{{ E{} : has\n", index % 10, index + 10)).collect();
     render(&format!("erDiagram\n{entities}{relationships}"))
@@ -161,50 +161,50 @@ fn er_at_the_limits() -> Result<Canvas<Role>, Error> {
 /// The slowest input fuzzing found among ER diagrams: subgraphs named alike around relationships repeated between
 /// two entities, refused as unroutable once the same edge is stuck in two placements.
 #[divan::bench(sample_count = 1, sample_size = 1)]
-fn er_found_by_fuzzing() -> Result<Canvas<Role>, Error> {
+fn er_found_by_fuzzing() -> Result<Canvas<Paint>, Error> {
     render(include_str!("inputs/fuzzed-er.mmd"))
 }
 
 /// 64 KiB of attributes in one entity: one table nearly 3000 rows tall.
 #[divan::bench(sample_count = 10)]
-fn er_source_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn er_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let end = "\n  }\n";
     let source = format!("erDiagram\n  HUGE {{\n{}", "    string attribute PK\n".repeat(4_000));
     render(&format!("{}{end}", source.chars().take(MAX_SOURCE_BYTES - end.len()).collect::<String>()))
 }
 
 #[divan::bench]
-fn services() -> Result<Canvas<Role>, Error> {
+fn services() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/block/services.mmd"))
 }
 
 /// The node and edge limits: 200 blocks on a grid of 10 columns, 150 edges from each block to the one under it.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn block_at_the_limits() -> Result<Canvas<Role>, Error> {
+fn block_at_the_limits() -> Result<Canvas<Paint>, Error> {
     render(&grid_of_blocks(|index| index + 10))
 }
 
 /// The same with each edge going across the grid, until the gaps between blocks have no room left for one.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn block_edges_across_at_the_limits() -> Result<Canvas<Role>, Error> {
+fn block_edges_across_at_the_limits() -> Result<Canvas<Paint>, Error> {
     render(&grid_of_blocks(|index| (index * 37 + 11) % MAX_NODES))
 }
 
 /// 199 composites nested around one block.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn block_nested_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn block_nested_at_the_limit() -> Result<Canvas<Paint>, Error> {
     render(&format!("block\n{}  a\n{}", "  block\n".repeat(MAX_NODES - 1), "  end\n".repeat(MAX_NODES - 1)))
 }
 
 #[divan::bench]
-fn platform() -> Result<Canvas<Role>, Error> {
+fn platform() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/architecture/platform.mmd"))
 }
 
 /// The node and edge limits: 14 groups of 13 services and 4 junctions, in each group a row of six services and five
 /// more under them, and a group under each of the first ten.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn architecture_at_the_limits() -> Result<Canvas<Role>, Error> {
+fn architecture_at_the_limits() -> Result<Canvas<Paint>, Error> {
     let group = |group: usize| {
         let services: String = (0..13).map(|index| format!("  service s{group}x{index}[Service {index}] in g{group}\n")).collect();
         let row: String = (1..6).map(|index| format!("  s{group}x{}:R --> L:s{group}x{index}\n", index - 1)).collect();
@@ -220,7 +220,7 @@ fn architecture_at_the_limits() -> Result<Canvas<Role>, Error> {
 /// The node and edge limits as a tree, each service with one service right of it and one under it: too wide at
 /// 1000 columns, so every placement is tried before the drawing is refused.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn architecture_too_wide_at_the_limits() -> Result<Canvas<Role>, Error> {
+fn architecture_too_wide_at_the_limits() -> Result<Canvas<Paint>, Error> {
     let services: String = (0..MAX_NODES).map(|index| format!("  service s{index}[Service {index}]\n")).collect();
     let sides = ["R --> L", "B --> T"];
     let edges: String = (1..=MAX_EDGES).map(|index| format!("  s{}:{}:s{index}\n", (index - 1) / 2, sides[index % 2])).collect();
@@ -229,7 +229,7 @@ fn architecture_too_wide_at_the_limits() -> Result<Canvas<Role>, Error> {
 
 /// Groups nested as deep as the node limit allows, around one service: refused as too large to route.
 #[divan::bench(sample_count = 3, sample_size = 1)]
-fn architecture_nested_at_the_limit() -> Result<Canvas<Role>, Error> {
+fn architecture_nested_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let groups: String = (1..MAX_NODES - 1).map(|index| format!("  group g{index} in g{}\n", index - 1)).collect();
     render(&format!("architecture-beta\n  group g0\n{groups}  service deep in g{}\n", MAX_NODES - 2))
 }

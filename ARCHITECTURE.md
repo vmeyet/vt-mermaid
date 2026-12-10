@@ -53,9 +53,9 @@ The path from source to cells, drawn by vt-mermaid itself:
                                ││
                                ││
                                ▾▾
-                    ┌──────────────────────┐
-                    │ Canvas of Role cells │
-                    └──────────────────────┘
+                    ┌───────────────────────┐
+                    │ Canvas of Paint cells │
+                    └───────────────────────┘
 ```
 
 Block diagrams take the graph path, their blocks placed by `block::layout` where the source puts them instead of by `graph::layout`.
@@ -73,7 +73,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 ### What it never does
 
 - Read files, the environment or the clock; print; exit the process.
-- Write ANSI escapes or pick colours: it hands back cells with colour roles, and the caller maps them and writes the terminal.
+- Write ANSI escapes or pick colours: it hands back cells with colour roles, and the RGB colours the source sets, and the caller maps them and writes the terminal.
 - Let a dependency's type into a public signature, except vt-canvas's `Canvas`, `GlyphSet`, `Run` and `Emphasis`.
   They are the cell format every vt crate hands back, re-exported so a caller needs no second dependency.
 - Load a font: a node is as wide as its label's columns, so the drawing is the same on every machine.
@@ -86,6 +86,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 | `error` | `Error` and every limit constant |
 | `settings` | `Settings` and `LongWords` |
 | `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, and `Plain` for empty cells |
+| `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source sets for it and behind it |
 | `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis |

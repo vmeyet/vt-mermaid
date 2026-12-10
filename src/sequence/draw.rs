@@ -7,15 +7,15 @@ use vt_canvas::{Canvas, Corner, Direction, LineKind, Point, Rect, Shape};
 use super::diagram::Figure;
 use super::layout::{Area, Cell, Frame as Block, Head, Layout, Lifeline, Message};
 use super::parse::Tip;
-use crate::Role;
 use crate::error::{Error, MAX_CELLS};
 use crate::label::Label;
+use crate::{Paint, Role};
 
 /// The stick figure of an `actor`, over its name.
 const PERSON: [&str; 3] = [" o ", "/|\\", "/ \\"];
 
 /// Draws `layout`, refused when wider than `max_width`.
-pub(super) fn draw(layout: &Layout, max_width: u16) -> Result<Canvas<Role>, Error> {
+pub(super) fn draw(layout: &Layout, max_width: u16) -> Result<Canvas<Paint>, Error> {
     let bounds = bounds(layout);
     let (width, height) = (bounds.right - bounds.left + 1, bounds.bottom - bounds.top + 1);
     if width > i32::from(max_width) {
@@ -52,7 +52,7 @@ pub(super) fn draw(layout: &Layout, max_width: u16) -> Result<Canvas<Role>, Erro
         pen.message(message);
     }
     for cross in &layout.crosses {
-        pen.canvas.tip(pen.point(cross.x, cross.y), Direction::Right, vt_canvas::Tip::Cross, Role::Edge);
+        pen.canvas.tip(pen.point(cross.x, cross.y), Direction::Right, vt_canvas::Tip::Cross, Role::Edge.into());
     }
     Ok(pen.canvas)
 }
@@ -60,7 +60,7 @@ pub(super) fn draw(layout: &Layout, max_width: u16) -> Result<Canvas<Role>, Erro
 /// The canvas and where the placement's origin falls on it.
 #[derive(Debug)]
 struct Pen {
-    canvas: Canvas<Role>,
+    canvas: Canvas<Paint>,
     origin: (i32, i32),
 }
 
@@ -78,23 +78,23 @@ impl Pen {
 
     fn text(&mut self, x: i32, y: i32, text: &str, role: Role) {
         let at = self.point(x, y);
-        self.canvas.text(at, text, role);
+        self.canvas.text(at, text, Paint::from(role));
     }
 
     fn horizontal(&mut self, y: i32, from_x: i32, to_x: i32, kind: LineKind, role: Role) {
         let (from, to) = (self.point(from_x, y), self.point(to_x, y));
-        self.canvas.horizontal(from.y, from.x, to.x, kind, role);
+        self.canvas.horizontal(from.y, from.x, to.x, kind, role.into());
     }
 
     fn vertical(&mut self, x: i32, from_y: i32, to_y: i32, kind: LineKind, role: Role) {
         let (from, to) = (self.point(x, from_y), self.point(x, to_y));
-        self.canvas.vertical(from.x, from.y, to.y, kind, role);
+        self.canvas.vertical(from.x, from.y, to.y, kind, role.into());
     }
 
     /// A frame with its title in the top border after `┌─ `, cut with an ellipsis to leave ` ─┐`.
     fn frame(&mut self, area: Area, kind: LineKind, corner: Corner, title: Option<&str>) {
         let rect = self.rect(area);
-        self.canvas.frame(rect, kind, corner, Role::Group);
+        self.canvas.frame(rect, kind, corner, Role::Group.into());
         if let Some(title) = title {
             self.title(area, area.top, title);
         }
@@ -118,7 +118,7 @@ impl Pen {
         }
         let written = i32::try_from(vt_canvas::text_width(title)).unwrap_or(i32::MAX).min(room);
         let at = self.point(area.left + 3, y);
-        self.canvas.text_cut(at, title, u16::try_from(room).unwrap_or(0), Role::Group);
+        self.canvas.text_cut(at, title, u16::try_from(room).unwrap_or(0), Paint::from(Role::Group));
         self.text(area.left + 2, y, " ", Role::Group);
         self.text(area.left + 3 + written, y, " ", Role::Group);
     }
@@ -128,7 +128,7 @@ impl Pen {
         for (row, line) in (top..).zip(label.styled_lines()) {
             let line_width = i32::try_from(vt_canvas::text_width(line.text)).unwrap_or(i32::MAX).min(i32::from(label.width));
             let at = self.point(left + (width - line_width).max(0) / 2, row);
-            line.write(&mut self.canvas, at, label.width, role);
+            line.write(&mut self.canvas, at, label.width, role.into());
         }
     }
 
@@ -136,7 +136,7 @@ impl Pen {
     fn left_aligned(&mut self, label: &Label, at: Cell, role: Role) {
         for (row, line) in (at.y..).zip(label.styled_lines()) {
             let start = self.point(at.x, row);
-            line.write(&mut self.canvas, start, label.width, role);
+            line.write(&mut self.canvas, start, label.width, role.into());
         }
     }
 
@@ -158,12 +158,12 @@ impl Pen {
         match head.figure {
             Figure::Box => {
                 let rect = self.rect(area);
-                self.canvas.frame(rect, LineKind::Light, Corner::Square, Role::Node);
+                self.canvas.frame(rect, LineKind::Light, Corner::Square, Role::Node.into());
                 self.centred(&head.label, area.left + 1, area.top + 1, width - 2, Role::Label);
             }
             Figure::Database => {
                 let rect = self.rect(area);
-                self.canvas.shape(rect, Shape::Cylinder, Role::Node);
+                self.canvas.shape(rect, Shape::Cylinder, Role::Node.into());
                 self.centred(&head.label, area.left + 1, area.top + 2, width - 2, Role::Label);
             }
             Figure::Person => {
@@ -181,7 +181,7 @@ impl Pen {
         let (start, end, row) = (message.start, message.end, message.row);
         if message.to_itself {
             let points = [self.point(start, row), self.point(end, row), self.point(end, row + 1), self.point(start, row + 1)];
-            self.canvas.path(&points, kind, Role::Edge).unwrap_or_default();
+            self.canvas.path(&points, kind, Role::Edge.into()).unwrap_or_default();
             self.tip(message.tip, (start, row + 1), Direction::Left);
             self.tip(message.back_tip, (start, row), Direction::Left);
             self.left_aligned(&message.label, message.label_at, Role::Label);
@@ -201,7 +201,7 @@ impl Pen {
             Tip::Cross => vt_canvas::Tip::Cross,
         };
         let at = self.point(x, y);
-        self.canvas.tip(at, direction, drawn, Role::Edge);
+        self.canvas.tip(at, direction, drawn, Role::Edge.into());
     }
 }
 

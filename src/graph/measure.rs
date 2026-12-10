@@ -9,7 +9,7 @@ use vt_canvas::{Canvas, GlyphSet, Point, Rect};
 use super::Drawing;
 use super::diagram::{self, Diagram, GroupKind};
 use super::route::Route;
-use crate::Role;
+use crate::Paint;
 
 /// How a drawing is laid out, counted on its own geometry.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -84,13 +84,13 @@ fn beside_nodes(diagram: &Diagram, drawing: &Drawing) -> usize {
     cells.len()
 }
 
-pub(crate) fn rows(canvas: &Canvas<Role>) -> Vec<String> {
+pub(crate) fn rows(canvas: &Canvas<Paint>) -> Vec<String> {
     canvas.lines(GlyphSet::Unicode).collect()
 }
 
 /// The runs drawn bold or italic, in reading order, spelt as Markdown: `**bold**`, `*italic*`, `***both***`.
 #[cfg(test)]
-pub(crate) fn emphasized(canvas: &Canvas<Role>) -> Vec<String> {
+pub(crate) fn emphasized(canvas: &Canvas<Paint>) -> Vec<String> {
     let runs = canvas.rows(GlyphSet::Unicode).flatten().filter(|run| run.emphasis != vt_canvas::Emphasis::default());
     runs.map(|run| {
         let marks = "*".repeat(usize::from(run.emphasis.is_italic()) + 2 * usize::from(run.emphasis.is_bold()));

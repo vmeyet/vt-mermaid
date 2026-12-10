@@ -27,7 +27,7 @@
 //! Texts and messages quote the source, which is untrusted: strip control characters before they reach a terminal.
 
 use serde_json::{Value, json};
-use vt_mermaid::{Canvas, Error, GlyphSet, Role, Run, Settings};
+use vt_mermaid::{Canvas, Error, GlyphSet, Paint, Role, Run, Settings};
 use wasm_bindgen::prelude::wasm_bindgen;
 
 /// The host cannot interrupt a call, so a call gets about 0.1 s of layout and routing; every diagram of the corpus
@@ -45,13 +45,13 @@ pub fn render(source: &str, width: u32) -> String {
     .to_string()
 }
 
-fn drawn(canvas: &Canvas<Role>) -> Value {
+fn drawn(canvas: &Canvas<Paint>) -> Value {
     let rows: Vec<Vec<Value>> = canvas.rows(GlyphSet::Unicode).map(|row| row.iter().map(run_json).collect()).collect();
     json!({ "rows": rows })
 }
 
-fn run_json(run: &Run<Role>) -> Value {
-    let mut json = json!({ "text": run.text, "role": role_name(run.role) });
+fn run_json(run: &Run<Paint>) -> Value {
+    let mut json = json!({ "text": run.text, "role": role_name(run.role.role) });
     if run.emphasis.is_bold() {
         json["bold"] = Value::Bool(true);
     }

@@ -28,7 +28,7 @@ mod tests {
     use vt_canvas::{Canvas, GlyphSet};
 
     use super::*;
-    use crate::Role;
+    use crate::Paint;
     use crate::graph::{
         self,
         measure::{emphasized, rows},
@@ -36,7 +36,7 @@ mod tests {
     use crate::settings::Settings;
     use crate::source::listed;
 
-    fn render_with(source: &str, settings: Settings) -> Result<Canvas<Role>, Error> {
+    fn render_with(source: &str, settings: Settings) -> Result<Canvas<Paint>, Error> {
         graph::render(&read_source(source)?, settings).map(|drawing| drawing.canvas)
     }
 

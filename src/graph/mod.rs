@@ -14,7 +14,7 @@ pub(crate) mod shape;
 
 use vt_canvas::{Canvas, Rect};
 
-use crate::Role;
+use crate::Paint;
 use crate::error::{Error, MAX_AREA, MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
 use crate::label::Wrap;
 use crate::settings::Settings;
@@ -27,7 +27,7 @@ use route::Route;
 #[derive(Debug, Clone)]
 #[cfg_attr(not(any(test, feature = "measure")), expect(dead_code, reason = "the parts are read by the measures"))]
 pub(crate) struct Drawing {
-    pub(crate) canvas: Canvas<Role>,
+    pub(crate) canvas: Canvas<Paint>,
     pub(crate) nodes: Vec<Rect>,
     pub(crate) groups: Vec<Rect>,
     routes: Vec<Route>,

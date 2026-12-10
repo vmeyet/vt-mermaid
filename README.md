@@ -33,7 +33,7 @@ flowchart LR
 - **It is safe on untrusted input.**
   No I/O, no clock, no environment; every size has a limit, and a limit hit is a typed error, never a panic.
 - **You choose the colours.**
-  Each cell carries a `Role` (node, edge, label, group), not an ANSI escape.
+  Each cell carries a `Paint`: its `Role` (node, edge, label, group), never an ANSI escape.
 - **It is fast.**
   The median diagram of mermaid's corpus is drawn in tens of microseconds.
 
@@ -88,7 +88,8 @@ assert_eq!(
 ```
 
 - `GlyphSet::Ascii` draws the same in ASCII characters only.
-- `Canvas::rows` gives each row as runs of text sharing a `Role`, for you to colour, and an `Emphasis`: `run.emphasis.is_bold()` and `is_italic()` say where a label's markup asks for bold or italic text.
+- `Canvas::rows` gives each row as runs of text sharing a `Paint`, for you to colour, and an `Emphasis`: `run.emphasis.is_bold()` and `is_italic()` say where a label's markup asks for bold or italic text.
+- `run.role.role` is the `Role` to map to your palette; `run.role.colour` and `run.role.fill` are the colours the source sets for the cells and behind them, none yet.
 
 ## In Claude Code
 

@@ -7,7 +7,7 @@ mod parse;
 
 use vt_canvas::Canvas;
 
-use crate::Role;
+use crate::Paint;
 use crate::error::Error;
 use crate::label::Wrap;
 use crate::settings::Settings;
@@ -23,7 +23,7 @@ const CUTS: std::ops::RangeInclusive<usize> = 6..=30;
 /// Draws `source` in the first form that fits: labels as written, then wrapped narrower and narrower at spaces, then
 /// the same with heads closer together, then with no space inside the heads around their names, then with words
 /// wider than the lines broken or cut as `settings` say.
-pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Role>, Error> {
+pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
     let diagram = Diagram::read(prepared)?;
     let max_width = settings.max_width;
     let wraps = |gap, padding| WRAPS.map(move |columns| Fit { wrap: Wrap::to(columns, settings.long_words), gap, padding });
@@ -66,11 +66,11 @@ mod tests {
     use crate::settings::LongWords;
     use crate::source::{self, listed};
 
-    fn rows(canvas: &Canvas<Role>, glyphs: GlyphSet) -> Vec<String> {
+    fn rows(canvas: &Canvas<Paint>, glyphs: GlyphSet) -> Vec<String> {
         canvas.lines(glyphs).collect()
     }
 
-    fn render(source: &str, max_width: u16) -> Result<Canvas<Role>, Error> {
+    fn render(source: &str, max_width: u16) -> Result<Canvas<Paint>, Error> {
         render_with(&source::prepare(source), Settings::new(max_width))
     }
 

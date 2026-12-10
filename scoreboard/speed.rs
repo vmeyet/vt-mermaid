@@ -107,7 +107,7 @@ fn once(source: &str) -> (Duration, Outcome) {
 }
 
 impl Outcome {
-    fn of(result: &Result<vt_mermaid::Canvas<vt_mermaid::Role>, Error>) -> Self {
+    fn of(result: &Result<vt_mermaid::Canvas<vt_mermaid::Paint>, Error>) -> Self {
         match result {
             Ok(canvas) => {
                 let name = if canvas.rows(vt_mermaid::GlyphSet::Unicode).len() == 0 { "empty" } else { "drawn" };

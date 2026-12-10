@@ -6,9 +6,9 @@ use super::edge_label::EndLabels;
 use super::layout::Divider;
 use super::route::{Route, opposite};
 use super::shape;
-use crate::Role;
 use crate::error::{Error, MAX_CELLS};
 use crate::label::{Label, Line};
+use crate::{Paint, Role};
 
 /// Where each part goes on the routing grid.
 #[derive(Debug, Clone)]
@@ -36,17 +36,17 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     let too_large = || Error::TooLarge { width: usize::from(width), height: usize::from(height), max_cells: MAX_CELLS };
     let mut canvas = Canvas::new(width, height).map_err(|_canvas_error| too_large())?;
     if let Some(title) = title {
-        title.line.write(&mut canvas, Point::new(title.x, 0), title.shown, Role::Label);
+        title.line.write(&mut canvas, Point::new(title.x, 0), title.shown, Role::Label.into());
     }
     for (_, rect) in diagram.groups.iter().zip(&parts.groups).filter(|(group, _)| group.kind == GroupKind::Framed) {
-        canvas.frame(*rect, LineKind::Light, Corner::Rounded, Role::Group);
+        canvas.frame(*rect, LineKind::Light, Corner::Rounded, Role::Group.into());
     }
     for divider in &parts.dividers {
         let Divider { from, to } = *divider;
         if from.y == to.y {
-            canvas.horizontal(from.y, from.x, to.x, LineKind::Dashed, Role::Group);
+            canvas.horizontal(from.y, from.x, to.x, LineKind::Dashed, Role::Group.into());
         } else {
-            canvas.vertical(from.x, from.y, to.y, LineKind::Dashed, Role::Group);
+            canvas.vertical(from.x, from.y, to.y, LineKind::Dashed, Role::Group.into());
         }
     }
     for (node, rect) in diagram.nodes.iter().zip(&parts.nodes) {
@@ -56,38 +56,38 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
         draw_edge(&mut canvas, edge, route);
     }
     for (_, rect) in diagram.nodes.iter().zip(&parts.nodes).filter(|(node, _)| node.figure == Figure::Junction) {
-        canvas.symbol(Point::new(rect.x, rect.y), Symbol::Dot, Role::Node);
+        canvas.symbol(Point::new(rect.x, rect.y), Symbol::Dot, Role::Node.into());
     }
     for (group, at) in diagram.groups.iter().zip(&parts.titles) {
         if group.title.lines.first().is_some_and(|title| !title.is_empty()) {
             let title = group.title.padded();
-            write_first_line(&mut canvas, &title, Rect::new(at.x + 1, at.y, title.width, 1), Role::Group);
+            write_first_line(&mut canvas, &title, Rect::new(at.x + 1, at.y, title.width, 1), Role::Group.into());
         }
     }
     for (edge, ends) in diagram.edges.iter().zip(&parts.end_labels) {
         for (label, rect) in [(&edge.start_label, ends.start), (&edge.end_label, ends.end)] {
             if let (Some(label), Some(rect)) = (label, rect) {
-                write_first_line(&mut canvas, label, rect, Role::Label);
+                write_first_line(&mut canvas, label, rect, Role::Label.into());
             }
         }
     }
     for (edge, rect) in diagram.edges.iter().zip(&parts.labels) {
         if let (Some(label), Some(rect)) = (&edge.label, rect) {
-            write_first_line(&mut canvas, label, *rect, Role::Label);
+            write_first_line(&mut canvas, label, *rect, Role::Label.into());
         }
     }
     Ok(Drawing { canvas, nodes: parts.nodes, groups: parts.groups, routes: parts.routes, labels: parts.labels, wrap: diagram.wrap })
 }
 
 /// A one-line label on the first row of `rect`, cut to its width.
-fn write_first_line(canvas: &mut Canvas<Role>, label: &Label, rect: Rect, role: Role) {
+fn write_first_line(canvas: &mut Canvas<Paint>, label: &Label, rect: Rect, paint: Paint) {
     if let Some(line) = label.first_line() {
-        line.write(canvas, Point::new(rect.x, rect.y), rect.width, role);
+        line.write(canvas, Point::new(rect.x, rect.y), rect.width, paint);
     }
 }
 
 /// The line, then its heads: a line meets a node's border only where it draws no head there.
-fn draw_edge(canvas: &mut Canvas<Role>, edge: &Edge, route: &Route) {
+fn draw_edge(canvas: &mut Canvas<Paint>, edge: &Edge, route: &Route) {
     let mut points = route.corners();
     if edge.end == Head::None {
         points.push(route.end);
@@ -95,12 +95,12 @@ fn draw_edge(canvas: &mut Canvas<Role>, edge: &Edge, route: &Route) {
     if let (Head::Tips(_), Some(&first_out)) = (edge.start, route.cells.get(1)) {
         points[0] = first_out;
     }
-    canvas.path(&points, edge.kind, Role::Edge).unwrap_or_default();
+    canvas.path(&points, edge.kind, Role::Edge.into()).unwrap_or_default();
     let ends = [(edge.end, route.cells.iter().rev().copied().collect::<Vec<_>>(), route.arrival())];
     let starts = [(edge.start, route.cells.iter().skip(1).copied().collect::<Vec<_>>(), opposite(route.departure()))];
     for (head, cells, heading) in ends.into_iter().chain(starts) {
         for (&tip, &cell) in head.tips().iter().zip(&cells) {
-            canvas.tip(cell, heading, tip, Role::Edge);
+            canvas.tip(cell, heading, tip, Role::Edge.into());
         }
     }
 }

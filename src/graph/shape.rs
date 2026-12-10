@@ -2,8 +2,8 @@ use vt_canvas::{Canvas, Direction, LineKind, Point, Rect, Shape, Tip};
 
 use super::diagram::{Figure, Ways};
 use super::port;
-use crate::Role;
 use crate::label::Label;
+use crate::{Paint, Role};
 
 /// Columns and rows a block covers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,44 +38,44 @@ fn outlined(shape: Shape, label: &Label, compartments: &[Label]) -> Size {
 }
 
 /// The figure on `rect`, with its label and compartments when it shows them.
-pub(super) fn draw(canvas: &mut Canvas<Role>, rect: Rect, figure: Figure, label: &Label, compartments: &[Label]) {
+pub(super) fn draw(canvas: &mut Canvas<Paint>, rect: Rect, figure: Figure, label: &Label, compartments: &[Label]) {
     match figure {
         Figure::Shape(shape) => draw_outlined(canvas, rect, shape, label, compartments),
         Figure::Pointing(ways) => draw_pointing(canvas, rect, ways, label, compartments),
-        Figure::Symbol(symbol) => canvas.symbol(Point::new(rect.x, rect.y), symbol, Role::Node),
+        Figure::Symbol(symbol) => canvas.symbol(Point::new(rect.x, rect.y), symbol, Role::Node.into()),
         Figure::Junction => {}
         Figure::Bar { .. } if rect.width > 1 => {
-            canvas.horizontal(rect.y, rect.x, rect.x + rect.width - 1, LineKind::Heavy, Role::Node);
+            canvas.horizontal(rect.y, rect.x, rect.x + rect.width - 1, LineKind::Heavy, Role::Node.into());
         }
-        Figure::Bar { .. } => canvas.vertical(rect.x, rect.y, rect.y + rect.height.saturating_sub(1), LineKind::Heavy, Role::Node),
+        Figure::Bar { .. } => canvas.vertical(rect.x, rect.y, rect.y + rect.height.saturating_sub(1), LineKind::Heavy, Role::Node.into()),
     }
 }
 
 /// The outline, each line of the label centred inside it however wide it stands, then each compartment under a rule,
 /// its lines from the left.
-fn draw_outlined(canvas: &mut Canvas<Role>, rect: Rect, shape: Shape, label: &Label, compartments: &[Label]) {
-    canvas.shape(rect, shape, Role::Node);
+fn draw_outlined(canvas: &mut Canvas<Paint>, rect: Rect, shape: Shape, label: &Label, compartments: &[Label]) {
+    canvas.shape(rect, shape, Role::Node.into());
     let inset = shape.inset();
     let (left, width) = (rect.x + inset.sides + 1, inner_width(label, compartments));
     let room = rect.width.saturating_sub(2 * (inset.sides + 1)).max(width);
     for (row, line) in (rect.y + inset.top..).zip(label.styled_lines()) {
         let text_width = to_u16(vt_canvas::text_width(line.text)).min(width);
-        line.write(canvas, Point::new(left + (room - text_width) / 2, row), width, Role::Label);
+        line.write(canvas, Point::new(left + (room - text_width) / 2, row), width, Role::Label.into());
     }
     for (rule, compartment) in rules(rect, shape, label, compartments).zip(compartments) {
-        canvas.horizontal(rule, rect.x, rect.x + rect.width.saturating_sub(1), LineKind::Light, Role::Node);
+        canvas.horizontal(rule, rect.x, rect.x + rect.width.saturating_sub(1), LineKind::Light, Role::Node.into());
         for (row, line) in (rule + 1..).zip(compartment.styled_lines()) {
-            line.write(canvas, Point::new(left, row), width, Role::Label);
+            line.write(canvas, Point::new(left, row), width, Role::Label.into());
         }
     }
 }
 
 /// A box, then a head on the middle of each side it points out of, hollow so it is not read as an edge's.
-fn draw_pointing(canvas: &mut Canvas<Role>, rect: Rect, ways: Ways, label: &Label, compartments: &[Label]) {
+fn draw_pointing(canvas: &mut Canvas<Paint>, rect: Rect, ways: Ways, label: &Label, compartments: &[Label]) {
     draw_outlined(canvas, rect, Shape::Rectangle, label, compartments);
     let sides = [(ways.up, Direction::Up), (ways.right, Direction::Right), (ways.down, Direction::Down), (ways.left, Direction::Left)];
     for (_, side) in sides.into_iter().filter(|(points, _)| *points) {
-        canvas.tip(port::middle(rect, side), side, Tip::Triangle, Role::Node);
+        canvas.tip(port::middle(rect, side), side, Tip::Triangle, Role::Node.into());
     }
 }
 

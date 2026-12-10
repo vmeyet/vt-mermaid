@@ -4,7 +4,7 @@ use std::ops::Range;
 
 use vt_canvas::{Canvas, Emphasis, Point, Style, text_width};
 
-use crate::Role;
+use crate::Paint;
 use crate::markup::{Marked, Markup};
 use crate::settings::LongWords;
 
@@ -49,8 +49,8 @@ pub(crate) struct Line<'a> {
 impl Line<'_> {
     /// Writes the line from `at` as [`Canvas::text_cut`] does, then its emphasized parts over it, bold or italic, up
     /// to the ellipsis when the line is cut.
-    pub(crate) fn write(self, canvas: &mut Canvas<Role>, at: Point, max_width: u16, role: Role) {
-        canvas.text_cut(at, self.text, max_width, role);
+    pub(crate) fn write(self, canvas: &mut Canvas<Paint>, at: Point, max_width: u16, paint: Paint) {
+        canvas.text_cut(at, self.text, max_width, paint);
         let room = usize::from(max_width.min(canvas.width().saturating_sub(at.x)));
         let shown = if text_width(self.text) <= room { room } else { room.saturating_sub(1) };
         let (mut column, mut byte) = (0, 0);
@@ -59,7 +59,7 @@ impl Line<'_> {
             byte = part.bytes.start;
             let Some(left) = shown.checked_sub(column).filter(|&left| left > 0) else { break };
             let x = at.x.saturating_add(u16::try_from(column).unwrap_or(u16::MAX));
-            canvas.text(Point::new(x, at.y), within(&self.text[part.bytes.clone()], left), Style { role, emphasis: part.emphasis });
+            canvas.text(Point::new(x, at.y), within(&self.text[part.bytes.clone()], left), Style { role: paint, emphasis: part.emphasis });
         }
     }
 }
@@ -331,6 +331,7 @@ fn cut(word: &str, max_width: usize) -> Option<usize> {
 mod tests {
     use vt_canvas::{GlyphSet, Run};
 
+    use crate::Role;
     use crate::markup::letter;
 
     use super::*;
@@ -511,12 +512,12 @@ mod tests {
     }
 
     /// Each row's cells spelt as [`letter`] does.
-    fn emphasis_drawn(canvas: &Canvas<Role>) -> Vec<String> {
-        let row = |runs: Vec<Run<Role>>| runs.iter().flat_map(|run| run.text.chars().map(|_| letter(run.emphasis))).collect();
+    fn emphasis_drawn(canvas: &Canvas<Paint>) -> Vec<String> {
+        let row = |runs: Vec<Run<Paint>>| runs.iter().flat_map(|run| run.text.chars().map(|_| letter(run.emphasis))).collect();
         canvas.rows(GlyphSet::Unicode).map(row).collect()
     }
 
-    fn drawn(canvas: &Canvas<Role>) -> Vec<String> {
+    fn drawn(canvas: &Canvas<Paint>) -> Vec<String> {
         canvas.lines(GlyphSet::Unicode).collect()
     }
 
@@ -525,8 +526,8 @@ mod tests {
         let label = Label::wrapped("<b>one</b> two<br><i>th<b>ree</b></i>", Markup::Tags);
         let mut canvas = Canvas::new(9, 2).unwrap();
 
-        label.first_line().unwrap().write(&mut canvas, Point::new(1, 0), 9, Role::Label);
-        label.styled_lines().nth(1).unwrap().write(&mut canvas, Point::new(1, 1), 9, Role::Label);
+        label.first_line().unwrap().write(&mut canvas, Point::new(1, 0), 9, Role::Label.into());
+        label.styled_lines().nth(1).unwrap().write(&mut canvas, Point::new(1, 1), 9, Role::Label.into());
 
         assert_eq!(drawn(&canvas), [" one two ", " three   "]);
         assert_eq!(emphasis_drawn(&canvas), [".bbb.....", ".iiBBB..."]);
@@ -537,7 +538,7 @@ mod tests {
         let label = Label::single_line("**bold words**", Markup::Markdown);
         let mut canvas = Canvas::new(6, 1).unwrap();
 
-        label.first_line().unwrap().write(&mut canvas, Point::new(0, 0), 6, Role::Label);
+        label.first_line().unwrap().write(&mut canvas, Point::new(0, 0), 6, Role::Label.into());
 
         assert_eq!(drawn(&canvas), ["bold ⋯"]);
         assert_eq!(emphasis_drawn(&canvas), ["bbbbb."]);
@@ -548,7 +549,7 @@ mod tests {
         let label = Label::single_line("<i>italic</i>", Markup::Tags);
         let mut canvas = Canvas::new(5, 1).unwrap();
 
-        label.first_line().unwrap().write(&mut canvas, Point::new(1, 0), 10, Role::Label);
+        label.first_line().unwrap().write(&mut canvas, Point::new(1, 0), 10, Role::Label.into());
 
         assert_eq!(drawn(&canvas), [" ita⋯"]);
         assert_eq!(emphasis_drawn(&canvas), [".iii."]);
