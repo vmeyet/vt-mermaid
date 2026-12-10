@@ -1,6 +1,6 @@
 {
   "name": "vt-mermaid",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Draws the Mermaid diagrams in Claude's replies as coloured text, with vt-mermaid.",
   "author": { "name": "vmeyet" },
   "repository": "https://github.com/vmeyet/vt-mermaid",
