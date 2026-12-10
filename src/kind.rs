@@ -7,7 +7,7 @@ use crate::graph::Placed;
 use crate::graph::diagram::Diagram;
 use crate::settings::Settings;
 use crate::source::{self, Prepared};
-use crate::{Role, architecture, block, class, er, flowchart, graph, sequence, state};
+use crate::{Paint, architecture, block, class, er, flowchart, graph, sequence, state};
 
 /// How a kind drawn here is drawn.
 #[derive(Debug, Clone, Copy)]
@@ -17,7 +17,7 @@ pub(crate) enum Kind {
     /// Read into a graph whose blocks stand where its source puts them, then routed and drawn as every graph is.
     Placed(fn(&Prepared) -> Result<Placed, Error>),
     /// Drawn its own way.
-    Own(fn(&Prepared, Settings) -> Result<Canvas<Role>, Error>),
+    Own(fn(&Prepared, Settings) -> Result<Canvas<Paint>, Error>),
 }
 
 /// A word a source may open with, as a prefix of it, and the kind it names; none for a kind mermaid knows but not
@@ -91,7 +91,7 @@ impl Kind {
     }
 
     /// Draws `prepared`, a diagram of this kind, as `settings` say.
-    pub(crate) fn render(self, prepared: &Prepared, settings: Settings) -> Result<Canvas<Role>, Error> {
+    pub(crate) fn render(self, prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
         match self {
             Self::Graph(read) => graph::render(&read(prepared)?, settings).map(|drawing| drawing.canvas),
             Self::Placed(read) => graph::render_placed(&read(prepared)?, settings).map(|drawing| drawing.canvas),

@@ -17,6 +17,7 @@ mod graph;
 mod kind;
 mod label;
 mod markup;
+mod paint;
 mod role;
 mod sequence;
 mod settings;
@@ -27,6 +28,7 @@ pub use error::{
     Error, MAX_AREA, MAX_CELLS, MAX_COLUMNS, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_WIDTH,
 };
 use kind::Kind;
+pub use paint::{Paint, Rgb};
 pub use role::Role;
 pub use settings::{LongWords, Settings};
 pub use vt_canvas::{Canvas, Emphasis, GlyphSet, Run};
@@ -65,7 +67,7 @@ pub fn measure(source: &str, max_width: u16) -> Result<Measures, Error> {
 }
 
 /// Draws the diagram in `source` no wider than `max_width` columns, and never more than [`MAX_WIDTH`].
-pub fn render(source: &str, max_width: u16) -> Result<Canvas<Role>, Error> {
+pub fn render(source: &str, max_width: u16) -> Result<Canvas<Paint>, Error> {
     render_with(source, Settings::new(max_width))
 }
 
@@ -79,7 +81,7 @@ pub fn render(source: &str, max_width: u16) -> Result<Canvas<Role>, Error> {
 /// assert_eq!(canvas.rows(vt_mermaid::GlyphSet::Unicode).count(), 3);
 /// # Ok::<(), vt_mermaid::Error>(())
 /// ```
-pub fn render_with(source: &str, settings: Settings) -> Result<Canvas<Role>, Error> {
+pub fn render_with(source: &str, settings: Settings) -> Result<Canvas<Paint>, Error> {
     let prepared = source::prepared(source)?;
     Kind::of(&prepared)?.render(&prepared, settings.clamped())
 }
@@ -93,7 +95,7 @@ struct ReadmeExamples;
 mod tests {
     use super::*;
 
-    fn lines(drawn: Result<Canvas<Role>, Error>) -> Result<Vec<String>, Error> {
+    fn lines(drawn: Result<Canvas<Paint>, Error>) -> Result<Vec<String>, Error> {
         drawn.map(|canvas| canvas.lines(GlyphSet::Unicode).collect())
     }
 

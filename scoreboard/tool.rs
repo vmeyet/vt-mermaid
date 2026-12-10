@@ -209,7 +209,7 @@ pub(crate) fn render_in_process(name: &str, width: u16) -> Result<(), Box<dyn st
     Ok(())
 }
 
-pub(crate) fn text_of(canvas: &vt_mermaid::Canvas<vt_mermaid::Role>) -> String {
+pub(crate) fn text_of(canvas: &vt_mermaid::Canvas<vt_mermaid::Paint>) -> String {
     canvas.lines(GlyphSet::Unicode).collect::<Vec<_>>().join("\n")
 }
 
