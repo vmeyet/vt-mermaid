@@ -9,6 +9,8 @@ use super::layout::{Area, Cell, Frame as Block, Head, Layout, Lifeline, Message}
 use super::parse::Tip;
 use crate::error::{Error, MAX_CELLS};
 use crate::label::Label;
+use crate::paint::Rgb;
+use crate::style::Style;
 use crate::{Paint, Role};
 
 /// The stick figure of an `actor`, over its name.
@@ -33,10 +35,10 @@ pub(super) fn draw(layout: &Layout, max_width: u16) -> Result<Canvas<Paint>, Err
         pen.lifeline(lifeline);
     }
     for (x, y) in crossings(layout) {
-        pen.text(x, y, " ", Role::Plain);
+        pen.text(x, y, " ", Role::Plain.into());
     }
     for group in &layout.groups {
-        pen.frame(group.area, LineKind::Light, Corner::Rounded, group.title.as_deref());
+        pen.frame(group.area, LineKind::Light, Corner::Rounded, group.title.as_deref(), group.colour);
     }
     for block in &layout.frames {
         pen.block(block);
@@ -45,8 +47,8 @@ pub(super) fn draw(layout: &Layout, max_width: u16) -> Result<Canvas<Paint>, Err
         pen.head(head);
     }
     for note in &layout.notes {
-        pen.frame(note.area, LineKind::Light, Corner::Rounded, None);
-        pen.centred(&note.label, note.area.left + 2, note.area.top + 1, note.area.right - note.area.left - 3, Role::Label);
+        pen.frame(note.area, LineKind::Light, Corner::Rounded, None, None);
+        pen.centred(&note.label, note.area.left + 2, note.area.top + 1, note.area.right - note.area.left - 3, Role::Label.into());
     }
     for message in &layout.messages {
         pen.message(message);
@@ -76,67 +78,69 @@ impl Pen {
         Rect::new(at.x, at.y, size(area.right - area.left + 1), size(area.bottom - area.top + 1))
     }
 
-    fn text(&mut self, x: i32, y: i32, text: &str, role: Role) {
+    fn text(&mut self, x: i32, y: i32, text: &str, paint: Paint) {
         let at = self.point(x, y);
-        self.canvas.text(at, text, Paint::from(role));
+        self.canvas.text(at, text, paint);
     }
 
-    fn horizontal(&mut self, y: i32, from_x: i32, to_x: i32, kind: LineKind, role: Role) {
+    fn horizontal(&mut self, y: i32, from_x: i32, to_x: i32, kind: LineKind, paint: Paint) {
         let (from, to) = (self.point(from_x, y), self.point(to_x, y));
-        self.canvas.horizontal(from.y, from.x, to.x, kind, role.into());
+        self.canvas.horizontal(from.y, from.x, to.x, kind, paint);
     }
 
-    fn vertical(&mut self, x: i32, from_y: i32, to_y: i32, kind: LineKind, role: Role) {
+    fn vertical(&mut self, x: i32, from_y: i32, to_y: i32, kind: LineKind, paint: Paint) {
         let (from, to) = (self.point(x, from_y), self.point(x, to_y));
-        self.canvas.vertical(from.x, from.y, to.y, kind, role.into());
+        self.canvas.vertical(from.x, from.y, to.y, kind, paint);
     }
 
-    /// A frame with its title in the top border after `┌─ `, cut with an ellipsis to leave ` ─┐`.
-    fn frame(&mut self, area: Area, kind: LineKind, corner: Corner, title: Option<&str>) {
+    /// A frame with its title in the top border after `┌─ `, cut with an ellipsis to leave ` ─┐`, in `colour`.
+    fn frame(&mut self, area: Area, kind: LineKind, corner: Corner, title: Option<&str>, colour: Option<Rgb>) {
         let rect = self.rect(area);
-        self.canvas.frame(rect, kind, corner, Role::Group.into());
+        let paint = Style::coloured(colour).lines(Role::Group);
+        self.canvas.frame(rect, kind, corner, paint);
         if let Some(title) = title {
-            self.title(area, area.top, title);
+            self.title(area, area.top, title, paint);
         }
     }
 
     /// A block's frame, square, dashed for a `rect`, and its dividers, dashed lines with their titles.
     fn block(&mut self, block: &Block) {
         let kind = if block.dashed { LineKind::Dashed } else { LineKind::Light };
-        self.frame(block.area, kind, Corner::Square, Some(block.title.as_str()));
+        self.frame(block.area, kind, Corner::Square, Some(block.title.as_str()), block.colour);
+        let paint = Style::coloured(block.colour).lines(Role::Group);
         for divider in &block.dividers {
-            self.horizontal(divider.row, block.area.left, block.area.right, LineKind::Dashed, Role::Group);
-            self.title(block.area, divider.row, &divider.title);
+            self.horizontal(divider.row, block.area.left, block.area.right, LineKind::Dashed, paint);
+            self.title(block.area, divider.row, &divider.title, paint);
         }
     }
 
     /// `title` on row `y` of a frame, between ` ` after its second column and ` ` before its last two, cut to fit.
-    fn title(&mut self, area: Area, y: i32, title: &str) {
+    fn title(&mut self, area: Area, y: i32, title: &str, paint: Paint) {
         let room = area.right - area.left - 5;
         if title.is_empty() || room <= 0 {
             return;
         }
         let written = i32::try_from(vt_canvas::text_width(title)).unwrap_or(i32::MAX).min(room);
         let at = self.point(area.left + 3, y);
-        self.canvas.text_cut(at, title, u16::try_from(room).unwrap_or(0), Paint::from(Role::Group));
-        self.text(area.left + 2, y, " ", Role::Group);
-        self.text(area.left + 3 + written, y, " ", Role::Group);
+        self.canvas.text_cut(at, title, u16::try_from(room).unwrap_or(0), paint);
+        self.text(area.left + 2, y, " ", paint);
+        self.text(area.left + 3 + written, y, " ", paint);
     }
 
     /// Each line of `label` centred in `width` columns from `left`, cut with an ellipsis to the label's width.
-    fn centred(&mut self, label: &Label, left: i32, top: i32, width: i32, role: Role) {
+    fn centred(&mut self, label: &Label, left: i32, top: i32, width: i32, paint: Paint) {
         for (row, line) in (top..).zip(label.styled_lines()) {
             let line_width = i32::try_from(vt_canvas::text_width(line.text)).unwrap_or(i32::MAX).min(i32::from(label.width));
             let at = self.point(left + (width - line_width).max(0) / 2, row);
-            line.write(&mut self.canvas, at, label.width, role.into());
+            line.write(&mut self.canvas, at, label.width, paint);
         }
     }
 
     /// Each line of `label` from `at`, cut with an ellipsis to the label's width.
-    fn left_aligned(&mut self, label: &Label, at: Cell, role: Role) {
+    fn left_aligned(&mut self, label: &Label, at: Cell, paint: Paint) {
         for (row, line) in (at.y..).zip(label.styled_lines()) {
             let start = self.point(at.x, row);
-            line.write(&mut self.canvas, start, label.width, role.into());
+            line.write(&mut self.canvas, start, label.width, paint);
         }
     }
 
@@ -145,10 +149,10 @@ impl Pen {
         if lifeline.bottom <= lifeline.top {
             return;
         }
-        self.vertical(lifeline.x, lifeline.top, lifeline.bottom, LineKind::Light, Role::Edge);
+        self.vertical(lifeline.x, lifeline.top, lifeline.bottom, LineKind::Light, Role::Edge.into());
         for span in lifeline.active.iter().filter(|span| span.top < lifeline.bottom) {
             let (start, end) = (span.top.max(lifeline.top), span.bottom.max(span.top + 1).min(lifeline.bottom));
-            self.vertical(lifeline.x, start, end, LineKind::Heavy, Role::Edge);
+            self.vertical(lifeline.x, start, end, LineKind::Heavy, Role::Edge.into());
         }
     }
 
@@ -159,49 +163,52 @@ impl Pen {
             Figure::Box => {
                 let rect = self.rect(area);
                 self.canvas.frame(rect, LineKind::Light, Corner::Square, Role::Node.into());
-                self.centred(&head.label, area.left + 1, area.top + 1, width - 2, Role::Label);
+                self.centred(&head.label, area.left + 1, area.top + 1, width - 2, Role::Label.into());
             }
             Figure::Database => {
                 let rect = self.rect(area);
                 self.canvas.shape(rect, Shape::Cylinder, Role::Node.into());
-                self.centred(&head.label, area.left + 1, area.top + 2, width - 2, Role::Label);
+                self.centred(&head.label, area.left + 1, area.top + 2, width - 2, Role::Label.into());
             }
             Figure::Person => {
                 let middle = area.left + (width - 1) / 2;
                 for (row, line) in (area.top..).zip(PERSON) {
-                    self.text(middle - 1, row, line, Role::Node);
+                    self.text(middle - 1, row, line, Role::Node.into());
                 }
-                self.centred(&head.label, area.left, area.top + 3, width, Role::Label);
+                self.centred(&head.label, area.left, area.top + 3, width, Role::Label.into());
             }
         }
     }
 
+    /// The line, its tips and its label, in the colour of the block holding it.
     fn message(&mut self, message: &Message) {
+        let style = Style::coloured(message.colour);
+        let (line, text) = (style.lines(Role::Edge), style.text());
         let kind = if message.dotted { LineKind::Dashed } else { LineKind::Light };
         let (start, end, row) = (message.start, message.end, message.row);
         if message.to_itself {
             let points = [self.point(start, row), self.point(end, row), self.point(end, row + 1), self.point(start, row + 1)];
-            self.canvas.path(&points, kind, Role::Edge.into()).unwrap_or_default();
-            self.tip(message.tip, (start, row + 1), Direction::Left);
-            self.tip(message.back_tip, (start, row), Direction::Left);
-            self.left_aligned(&message.label, message.label_at, Role::Label);
+            self.canvas.path(&points, kind, line).unwrap_or_default();
+            self.tip(message.tip, (start, row + 1), Direction::Left, line);
+            self.tip(message.back_tip, (start, row), Direction::Left, line);
+            self.left_aligned(&message.label, message.label_at, text);
             return;
         }
         let (forward, back) = if end >= start { (Direction::Right, Direction::Left) } else { (Direction::Left, Direction::Right) };
-        self.horizontal(row, start, end, kind, Role::Edge);
-        self.tip(message.tip, (end, row), forward);
-        self.tip(message.back_tip, (start, row), back);
-        self.centred(&message.label, message.label_at.x, message.label_at.y, i32::from(message.label.width), Role::Label);
+        self.horizontal(row, start, end, kind, line);
+        self.tip(message.tip, (end, row), forward, line);
+        self.tip(message.back_tip, (start, row), back, line);
+        self.centred(&message.label, message.label_at.x, message.label_at.y, i32::from(message.label.width), text);
     }
 
-    fn tip(&mut self, tip: Tip, (x, y): (i32, i32), direction: Direction) {
+    fn tip(&mut self, tip: Tip, (x, y): (i32, i32), direction: Direction, paint: Paint) {
         let drawn = match tip {
             Tip::None => return,
             Tip::Arrow => vt_canvas::Tip::Arrow,
             Tip::Cross => vt_canvas::Tip::Cross,
         };
         let at = self.point(x, y);
-        self.canvas.tip(at, direction, drawn, Role::Edge.into());
+        self.canvas.tip(at, direction, drawn, paint);
     }
 }
 

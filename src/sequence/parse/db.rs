@@ -35,6 +35,8 @@ pub(in crate::sequence) struct Participant {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::sequence) struct Group {
     pub(in crate::sequence) name: Option<String>,
+    /// Its fill as written, mermaid's `color`.
+    pub(in crate::sequence) colour: Option<String>,
     /// The ids of the participants it holds, as mermaid lists them: one may come twice.
     pub(in crate::sequence) participants: Vec<String>,
 }
@@ -231,7 +233,11 @@ impl Db {
                 Ok(())
             }
             Statement::GroupStart { text } => {
-                self.sequence.groups.push(Group { name: colour::group_name(&text), participants: Vec::new() });
+                self.sequence.groups.push(Group {
+                    name: colour::group_name(&text),
+                    colour: colour::group_colour(&text).map(str::to_owned),
+                    participants: Vec::new(),
+                });
                 self.current_group = Some(self.sequence.groups.len() - 1);
                 Ok(())
             }
@@ -419,7 +425,10 @@ mod tests {
     fn a_participant_stays_in_its_first_box() {
         let sequence = read("box Purple Team\nparticipant A\nend\nA->>B: hi\n").unwrap();
 
-        assert_eq!(sequence.groups, [Group { name: Some("Team".to_owned()), participants: vec!["A".to_owned()] }]);
+        assert_eq!(
+            sequence.groups,
+            [Group { name: Some("Team".to_owned()), colour: Some("Purple".to_owned()), participants: vec!["A".to_owned()] }]
+        );
         assert_eq!(sequence.participants[0].group, Some(0));
         assert_eq!(reason("box One\nparticipant A\nend\nbox Two\nparticipant A\nend\n"), "A is in two boxes");
     }

@@ -30,6 +30,12 @@ pub(super) fn group_name(written: &str) -> Option<String> {
     Some(Text::parsed(name).value).filter(|name| !name.is_empty())
 }
 
+/// The colour a box's line after `box` starts with, as written; none when its first word is no colour.
+pub(super) fn group_colour(written: &str) -> Option<&str> {
+    let (colour, _) = split_colour(written);
+    Some(colour).filter(|colour| !colour.is_empty() && is_colour(colour))
+}
+
 /// `^((?:rgba?|hsla?)\s*\(.*\)|\w*)(.*)$`: a colour function up to the last `)`, else the first word.
 fn split_colour(text: &str) -> (&str, &str) {
     let function = ["rgba", "rgb", "hsla", "hsl"].iter().find_map(|name| {
@@ -65,6 +71,14 @@ fn is_number(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_box_colour_is_its_first_word_when_that_is_a_colour() {
+        assert_eq!(group_colour("rgb(34, 56, 0) Group1"), Some("rgb(34, 56, 0)"));
+        assert_eq!(group_colour("Purple Team"), Some("Purple"));
+        assert_eq!(group_colour("Another Group"), None);
+        assert_eq!(group_colour(""), None);
+    }
 
     #[test]
     fn a_first_word_that_is_a_colour_is_not_part_of_the_name() {

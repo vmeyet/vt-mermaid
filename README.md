@@ -161,6 +161,8 @@ A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle` are drawn as m
 | `stroke-width` | Heavy lines (`┏━┓`) from 3px |
 | `stroke-dasharray` | Dashed lines (`╌ ╎`) |
 
+A sequence diagram draws a `box`'s frame in its colour, and a `rect`'s frame and the messages inside it in the `rect`'s colour.
+
 Colours are read as `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa`, `rgb(…)` and `rgba(…)`; one with an alpha under 0.1 is none, as it would not show, and named colours are not read.
 
 ## Errors and limits

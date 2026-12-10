@@ -138,6 +138,11 @@ impl Style {
         Declarations::read(written).style()
     }
 
+    /// Lines and text in `colour`, without a fill, as a sequence diagram's `rect` and `box` draw what they hold.
+    pub(crate) const fn coloured(colour: Option<Rgb>) -> Self {
+        Self { stroke: colour, colour, fill: None, line: None }
+    }
+
     /// The line drawn where the part would draw `kind` without styles.
     pub(crate) fn line_or(self, kind: LineKind) -> LineKind {
         self.line.unwrap_or(kind)
@@ -180,7 +185,7 @@ fn declarations(text: &str) -> impl Iterator<Item = (&str, &str)> {
 /// A CSS colour written `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(…)` or `rgba(…)`; none once fainter than [`FAINTEST`].
 ///
 /// A terminal has no backdrop to blend a faint colour into, so the alpha only says whether the colour shows.
-fn colour(value: &str) -> Option<Rgb> {
+pub(crate) fn colour(value: &str) -> Option<Rgb> {
     let (rgb, alpha) = match value.strip_prefix('#') {
         Some(hex) => hex_colour(hex)?,
         None => function_colour(value)?,

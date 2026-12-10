@@ -13,7 +13,7 @@ pub enum LongWords {
     Cut,
 }
 
-/// Whether the colours and lines a source's styles ask for (`classDef`, `style`, `linkStyle`) are drawn.
+/// Whether the colours and lines a source's styles ask for (`classDef`, `style`, `linkStyle`, a `box`'s or a `rect`'s colour) are drawn.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Styles {
