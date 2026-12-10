@@ -73,7 +73,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 ### What it never does
 
 - Read files, the environment or the clock; print; exit the process.
-- Write ANSI escapes or pick colours: it hands back cells with colour roles, and the RGB colours the source sets, and the caller maps them and writes the terminal.
+- Write ANSI escapes or pick colours: it hands back cells with colour roles, and the RGB colours the source's styles set, and the caller maps them and writes the terminal.
 - Let a dependency's type into a public signature, except vt-canvas's `Canvas`, `GlyphSet`, `Run` and `Emphasis`.
   They are the cell format every vt crate hands back, re-exported so a caller needs no second dependency.
 - Load a font: a node is as wide as its label's columns, so the drawing is the same on every machine.
@@ -84,9 +84,10 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 |---|---|
 | `lib` | `render`, `render_with`, and the re-exports |
 | `error` | `Error` and every limit constant |
-| `settings` | `Settings` and `LongWords` |
+| `settings` | `Settings`, `LongWords` and `Styles` |
 | `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, and `Plain` for empty cells |
-| `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source sets for it and behind it |
+| `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source's styles set for it and behind it |
+| `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
 | `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis |
@@ -103,7 +104,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 
 - `render(source, max_width)` returns the drawing as a `Canvas`, at most `max_width` columns wide.
   A `max_width` over vt-canvas's 1000 columns (`MAX_WIDTH`) counts as 1000, in `Settings::new` and again in `render_with`, as the field is public.
-- `render_with(source, settings)` does the same as `Settings` say: `max_width`, `long_words`, `Break` unless set, and `max_steps`, `MAX_STEPS` unless set and at most.
+- `render_with(source, settings)` does the same as `Settings` say: `max_width`, `long_words`, `Break` unless set, `max_steps`, `MAX_STEPS` unless set and at most, and `styles`, `Drawn` unless set.
   `max_steps` is how a host that cannot interrupt a call, as `wasm/`, keeps it short.
 - A flowchart with nothing after its header (`graph`) is an empty canvas, 0 by 0: mermaid accepts it and draws nothing.
 
@@ -393,6 +394,16 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**
 - A group is framed with its title, a concurrent region without a frame (dashed lines between regions), or bare, without a frame or room around, only keeping its blocks together (`graph::diagram::GroupKind`).
 - Invisible links (`~~~`): the layout ranks their ends as it does an edge's; they are never routed or drawn.
 
+### Styles
+
+- A node and an edge each carry the `Style` their kind reads from the source; the layout never reads it, so a style changes no cell's place.
+- A class is read once into its `Declarations`, each property its last value; a part's style folds the classes it is given over them in turn (`Classes`), a step for each, so a class given thousands of times costs no more than its name.
+- A node with a fill has spaces in it on every cell inside its border, under its label; its outline, rules and heads are in the stroke colour, its text in its colour on the fill.
+- A node whose style names a line kind has its border drawn again over the outline in that kind, so a rounded corner stays rounded where the kind has one (dashed), and slants and brackets stay as they are.
+- An edge's line and tips are in its stroke colour and line kind, its label in its colour without a fill.
+- `Styles::Ignored` empties every part's `Style` before the first placement, so the cells are those of the same source without styles, byte for byte.
+- A colour's alpha only says whether it shows, under 0.1 it does not: a terminal has no backdrop to blend it into.
+
 ### Layout
 
 A container at a time, the innermost first:
@@ -548,6 +559,7 @@ Each path is the cheapest on the grid, priced in steps:
 - `((text))` is a circle, `(((text)))` a double circle; only a pointed head draws an arrow.
 - A node named like a subgraph is that subgraph, as mermaid merges them.
 - A subgraph whose id an edge names inside another subgraph moves into it, as mermaid draws it.
+- A node's style is `classDef default`, then each of its classes (`class`, `:::`) in turn, then its own `style`, a later declaration of a property winning, as mermaid compiles them; an edge's is its `linkStyle`.
 
 ### State diagrams
 

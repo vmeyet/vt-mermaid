@@ -113,6 +113,7 @@ fn unfolded(wide: Wrap) -> [(Wrap, &'static [Fit]); 3] {
 
 /// Draws `written` placed by `place` at each rung of `ladder` in turn, until one fits and routes.
 fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, settings: Settings) -> Result<Drawing, Error> {
+    let written = &written.styled(settings.styles);
     let max_width = settings.max_width;
     let mut budget = Budget::new(settings.max_steps);
     let mut unroutable = Vec::new();

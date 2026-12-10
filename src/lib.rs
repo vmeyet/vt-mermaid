@@ -23,6 +23,7 @@ mod sequence;
 mod settings;
 mod source;
 mod state;
+mod style;
 
 pub use error::{
     Error, MAX_AREA, MAX_CELLS, MAX_COLUMNS, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_WIDTH,
@@ -30,7 +31,7 @@ pub use error::{
 use kind::Kind;
 pub use paint::{Paint, Rgb};
 pub use role::Role;
-pub use settings::{LongWords, Settings};
+pub use settings::{LongWords, Settings, Styles};
 pub use vt_canvas::{Canvas, Emphasis, GlyphSet, Run};
 
 /// Exact measures of a drawing, for the scoreboard: unstable and not part of the API, behind the `measure` feature.

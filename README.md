@@ -33,7 +33,7 @@ flowchart LR
 - **It is safe on untrusted input.**
   No I/O, no clock, no environment; every size has a limit, and a limit hit is a typed error, never a panic.
 - **You choose the colours.**
-  Each cell carries a `Paint`: its `Role` (node, edge, label, group), never an ANSI escape.
+  Each cell carries a `Paint`: its `Role` (node, edge, label, group), and the RGB colours the source's styles set, never an ANSI escape.
 - **It is fast.**
   The median diagram of mermaid's corpus is drawn in tens of microseconds.
 
@@ -89,7 +89,7 @@ assert_eq!(
 
 - `GlyphSet::Ascii` draws the same in ASCII characters only.
 - `Canvas::rows` gives each row as runs of text sharing a `Paint`, for you to colour, and an `Emphasis`: `run.emphasis.is_bold()` and `is_italic()` say where a label's markup asks for bold or italic text.
-- `run.role.role` is the `Role` to map to your palette; `run.role.colour` and `run.role.fill` are the colours the source sets for the cells and behind them, none yet.
+- `run.role.role` is the `Role` to map to your palette; `run.role.colour` and `run.role.fill`, where set, are the colours a `classDef`, `style` or `linkStyle` gives the cells and the space behind them.
 
 ## In Claude Code
 
@@ -137,6 +137,7 @@ let canvas = vt_mermaid::render_with("flowchart TB\n  A[a-word-far-too-long-for-
 | `max_width` | The most columns the drawing may take; over vt-canvas's 1000 (`MAX_WIDTH`) it counts as 1000 | Given to `Settings::new` |
 | `long_words` | A word wider than a label's line is broken over lines (`LongWords::Break`) or cut with `⋯` (`LongWords::Cut`) | `Break` |
 | `max_steps` | The most steps a graph's layout and routing may take before `TooComplex`; a host that cannot interrupt a call sets it lower | 6 million (`MAX_STEPS`), also the most |
+| `styles` | The colours and lines the source's styles ask for are drawn (`Styles::Drawn`) or left out (`Styles::Ignored`), every cell then carrying its role alone | `Drawn` |
 
 ## Roles
 
@@ -147,6 +148,20 @@ let canvas = vt_mermaid::render_with("flowchart TB\n  A[a-word-far-too-long-for-
 | `Label` | Text: a node's name, an edge's label, a message |
 | `Group` | A frame around nodes, a sequence block, a note, and its title |
 | `Plain` | Empty cells |
+
+## Styles
+
+A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle` are drawn as mermaid applies them: `style` over the classes, the classes over `classDef default`.
+
+| Declaration | Drawn |
+|---|---|
+| `stroke` | The colour of a node's border, of an edge's line and tips |
+| `color` | The colour of a node's or an edge's text |
+| `fill` | The colour behind a node's text, inside its border |
+| `stroke-width` | Heavy lines (`┏━┓`) from 3px |
+| `stroke-dasharray` | Dashed lines (`╌ ╎`) |
+
+Colours are read as `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa`, `rgb(…)` and `rgba(…)`; one with an alpha under 0.1 is none, as it would not show, and named colours are not read.
 
 ## Errors and limits
 

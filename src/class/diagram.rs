@@ -13,6 +13,7 @@ use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 use crate::source::entity;
+use crate::style::Style;
 
 /// Reads `prepared`, refusing anything but a class diagram within the limits `render` draws.
 pub(crate) fn read(prepared: &Prepared) -> Result<Diagram, Error> {
@@ -73,6 +74,7 @@ fn node(id: &str, text: &str, shape: Shape, group: Option<usize>) -> Node {
         figure: Figure::Shape(shape),
         group,
         order: 0,
+        style: Style::default(),
     }
 }
 
@@ -90,6 +92,7 @@ fn edge(relation: &Relation, from: End, to: End) -> Edge {
         start: head(relation.from_end),
         end: head(relation.to_end),
         sides: None,
+        style: Style::default(),
     }
 }
 
@@ -105,6 +108,7 @@ fn note_link(note: End, class: End) -> Edge {
         start: Head::None,
         end: Head::None,
         sides: None,
+        style: Style::default(),
     }
 }
 

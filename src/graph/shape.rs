@@ -3,6 +3,7 @@ use vt_canvas::{Canvas, Direction, LineKind, Point, Rect, Shape, Tip};
 use super::diagram::{Figure, Ways};
 use super::port;
 use crate::label::Label;
+use crate::style::Style;
 use crate::{Paint, Role};
 
 /// Columns and rows a block covers.
@@ -37,45 +38,70 @@ fn outlined(shape: Shape, label: &Label, compartments: &[Label]) -> Size {
     Size { width: inner_width(label, compartments) + 2 * (inset.sides + 1), height: label.height() + rows + inset.top + inset.bottom }
 }
 
-/// The figure on `rect`, with its label and compartments when it shows them.
-pub(super) fn draw(canvas: &mut Canvas<Paint>, rect: Rect, figure: Figure, label: &Label, compartments: &[Label]) {
+/// The figure on `rect` in `style`, with its label and compartments when it shows them.
+pub(super) fn draw(canvas: &mut Canvas<Paint>, rect: Rect, figure: Figure, label: &Label, compartments: &[Label], style: Style) {
+    let border = style.lines(Role::Node);
     match figure {
-        Figure::Shape(shape) => draw_outlined(canvas, rect, shape, label, compartments),
-        Figure::Pointing(ways) => draw_pointing(canvas, rect, ways, label, compartments),
-        Figure::Symbol(symbol) => canvas.symbol(Point::new(rect.x, rect.y), symbol, Role::Node.into()),
+        Figure::Shape(shape) => draw_outlined(canvas, rect, shape, label, compartments, style),
+        Figure::Pointing(ways) => draw_pointing(canvas, rect, ways, label, compartments, style),
+        Figure::Symbol(symbol) => canvas.symbol(Point::new(rect.x, rect.y), symbol, border),
         Figure::Junction => {}
         Figure::Bar { .. } if rect.width > 1 => {
-            canvas.horizontal(rect.y, rect.x, rect.x + rect.width - 1, LineKind::Heavy, Role::Node.into());
+            canvas.horizontal(rect.y, rect.x, rect.x + rect.width - 1, LineKind::Heavy, border);
         }
-        Figure::Bar { .. } => canvas.vertical(rect.x, rect.y, rect.y + rect.height.saturating_sub(1), LineKind::Heavy, Role::Node.into()),
+        Figure::Bar { .. } => canvas.vertical(rect.x, rect.y, rect.y + rect.height.saturating_sub(1), LineKind::Heavy, border),
     }
 }
 
-/// The outline, each line of the label centred inside it however wide it stands, then each compartment under a rule,
-/// its lines from the left.
-fn draw_outlined(canvas: &mut Canvas<Paint>, rect: Rect, shape: Shape, label: &Label, compartments: &[Label]) {
-    canvas.shape(rect, shape, Role::Node.into());
+/// The fill, the outline, each line of the label centred inside it however wide it stands, then each compartment
+/// under a rule, its lines from the left.
+fn draw_outlined(canvas: &mut Canvas<Paint>, rect: Rect, shape: Shape, label: &Label, compartments: &[Label], style: Style) {
+    if let Some(inside) = style.inside() {
+        fill_inside(canvas, rect, inside);
+    }
+    draw_border(canvas, rect, shape, style);
     let inset = shape.inset();
     let (left, width) = (rect.x + inset.sides + 1, inner_width(label, compartments));
     let room = rect.width.saturating_sub(2 * (inset.sides + 1)).max(width);
     for (row, line) in (rect.y + inset.top..).zip(label.styled_lines()) {
         let text_width = to_u16(vt_canvas::text_width(line.text)).min(width);
-        line.write(canvas, Point::new(left + (room - text_width) / 2, row), width, Role::Label.into());
+        line.write(canvas, Point::new(left + (room - text_width) / 2, row), width, style.text());
     }
     for (rule, compartment) in rules(rect, shape, label, compartments).zip(compartments) {
-        canvas.horizontal(rule, rect.x, rect.x + rect.width.saturating_sub(1), LineKind::Light, Role::Node.into());
+        canvas.horizontal(rule, rect.x, rect.x + rect.width.saturating_sub(1), LineKind::Light, style.lines(Role::Node));
         for (row, line) in (rule + 1..).zip(compartment.styled_lines()) {
-            line.write(canvas, Point::new(left, row), width, Role::Label.into());
+            line.write(canvas, Point::new(left, row), width, style.text());
         }
     }
 }
 
+/// Spaces in `paint` on every cell inside the border of `rect`.
+fn fill_inside(canvas: &mut Canvas<Paint>, rect: Rect, paint: Paint) {
+    let spaces = " ".repeat(usize::from(rect.width.saturating_sub(2)));
+    for row in rect.y + 1..(rect.y + rect.height).saturating_sub(1) {
+        canvas.text(Point::new(rect.x + 1, row), &spaces, paint);
+    }
+}
+
+/// The outline of `shape` in the stroke colour; drawn light, so the border is drawn again over it in the line kind the
+/// style names, its corners keeping their shape where that kind has one.
+fn draw_border(canvas: &mut Canvas<Paint>, rect: Rect, shape: Shape, style: Style) {
+    let paint = style.lines(Role::Node);
+    canvas.shape(rect, shape, paint);
+    let Some(kind) = style.line else { return };
+    let (right, bottom) = (rect.x + rect.width.saturating_sub(1), rect.y + rect.height.saturating_sub(1));
+    canvas.horizontal(rect.y, rect.x, right, kind, paint);
+    canvas.horizontal(bottom, rect.x, right, kind, paint);
+    canvas.vertical(rect.x, rect.y, bottom, kind, paint);
+    canvas.vertical(right, rect.y, bottom, kind, paint);
+}
+
 /// A box, then a head on the middle of each side it points out of, hollow so it is not read as an edge's.
-fn draw_pointing(canvas: &mut Canvas<Paint>, rect: Rect, ways: Ways, label: &Label, compartments: &[Label]) {
-    draw_outlined(canvas, rect, Shape::Rectangle, label, compartments);
+fn draw_pointing(canvas: &mut Canvas<Paint>, rect: Rect, ways: Ways, label: &Label, compartments: &[Label], style: Style) {
+    draw_outlined(canvas, rect, Shape::Rectangle, label, compartments, style);
     let sides = [(ways.up, Direction::Up), (ways.right, Direction::Right), (ways.down, Direction::Down), (ways.left, Direction::Left)];
     for (_, side) in sides.into_iter().filter(|(points, _)| *points) {
-        canvas.tip(port::middle(rect, side), side, Tip::Triangle, Role::Node.into());
+        canvas.tip(port::middle(rect, side), side, Tip::Triangle, style.lines(Role::Node));
     }
 }
 
@@ -123,7 +149,7 @@ mod tests {
     fn drawn_with(figure: Figure, label: &Label, compartments: &[Label]) -> Vec<String> {
         let size = size(figure, label, compartments, Direction::Down);
         let mut canvas = Canvas::new(size.width, size.height).unwrap();
-        draw(&mut canvas, Rect::new(0, 0, size.width, size.height), figure, label, compartments);
+        draw(&mut canvas, Rect::new(0, 0, size.width, size.height), figure, label, compartments, Style::default());
         canvas.lines(GlyphSet::Unicode).collect()
     }
 
@@ -165,7 +191,14 @@ mod tests {
     fn a_label_stands_in_the_middle_of_a_node_drawn_wider_than_it_needs() {
         let mut canvas = Canvas::new(10, 3).unwrap();
 
-        draw(&mut canvas, Rect::new(0, 0, 10, 3), Figure::Shape(Shape::Rectangle), &Label::wrapped("ab", Markup::None), &[]);
+        draw(
+            &mut canvas,
+            Rect::new(0, 0, 10, 3),
+            Figure::Shape(Shape::Rectangle),
+            &Label::wrapped("ab", Markup::None),
+            &[],
+            Style::default(),
+        );
 
         assert_eq!(canvas.lines(GlyphSet::Unicode).nth(1).unwrap(), "│   ab   │");
     }

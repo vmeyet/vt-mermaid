@@ -13,6 +13,17 @@ pub enum LongWords {
     Cut,
 }
 
+/// Whether the colours and lines a source's styles ask for (`classDef`, `style`, `linkStyle`) are drawn.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Styles {
+    /// Cells carry the colours the styles ask for, and lines are heavy or dashed where they say.
+    #[default]
+    Drawn,
+    /// Every part is drawn as if the source had no styles, its cells carrying their role alone.
+    Ignored,
+}
+
 /// How [`render_with`](crate::render_with) draws a diagram.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,18 +37,25 @@ pub struct Settings {
     ///
     /// A host that cannot interrupt a call sets it lower to bound how long the call takes.
     pub max_steps: usize,
+    /// Whether the source's styles are drawn.
+    pub styles: Styles,
 }
 
 impl Settings {
     /// A drawing at most `max_width` columns wide, and never more than [`MAX_WIDTH`], long words broken, routed
-    /// within [`MAX_STEPS`].
+    /// within [`MAX_STEPS`], its styles drawn.
     pub const fn new(max_width: u16) -> Self {
-        Self { max_width, long_words: LongWords::Break, max_steps: MAX_STEPS }.clamped()
+        Self { max_width, long_words: LongWords::Break, max_steps: MAX_STEPS, styles: Styles::Drawn }.clamped()
     }
 
     /// The same with long words drawn as `long_words` says.
     pub const fn long_words(self, long_words: LongWords) -> Self {
         Self { long_words, ..self }
+    }
+
+    /// The same with the source's styles drawn or ignored as `styles` says.
+    pub const fn styles(self, styles: Styles) -> Self {
+        Self { styles, ..self }
     }
 
     /// The same refused once its layout and routing take `max_steps` steps, and never more than [`MAX_STEPS`].

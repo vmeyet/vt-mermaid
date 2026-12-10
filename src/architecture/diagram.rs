@@ -13,6 +13,7 @@ use crate::label::{Label, Wrap};
 use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::{Prepared, entity};
+use crate::style::Style;
 
 /// Reads `prepared`, refusing anything but an architecture diagram within the limits `render` draws.
 pub(crate) fn read(prepared: &Prepared) -> Result<Diagram, Error> {
@@ -83,7 +84,17 @@ fn node(node: &parse::Node, group: Option<usize>, order: usize) -> Node {
         NodeKind::Junction => (String::new(), Figure::Junction),
     };
     let label = if figure.shows_label() { Label::wrapped(&text, Markup::Markdown) } else { Label::default() };
-    Node { id: node.id.clone(), label, text, markup: Markup::Markdown, compartments: Vec::new(), figure, group, order }
+    Node {
+        id: node.id.clone(),
+        label,
+        text,
+        markup: Markup::Markdown,
+        compartments: Vec::new(),
+        figure,
+        group,
+        order,
+        style: Style::default(),
+    }
 }
 
 /// An icon's name without the set it comes from: `aws-s3` for `logos:aws-s3`.
@@ -109,6 +120,7 @@ fn edge(edge: &parse::Edge, from: End, to: End) -> Edge {
         start: arrow(&edge.from),
         end: arrow(&edge.to),
         sides: Some(Sides { from: side(edge.from.side), to: side(edge.to.side) }),
+        style: Style::default(),
     }
 }
 

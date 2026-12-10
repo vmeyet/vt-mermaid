@@ -15,6 +15,7 @@ use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 use crate::source::entity;
+use crate::style::Style;
 
 /// Reads `prepared`, refusing anything but a block diagram within the limits `render` draws.
 pub(crate) fn read(prepared: &Prepared) -> Result<Placed, Error> {
@@ -126,6 +127,7 @@ fn node(block: &Block, group: Option<usize>, order: usize) -> Node {
         figure: figure(block),
         group,
         order,
+        style: Style::default(),
     }
 }
 
@@ -190,6 +192,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         start: head(edge.arrow.start),
         end: head(edge.arrow.end),
         sides: None,
+        style: Style::default(),
     }
 }
 
