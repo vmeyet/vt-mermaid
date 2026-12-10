@@ -5,7 +5,6 @@ use vt_canvas::{Direction, LineKind, Shape, Symbol, Tip};
 
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
-use crate::settings::Styles;
 use crate::style::Style;
 
 /// A graph as a diagram kind reads it, its text already cut into lines.
@@ -186,18 +185,6 @@ pub(crate) struct Invisible {
 }
 
 impl Diagram {
-    /// Its nodes and edges with their styles, or with none where `styles` ignores them.
-    pub(crate) fn styled(&self, styles: Styles) -> Self {
-        match styles {
-            Styles::Drawn => self.clone(),
-            Styles::Ignored => Self {
-                nodes: self.nodes.iter().map(|node| Node { style: Style::default(), ..node.clone() }).collect(),
-                edges: self.edges.iter().map(|edge| Edge { style: Style::default(), ..edge.clone() }).collect(),
-                ..self.clone()
-            },
-        }
-    }
-
     /// Its nodes' text cut into lines again, as `wrap` says.
     pub(crate) fn wrapped(&self, wrap: Wrap) -> Self {
         let nodes = self.nodes.iter().map(|node| Node { label: node.label_wrapped_as(wrap), ..node.clone() }).collect();

@@ -11,7 +11,7 @@ use crate::error::Error;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, without_cycles};
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
-use crate::settings::LongWords;
+use crate::settings::{LongWords, Styles};
 use crate::source::Prepared;
 use crate::source::entity;
 use crate::style::Style;
@@ -19,9 +19,10 @@ use crate::style::Style;
 /// Cells of a fork or a join's bar at the least: room for a junction each side of the middle.
 const SHORTEST_BAR: u16 = 5;
 
-/// Reads `prepared`, refusing anything but a state diagram within the limits `render` draws.
-pub(crate) fn read(prepared: &Prepared) -> Result<Diagram, Error> {
-    Ok(graph(&parse::read(prepared, Limits::DRAWN)?))
+/// Reads `prepared`, refusing anything but a state diagram within the limits `render` draws, its styles drawn or not
+/// as `styles` says.
+pub(crate) fn read(prepared: &Prepared, styles: Styles) -> Result<Diagram, Error> {
+    Ok(graph(&parse::read(prepared, Limits::DRAWN)?, styles))
 }
 
 /// What each db node becomes in the graph.
@@ -34,9 +35,8 @@ enum Becomes {
     Nothing,
 }
 
-fn graph(state: &parse::Diagram) -> Diagram {
+fn graph(state: &parse::Diagram, styles: Styles) -> Diagram {
     let notes = noted_states(state);
-    let style_of = state.styling.styles();
     let mut becomes: Vec<Becomes> = Vec::with_capacity(state.nodes.len());
     let (mut nodes, mut groups) = (Vec::new(), Vec::new());
     for node in &state.nodes {
@@ -48,7 +48,7 @@ fn graph(state: &parse::Diagram) -> Diagram {
                 Becomes::Group(groups.len() - 1)
             }
             shape => {
-                nodes.push(self::node(node, shape, nodes.len(), bar_length(state, &node.id), style_of(&node.id)));
+                nodes.push(self::node(node, shape, nodes.len(), bar_length(state, &node.id), styles.drawn(|| state.styling.of(&node.id))));
                 Becomes::Node(nodes.len() - 1)
             }
         });

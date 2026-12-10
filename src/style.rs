@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use vt_canvas::LineKind;
 
 use crate::Role;
+use crate::error::{Error, MAX_CLASSES, MAX_DECLARATIONS, MAX_NODE_CLASSES, MAX_STYLED_IDS};
 use crate::paint::{Paint, Rgb};
 
 /// What a part's styles ask for, each `None` where they ask nothing, so the part draws as it would without them.
@@ -40,24 +41,34 @@ pub(crate) struct Declarations {
 }
 
 impl Declarations {
-    /// Reads the declarations of `written`, mermaid's styles as the parser splits them at commas, in the order given: a
-    /// property set again takes its last value, and one the reader does not know sets nothing.
-    pub(crate) fn read(written: impl IntoIterator<Item = impl AsRef<str>>) -> Self {
-        let joined = written.into_iter().fold(String::new(), |mut joined, part| {
-            if !joined.is_empty() {
-                joined.push(',');
+    /// Reads the declarations of `written`, split at `;` and at commas outside parentheses, in the order given: a
+    /// property set again takes its last value, and one the reader does not know sets nothing; refused past
+    /// [`MAX_DECLARATIONS`].
+    pub(crate) fn read(written: &str) -> Result<Self, Error> {
+        declarations(written).enumerate().try_fold(Self::default(), |read, (index, (property, value))| {
+            if index == MAX_DECLARATIONS {
+                return Err(Error::TooManyDeclarations { declarations: index + 1 });
             }
-            joined.push_str(part.as_ref());
-            joined
-        });
-        declarations(&joined).fold(Self::default(), |read, (property, value)| match property.to_ascii_lowercase().as_str() {
-            "stroke" => Self { stroke: Some(Declared::read(value)), ..read },
-            "color" => Self { colour: Some(Declared::read(value)), ..read },
-            "fill" => Self { fill: Some(Declared::read(value)), ..read },
-            "stroke-width" => Self { heavy: pixels(value).map(|width| width >= HEAVY_PIXELS), ..read },
-            "stroke-dasharray" => Self { dashed: Some(!matches!(value, "none" | "0")), ..read },
-            _ => read,
+            Ok(read.with(property, value))
         })
+    }
+
+    /// These with `property` set to `value`; a property the reader does not know sets nothing.
+    fn with(self, property: &str, value: &str) -> Self {
+        let is = |name: &str| property.eq_ignore_ascii_case(name);
+        if is("stroke") {
+            Self { stroke: Some(Declared::read(value)), ..self }
+        } else if is("color") {
+            Self { colour: Some(Declared::read(value)), ..self }
+        } else if is("fill") {
+            Self { fill: Some(Declared::read(value)), ..self }
+        } else if is("stroke-width") {
+            Self { heavy: pixels(value).map(|width| width >= HEAVY_PIXELS), ..self }
+        } else if is("stroke-dasharray") {
+            Self { dashed: Some(!matches!(value, "none" | "0")), ..self }
+        } else {
+            self
+        }
     }
 
     /// These, then `later` over them: each property `later` sets takes its value.
@@ -110,19 +121,20 @@ impl Declared {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Classes(HashMap<String, Declarations>);
 
-impl<'a> FromIterator<(&'a str, Declarations)> for Classes {
-    /// A class defined twice keeps both, the later over the earlier.
-    fn from_iter<T: IntoIterator<Item = (&'a str, Declarations)>>(defined: T) -> Self {
-        let mut classes: HashMap<String, Declarations> = HashMap::new();
-        for (name, declarations) in defined {
-            let class = classes.entry(name.to_owned()).or_default();
-            *class = class.then(declarations);
-        }
-        Self(classes)
-    }
-}
-
 impl Classes {
+    /// Defines the class `name`, or adds `declarations` over its earlier ones; refused past [`MAX_CLASSES`].
+    pub(crate) fn define(&mut self, name: &str, declarations: Declarations) -> Result<(), Error> {
+        if let Some(class) = self.0.get_mut(name) {
+            *class = class.then(declarations);
+            return Ok(());
+        }
+        if self.0.len() == MAX_CLASSES {
+            return Err(Error::TooManyClasses { classes: MAX_CLASSES + 1 });
+        }
+        self.0.insert(name.to_owned(), declarations);
+        Ok(())
+    }
+
     /// The style of a part given the classes `given` in turn, as mermaid applies them: `classDef default` first, then
     /// each class, then the part's `own` declarations.
     pub(crate) fn style<'a>(&self, given: impl IntoIterator<Item = &'a str>, own: Declarations) -> Style {
@@ -133,11 +145,6 @@ impl Classes {
 }
 
 impl Style {
-    /// Reads `written` as [`Declarations::read`] does, into the style it asks for.
-    pub(crate) fn read(written: impl IntoIterator<Item = impl AsRef<str>>) -> Self {
-        Declarations::read(written).style()
-    }
-
     /// Lines and text in `colour`, without a fill, as a sequence diagram's `rect` and `box` draw what they hold.
     pub(crate) const fn coloured(colour: Option<Rgb>) -> Self {
         Self { stroke: colour, colour, fill: None, line: None }
@@ -162,6 +169,22 @@ impl Style {
     pub(crate) fn inside(self) -> Option<Paint> {
         self.fill.map(|fill| Paint { role: Role::Plain, colour: None, fill: Some(fill) })
     }
+}
+
+/// The ids a styling statement lists, split at commas; refused past [`MAX_STYLED_IDS`].
+pub(crate) fn split_styled_ids(list: &str) -> Result<impl Iterator<Item = &str>, Error> {
+    check_styled_ids(list.split(',').count())?;
+    Ok(list.split(','))
+}
+
+/// Refuses a styling statement listing more than [`MAX_STYLED_IDS`] ids.
+pub(crate) const fn check_styled_ids(ids: usize) -> Result<(), Error> {
+    if ids > MAX_STYLED_IDS { Err(Error::TooManyStyledIds { ids }) } else { Ok(()) }
+}
+
+/// Refuses a node given more than [`MAX_NODE_CLASSES`] classes.
+pub(crate) const fn check_node_classes(classes: usize) -> Result<(), Error> {
+    if classes > MAX_NODE_CLASSES { Err(Error::TooManyNodeClasses { classes }) } else { Ok(()) }
 }
 
 /// Each `property: value` of `text`, split at `;` and at commas outside parentheses, `!important` left out.
@@ -195,27 +218,36 @@ pub(crate) fn colour(value: &str) -> Option<Rgb> {
 
 /// A short form, a digit per part, reads each digit twice.
 fn hex_colour(hex: &str) -> Option<(Rgb, f32)> {
-    let digits: Vec<u8> = hex.chars().map(|digit| digit.to_digit(16).and_then(|value| u8::try_from(value).ok())).collect::<Option<_>>()?;
-    let pairs: Vec<u8> = match digits.len() {
-        3 | 4 => digits.iter().map(|digit| digit * 17).collect(),
-        6 | 8 => digits.chunks(2).map(|pair| pair[0] * 16 + pair[1]).collect(),
+    let (width, scale) = match hex.len() {
+        3 | 4 => (1, 17),
+        6 | 8 => (2, 1),
         _ => return None,
     };
-    let alpha = pairs.get(3).map_or(1.0, |alpha| f32::from(*alpha) / 255.0);
-    Some((Rgb::new(pairs[0], pairs[1], pairs[2]), alpha))
+    if !hex.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return None;
+    }
+    let part = |index: usize| {
+        hex.get(index * width..(index + 1) * width).and_then(|digits| u8::from_str_radix(digits, 16).ok()).map(|value| value * scale)
+    };
+    let alpha = part(3).map_or(1.0, |alpha| f32::from(alpha) / 255.0);
+    Some((Rgb::new(part(0)?, part(1)?, part(2)?), alpha))
 }
 
 /// `rgb(r, g, b)`, `rgba(r, g, b, a)` or the same parted by spaces and a `/` before the alpha; parts are numbers or
 /// percentages.
 fn function_colour(value: &str) -> Option<(Rgb, f32)> {
-    let lower = value.to_ascii_lowercase();
-    let inside = lower.strip_prefix("rgba").or_else(|| lower.strip_prefix("rgb"))?.trim_start().strip_prefix('(')?.strip_suffix(')')?;
-    let parts: Vec<&str> = inside.split([',', '/', ' ']).filter(|part| !part.is_empty()).collect();
-    let (red, green, blue, alpha) = match parts.as_slice() {
-        [red, green, blue] => (red, green, blue, 1.0),
-        [red, green, blue, alpha] => (red, green, blue, number(alpha, 1.0)?),
-        _ => return None,
-    };
+    let (name, arguments) = value.split_at(value.find('(')?);
+    let name = name.trim_end();
+    if !(name.eq_ignore_ascii_case("rgb") || name.eq_ignore_ascii_case("rgba")) {
+        return None;
+    }
+    let inside = arguments.strip_prefix('(')?.strip_suffix(')')?;
+    let mut parts = inside.split([',', '/', ' ']).filter(|part| !part.is_empty());
+    let [red, green, blue] = [parts.next()?, parts.next()?, parts.next()?];
+    let alpha = parts.next().map_or(Some(1.0), |alpha| number(alpha, 1.0))?;
+    if parts.next().is_some() {
+        return None;
+    }
     #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "`number` keeps the value within 0 to 255")]
     let channel = |part: &str| number(part, 255.0).map(|value| value.round() as u8);
     Some((Rgb::new(channel(red)?, channel(green)?, channel(blue)?), alpha))
@@ -240,12 +272,16 @@ fn pixels(value: &str) -> Option<f32> {
 mod tests {
     use super::*;
 
-    fn read(written: &[&str]) -> Style {
-        Style::read(written)
+    fn declarations(written: &str) -> Declarations {
+        Declarations::read(written).unwrap()
+    }
+
+    fn read(written: &str) -> Style {
+        declarations(written).style()
     }
 
     fn colour_of(value: &str) -> Option<Rgb> {
-        read(&[&format!("stroke:{value}")]).stroke
+        read(&format!("stroke:{value}")).stroke
     }
 
     #[test]
@@ -292,7 +328,7 @@ mod tests {
 
     #[test]
     fn each_property_takes_its_last_value() {
-        let style = read(&["fill:#ffc9c9", "stroke:#e03131", "color:#1a1a1a ", "stroke:#2f9e44 !important"]);
+        let style = read("fill:#ffc9c9,stroke:#e03131,color:#1a1a1a ,stroke:#2f9e44 !important");
 
         assert_eq!(
             style,
@@ -307,38 +343,35 @@ mod tests {
 
     #[test]
     fn a_colour_function_split_at_its_commas_is_read_whole() {
-        assert_eq!(read(&["fill:rgb(1", "2", "3)", "stroke:#000"]).fill, Some(Rgb::new(1, 2, 3)));
-        assert_eq!(read(&["fill:#fff;stroke:#000"]).stroke, Some(Rgb::new(0, 0, 0)));
+        assert_eq!(read("fill:rgb(1,2,3),stroke:#000").fill, Some(Rgb::new(1, 2, 3)));
+        assert_eq!(read("fill:#fff;stroke:#000").stroke, Some(Rgb::new(0, 0, 0)));
     }
 
     #[test]
     fn a_wide_stroke_is_heavy_a_narrow_one_light_and_a_dashed_one_dashed_whatever_its_width() {
-        assert_eq!(read(&["stroke-width:4px"]).line, Some(LineKind::Heavy));
-        assert_eq!(read(&["stroke-width: 3"]).line, Some(LineKind::Heavy));
-        assert_eq!(read(&["stroke-width:2.5px"]).line, Some(LineKind::Light));
-        assert_eq!(read(&["stroke-width:4px", "stroke-dasharray: 6 4"]).line, Some(LineKind::Dashed));
-        assert_eq!(read(&["stroke-dasharray:none"]).line, Some(LineKind::Light));
-        assert_eq!(read(&["stroke:#000"]).line, None);
+        assert_eq!(read("stroke-width:4px").line, Some(LineKind::Heavy));
+        assert_eq!(read("stroke-width: 3").line, Some(LineKind::Heavy));
+        assert_eq!(read("stroke-width:2.5px").line, Some(LineKind::Light));
+        assert_eq!(read("stroke-width:4px,stroke-dasharray: 6 4").line, Some(LineKind::Dashed));
+        assert_eq!(read("stroke-dasharray:none").line, Some(LineKind::Light));
+        assert_eq!(read("stroke:#000").line, None);
     }
 
     #[test]
     fn a_property_set_to_what_cannot_be_drawn_clears_what_an_earlier_one_set() {
-        let class = Declarations::read(["stroke:#f00", "fill:#fff"]);
+        let class = declarations("stroke:#f00,fill:#fff");
 
-        assert_eq!(
-            class.then(Declarations::read(["stroke:none"])).style(),
-            Style { fill: Some(Rgb::new(255, 255, 255)), ..Style::default() }
-        );
+        assert_eq!(class.then(declarations("stroke:none")).style(), Style { fill: Some(Rgb::new(255, 255, 255)), ..Style::default() });
     }
 
     #[test]
     fn a_class_is_read_once_and_given_in_turn_after_the_default_one() {
-        let classes: Classes = [("hot", "stroke:#f00"), ("default", "fill:#fff"), ("cold", "stroke:#00f"), ("hot", "color:#000")]
-            .into_iter()
-            .map(|(name, written)| (name, Declarations::read([written])))
-            .collect();
+        let mut classes = Classes::default();
+        for (name, written) in [("hot", "stroke:#f00"), ("default", "fill:#fff"), ("cold", "stroke:#00f"), ("hot", "color:#000")] {
+            classes.define(name, declarations(written)).unwrap();
+        }
 
-        let style = classes.style(["hot", "cold", "hot", "unknown"], Declarations::read(["color:#0f0"]));
+        let style = classes.style(["hot", "cold", "hot", "unknown"], declarations("color:#0f0"));
 
         let expected =
             Style { stroke: Some(Rgb::new(255, 0, 0)), colour: Some(Rgb::new(0, 255, 0)), fill: Some(Rgb::new(255, 255, 255)), line: None };
@@ -348,6 +381,55 @@ mod tests {
     #[test]
     fn a_line_left_unstyled_keeps_its_kind() {
         assert_eq!(Style::default().line_or(LineKind::Heavy), LineKind::Heavy);
-        assert_eq!(read(&["stroke-dasharray:5"]).line_or(LineKind::Heavy), LineKind::Dashed);
+        assert_eq!(read("stroke-dasharray:5").line_or(LineKind::Heavy), LineKind::Dashed);
+    }
+
+    #[test]
+    fn a_style_at_the_declaration_limit_is_read_and_one_over_it_refused() {
+        let style = |count: usize| vec!["fill:#fff"; count].join(";");
+
+        assert_eq!(Declarations::read(&style(MAX_DECLARATIONS)).map(Declarations::style), Ok(read("fill:#fff")));
+        assert_eq!(
+            Declarations::read(&style(MAX_DECLARATIONS + 1)),
+            Err(Error::TooManyDeclarations { declarations: MAX_DECLARATIONS + 1 })
+        );
+    }
+
+    fn classes_at_the_limit() -> Classes {
+        let mut classes = Classes::default();
+        for index in 0..MAX_CLASSES {
+            classes.define(&format!("c{index}"), Declarations::default()).unwrap();
+        }
+        classes
+    }
+
+    #[test]
+    fn classes_up_to_the_limit_are_defined_and_one_more_refused() {
+        assert_eq!(
+            classes_at_the_limit().define("one more", Declarations::default()),
+            Err(Error::TooManyClasses { classes: MAX_CLASSES + 1 })
+        );
+    }
+
+    #[test]
+    fn a_class_defined_again_is_not_counted_twice() {
+        assert_eq!(classes_at_the_limit().define("c0", declarations("fill:#fff")), Ok(()));
+    }
+
+    #[test]
+    fn a_statement_listing_ids_up_to_the_limit_is_read_and_one_over_it_refused() {
+        let list = |count: usize| vec!["A"; count].join(",");
+
+        assert_eq!(split_styled_ids(&list(MAX_STYLED_IDS)).map(Iterator::count), Ok(MAX_STYLED_IDS));
+        assert_eq!(
+            split_styled_ids(&list(MAX_STYLED_IDS + 1)).map(Iterator::count),
+            Err(Error::TooManyStyledIds { ids: MAX_STYLED_IDS + 1 })
+        );
+    }
+
+    #[test]
+    fn a_node_given_classes_up_to_the_limit_is_kept_and_one_more_refused() {
+        assert_eq!(check_node_classes(MAX_NODE_CLASSES), Ok(()));
+        assert_eq!(check_node_classes(MAX_NODE_CLASSES + 1), Err(Error::TooManyNodeClasses { classes: MAX_NODE_CLASSES + 1 }));
     }
 }

@@ -177,6 +177,7 @@ Mermaid source is untrusted input: every size is bounded before work starts, and
 | `TooManyNodes`, `TooManyEdges` | A graph over 200 nodes (`MAX_NODES`) or 150 edges (`MAX_EDGES`); the count is where reading stopped |
 | `TooManyColumns` | A block diagram's grid over 250 columns (`MAX_COLUMNS`), or a block spanning more |
 | `TooManyParticipants`, `TooManyMessages` | A sequence diagram over 50 participants (`MAX_PARTICIPANTS`) or 1000 messages (`MAX_MESSAGES`) |
+| `TooManyClasses`, `TooManyStyledIds`, `TooManyDeclarations`, `TooManyNodeClasses` | Styles over 200 classes (`MAX_CLASSES`), 200 ids in one statement (`MAX_STYLED_IDS`), 100 declarations in one style (`MAX_DECLARATIONS`) or 50 classes on one node (`MAX_NODE_CLASSES`) |
 | `TooLarge` | The routing grid over 250000 cells (`MAX_AREA`) or the canvas over a million (`MAX_CELLS`); `max_cells` says which |
 | `TooWide` | No form of the drawing fits `max_width`; `width` is the narrowest found, for a caller that falls back |
 | `Unroutable` | An edge finds no path whatever the placement |

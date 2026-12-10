@@ -11,12 +11,13 @@ use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, 
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
 use crate::settings::LongWords;
+use crate::settings::Styles;
 use crate::source::Prepared;
 use crate::source::entity;
 use crate::style::Style;
 
 /// Reads `prepared`, refusing anything but a class diagram within the limits `render` draws.
-pub(crate) fn read(prepared: &Prepared) -> Result<Diagram, Error> {
+pub(crate) fn read(prepared: &Prepared, _styles: Styles) -> Result<Diagram, Error> {
     Ok(graph(&parse::read(prepared, Limits::DRAWN)?))
 }
 

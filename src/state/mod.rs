@@ -13,7 +13,7 @@ pub(crate) use diagram::read;
 /// Reads `source` as [`read`] does, for the tests that start from a source.
 #[cfg(test)]
 pub(crate) fn read_source(source: &str) -> Result<crate::graph::diagram::Diagram, Error> {
-    read(&crate::source::prepare(source))
+    read(&crate::source::prepare(source), crate::settings::Styles::Drawn)
 }
 
 /// Reads `source` within the limits `render` draws.
@@ -49,7 +49,7 @@ mod tests {
         let unstyled = "stateDiagram-v2\n  [*] --> Pressed\n  Pressed --> Dropped";
         let ignored = Settings::new(60).styles(Styles::Ignored);
 
-        let rows = |source: &str| render_with(source, ignored).unwrap().rows(GlyphSet::Unicode).collect::<Vec<_>>();
+        let rows = |source: &str| crate::render_with(source, ignored).unwrap().rows(GlyphSet::Unicode).collect::<Vec<_>>();
         assert_eq!(rows(STYLED), rows(unstyled));
     }
 

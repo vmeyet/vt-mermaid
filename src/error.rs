@@ -26,6 +26,14 @@ pub const MAX_MESSAGES: usize = 1_000;
 /// Most columns a block diagram's grid may have, and a block may span: a block one character wide takes 4 columns
 /// with its border and the gap to the next, and [`MAX_WIDTH`] holds 250 of those.
 pub const MAX_COLUMNS: usize = 250;
+/// Most classes a flowchart or a state diagram may define with `classDef`, a name defined again counted once.
+pub const MAX_CLASSES: usize = 200;
+/// Most ids one `classDef`, `class`, `style` or `linkStyle` statement may list: as many as a diagram has nodes.
+pub const MAX_STYLED_IDS: usize = MAX_NODES;
+/// Most declarations one style may hold, as `fill:#f00,stroke:#0f0` holds two.
+pub const MAX_DECLARATIONS: usize = 100;
+/// Most classes one node may be given, by `class` or `:::`, a class given twice counted twice.
+pub const MAX_NODE_CLASSES: usize = 50;
 
 /// Why a diagram was not drawn.
 ///
@@ -82,6 +90,30 @@ pub enum Error {
         /// The columns written, or [`usize::MAX`] for a number past it.
         columns: usize,
     },
+    /// The flowchart or state diagram defines more than [`MAX_CLASSES`] classes.
+    #[non_exhaustive]
+    TooManyClasses {
+        /// Classes read when reading stopped, at the first over the limit.
+        classes: usize,
+    },
+    /// A `classDef`, `class`, `style` or `linkStyle` statement lists more than [`MAX_STYLED_IDS`] ids.
+    #[non_exhaustive]
+    TooManyStyledIds {
+        /// The ids the statement lists.
+        ids: usize,
+    },
+    /// A style holds more than [`MAX_DECLARATIONS`] declarations.
+    #[non_exhaustive]
+    TooManyDeclarations {
+        /// Declarations read when reading stopped, at the first over the limit.
+        declarations: usize,
+    },
+    /// A node is given more than [`MAX_NODE_CLASSES`] classes.
+    #[non_exhaustive]
+    TooManyNodeClasses {
+        /// Classes given when reading stopped, at the first over the limit.
+        classes: usize,
+    },
     /// The drawing would cover more cells than a limit allows: [`MAX_AREA`] on a graph's routing grid, [`MAX_CELLS`]
     /// on the canvas.
     #[non_exhaustive]
@@ -131,6 +163,14 @@ impl fmt::Display for Error {
             Self::TooManyColumns { columns } => {
                 write!(f, "the block diagram asks for {columns} columns, over the {MAX_COLUMNS} column limit")
             }
+            Self::TooManyClasses { classes } => write!(f, "the diagram defines over {MAX_CLASSES} classes: reading stopped at {classes}"),
+            Self::TooManyStyledIds { ids } => write!(f, "a styling statement lists {ids} ids, over the {MAX_STYLED_IDS} id limit"),
+            Self::TooManyDeclarations { declarations } => {
+                write!(f, "a style holds over {MAX_DECLARATIONS} declarations: reading stopped at {declarations}")
+            }
+            Self::TooManyNodeClasses { classes } => {
+                write!(f, "a node is given over {MAX_NODE_CLASSES} classes: reading stopped at {classes}")
+            }
             Self::TooLarge { width, height, max_cells } => write!(f, "a {width}x{height} drawing is over the {max_cells} cell limit"),
             Self::TooWide { width, max_width } => write!(f, "the drawing needs {width} columns, more than the {max_width} allowed"),
             Self::TooComplex => write!(f, "laying the diagram out and routing its edges took more steps than allowed"),
@@ -150,6 +190,10 @@ impl Error {
             | Self::TooManyParticipants { .. }
             | Self::TooManyMessages { .. }
             | Self::TooManyColumns { .. }
+            | Self::TooManyClasses { .. }
+            | Self::TooManyStyledIds { .. }
+            | Self::TooManyDeclarations { .. }
+            | Self::TooManyNodeClasses { .. }
             | Self::TooLarge { .. }
             | Self::TooComplex => true,
             Self::Invalid { .. } | Self::Unsupported { .. } | Self::TooWide { .. } | Self::Unroutable { .. } => false,
@@ -172,6 +216,10 @@ mod tests {
             Error::TooManyParticipants { participants: MAX_PARTICIPANTS + 1 },
             Error::TooManyMessages { messages: MAX_MESSAGES + 1 },
             Error::TooManyColumns { columns: MAX_COLUMNS + 1 },
+            Error::TooManyClasses { classes: MAX_CLASSES + 1 },
+            Error::TooManyStyledIds { ids: MAX_STYLED_IDS + 1 },
+            Error::TooManyDeclarations { declarations: MAX_DECLARATIONS + 1 },
+            Error::TooManyNodeClasses { classes: MAX_NODE_CLASSES + 1 },
             Error::TooLarge { width: MAX_AREA, height: 2, max_cells: MAX_AREA },
             Error::TooComplex,
         ];

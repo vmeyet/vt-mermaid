@@ -151,7 +151,7 @@ struct Matched {
 /// Every token of `text`, ending with one `Eof`; a character no rule matches is an error.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     let mut lexer = Lexer { position: 0, states: vec![State::Initial], first_graph: true };
-    let mut ahead = Ahead { text, directions: directions(text), run: None };
+    let mut ahead = Ahead { text, directions: directions(text), line: None, run: None };
     let mut tokens = Vec::new();
     while lexer.position < text.len() {
         let start = lexer.position;
@@ -176,12 +176,21 @@ struct Lexer {
     first_graph: bool,
 }
 
-/// What two rules look for beyond the token at hand: a `direction` ahead on the line, the end of a link id.
+/// What two rules look for beyond the token at hand: a `direction` ahead on the line, the end of a link id; each
+/// kept for the tokens after it, so a long line is searched once.
 #[derive(Debug)]
 struct Ahead<'a> {
     text: &'a str,
     directions: Vec<Occurrence>,
+    line: Option<Line>,
     run: Option<Run>,
+}
+
+/// Where a search for the line's end started, and the end it found: the end of the line for any position between.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Line {
+    start: usize,
+    end: usize,
 }
 
 /// A `direction XX` in the text: where it starts, its direction and where its two letters end.
@@ -230,15 +239,27 @@ impl Lexer {
 impl Ahead<'_> {
     /// `.*direction\s+XX[^\n]*`: a `direction` anywhere ahead on the line, the directions tried in the rules' order;
     /// the greedy `.*` reaches the last one, and the match runs to the line end after it.
-    fn direction(&self, rest: &str) -> Option<(Direction, usize)> {
+    fn direction(&mut self, rest: &str) -> Option<(Direction, usize)> {
         let position = self.text.len() - rest.len();
-        let line_end = position + until(rest, |char| matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}'));
+        let line_end = self.line_end(position);
         let first = self.directions.partition_point(|occurrence| occurrence.start < position);
         let ahead = self.directions[first..].iter().take_while(|occurrence| occurrence.start < line_end);
         let (_, direction) = DIRECTIONS.iter().find(|(_, direction)| ahead.clone().any(|occurrence| occurrence.direction == *direction))?;
         let last = ahead.filter(|occurrence| occurrence.direction == *direction).last()?;
         let end = last.end + until(&self.text[last.end..], |char| char == '\n');
         Some((*direction, end - position))
+    }
+
+    /// Where the line holding `position` ends, at a line break of any kind.
+    fn line_end(&mut self, position: usize) -> usize {
+        match self.line {
+            Some(line) if line.start <= position && position <= line.end => line.end,
+            _ => {
+                let end = position + until(&self.text[position..], |char| matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}'));
+                self.line = Some(Line { start: position, end });
+                end
+            }
+        }
     }
 
     /// `[^\s"[\](){}|]+@(?=[^{"])`: the run ahead, up to its last `@` followed by a character other than `{` or `"`.
@@ -685,6 +706,16 @@ mod tests {
     }
 
     use Kind as K;
+
+    #[test]
+    fn the_end_of_a_line_is_searched_once_for_every_token_on_it() {
+        let text = "class A,B hot\nC";
+        let mut ahead = Ahead { text, directions: directions(text), line: None, run: None };
+
+        assert_eq!((ahead.line_end(0), ahead.line_end(6), ahead.line_end(13)), (13, 13, 13));
+        assert_eq!(ahead.line, Some(Line { start: 0, end: 13 }));
+        assert_eq!(ahead.line_end(14), 15);
+    }
 
     #[test]
     fn a_header_takes_its_direction_the_first_time_only() {

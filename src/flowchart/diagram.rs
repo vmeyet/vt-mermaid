@@ -9,23 +9,23 @@ use super::shape;
 use crate::error::Error;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, without_cycles};
 use crate::label::{Label, Wrap};
-use crate::settings::LongWords;
+use crate::settings::{LongWords, Styles};
 use crate::source::Prepared;
-use crate::style::{Classes, Declarations, Style};
+use crate::style::Style;
 
-/// Reads `prepared`, refusing anything but a flowchart within the limits `render` draws.
-pub(crate) fn read(prepared: &Prepared) -> Result<Diagram, Error> {
-    Ok(diagram(&parse::read(prepared, Limits::DRAWN)?))
+/// Reads `prepared`, refusing anything but a flowchart within the limits `render` draws, its styles drawn or not as
+/// `styles` says.
+pub(crate) fn read(prepared: &Prepared, styles: Styles) -> Result<Diagram, Error> {
+    Ok(diagram(&parse::read(prepared, Limits::DRAWN)?, styles))
 }
 
 /// A node named like a subgraph is that subgraph, as mermaid merges them.
-fn diagram(flowchart: &Flowchart) -> Diagram {
+fn diagram(flowchart: &Flowchart, styles: Styles) -> Diagram {
     let mut subgraphs: Vec<&parse::Subgraph> = flowchart.subgraphs.iter().collect();
     subgraphs.sort_by_key(|subgraph| subgraph.opened);
     let flow = direction(flowchart.direction);
     let groups = groups(&subgraphs, flow);
     let named_groups: HashSet<&str> = groups.iter().map(|group| group.id.as_str()).collect();
-    let classes: Classes = flowchart.classes.iter().map(|class| (class.id.as_str(), Declarations::read(&class.styles))).collect();
     let nodes: Vec<Node> = flowchart
         .nodes
         .iter()
@@ -40,14 +40,14 @@ fn diagram(flowchart: &Flowchart) -> Diagram {
             figure: Figure::Shape(shape::named(node.shape.as_deref())),
             group: innermost(&subgraphs, &groups, &node.id),
             order,
-            style: classes.style(node.classes.iter().map(String::as_str), Declarations::read(&node.styles)),
+            style: styles.drawn(|| flowchart.classes.style(node.classes.iter().map(String::as_str), node.own)),
         })
         .collect();
     let ends = Ends { nodes: &nodes, groups: &groups };
     let links: Vec<(End, End, &parse::Edge)> =
         flowchart.edges.iter().filter_map(|edge| Some((ends.named(&edge.start)?, ends.named(&edge.end)?, edge))).collect();
     let (hidden, drawn): (Vec<_>, Vec<_>) = links.into_iter().partition(|(_, _, edge)| edge.link.stroke == Stroke::Invisible);
-    let edges = drawn.into_iter().map(|(from, to, edge)| self::edge(from, to, edge)).collect();
+    let edges = drawn.into_iter().map(|(from, to, edge)| self::edge(from, to, edge, styles)).collect();
     let invisible = hidden.into_iter().map(|(from, to, _)| Invisible { from, to, sides: None }).collect();
     Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered, title: None }
 }
@@ -109,7 +109,7 @@ impl Ends<'_> {
 }
 
 /// Only a pointed head draws an arrow: an open, circle or cross end draws none.
-fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
+fn edge(from: End, to: End, edge: &parse::Edge, styles: Styles) -> Edge {
     let shown = edge.text.shown();
     Edge {
         from,
@@ -125,7 +125,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         start: if edge.link.arrow == Arrow::DoublePoint { Head::Arrow } else { Head::None },
         end: if matches!(edge.link.arrow, Arrow::Point | Arrow::DoublePoint) { Head::Arrow } else { Head::None },
         sides: None,
-        style: Style { fill: None, ..Style::read(&edge.styles) },
+        style: styles.drawn(|| Style { fill: None, ..edge.own.style() }),
     }
 }
 

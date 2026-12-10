@@ -13,7 +13,7 @@ pub(crate) use diagram::read;
 /// Reads `source` as [`read`] does, for the tests that start from a source.
 #[cfg(test)]
 pub(crate) fn read_source(source: &str) -> Result<crate::graph::diagram::Diagram, Error> {
-    read(&crate::source::prepare(source))
+    read(&crate::source::prepare(source), crate::settings::Styles::Drawn)
 }
 
 /// Reads `source` within the limits `render` draws.
