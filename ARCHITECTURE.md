@@ -781,7 +781,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 ### WebAssembly
 
 `wasm/` wraps `render` for the Claude Code plugin, which runs it in a JavaScript engine without WASI or a DOM.
-- Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `bold` and `italic`, or the kind of error and its message; its module doc gives the shape.
+- Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `colour` and `fill` as `#rrggbb`, `bold` and `italic`, or the kind of error and its message; its module doc gives the shape.
 - It maps roles to names and errors to kinds, the plugin maps names to colours.
   A limit is any error `Error::is_limit` says is one, which the library decides with an exhaustive match, so a new limit never lands in `other`.
 - wasm-bindgen writes the export and its glue, so the crate holds no `unsafe`; the plugin hands the compiled module to the glue's `initSync`.
@@ -796,6 +796,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 `claude-plugin/` is a Claude Code mod: one `ui.render` hook on the terminal's `CodeBlock`, matched on the `mermaid` language.
 - At the opening line it answers a dim placeholder, which holds the source back while the block streams.
 - Closed, it draws the rows `render` returns as `Text` runs, each role a theme key so light and dark themes both work, a bold run at `weight="bold"` and an italic one `italic`, and control characters stripped.
+  A run's `colour` replaces its role's and its `fill` is its `backgroundColor`; the host brings `#rrggbb` down to what the terminal shows.
 - The width is the screen's, `e.viewport.columns`, less the two columns of the reply's `⏺`; a new width asks again.
   A screen with no column left answers `next(e)`: the width crosses to WebAssembly as a `u32`, where a negative one wraps round to the widest.
 - Any refusal, a throw or a missing module answers `next(e)`, the engine's plain code block.

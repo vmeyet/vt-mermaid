@@ -14,6 +14,18 @@ test('a closed mermaid fence draws its rows with a theme colour for each role', 
   await ui.unmount()
 })
 
+test('a colour the source styles a node with is drawn instead of its role\'s', async $ => {
+  const ui = await $.ui.mount(closed('flowchart LR\n  A --> B\n  style B fill:#ffc9c9,stroke:#e03131,color:#1a1a1a'))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  const label = runs.find(run => run.text === 'B')
+  expect(label?.props['color']).toBe('#1a1a1a')
+  expect(label?.props['backgroundColor']).toBe('#ffc9c9')
+  expect(runs.some(run => run.props['color'] === '#e03131' && run.text.includes('┌'))).toBe(true)
+  expect(runs.find(run => run.text === 'A')?.props['backgroundColor']).toBeUndefined()
+  await ui.unmount()
+})
+
 test('a label marked bold or italic is drawn bold or italic', async $ => {
   const ui = await $.ui.mount(closed('flowchart LR\n  A["<b>bold</b> <i>it</i> plain"]'))
 

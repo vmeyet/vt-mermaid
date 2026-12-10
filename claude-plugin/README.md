@@ -15,7 +15,7 @@ At the prompt of a Claude Code session in the terminal:
 
 ## What it does
 
-- A closed `mermaid` block is drawn as a diagram, as wide as the reply leaves room for, in your theme's colours.
+- A closed `mermaid` block is drawn as a diagram, as wide as the reply leaves room for, in your theme's colours, or in those its `classDef`, `style` and `linkStyle` set.
 - Text a label's markup sets bold or italic (`<b>`, `**md**`…) is drawn bold or italic, where mermaid shows it so.
 - While the block streams, one dim line stands in for it.
 - A diagram vt-mermaid does not draw shows as the source: a kind not drawn yet, a source that does not parse, a drawing too wide for the screen, or one over a limit.

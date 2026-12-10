@@ -1,13 +1,17 @@
 //! vt-mermaid built for WebAssembly: [`render`] draws a Mermaid diagram and hands it back as JSON.
 //!
-//! A drawing is its rows, top to bottom, each a list of runs: cells side by side with the same role and emphasis.
+//! A drawing is its rows, top to bottom, each a list of runs: cells side by side with the same role, colours and
+//! emphasis.
 //!
 //! ```json
-//! { "rows": [[{ "text": "┌───┐", "role": "node" }, { "text": "Storage", "role": "label", "bold": true }]] }
+//! { "rows": [[{ "text": "┏━━━┓", "role": "node", "colour": "#2f9e44" }, { "text": "Storage", "role": "label", "bold": true }]] }
 //! ```
 //!
 //! `role` is `plain`, `node`, `edge`, `label` or `group`; the caller maps each to a colour.
-//! `bold` and `italic` are there, `true`, only on text a label's markup sets so, to keep the JSON small.
+//! `colour` and `fill` are there, `#rrggbb`, only where the source's styles set the cells' colour and the colour
+//! behind them; the caller draws them instead of the role's.
+//! `bold` and `italic` are there, `true`, only on text a label's markup sets so.
+//! Each is left out where unset, to keep the JSON small.
 //!
 //! A diagram not drawn is the kind of error and its message.
 //!
@@ -51,7 +55,14 @@ fn drawn(canvas: &Canvas<Paint>) -> Value {
 }
 
 fn run_json(run: &Run<Paint>) -> Value {
-    let mut json = json!({ "text": run.text, "role": role_name(run.role.role) });
+    let paint = run.role;
+    let mut json = json!({ "text": run.text, "role": role_name(paint.role) });
+    if let Some(colour) = paint.colour {
+        json["colour"] = Value::String(colour.to_string());
+    }
+    if let Some(fill) = paint.fill {
+        json["fill"] = Value::String(fill.to_string());
+    }
     if run.emphasis.is_bold() {
         json["bold"] = Value::Bool(true);
     }
@@ -157,6 +168,16 @@ mod tests {
             styled,
             [("bold", yes, None), (" ", None, None), ("it", None, yes), (" ", None, None), ("both", yes, yes), (" plain", None, None)]
         );
+    }
+
+    #[test]
+    fn a_run_carries_the_colours_a_style_sets_and_no_other_does() {
+        let drawing = rendered("flowchart LR\n  A --> B\n  style B fill:#ffc9c9,stroke:#e03131,color:#1a1a1a", 80);
+
+        let label = |text: &str| drawing["rows"][1].as_array().unwrap().iter().find(|run| run["text"] == text).unwrap().clone();
+        assert_eq!(label("A"), json!({ "text": "A", "role": "label" }));
+        assert_eq!(label("B"), json!({ "text": "B", "role": "label", "colour": "#1a1a1a", "fill": "#ffc9c9" }));
+        assert!(drawing["rows"][0].as_array().unwrap().iter().any(|run| run["colour"] == "#e03131" && run["role"] == "node"));
     }
 
     #[test]
