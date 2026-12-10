@@ -11,6 +11,7 @@ use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, 
 use crate::label::{Label, Wrap};
 use crate::settings::LongWords;
 use crate::source::Prepared;
+use crate::style::{Classes, Declarations, Style};
 
 /// Reads `prepared`, refusing anything but a flowchart within the limits `render` draws.
 pub(crate) fn read(prepared: &Prepared) -> Result<Diagram, Error> {
@@ -24,6 +25,7 @@ fn diagram(flowchart: &Flowchart) -> Diagram {
     let flow = direction(flowchart.direction);
     let groups = groups(&subgraphs, flow);
     let named_groups: HashSet<&str> = groups.iter().map(|group| group.id.as_str()).collect();
+    let classes: Classes = flowchart.classes.iter().map(|class| (class.id.as_str(), Declarations::read(&class.styles))).collect();
     let nodes: Vec<Node> = flowchart
         .nodes
         .iter()
@@ -38,6 +40,7 @@ fn diagram(flowchart: &Flowchart) -> Diagram {
             figure: Figure::Shape(shape::named(node.shape.as_deref())),
             group: innermost(&subgraphs, &groups, &node.id),
             order,
+            style: classes.style(node.classes.iter().map(String::as_str), Declarations::read(&node.styles)),
         })
         .collect();
     let ends = Ends { nodes: &nodes, groups: &groups };
@@ -122,6 +125,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         start: if edge.link.arrow == Arrow::DoublePoint { Head::Arrow } else { Head::None },
         end: if matches!(edge.link.arrow, Arrow::Point | Arrow::DoublePoint) { Head::Arrow } else { Head::None },
         sides: None,
+        style: Style { fill: None, ..Style::read(&edge.styles) },
     }
 }
 
@@ -130,6 +134,7 @@ mod tests {
     use vt_canvas::Shape;
 
     use super::*;
+    use crate::Rgb;
     use crate::flowchart::read_source as read;
 
     fn node<'a>(diagram: &'a Diagram, id: &str) -> &'a Node {
@@ -310,6 +315,20 @@ mod tests {
         assert_eq!(
             (diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), diagram.groups[0].title.lines[0].as_str()),
             (Some("go"), "sub")
+        );
+    }
+
+    #[test]
+    fn a_nodes_style_beats_its_classes_which_beat_the_default_class() {
+        let source = "flowchart LR\n  A:::hot --> B\n  classDef default stroke:#000,fill:#fff\n  classDef hot stroke:#f00,color:#0f0\n  style A color:#00f";
+
+        let diagram = read(source).unwrap();
+
+        let (black, white) = (Rgb::new(0, 0, 0), Rgb::new(255, 255, 255));
+        let a = Style { stroke: Some(Rgb::new(255, 0, 0)), colour: Some(Rgb::new(0, 0, 255)), fill: Some(white), line: None };
+        assert_eq!(
+            (node(&diagram, "A").style, node(&diagram, "B").style),
+            (a, Style { stroke: Some(black), fill: Some(white), ..Style::default() })
         );
     }
 

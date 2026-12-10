@@ -13,6 +13,7 @@ use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 use crate::source::entity;
+use crate::style::Style;
 
 /// An ER diagram's labels read both tags and Markdown, as mermaid draws them.
 const MARKUP: Markup = Markup::TagsAndMarkdown;
@@ -99,6 +100,7 @@ fn table(entity: &Entity, group: Option<usize>) -> Node {
         figure: Figure::Shape(Shape::Rectangle),
         group,
         order: 0,
+        style: Style::default(),
     }
 }
 
@@ -149,6 +151,7 @@ fn edge(relationship: &Relationship, from: End, to: End) -> Edge {
         start: crow(relationship.from_cardinality),
         end: crow(relationship.to_cardinality),
         sides: None,
+        style: Style::default(),
     }
 }
 

@@ -14,6 +14,7 @@ use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::source::Prepared;
 use crate::source::entity;
+use crate::style::Style;
 
 /// Cells of a fork or a join's bar at the least: room for a junction each side of the middle.
 const SHORTEST_BAR: u16 = 5;
@@ -145,7 +146,7 @@ fn node(node: &parse::Node, shape: Option<Kind>, order: usize, bar: u16) -> Node
     let label = if figure.shows_label() { Label::wrapped(&text, markup) } else { Label::default() };
     let descriptions = Label::stacked(node.descriptions.iter().map(|line| Label::wrapped(&entity::decoded(line), markup)));
     let compartments = if descriptions.is_empty() || !figure.shows_label() { Vec::new() } else { vec![descriptions] };
-    Node { id: node.id.clone(), text, markup, label, compartments, figure, group: None, order }
+    Node { id: node.id.clone(), text, markup, label, compartments, figure, group: None, order, style: Style::default() }
 }
 
 /// A bar has a cell for each edge on its busier side, two apart, and a cell past them at each end.
@@ -168,6 +169,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         start: Head::None,
         end: if edge.note { Head::None } else { Head::Arrow },
         sides: None,
+        style: Style::default(),
     }
 }
 

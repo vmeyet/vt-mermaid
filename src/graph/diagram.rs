@@ -5,6 +5,8 @@ use vt_canvas::{Direction, LineKind, Shape, Symbol, Tip};
 
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
+use crate::settings::Styles;
+use crate::style::Style;
 
 /// A graph as a diagram kind reads it, its text already cut into lines.
 #[derive(Debug, Clone)]
@@ -48,6 +50,8 @@ pub(crate) struct Node {
     pub(crate) group: Option<usize>,
     /// Its place among the nodes in the order the source first names them.
     pub(crate) order: usize,
+    /// What the source's styles ask for its border, its text and inside it.
+    pub(crate) style: Style,
 }
 
 /// What a node is drawn as.
@@ -124,6 +128,8 @@ pub(crate) struct Edge {
     pub(crate) end: Head,
     /// The sides it leaves its source and joins its target through, when the source names them.
     pub(crate) sides: Option<Sides>,
+    /// What the source's styles ask for its line, its tips and its label.
+    pub(crate) style: Style,
 }
 
 /// The side of its source an edge leaves through and the side of its target it joins, each the way out of its block.
@@ -180,6 +186,18 @@ pub(crate) struct Invisible {
 }
 
 impl Diagram {
+    /// Its nodes and edges with their styles, or with none where `styles` ignores them.
+    pub(crate) fn styled(&self, styles: Styles) -> Self {
+        match styles {
+            Styles::Drawn => self.clone(),
+            Styles::Ignored => Self {
+                nodes: self.nodes.iter().map(|node| Node { style: Style::default(), ..node.clone() }).collect(),
+                edges: self.edges.iter().map(|edge| Edge { style: Style::default(), ..edge.clone() }).collect(),
+                ..self.clone()
+            },
+        }
+    }
+
     /// Its nodes' text cut into lines again, as `wrap` says.
     pub(crate) fn wrapped(&self, wrap: Wrap) -> Self {
         let nodes = self.nodes.iter().map(|node| Node { label: node.label_wrapped_as(wrap), ..node.clone() }).collect();

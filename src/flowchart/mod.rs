@@ -38,10 +38,14 @@ pub fn counts(source: &str) -> Result<Counts, Error> {
 
 #[cfg(test)]
 mod tests {
+    use vt_canvas::{Canvas, GlyphSet};
+
     use super::*;
+    use crate::Paint;
     use crate::error::MAX_SOURCE_BYTES;
     use crate::graph::measure::{emphasized, rows, violations};
-    use crate::settings::{LongWords, Settings};
+    use crate::paint::painted;
+    use crate::settings::{LongWords, Settings, Styles};
     use crate::source::listed;
 
     /// Wide enough for every spike flowchart: the comparison with mermaid-text judges the width.
@@ -121,6 +125,53 @@ mod tests {
         let source = format!("flowchart LR\n  A --> B\n%%{}", " ".repeat(MAX_SOURCE_BYTES));
 
         assert!(matches!(crate::render(&source, WIDTH), Err(Error::TooLong { bytes }) if bytes == source.len()));
+    }
+
+    #[test]
+    fn a_class_style_draws_its_stroke_heavy_in_its_colour_on_its_nodes_only() {
+        let source = "flowchart LR\n  A([Slack sends an interaction]) --> B{Button click?}\n  B -- yes --> C[Click handler by action_id]\n  B -- no --> D[Modal handler by callback_id]\n  classDef added stroke:#2f9e44,stroke-width:4px\n  class D added";
+
+        insta::assert_snapshot!(painted(&render(source, 100).unwrap().canvas));
+    }
+
+    #[test]
+    fn a_class_style_draws_its_stroke_text_and_fill_on_its_node() {
+        let source = "flowchart LR\n  Click --> Dropped:::gone\n  classDef gone fill:#ffc9c9,stroke:#e03131,color:#1a1a1a";
+
+        insta::assert_snapshot!(painted(&render(source, 80).unwrap().canvas));
+    }
+
+    #[test]
+    fn a_node_style_draws_dashed_and_a_link_style_colours_its_edge() {
+        let source =
+            "flowchart LR\n  A -- go --> B\n  style A stroke:#e03131,stroke-dasharray:6 4\n  linkStyle 0 stroke:#2f9e44,color:#1971c2";
+
+        insta::assert_snapshot!(painted(&render(source, 80).unwrap().canvas));
+    }
+
+    #[test]
+    fn styles_ignored_draw_as_the_source_without_them() {
+        let unstyled = "flowchart LR\n  A --> B\n  B ==> C";
+        let styles = "\n  classDef x fill:#ffc9c9,stroke:#e03131,stroke-width:4px\n  class A,C x\n  style B stroke-dasharray:6 4\n  linkStyle 0,1 stroke:#2f9e44";
+        let ignored = Settings::new(80).styles(Styles::Ignored);
+
+        let drawn = |source: &str, settings| crate::graph::render(&read_source(source).unwrap(), settings).unwrap().canvas;
+
+        let rows = |canvas: Canvas<Paint>| canvas.rows(GlyphSet::Unicode).collect::<Vec<_>>();
+        assert_eq!(rows(drawn(&format!("{unstyled}{styles}"), ignored)), rows(drawn(unstyled, ignored)));
+        assert_ne!(rows(drawn(&format!("{unstyled}{styles}"), Settings::new(80))), rows(drawn(unstyled, Settings::new(80))));
+    }
+
+    /// Each class is read once: read again for each time a node is given it, this took seconds and gigabytes.
+    #[test]
+    fn a_long_class_given_to_a_node_thousands_of_times_is_read_once() {
+        let given = format!("  class {} x\n", vec!["A"; 3_000].join(","));
+        let class = format!("  classDef x {}\n", vec!["stroke:#e03131"; 1_000].join(","));
+        let source = format!("flowchart LR\n  A --> B\n{given}{class}");
+
+        assert!(source.len() <= MAX_SOURCE_BYTES);
+        let drawn = render(&source, WIDTH).unwrap();
+        assert!(drawn.canvas.rows(GlyphSet::Unicode).flatten().any(|run| run.role.colour.is_some()));
     }
 
     /// Found by fuzzing, written as mermaid reads them: each one failed an assertion mmdr's layout only checked in debug

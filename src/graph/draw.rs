@@ -8,6 +8,7 @@ use super::route::{Route, opposite};
 use super::shape;
 use crate::error::{Error, MAX_CELLS};
 use crate::label::{Label, Line};
+use crate::style::Style;
 use crate::{Paint, Role};
 
 /// Where each part goes on the routing grid.
@@ -50,13 +51,13 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
         }
     }
     for (node, rect) in diagram.nodes.iter().zip(&parts.nodes) {
-        shape::draw(&mut canvas, *rect, node.figure, &node.label, &node.compartments);
+        shape::draw(&mut canvas, *rect, node.figure, &node.label, &node.compartments, node.style);
     }
     for (edge, route) in diagram.edges.iter().zip(&parts.routes) {
-        draw_edge(&mut canvas, edge, route);
+        draw_edge(&mut canvas, edge, route, edge.style);
     }
-    for (_, rect) in diagram.nodes.iter().zip(&parts.nodes).filter(|(node, _)| node.figure == Figure::Junction) {
-        canvas.symbol(Point::new(rect.x, rect.y), Symbol::Dot, Role::Node.into());
+    for (node, rect) in diagram.nodes.iter().zip(&parts.nodes).filter(|(node, _)| node.figure == Figure::Junction) {
+        canvas.symbol(Point::new(rect.x, rect.y), Symbol::Dot, node.style.lines(Role::Node));
     }
     for (group, at) in diagram.groups.iter().zip(&parts.titles) {
         if group.title.lines.first().is_some_and(|title| !title.is_empty()) {
@@ -73,7 +74,7 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     }
     for (edge, rect) in diagram.edges.iter().zip(&parts.labels) {
         if let (Some(label), Some(rect)) = (&edge.label, rect) {
-            write_first_line(&mut canvas, label, *rect, Role::Label.into());
+            write_first_line(&mut canvas, label, *rect, edge.style.text());
         }
     }
     Ok(Drawing { canvas, nodes: parts.nodes, groups: parts.groups, routes: parts.routes, labels: parts.labels, wrap: diagram.wrap })
@@ -86,8 +87,8 @@ fn write_first_line(canvas: &mut Canvas<Paint>, label: &Label, rect: Rect, paint
     }
 }
 
-/// The line, then its heads: a line meets a node's border only where it draws no head there.
-fn draw_edge(canvas: &mut Canvas<Paint>, edge: &Edge, route: &Route) {
+/// The line, then its heads, in `style`: a line meets a node's border only where it draws no head there.
+fn draw_edge(canvas: &mut Canvas<Paint>, edge: &Edge, route: &Route, style: Style) {
     let mut points = route.corners();
     if edge.end == Head::None {
         points.push(route.end);
@@ -95,12 +96,12 @@ fn draw_edge(canvas: &mut Canvas<Paint>, edge: &Edge, route: &Route) {
     if let (Head::Tips(_), Some(&first_out)) = (edge.start, route.cells.get(1)) {
         points[0] = first_out;
     }
-    canvas.path(&points, edge.kind, Role::Edge.into()).unwrap_or_default();
+    canvas.path(&points, style.line_or(edge.kind), style.lines(Role::Edge)).unwrap_or_default();
     let ends = [(edge.end, route.cells.iter().rev().copied().collect::<Vec<_>>(), route.arrival())];
     let starts = [(edge.start, route.cells.iter().skip(1).copied().collect::<Vec<_>>(), opposite(route.departure()))];
     for (head, cells, heading) in ends.into_iter().chain(starts) {
         for (&tip, &cell) in head.tips().iter().zip(&cells) {
-            canvas.tip(cell, heading, tip, Role::Edge.into());
+            canvas.tip(cell, heading, tip, style.lines(Role::Edge));
         }
     }
 }

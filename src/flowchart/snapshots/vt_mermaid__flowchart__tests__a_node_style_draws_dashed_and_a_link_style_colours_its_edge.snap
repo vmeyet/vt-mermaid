@@ -1,0 +1,10 @@
+---
+source: src/flowchart/mod.rs
+expression: "painted(&render(source, 80).unwrap().canvas)"
+---
+┌╌╌╌┐       ┌───┐ │ aaaaa............ │ .................
+╎ A ├──go──▸│ B │ │ a...abbccbbb..... │ .................
+└╌╌╌┘       └───┘ │ aaaaa............ │ .................
+a #e03131
+b #2f9e44
+c #1971c2
