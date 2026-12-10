@@ -33,8 +33,25 @@ mod tests {
         self,
         measure::{emphasized, rows},
     };
-    use crate::settings::Settings;
+    use crate::paint::painted;
+    use crate::settings::{Settings, Styles};
     use crate::source::listed;
+
+    const STYLED: &str = "stateDiagram-v2\n  [*] --> Pressed\n  Pressed --> Dropped:::gone\n  classDef gone fill:#ffc9c9,stroke:#e03131,color:#1a1a1a\n  classDef added stroke:#2f9e44,stroke-width:4px\n  class Pressed added";
+
+    #[test]
+    fn a_class_style_draws_its_colours_and_line_on_the_states_given_it() {
+        insta::assert_snapshot!(painted(&render_with(STYLED, Settings::new(60)).unwrap()));
+    }
+
+    #[test]
+    fn styles_ignored_draw_the_states_as_without_them() {
+        let unstyled = "stateDiagram-v2\n  [*] --> Pressed\n  Pressed --> Dropped";
+        let ignored = Settings::new(60).styles(Styles::Ignored);
+
+        let rows = |source: &str| render_with(source, ignored).unwrap().rows(GlyphSet::Unicode).collect::<Vec<_>>();
+        assert_eq!(rows(STYLED), rows(unstyled));
+    }
 
     fn render_with(source: &str, settings: Settings) -> Result<Canvas<Paint>, Error> {
         graph::render(&read_source(source)?, settings).map(|drawing| drawing.canvas)

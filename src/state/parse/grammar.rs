@@ -2,16 +2,24 @@
 //! the document its actions build, each composite state's body a document of its own.
 
 use super::Invalid;
-use super::db::{Description, Kind as StateKind, Note, Side, State, Statement};
+use super::db::{Description, Kind as StateKind, Note, Side, State, Statement, Styling};
 use super::lexer::{Kind, Token, line_of};
 use crate::error::Error;
 use crate::source::is_space;
 
-/// The root document of `tokens`, read from `text`; refused once more than `nodes` composite states open, each
-/// opening counted as a node, so nesting stays bounded.
-pub(super) fn parse(text: &str, tokens: &[Token], nodes: usize) -> Result<Vec<Statement>, Error> {
-    let mut parser = Parser { text, tokens, at: 0, dividers: 0 };
-    parser.diagram(nodes)
+/// A state diagram as the grammar reads it.
+#[derive(Debug)]
+pub(super) struct Parsed {
+    pub(super) root: Vec<Statement>,
+    pub(super) styling: Styling,
+}
+
+/// The root document of `tokens`, read from `text`, and the classes and styles it gives its states; refused once more
+/// than `nodes` composite states open, each opening counted as a node, so nesting stays bounded.
+pub(super) fn parse(text: &str, tokens: &[Token], nodes: usize) -> Result<Parsed, Error> {
+    let mut parser = Parser { text, tokens, at: 0, dividers: 0, styling: Styling::default() };
+    let root = parser.diagram(nodes)?;
+    Ok(Parsed { root, styling: parser.styling })
 }
 
 #[derive(Debug)]
@@ -21,6 +29,7 @@ struct Parser<'a> {
     at: usize,
     /// Dividers read so far, which name each one as mermaid's `getDividerId` does.
     dividers: usize,
+    styling: Styling,
 }
 
 /// A composite state whose body is being read: the state it is, and its statements so far.
@@ -103,9 +112,21 @@ impl Parser<'_> {
                 self.advance();
                 return Ok(Read::Nothing);
             }
-            Kind::ClassDef => self.tokens_then(&[Kind::ClassDefId, Kind::ClassDefStyleOpts])?,
-            Kind::Style => self.tokens_then(&[Kind::StyleIds, Kind::StyleDefStyleOpts])?,
-            Kind::Class => self.tokens_then(&[Kind::ClassEntityIds, Kind::StyleClass])?,
+            Kind::ClassDef => {
+                let [class, styles] = self.named_then([Kind::ClassDefId, Kind::ClassDefStyleOpts])?;
+                self.styling.classes.extend(Styling::rules(&class, &styles));
+                Statement::Other
+            }
+            Kind::Style => {
+                let [states, styles] = self.named_then([Kind::StyleIds, Kind::StyleDefStyleOpts])?;
+                self.styling.styles.extend(Styling::rules(&states, &styles));
+                Statement::Other
+            }
+            Kind::Class => {
+                let [states, class] = self.named_then([Kind::ClassEntityIds, Kind::StyleClass])?;
+                self.styling.given.extend(Styling::rules(&states, &class));
+                Statement::Other
+            }
             Kind::Id | Kind::EdgeState => self.state_or_relation()?,
             Kind::HideEmpty | Kind::AccDescrMultilineValue => self.tokens_then(&[])?,
             Kind::Scale => self.tokens_then(&[Kind::Width])?,
@@ -154,6 +175,13 @@ impl Parser<'_> {
         Ok(Statement::Other)
     }
 
+    /// The texts of `kinds`, read in order after the statement's first token.
+    fn named_then(&mut self, kinds: [Kind; 2]) -> Result<[String; 2], Invalid> {
+        self.advance();
+        let first = self.expect(kinds[0])?.to_owned();
+        Ok([first, self.expect(kinds[1])?.to_owned()])
+    }
+
     /// `idStatement`, then a description or `-->`, another `idStatement` and its description.
     fn state_or_relation(&mut self) -> Result<Statement, Invalid> {
         let from = self.id_statement()?;
@@ -180,7 +208,8 @@ impl Parser<'_> {
         let id = self.advance().trim_matches(is_space).to_owned();
         if self.peek() == Kind::StyleSeparator {
             self.advance();
-            self.expect(Kind::Id)?;
+            let class = self.expect(Kind::Id)?.to_owned();
+            self.styling.given.extend(Styling::rules(&id, &class));
         }
         Ok(State::named(id))
     }
@@ -251,7 +280,7 @@ mod tests {
     use super::*;
 
     fn read(text: &str) -> Result<Vec<Statement>, Error> {
-        parse(text, &tokens(text).map_err(Error::from)?, 10)
+        parse(text, &tokens(text).map_err(Error::from)?, 10).map(|parsed| parsed.root)
     }
 
     #[test]

@@ -67,8 +67,8 @@ pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Diagra
         return Err(Invalid::NoDiagram.into());
     }
     let tokens = lexer::tokens(text)?;
-    let root = grammar::parse(text, &tokens, limits.nodes)?;
-    db::apply(root, limits)
+    let parsed = grammar::parse(text, &tokens, limits.nodes)?;
+    db::apply(parsed.root, parsed.styling, limits)
 }
 
 #[cfg(test)]
