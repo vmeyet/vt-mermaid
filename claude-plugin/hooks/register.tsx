@@ -2,7 +2,7 @@ import type { Color, EngineInterface, Register, RenderViewport } from 'claude-co
 
 import { initSync, render } from '../vt.js'
 
-type Run = { text: string; role: string; bold?: boolean; italic?: boolean }
+type Run = { text: string; role: string; colour?: string; fill?: string; bold?: boolean; italic?: boolean }
 type Drawing = { rows: Run[][] } | { error: string; message: string }
 
 const MERMAID = { component: 'CodeBlock', props: { language: 'mermaid' } } as const
@@ -11,6 +11,7 @@ const MERMAID = { component: 'CodeBlock', props: { language: 'mermaid' } } as co
 const TRANSCRIPT_MARGIN = 2
 
 // Theme keys follow the person's theme, light or dark; a role left out is drawn in the default text colour.
+// A colour the diagram's source sets, `#rrggbb`, is drawn instead: the host brings it down to what the terminal shows.
 const COLOURS: Readonly<Record<string, Color>> = { node: 'claude', edge: 'inactive', label: 'text', group: 'suggestion' }
 
 let renderer: Promise<typeof render> | undefined
@@ -32,7 +33,7 @@ export const register: Register = on => {
         {rows.map(row => (
           <Text>
             {row.map(run => (
-              <Text color={COLOURS[run.role]} weight={run.bold ? 'bold' : undefined} italic={run.italic}>
+              <Text color={run.colour ?? COLOURS[run.role]} backgroundColor={run.fill} weight={run.bold ? 'bold' : undefined} italic={run.italic}>
                 {withoutControls(run.text)}
               </Text>
             ))}
