@@ -6,7 +6,7 @@ The code is the contract; `ARCHITECTURE.md` describes it, and a change to a modu
 
 ## Ground rules
 
-- One change a reviewer can read in one sitting, under 500 changed lines excluding fixtures and snapshots.
+- One change a reviewer can read in one sitting, under 800 changed lines excluding fixtures and snapshots.
 - A source file stays up to about 1000 lines, its tests included; past that, split it by concept.
 - Branches: `<scope>/<kebab-title>` with scope in `feat fix chore refactor docs test ci`.
 - Worktrees live in `.claude/worktrees/<scope>+<kebab-title>`, each with its own `target/`, and are removed once merged: a build dir shared across worktrees gives stale builds.
@@ -30,7 +30,7 @@ The code is the contract; `ARCHITECTURE.md` describes it, and a change to a modu
 ## Purity and bounds
 
 - The library is pure: no I/O, no printing, no environment, no process exit.
-- Output is styled cells whose colours are *roles* (node, edge, label, group), never ANSI escapes; the caller maps roles to a palette and writes the terminal.
+- Output is styled cells, never ANSI escapes: each cell has a *role* (node, edge, label, group) and, where the source sets one, its RGB colour and fill; the caller maps roles to a palette and writes the terminal.
 - Input is untrusted, so work is bounded before it starts: every size has an upper limit, tested at the limit and over it.
 - Errors are typed; a limit hit is an error the caller can match, never a panic.
 
