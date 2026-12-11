@@ -21,11 +21,22 @@ pub(crate) enum Kind {
     Architecture,
     Timeline,
     Git,
+    Gantt,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 9] =
-        [Self::Flowchart, Self::Sequence, Self::State, Self::Class, Self::Er, Self::Block, Self::Architecture, Self::Timeline, Self::Git];
+    pub(crate) const ALL: [Self; 10] = [
+        Self::Flowchart,
+        Self::Sequence,
+        Self::State,
+        Self::Class,
+        Self::Er,
+        Self::Block,
+        Self::Architecture,
+        Self::Timeline,
+        Self::Git,
+        Self::Gantt,
+    ];
 
     /// Its folder under `corpus/` and its oracle file's name.
     pub(crate) fn name(self) -> &'static str {
@@ -39,6 +50,7 @@ impl Kind {
             Self::Architecture => "architecture",
             Self::Timeline => "timeline",
             Self::Git => "git",
+            Self::Gantt => "gantt",
         }
     }
 
@@ -54,6 +66,7 @@ impl Kind {
             Self::Architecture => "architecture diagram",
             Self::Timeline => "timeline",
             Self::Git => "git graph",
+            Self::Gantt => "gantt chart",
         }
     }
 
@@ -73,17 +86,18 @@ impl Kind {
             Self::Architecture => "architecture",
             Self::Timeline => "timeline",
             Self::Git => "git",
+            Self::Gantt => "gantt",
         }
     }
 
     /// The glyphs counted as heads: arrowheads, and for a class diagram its triangles and diamonds too; none for an ER
-    /// diagram (every tool draws a crow's foot its own way), a timeline (no edge) or a git graph (no head in mermaid's
-    /// drawing).
+    /// diagram (every tool draws a crow's foot its own way), a timeline or a gantt chart (no edge) or a git graph (no head
+    /// in mermaid's drawing).
     pub(crate) fn heads(self) -> &'static str {
         match self {
             Self::Flowchart | Self::Sequence | Self::State | Self::Block | Self::Architecture => ARROWS,
             Self::Class => CLASS_HEADS,
-            Self::Er | Self::Timeline | Self::Git => "",
+            Self::Er | Self::Timeline | Self::Git | Self::Gantt => "",
         }
     }
 
@@ -93,14 +107,14 @@ impl Kind {
     }
 
     /// How its crossings are counted: in an ER diagram a crow's foot draws its bars as `┼` across a line, and a
-    /// timeline has no edges to cross.
+    /// timeline or a gantt chart has no edges to cross.
     pub(crate) fn crossings(self) -> Crossings {
         match self {
             Self::Flowchart | Self::Sequence | Self::State | Self::Class | Self::Block | Self::Architecture | Self::Git => {
                 Crossings::Glyphs
             }
             Self::Er => Crossings::JoinedAllRound,
-            Self::Timeline => Crossings::Uncounted,
+            Self::Timeline | Self::Gantt => Crossings::Uncounted,
         }
     }
 
@@ -344,6 +358,17 @@ struct GitCommit {
     tags: Vec<String>,
 }
 
+#[derive(Debug, Deserialize)]
+struct Gantt {
+    sections: Vec<String>,
+    tasks: Vec<GanttTask>,
+}
+
+#[derive(Debug, Deserialize)]
+struct GanttTask {
+    name: String,
+}
+
 /// Every diagram of `kind` the oracle accepted, by its path under `corpus/`.
 pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expected>, Box<dyn Error>> {
     let json = fs::read_to_string(results)?;
@@ -380,6 +405,9 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
             .collect(),
         Kind::Git => {
             serde_json::from_str::<Results<Git>>(&json)?.cases.into_iter().map(|(path, case)| (path, Expected::of_git(&case))).collect()
+        }
+        Kind::Gantt => {
+            serde_json::from_str::<Results<Gantt>>(&json)?.cases.into_iter().map(|(path, case)| (path, Expected::of_gantt(&case))).collect()
         }
     })
 }
@@ -501,6 +529,16 @@ impl Expected {
         let ids = case.commits.iter().map(|commit| &commit.id).filter(|id| !is_generated_id(id));
         let tags = case.commits.iter().flat_map(|commit| &commit.tags);
         let texts = case.branches.iter().chain(ids).chain(tags);
+        Self {
+            node_labels: texts.map(String::as_str).map(words).filter(|words| !words.is_empty()).collect(),
+            edge_labels: Vec::new(),
+            arrows: 0,
+        }
+    }
+
+    /// Each section's title and each task's name are node labels; no head is counted.
+    fn of_gantt(case: &Gantt) -> Self {
+        let texts = case.sections.iter().chain(case.tasks.iter().map(|task| &task.name));
         Self {
             node_labels: texts.map(String::as_str).map(words).filter(|words| !words.is_empty()).collect(),
             edge_labels: Vec::new(),
@@ -704,6 +742,19 @@ mod tests {
         let expected = Expected::of_git(&serde_json::from_str(json).unwrap());
 
         assert_eq!(expected.node_labels, [vec!["main"], vec!["develop"], vec!["release"], vec!["v1.0"], vec!["cherry-pick:release"]]);
+        assert_eq!((expected.edge_labels.len(), expected.arrows), (0, 0));
+    }
+
+    #[test]
+    fn a_gantt_chart_shows_its_sections_and_task_names() {
+        let json = r#"{"sections": ["Build"], "tasks": [
+            {"name": "Design   "},
+            {"name": "Ship it"}
+        ]}"#;
+
+        let expected = Expected::of_gantt(&serde_json::from_str(json).unwrap());
+
+        assert_eq!(expected.node_labels, [vec!["Build"], vec!["Design"], vec!["Ship", "it"]]);
         assert_eq!((expected.edge_labels.len(), expected.arrows), (0, 0));
     }
 

@@ -1,0 +1,26 @@
+{
+  "input": "gantt/e2e--diagrams-gantt-nightly-check-should-handle-dates-with-year-typo-like-202-instead.mmd",
+  "expected": {"node_labels":3,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gantt\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gantt\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gantt'. Supported types: 'graph' or 'flowchart' ","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gantt'. Supported types: 'graph' or 'flowchart' ","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: gantt: task \"London\" id \"202-12-01\" contains invalid characters (alphanumeric + _ only)","score":0},
+      "100": {"status":"refused","reason":"parse error: gantt: task \"London\" id \"202-12-01\" contains invalid characters (alphanumeric + _ only)","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":81,"rows":7,"area":567,"fits":false,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":80},
+      "100": {"status":"rendered","drawn":{"width":81,"rows":7,"area":567,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"refused","reason":"the diagram does not parse: not a date: \"202-12-01\"","score":0},
+      "100": {"status":"refused","reason":"the diagram does not parse: not a date: \"202-12-01\"","score":0}
+    }
+  }
+}

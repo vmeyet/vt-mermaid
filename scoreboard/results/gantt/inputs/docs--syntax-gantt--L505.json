@@ -1,0 +1,26 @@
+{
+  "input": "gantt/docs--syntax-gantt--L505.mmd",
+  "expected": {"node_labels":10,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gantt\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gantt\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gantt'. Supported types: 'graph' or 'flowchart' ","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gantt'. Supported types: 'graph' or 'flowchart' ","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: gantt: only YYYY-MM-DD dateFormat is supported, got \"X\"","score":0},
+      "100": {"status":"refused","reason":"parse error: gantt: only YYYY-MM-DD dateFormat is supported, got \"X\"","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":79,"rows":14,"area":1106,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":79,"rows":14,"area":1106,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":80,"rows":14,"area":1120,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":2},"score":100},
+      "100": {"status":"rendered","drawn":{"width":100,"rows":14,"area":1400,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100}
+    }
+  }
+}
