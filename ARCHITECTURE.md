@@ -102,6 +102,7 @@ Timelines take the sequence path: their own parse, diagram, layout and draw.
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
+| `git` | Git graphs' `parse` (and its `agreement` test), built for the tests only until they are drawn |
 
 ## Contract
 
@@ -229,6 +230,7 @@ The limits bound the layout before it runs:
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
+  Git graphs are one: they are parsed but not drawn yet, so `gitGraph` stays a header without a kind.
 - Every graph kind's parser reads within one `graph::Limits`, and `graph::measured` measures any of them.
 
 ## Step 2: parse as mermaid does
@@ -243,8 +245,8 @@ They share one shape, after the shared preparation:
 | `db` | Does what the kind's `*Db.ts` does with each statement |
 | `agreement` | A test comparing the parser with the [oracle](oracle/README.md) on every corpus input of the kind |
 
-- Architecture diagrams are read by a Langium grammar instead: its lexer has no start conditions, and its parser reads ahead (LL), as `grammar` does.
-  The terminals every Langium grammar imports from `common.langium` (strings, `title` and accessibility captions) and their value converters are in `source::lexer::langium`.
+- Architecture diagrams and git graphs are read by a Langium grammar instead: its lexer has no start conditions, and its parser reads ahead (LL), as `grammar` does.
+  The terminals every Langium grammar imports from `common.langium` (strings, `title` and accessibility captions, blanks and comments) and their value converters are in `source::lexer::langium`.
 - Every pattern runs in one pass over the text: no regex, no backtracking on the source.
 - Nesting (blocks, composite states) is a stack, so it never deepens the call stack.
 
@@ -260,6 +262,7 @@ They share one shape, after the shared preparation:
 | Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
+| Git graph | 258, by its parser alone | Not checked yet: its `db` is not ported |
 
 ### Flowchart parser
 
@@ -371,6 +374,18 @@ They share one shape, after the shared preparation:
   - an event goes to the last period written, and one before any period is refused, as mermaid's db fails on it;
   - the last `title` counts.
 - Tried against mermaid itself on 18919 inputs mutated from the corpus, it differs only on the 741 whose front matter mermaid's YAML reader refuses.
+
+### Git graph parser
+
+- `lexer` follows the token types Langium builds from `gitGraph.langium`: keywords longest first, then the terminals in their order, the first that matches winning.
+  A keyword not ending in `:` followed by more of a branch name is that name (`commits`); `gitGraph` is a keyword only before a space, a comment or the end of the text.
+  `title` comes before any branch name, so `titled` is a caption then `d`; a number gives a digit back rather than stand before a dot, so `12.5` is `1` then `2.5`.
+  Spaces, comments, leftover directives and YAML blocks are skipped, the last two with the line end after them.
+  Once a `%%{` finds no `}%%` closing it, no later one can, so the text is searched in vain for a closer at most once.
+- `grammar` takes the header (`gitGraph`, `gitGraph:` or `gitGraph LR:`), then statements ending at a line end, the first possibly on the header's line.
+  An option given twice keeps the last, tags add up, and a commit's bare string is its message; `order:` saturates past `u64::MAX`.
+- `db` holds only the statements the grammar hands it; what `gitGraphAst.ts` does with them is not ported yet.
+  `agreement` counts a source mermaid's db refuses as read, since its parser reads it.
 
 ## Step 3: lay out and draw a graph
 
