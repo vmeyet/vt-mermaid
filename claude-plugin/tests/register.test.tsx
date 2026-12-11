@@ -96,6 +96,25 @@ test('code in a label is drawn in the label\'s colour on a soft background, keep
   await ui.unmount()
 })
 
+test('a node a click links to a URL is drawn inside a hyperlink to it, and no other is, once links are on', { options: { links: true } }, async $ => {
+  const ui = await $.ui.mount(closed('flowchart LR\n  A --> B\n  click B "https://b.example"'))
+
+  const links = await ui.findAll({ type: 'Link' })
+  expect(links.length).toBeGreaterThan(0)
+  expect(links.every(link => link.props['href'] === 'https://b.example')).toBe(true)
+  expect(links.some(link => link.text.includes('B'))).toBe(true)
+  expect(links.some(link => link.text.includes('A'))).toBe(false)
+  await ui.unmount()
+})
+
+test('a node a click links to a URL is drawn as plain text while links are off, as they are unless turned on', async $ => {
+  const ui = await $.ui.mount(closed('flowchart LR\n  A --> B\n  click B "https://b.example"'))
+
+  expect(await ui.findAll({ type: 'Link' })).toEqual([])
+  expect((await ui.findAll({ type: 'Text' })).some(run => run.text === 'B')).toBe(true)
+  await ui.unmount()
+})
+
 test('a kind vt-mermaid does not draw shows the source', async $ => {
   const ui = await $.ui.mount(closed('pie\n  "a" : 1'))
 

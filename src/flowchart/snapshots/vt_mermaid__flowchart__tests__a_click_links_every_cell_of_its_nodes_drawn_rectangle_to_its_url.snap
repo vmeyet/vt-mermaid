@@ -1,0 +1,9 @@
+---
+source: src/flowchart/mod.rs
+expression: "linked(&render(source, 80).unwrap().canvas)"
+---
+┌───┐      ┌───┐      ┌───┐ │ aaaaa......bbbbb......bbbbb
+│ A ├─────▸│ B ├─────▸│ C │ │ aaaaa......bbbbb......bbbbb
+└───┘      └───┘      └───┘ │ aaaaa......bbbbb......bbbbb
+a https://a.example
+b https://b.example

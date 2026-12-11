@@ -88,7 +88,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 | `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, `Code` for text inside `<code>`, and `Plain` for empty cells |
 | `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source's styles set for it and behind it |
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
-| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read) |
+| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
@@ -176,6 +176,7 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_STYLED_IDS` | 200 | Ids one `classDef`, `class`, `style` or `linkStyle` statement lists |
 | `MAX_DECLARATIONS` | 100 | Declarations of one style |
 | `MAX_NODE_CLASSES` | 50 | Classes one node is given (`class`, `:::`), a class given twice counted twice |
+| `MAX_URL_BYTES` | 2048 | Bytes of the URL one `click` links to, vt-canvas's `MAX_URL_LENGTH`; checked before it is read |
 
 - `TooLarge` names the one of `MAX_AREA` and `MAX_CELLS` it is over.
 - A state diagram counts towards `MAX_NODES` the nodes mermaid's renderer gets: start and end dots, notes, their groups and concurrent regions included, and each composite state's opening while it is read.
@@ -248,6 +249,7 @@ They share one shape, after the shared preparation:
   - a subgraph keeps only the nodes no earlier subgraph holds;
   - a repeated id merges;
   - an unknown shape or a `linkStyle` past the last edge is refused;
+  - a `click` linking to a URL links each node it lists, named before it, as `setLink` does, and a later one replaces it; a `click` running a callback is left out, as mermaid runs none at its default security level, `strict`;
   - a `classDef`, `style` or `linkStyle` reads its styles once, as the text they are written in, however many ids it lists: a class defined again, or a node styled again, takes the new declarations over its earlier ones, each found through an index.
 - The lexer's rule looking for a `direction` ahead on the line keeps the line's end for the tokens after it, so a long line is searched once.
 - mermaid-rs-renderer's parser, which this one replaces, accepts and refuses 908 of the 946 as mermaid does, and reads the same nodes, edges and labels in 814, even through the pre-parse shim it needed.
@@ -409,6 +411,12 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
   Flowcharts have none; class and ER diagrams draw their members and attributes so.
   A line past 60 columns, as wide as an edge label gets, is cut with `⋯`.
 - A group is framed with its title, a concurrent region without a frame (dashed lines between regions), or bare, without a frame or room around, only keeping its blocks together (`graph::diagram::GroupKind`).
+- A node a `click` links to a URL (`Node::url`) has every cell of its rectangle linked to it (`Canvas::link`), each `Run` of them carrying it as `url`.
+  `source::url::kept` keeps the URL as mermaid does at its default security level, its entities decoded and through `@braintree/sanitize-url`, into a `Url` nothing else makes: a URL running a script (`javascript:`, `data:`, `vbscript:`, however encoded) is none, and the control characters, zero-width spaces and byte order marks it removes are left out, so the URL cannot end the OSC 8 escape a caller writes it in.
+  A URL still encoded after 8 decoding passes is none, so the check takes a bounded time.
+  A node links to one URL at most, so a drawing never holds more than vt-canvas's 1000 (`MAX_URLS`): a constant assertion keeps `MAX_NODES` under it.
+  vt-canvas keeps the links in a layer it makes only for the first link, so a drawing without one costs nothing more.
+  State and class diagrams link nodes in mermaid too (`click`, `link`); they are parsed and left out for now.
 - Invisible links (`~~~`): the layout ranks their ends as it does an edge's; they are never routed or drawn.
 
 ### Styles
@@ -804,7 +812,8 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 ### WebAssembly
 
 `wasm/` wraps `render` for the Claude Code plugin, which runs it in a JavaScript engine without WASI or a DOM.
-- Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `colour` and `fill` as `#rrggbb`, `bold`, `italic`, `strikethrough` and `underline`, or the kind of error and its message; its module doc gives the shape.
+- Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `colour` and `fill` as `#rrggbb`, `bold`, `italic`, `strikethrough`, `underline` and `url`, the index of the run's URL in the drawing's `urls`, or the kind of error and its message; its module doc gives the shape.
+  Each URL is written once in `urls`, so 200 nodes linked to a 2 KiB URL make no more than the drawing's own JSON and one URL.
 - It maps roles to names (`code` for `Role::Code`) and errors to kinds, the plugin maps names to colours.
   A limit is any error `Error::is_limit` says is one, which the library decides with an exhaustive match, so a new limit never lands in `other`.
 - wasm-bindgen writes the export and its glue, so the crate holds no `unsafe`; the plugin hands the compiled module to the glue's `initSync`.
@@ -823,6 +832,8 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   A run with a `fill` and no `colour` is in black or white, whichever stands out more on the fill by WCAG's contrast, as a fill is the same in light and dark themes and the theme's text colour may not show on it.
   A `colour` without a `fill` stands on the terminal's background as written: the hook cannot read whether the theme is light or dark.
   A `code` run is in the label's colour on `userMessageBackground`, the theme's slight shift of the terminal's background behind the person's messages, unless its `fill` is set.
+  With its `links` option on, a run with a `url` is inside a `Link` to it, which the host writes as an OSC 8 hyperlink.
+  The option is off unless the person turns it on: on a terminal without OSC 8 the host writes the URL after each linked run, which breaks the drawing's columns, and neither `Link` nor the host's API offers a way to turn that off or to tell such a terminal apart.
 - The width is the screen's, `e.viewport.columns`, less the two columns of the reply's `⏺`; a new width asks again.
   A screen with no column left answers `next(e)`: the width crosses to WebAssembly as a `u32`, where a negative one wraps round to the widest.
 - Any refusal, a throw or a missing module answers `next(e)`, the engine's plain code block.

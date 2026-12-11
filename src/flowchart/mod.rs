@@ -44,7 +44,7 @@ mod tests {
     use crate::Paint;
     use crate::error::{MAX_DECLARATIONS, MAX_NODE_CLASSES, MAX_SOURCE_BYTES};
     use crate::graph::measure::{emphasized, in_code, rows, violations};
-    use crate::paint::painted;
+    use crate::paint::{letter_at, painted};
     use crate::settings::{LongWords, Settings, Styles};
     use crate::source::listed;
 
@@ -157,6 +157,60 @@ mod tests {
 
         assert_eq!(emphasized(&drawing.canvas), ["**a-bold-word-far-too-long-for-**"]);
         assert!(rows(&drawing.canvas)[1].contains("long-for-⋯ │"));
+    }
+
+    /// Each row of `canvas` beside the URL each of its cells links to, a letter per URL in the order first met, `.` where
+    /// there is none; then which URL each letter is.
+    fn linked(canvas: &Canvas<Paint>) -> String {
+        let mut urls: Vec<std::sync::Arc<str>> = Vec::new();
+        let mut rows = Vec::new();
+        for runs in canvas.rows(GlyphSet::Unicode) {
+            let text: String = runs.iter().map(|run| run.text.as_str()).collect();
+            let mut links = String::new();
+            for run in &runs {
+                let index = run.url.as_ref().map(|url| {
+                    urls.iter().position(|known| known == url).unwrap_or_else(|| {
+                        urls.push(std::sync::Arc::clone(url));
+                        urls.len() - 1
+                    })
+                });
+                links.extend(run.text.chars().map(|_| index.map_or('.', letter_at)));
+            }
+            rows.push(format!("{text} │ {links}"));
+        }
+        rows.extend(urls.iter().enumerate().map(|(index, url)| format!("{} {url}", letter_at(index))));
+        rows.join("\n")
+    }
+
+    #[test]
+    fn a_click_links_every_cell_of_its_nodes_drawn_rectangle_to_its_url() {
+        let source = "flowchart LR\n  A --> B --> C\n  click A href \"https://a.example\" \"tip\" _blank\n  click B,C \"https://b.example\"\n  click C call back()";
+
+        insta::assert_snapshot!(linked(&render(source, 80).unwrap().canvas));
+    }
+
+    #[test]
+    fn a_diagram_without_a_click_links_no_cell() {
+        let drawing = render("flowchart LR\n  A --> B\n  click A callback", 80).unwrap();
+
+        assert!(drawing.canvas.rows(GlyphSet::Unicode).flatten().all(|run| run.url.is_none()));
+    }
+
+    #[test]
+    fn a_link_at_the_length_limit_is_drawn() {
+        let url = format!("https://{}", "a".repeat(crate::error::MAX_URL_BYTES - 8));
+        let source = format!("flowchart LR\n  A\n  click A \"{url}\"");
+
+        let drawing = render(&source, WIDTH).unwrap();
+
+        assert!(drawing.canvas.rows(GlyphSet::Unicode).flatten().any(|run| run.url.as_deref() == Some(url.as_str())));
+    }
+
+    #[test]
+    fn a_link_over_the_length_limit_is_refused() {
+        let source = format!("flowchart LR\n  A\n  click A \"https://{}\"", "a".repeat(crate::error::MAX_URL_BYTES - 7));
+
+        assert_eq!(crate::render(&source, WIDTH).err(), Some(Error::UrlTooLong { bytes: crate::error::MAX_URL_BYTES + 1 }));
     }
 
     #[test]

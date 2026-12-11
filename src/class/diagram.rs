@@ -76,6 +76,7 @@ fn node(id: &str, text: &str, shape: Shape, group: Option<usize>) -> Node {
         group,
         order: 0,
         style: Style::default(),
+        url: None,
     }
 }
 

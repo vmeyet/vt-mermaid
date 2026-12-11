@@ -11,8 +11,10 @@ type Run = {
   italic?: boolean
   strikethrough?: boolean
   underline?: boolean
+  url?: number
 }
-type Drawing = { rows: Run[][] } | { error: string; message: string }
+type Drawing = { rows: Run[][]; urls?: string[] } | { error: string; message: string }
+type Drawn = { rows: Run[][]; urls: string[] }
 
 const MERMAID = { component: 'CodeBlock', props: { language: 'mermaid' } } as const
 
@@ -30,34 +32,45 @@ const BACKGROUNDS: Readonly<Record<string, Color>> = { code: 'userMessageBackgro
 
 let renderer: Promise<typeof render> | undefined
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  // The host's Link writes its URL after the text on a terminal without OSC 8, which no option turns off and no
+  // signal tells apart: that would break the drawing's columns, so links wait for the person to turn them on.
+  const drawsLinks = options['links'] === true
+
   on('ui.render', MERMAID, async ($, e, next) => {
-    const { Box, Text } = $.ui.resolve(e)
+    const { Box, Link, Text } = $.ui.resolve(e)
     if (!e.props.isClosed) {
       return <Text dimColor>mermaid diagram…</Text>
     }
 
-    const rows = await draw($, e.props.source, e.viewport)
-    if (rows === undefined) {
+    const drawing = await draw($, e.props.source, e.viewport)
+    if (drawing === undefined) {
       return next(e)
     }
+    const linkOf = (run: Run) => (drawsLinks && run.url !== undefined ? drawing.urls[run.url] : undefined)
 
     return (
       <Box flexDirection="column">
-        {rows.map(row => (
+        {drawing.rows.map(row => (
           <Text>
-            {row.map(run => (
-              <Text
-                color={textColour(run)}
-                backgroundColor={run.fill ?? BACKGROUNDS[run.role]}
-                weight={run.bold ? 'bold' : undefined}
-                italic={run.italic}
-                strikethrough={run.strikethrough}
-                underline={run.underline}
-              >
-                {withoutControls(run.text)}
-              </Text>
-            ))}
+            {row.map(run => {
+              const text = (
+                <Text
+                  color={textColour(run)}
+                  backgroundColor={run.fill ?? BACKGROUNDS[run.role]}
+                  weight={run.bold ? 'bold' : undefined}
+                  italic={run.italic}
+                  strikethrough={run.strikethrough}
+                  underline={run.underline}
+                >
+                  {withoutControls(run.text)}
+                </Text>
+              )
+
+              const href = linkOf(run)
+
+              return href === undefined ? text : <Link href={href}>{text}</Link>
+            })}
           </Text>
         ))}
       </Box>
@@ -65,7 +78,7 @@ export const register: Register = on => {
   })
 }
 
-async function draw($: EngineInterface, source: string, viewport: RenderViewport | undefined): Promise<Run[][] | undefined> {
+async function draw($: EngineInterface, source: string, viewport: RenderViewport | undefined): Promise<Drawn | undefined> {
   const width = viewport === undefined ? 0 : viewport.columns - TRANSCRIPT_MARGIN
   // The width crosses to WebAssembly as a u32: a negative one would wrap round to the widest drawing.
   if (width <= 0) {
@@ -75,7 +88,7 @@ async function draw($: EngineInterface, source: string, viewport: RenderViewport
     const renderDiagram = await loadRenderer($)
     const drawing: Drawing = JSON.parse(renderDiagram(source, width))
 
-    return 'rows' in drawing && drawing.rows.length > 0 ? drawing.rows : undefined
+    return 'rows' in drawing && drawing.rows.length > 0 ? { rows: drawing.rows, urls: drawing.urls ?? [] } : undefined
   } catch {
     return undefined
   }

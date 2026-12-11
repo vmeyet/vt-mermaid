@@ -34,6 +34,11 @@ pub const MAX_STYLED_IDS: usize = MAX_NODES;
 pub const MAX_DECLARATIONS: usize = 100;
 /// Most classes one node may be given, by `class` or `:::`, a class given twice counted twice.
 pub const MAX_NODE_CLASSES: usize = 50;
+/// Longest URL a `click` may link a node to, in bytes, once the spaces around it are left out.
+pub const MAX_URL_BYTES: usize = vt_canvas::MAX_URL_LENGTH;
+
+// A node links to one URL at most, so a drawing never holds more distinct URLs than a canvas takes.
+const _: () = assert!(MAX_NODES <= vt_canvas::MAX_URLS);
 
 /// Why a diagram was not drawn.
 ///
@@ -114,6 +119,12 @@ pub enum Error {
         /// Classes given when reading stopped, at the first over the limit.
         classes: usize,
     },
+    /// A `click` links a node to a URL longer than [`MAX_URL_BYTES`].
+    #[non_exhaustive]
+    UrlTooLong {
+        /// Its length in bytes.
+        bytes: usize,
+    },
     /// The drawing would cover more cells than a limit allows: [`MAX_AREA`] on a graph's routing grid, [`MAX_CELLS`]
     /// on the canvas.
     #[non_exhaustive]
@@ -171,6 +182,7 @@ impl fmt::Display for Error {
             Self::TooManyNodeClasses { classes } => {
                 write!(f, "a node is given over {MAX_NODE_CLASSES} classes: reading stopped at {classes}")
             }
+            Self::UrlTooLong { bytes } => write!(f, "a link's URL is {bytes} bytes, over the {MAX_URL_BYTES} byte limit"),
             Self::TooLarge { width, height, max_cells } => write!(f, "a {width}x{height} drawing is over the {max_cells} cell limit"),
             Self::TooWide { width, max_width } => write!(f, "the drawing needs {width} columns, more than the {max_width} allowed"),
             Self::TooComplex => write!(f, "laying the diagram out and routing its edges took more steps than allowed"),
@@ -194,6 +206,7 @@ impl Error {
             | Self::TooManyStyledIds { .. }
             | Self::TooManyDeclarations { .. }
             | Self::TooManyNodeClasses { .. }
+            | Self::UrlTooLong { .. }
             | Self::TooLarge { .. }
             | Self::TooComplex => true,
             Self::Invalid { .. } | Self::Unsupported { .. } | Self::TooWide { .. } | Self::Unroutable { .. } => false,
@@ -220,6 +233,7 @@ mod tests {
             Error::TooManyStyledIds { ids: MAX_STYLED_IDS + 1 },
             Error::TooManyDeclarations { declarations: MAX_DECLARATIONS + 1 },
             Error::TooManyNodeClasses { classes: MAX_NODE_CLASSES + 1 },
+            Error::UrlTooLong { bytes: MAX_URL_BYTES + 1 },
             Error::TooLarge { width: MAX_AREA, height: 2, max_cells: MAX_AREA },
             Error::TooComplex,
         ];

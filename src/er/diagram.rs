@@ -102,6 +102,7 @@ fn table(entity: &Entity, group: Option<usize>) -> Node {
         group,
         order: 0,
         style: Style::default(),
+        url: None,
     }
 }
 

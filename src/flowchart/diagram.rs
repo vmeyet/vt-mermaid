@@ -41,6 +41,7 @@ fn diagram(flowchart: &Flowchart, styles: Styles) -> Diagram {
             group: innermost(&subgraphs, &groups, &node.id),
             order,
             style: styles.drawn(|| flowchart.classes.style(node.classes.iter().map(String::as_str), node.own)),
+            url: node.url.clone(),
         })
         .collect();
     let ends = Ends { nodes: &nodes, groups: &groups };
