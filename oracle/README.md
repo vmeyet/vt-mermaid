@@ -32,11 +32,13 @@ The agreement tests fail on any input where vt-mermaid's parser and mermaid diff
 | [`results/block.json`](results/block.json) | B | The root's columns, blocks nested as written (id, label, type, width in columns, columns, block arrow directions, children) and edges (ends, label, arrow type at each end, thickness, pattern) |
 | [`results/architecture.json`](results/architecture.json) | B | Groups (id, icon, title, parent group), services (id, icon, icon text, title, group), junctions (id, group), edges (each end's id, side, arrow and `{group}` modifier, title) and alignments (row or column, members) |
 | [`results/timeline.json`](results/timeline.json) | B | Direction, title, sections in order, and periods (section, text, events in order) |
+| [`results/git.json`](results/git.json) | B | Direction, title, branches in the order drawn, and commits in order (id, message, branch, parents, type, the type a merge names, tags) |
 
 - Level B holds the diagram db of every accepted input of that kind.
 - State nodes are states, start and end dots, choices, forks, joins, notes and their groups, composites and their concurrent regions (id, shape, label, further descriptions, parent, direction, note position); edges are transitions and note links (ends, label, arrowhead).
   The region after a composite's last `--` has a random id in mermaid, renamed `id-<n>` in the order it appears.
 - Block diagrams are what mermaid's block renderer lays out: a composite without a name and a `space` have a random id, renamed the same way; `space:<n>` is n blocks, `<id>-0` to `<id>-<n-1>`.
+- A git graph's commit without an id gets `<seq>-<7 random hex digits>` in mermaid, renamed `id-<n>` the same way.
 - Styles, classes, links and clicks are left out.
 - A run is deterministic: the same corpus gives the same files.
 
