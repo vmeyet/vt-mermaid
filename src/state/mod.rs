@@ -79,6 +79,14 @@ mod tests {
     }
 
     #[test]
+    fn a_state_s_description_and_a_transition_draw_their_font_awesome_icons() {
+        let source = "stateDiagram-v2\n  A : fa:fa-check done\n  A --> B : fa:fa-arrow-right next";
+
+        let rows: Vec<String> = render_with(source, Settings::new(60)).unwrap().lines(GlyphSet::Unicode).collect();
+        assert!(rows.iter().any(|row| row.contains("✓ done")) && rows.iter().any(|row| row.contains("→ next")));
+    }
+
+    #[test]
     fn a_state_s_description_and_a_composite_title_draw_their_emphasis() {
         let source = "stateDiagram-v2\n  A : <b>a</b> b\n  A : *c*\n  A --> C : <i>d</i>\n  state \"<em>f</em> **g**\" as C {\n    D\n  }";
 

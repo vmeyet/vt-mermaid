@@ -115,6 +115,13 @@ mod tests {
     }
 
     #[test]
+    fn font_awesome_icons_draw_as_their_symbols_in_nodes_edge_labels_and_group_titles() {
+        let source = "flowchart LR\n  subgraph S [\"fa:fa-star top\"]\n    A[\"fa:fa-user <b>fas:fa-car</b> Car\"] -- fa:fa-check ok --> B[fab:fa-github Repo]\n  end\n  B -- fab:fa-twitter --> C";
+
+        insta::assert_snapshot!(rows(&render(source, 60).unwrap().canvas).join("\n"));
+    }
+
+    #[test]
     fn emphasis_markup_leaves_code_tags_out_and_keeps_the_bold_around_them() {
         let source = "flowchart LR\n  A[\"<code>collect</code><br>the model reads\"] --> B[\"<b><code>x</code></b> y\"]";
 

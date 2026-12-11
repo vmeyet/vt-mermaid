@@ -159,11 +159,10 @@ fn bar_length(state: &parse::Diagram, id: &str) -> u16 {
 
 /// A transition points at its target; a note's link has no head and is dashed.
 fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
-    let shown = entity::decoded(&edge.label);
     Edge {
         from,
         to,
-        label: (!shown.is_empty()).then(|| Label::single_line(&shown, Markup::TagsAndMarkdown)),
+        label: Label::on_edge(&entity::decoded(&edge.label), Markup::TagsAndMarkdown),
         start_label: None,
         end_label: None,
         kind: if edge.note { LineKind::Dashed } else { LineKind::Light },

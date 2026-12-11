@@ -90,7 +90,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
 | `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
-| `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis |
+| `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
@@ -362,7 +362,11 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - An edge label or a group title is one line of at most 60 columns, cut with `⋯`.
 - The parser leaves out the quotes and backticks around a label.
 - Emphasis markup is left out and its text drawn bold, italic, struck through or underlined where mermaid shows it so, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
-- A Font Awesome icon (`fa:fa-car`) is left out with the spaces after it, as no cell draws the icon mermaid shows.
+- A Font Awesome icon (`fa:fa-car`, `fab:` `fak:` `fal:` `far:` `fas:` alike) in a label that reads tags is drawn as its symbol from `label::icon`, as mermaid's `createText` turns it into an icon in an HTML label.
+  An icon without a symbol is left out, as a browser shows mermaid's `<i class="fa fa-…">` without Font Awesome; the spaces around it collapse.
+  A symbol is one column with no emoji form, else an emoji always two columns wide.
+  Sequence and architecture labels show icons as written, as mermaid draws them as plain text.
+  Class members do too, as they read no tags, though mermaid draws their icons.
 - Entities (`#quot;`, `&amp;`) are shown as the character they name.
 
 ### Emphasis markup

@@ -116,11 +116,10 @@ impl Ends<'_> {
 
 /// Only a pointed head draws an arrow: an open, circle or cross end draws none.
 fn edge(from: End, to: End, edge: &parse::Edge, style: Style) -> Edge {
-    let shown = edge.text.shown();
     Edge {
         from,
         to,
-        label: (!shown.is_empty()).then(|| Label::single_line(&shown, edge.text.markup())),
+        label: Label::on_edge(&edge.text.shown(), edge.text.markup()),
         start_label: None,
         end_label: None,
         kind: match edge.link.stroke {

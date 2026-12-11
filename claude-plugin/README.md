@@ -19,6 +19,7 @@ At the prompt of a Claude Code session in the terminal:
 - A `stroke-width` of 3 or more draws heavy lines, and text and lines on a `fill` with no colour of their own is drawn in black or white, whichever reads better on it.
 - Text a label's markup sets bold, italic, struck through or underlined (`<b>`, `**md**`, `<s>`, `<u>`…) is drawn so, where mermaid shows it so.
 - Text inside `<code>` in a label is drawn on a soft background, your theme's shade behind your own messages.
+- A Font Awesome icon in a label (`fa:fa-check`, `fab:fa-github`…) is drawn as a symbol (`✓`, `🚗`) where one stands for it, else left out, where mermaid shows it.
 - A node a `click` links to a URL is drawn as a hyperlink to it (OSC 8) once you turn on the mod's `links` option in `/config` (off by default).
   Turn it on only in a terminal that draws hyperlinks: another one writes each link's URL after its text, which breaks the drawing.
 - While the block streams, one dim line stands in for it.

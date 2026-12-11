@@ -82,12 +82,11 @@ fn node(id: &str, text: &str, shape: Shape, group: Option<usize>) -> Node {
 
 /// Dotted (`..`) is dashed; each end draws its relation's head, its quoted text beside it unless mermaid's `none`.
 fn edge(relation: &Relation, from: End, to: End) -> Edge {
-    let text = |text: &str| (text != "none" && !text.is_empty()).then(|| Label::single_line(&entity::decoded(text), Markup::Tags));
-    let label = |label: &str| Label::single_line(&entity::decoded(label), Markup::TagsAndMarkdown);
+    let text = |text: &str| Label::on_edge(&entity::decoded(text), Markup::Tags).filter(|_| text != "none");
     Edge {
         from,
         to,
-        label: relation.label.as_deref().filter(|label| !label.is_empty()).map(label),
+        label: relation.label.as_deref().and_then(|label| Label::on_edge(&entity::decoded(label), Markup::TagsAndMarkdown)),
         start_label: text(&relation.from_text),
         end_label: text(&relation.to_text),
         kind: if relation.dotted { LineKind::Dashed } else { LineKind::Light },

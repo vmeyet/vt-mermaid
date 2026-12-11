@@ -182,7 +182,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
     Edge {
         from,
         to,
-        label: (!edge.label.is_empty()).then(|| Label::single_line(&entity::decoded(&edge.label), Markup::Tags)),
+        label: Label::on_edge(&entity::decoded(&edge.label), Markup::Tags),
         start_label: None,
         end_label: None,
         kind: match edge.arrow.stroke {
