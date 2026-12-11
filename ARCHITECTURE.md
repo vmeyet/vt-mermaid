@@ -98,6 +98,7 @@ Timelines and git graphs take the sequence path: their own parse, diagram, layou
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
 | `title` | `Title`, a diagram's title over its drawing: centred, a row above it, cut to the width allowed |
+| `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
@@ -173,12 +174,12 @@ That is at most four placements, each one pass over the events; one still too wi
 
 **Git graphs.**
 
-1. Across, ids and tags cut to the most columns that fit, 12 at most and 4 at least.
-2. Across, without ids and tags.
-3. Down, texts cut to the width left.
+1. Across, ids and tags whole, or cut to the most columns that fit, 4 at least.
+2. Down, texts cut to the width left.
 
+Across without texts is never tried: it is never narrower than down, which takes at most a lane per commit.
 A `TB` or `BT` git graph is only drawn down.
-That is at most three placements, each one pass over the commits; one still too wide is `Error::TooWide`, with the narrowest width tried.
+That is at most two placements, each a few passes over the commits; one still too wide is `Error::TooWide`, with the narrowest width tried.
 
 ### Hidden extras
 
@@ -728,7 +729,8 @@ Period boxes take `Role::Node`, the axis and the lines `Edge`, periods and event
 ### Across
 
 - A lane per branch in order, its name in a gutter at most 20 columns wide; a branch without commits has its name and no line.
-- Commits one per slot, left to right in the order made; a slot is the widest id or tag, cut to what fits between 12 and 4 columns, plus 3.
+- Commits one per slot, left to right in the order made; a slot is as wide as its commit's widest id or tag, plus 3.
+- When the slots are too wide, every text is cut to the most columns that let them fit, 30 at most and 4 at least.
 - A commit's tags stand over it, the last nearest, and its id under it; lanes are a row apart.
 
 ### Down

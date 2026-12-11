@@ -2,8 +2,20 @@
 source: src/git/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-main     ⬤─┬───⬤─┬──┬◉──⬤╌┐       
-           │     │  │     ╎       
-develop    │     └⬤─┴─────┼──────⬤
-           │              ╎       
-release    └⬤─────────────┴⬤──⬤
+⬤        ZERO (main)                 
+├─────┐                              
+│     ⬤  A (release)                 
+│     │                              
+⬤     │  ONE                         
+├──┐  │                              
+│  ⬤  │  B (develop)                 
+├──┤  │                              
+◉  │  │  MERGE                       
+│  │  │                              
+⬤  │  │  TWO                         
+└╌╌┼╌╌┤                              
+   │  ⬤  [cherry-pick:MERGE|parent:B]
+   │  │                              
+   │  ⬤  THREE                       
+   │                                 
+   ⬤     C

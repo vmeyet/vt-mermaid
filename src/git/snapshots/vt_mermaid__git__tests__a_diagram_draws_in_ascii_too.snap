@@ -2,8 +2,8 @@
 source: src/git/mod.rs
 expression: "render(source,\n40).unwrap().lines(GlyphSet::Ascii).collect::<Vec<_>>().join(\"\\n\")"
 ---
-                           [v1]
-main  *-----+-------?-----+@   
-      init  |             |    
-            |             |    
-dev         +x------------+
+                   [v1]
+main  *-----+---?-+@   
+      init  |     |    
+            |     |    
+dev         +x----+

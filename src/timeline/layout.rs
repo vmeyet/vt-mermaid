@@ -5,6 +5,7 @@ use vt_canvas::{LineKind, Point, Rect, text_width};
 
 use super::diagram::{Diagram, Period, Section};
 use crate::Role;
+use crate::cell::cell;
 use crate::error::Error;
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
@@ -382,12 +383,6 @@ fn titled(diagram: &Diagram) -> bool {
 /// Columns a section takes side by side: one for each period, and one when it has a title and no period.
 fn slots(section: &Section) -> usize {
     if section.title.is_some() { section.periods.len().max(1) } else { section.periods.len() }
-}
-
-/// `value` as a cell coordinate: widths are at most `max_width` columns and heights a row per line of the source's
-/// text at most, so it fits.
-fn cell(value: usize) -> u16 {
-    u16::try_from(value).unwrap_or(u16::MAX)
 }
 
 #[cfg(test)]

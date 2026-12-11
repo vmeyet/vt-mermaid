@@ -9,6 +9,7 @@
 
 mod architecture;
 mod block;
+mod cell;
 mod class;
 mod er;
 mod error;

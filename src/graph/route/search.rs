@@ -7,7 +7,8 @@ use vt_canvas::{Direction, Point, Rect};
 
 use super::grid::{Grid, Use};
 use super::trunk::Tap;
-use super::{Route, Straight, neighbour, opposite, step_direction, to_u16};
+use super::{Route, Straight, neighbour, opposite, step_direction};
+use crate::cell::cell;
 use crate::error::Error;
 use crate::graph::budget::Budget;
 use crate::graph::port::Join;
@@ -278,7 +279,7 @@ impl Search<'_> {
     fn cell_of(&self, state: usize) -> (Point, Direction) {
         let index = state / 4;
         let heading = HEADINGS[state % 4];
-        (Point::new(to_u16(index % self.grid.width), to_u16(index / self.grid.width)), heading)
+        (Point::new(cell(index % self.grid.width), cell(index / self.grid.width)), heading)
     }
 }
 

@@ -2,8 +2,9 @@
 source: src/git/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-main      ⬤─┬──────⬥──⬤─┬◉──⬤─┐ 
-            │           │     │ 
-develop     └⬤──⬤───────┘     │ 
-                              │ 
-featureA                      └⬤
+main      ⬤─┬──────────────⬥──⬤─┬◉──⬤─┐ 
+            │                   │     │ 
+            │[v1.0.0]           │     │ 
+develop     └⬤──────────⬤───────┘     │ 
+                                      │ 
+featureA                              └⬤

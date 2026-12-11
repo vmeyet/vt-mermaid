@@ -16,8 +16,9 @@ use diagram::Diagram;
 use layout::Form;
 use parse::Direction;
 
-/// Placements tried for an `LR` git graph: across with ids and tags, then without, then down.
-const ACROSS: [Form; 3] = [Form::Across { texts: true }, Form::Across { texts: false }, Form::Down];
+/// Placements tried for an `LR` git graph: across, then down. Across without texts is never narrower than down, whose
+/// lanes are at most one per commit, so it is not tried.
+const ACROSS: [Form; 2] = [Form::Across, Form::Down];
 
 /// Draws `prepared` in the first form that fits; a `TB` or `BT` git graph is only drawn down.
 pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
