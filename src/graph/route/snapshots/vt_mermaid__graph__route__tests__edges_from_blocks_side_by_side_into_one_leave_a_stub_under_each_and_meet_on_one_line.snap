@@ -1,0 +1,13 @@
+---
+source: src/graph/route/mod.rs
+expression: "measure::rows(&crate::render(source, 60).unwrap()).join(\"\\n\")"
+---
+┌────┐    ┌────┐    ┌────┐    ┌────┐
+│ N0 │    │ N1 │    │ N2 │    │ N3 │
+└─┬──┘    └─┬──┘    └─┬──┘    └─┬──┘
+  │         │         │         │   
+  └─────────┴────┬────┴─────────┘   
+                 ▾                  
+               ┌───┐                
+               │ T │                
+               └───┘

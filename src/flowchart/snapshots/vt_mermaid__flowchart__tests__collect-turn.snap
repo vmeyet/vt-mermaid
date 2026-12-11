@@ -32,8 +32,8 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
         │ Record changed? │                     │  │ Card files differ │                        
         ╲──────┬──┬───────╱                     │  │   from Request?   │                        
                │  └──────────────────┐         no  ╲───────┬─┬─────────╱                        
-           complete                  │          ├────no────┘ │                                  
-               │                 no change      │           yes                                 
+           complete                  │          │          │ │                                  
+               │                 no change      ├────no────┘ │ yes                              
                ▾                     ▾          │            ▾                                  
      ┌────────────────────┐    ╭───────────╮    │ ┏━━━━━━━━━━━━━━━━━━━━━┓                       
      │ showSubmissionCard │    ( Turn ends )    │ ┃  checkRecordAgain   ┃                       

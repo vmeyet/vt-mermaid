@@ -21,6 +21,7 @@ include = [
   "/src/**/snapshots/*_fill_*.snap",
   "/src/**/snapshots/*_click_*.snap",
   "/src/graph/snapshots/*.snap",
+  "/src/graph/route/snapshots/*.snap",
   "/README.md",
   "/LICENSE",
   "/ARCHITECTURE.md",

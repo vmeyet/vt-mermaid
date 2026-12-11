@@ -303,7 +303,21 @@ mod tests {
     fn edges_from_two_blocks_into_one_meet_before_it_and_draw_one_arrow() {
         let (_, rows) = routed("flowchart TB\n  A --> C\n  B --> C");
 
-        assert_eq!(&rows[3..7], ["  └───┬────┘  ", "      │       ", "      ▾       ", "    ┌───┐     "]);
+        assert_eq!(&rows[3..7], ["  │        │  ", "  └───┬────┘  ", "      ▾       ", "    ┌───┐     "]);
+    }
+
+    #[test]
+    fn edges_from_blocks_side_by_side_into_one_leave_a_stub_under_each_and_meet_on_one_line() {
+        let source = "flowchart TB\n  N0 --> T\n  N1 --> T\n  N2 --> T\n  N3 --> T";
+
+        insta::assert_snapshot!(measure::rows(&crate::render(source, 60).unwrap()).join("\n"));
+    }
+
+    #[test]
+    fn edges_from_blocks_one_above_another_into_one_leave_a_stub_beside_each_and_meet_on_one_line() {
+        let source = "flowchart LR\n  N0 --> T\n  N1 --> T\n  N2 --> T\n  N3 --> T";
+
+        insta::assert_snapshot!(measure::rows(&crate::render(source, 60).unwrap()).join("\n"));
     }
 
     #[test]

@@ -9,8 +9,8 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 ┌──────────────────────────────┐    ┌────────────────┐
 │ Your state with spaces in it │    │ SomeOtherState │
 └──────────────┬───────────────┘    └───────┬────────┘
-               └─────────────┐              │         
-                             ├──────────────┘         
+               │                            │         
+               └─────────────┬──────────────┘         
                              ▾                        
                     ┌─────────────────┐               
                     │ YetAnotherState │               
