@@ -185,7 +185,7 @@ fn default_gallery(kind: Kind) -> PathBuf {
     let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("target"), PathBuf::from);
     let name = match kind {
         Kind::Flowchart => "gallery.html".to_owned(),
-        Kind::Sequence | Kind::State | Kind::Class | Kind::Er | Kind::Block | Kind::Architecture | Kind::Timeline => {
+        Kind::Sequence | Kind::State | Kind::Class | Kind::Er | Kind::Block | Kind::Architecture | Kind::Timeline | Kind::Git => {
             format!("gallery-{}.html", kind.name())
         }
     };
@@ -245,8 +245,8 @@ fn parallel<J: Sync, D: Send>(jobs: &[J], work: impl Fn(&J) -> io::Result<D> + S
     .map(|done| done.into_iter().flatten().collect())
 }
 
-/// vt-mermaid measures its flowcharts, state, class, ER, block and architecture diagrams exactly; a sequence diagram and a
-/// timeline have only the counts read from their text.
+/// vt-mermaid measures its flowcharts, state, class, ER, block and architecture diagrams exactly; a sequence diagram, a
+/// timeline and a git graph have only the counts read from their text.
 fn run(job: Job, input: &Input, kind: Kind) -> io::Result<Done> {
     let run = job.tool.run(&input.source, job.width)?;
     let measured = job.tool == Tool::VtMermaid && kind.measured() && run.status == Status::Rendered;

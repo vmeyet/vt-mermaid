@@ -1,0 +1,26 @@
+{
+  "input": "git/e2e--diagrams-git-nightly-check-60-should-render-a-simple-gitgraph-with-cherry-pick-c.mmd",
+  "expected": {"node_labels":10,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph BT:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph BT:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph BT:'. Supported types: 'graph' or 'flow","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph BT:'. Supported types: 'graph' or 'flow","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":12,"rows":10,"area":120,"fits":true,"node_labels":9,"edge_labels":0,"arrows":0,"crossings":0,"bends":2},"score":95},
+      "100": {"status":"rendered","drawn":{"width":12,"rows":10,"area":120,"fits":true,"node_labels":9,"edge_labels":0,"arrows":0,"crossings":0,"bends":2},"score":95}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":20,"rows":34,"area":680,"fits":true,"node_labels":9,"edge_labels":0,"arrows":0,"crossings":2,"bends":0},"score":85},
+      "100": {"status":"rendered","drawn":{"width":20,"rows":34,"area":680,"fits":true,"node_labels":9,"edge_labels":0,"arrows":0,"crossings":2,"bends":0},"score":85}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":21,"rows":15,"area":315,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":21,"rows":15,"area":315,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100}
+    }
+  }
+}

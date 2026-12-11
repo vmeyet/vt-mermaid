@@ -1,0 +1,25 @@
+{
+  "input": "git/spec--packages-parser-tests-gitGraph--L209.mmd",
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar"},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar"}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":22,"rows":2,"area":44,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":2}},
+      "100": {"status":"rendered","drawn":{"width":22,"rows":2,"area":44,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":2}}
+    },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram."},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram."}
+    },
+    "vt-mermaid": {
+      "80": {"status":"refused","reason":"the diagram does not parse: unexpected \"xyz\" on line 2"},
+      "100": {"status":"refused","reason":"the diagram does not parse: unexpected \"xyz\" on line 2"}
+    }
+  }
+}
