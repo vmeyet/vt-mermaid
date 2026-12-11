@@ -1,4 +1,5 @@
-//! Gantt charts: only their dates so far, read and written as mermaid does; not read nor drawn yet, so `render` still
-//! calls them unsupported.
+//! Gantt charts: read as mermaid's parser reads them, and their dates; not drawn yet, so `render` still calls them
+//! unsupported.
 
+mod parse;
 mod time;
