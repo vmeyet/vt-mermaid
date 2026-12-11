@@ -854,7 +854,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | Block | 121 | 7.4 µs | 21 µs | 45 µs | 77 µs |
 | Architecture | 58 | 20 µs | 0.95 ms | 2.6 ms | 2.7 ms |
 | Timeline | 55 | 15 µs | 35 µs | 53 µs | 77 µs |
-| Git graph | 258 | 7.3 µs | 20 µs | 24 µs | 30 µs |
+| Git graph | 258 | 7.3 µs | 20 µs | 27 µs | 30 µs |
 
 The slowest of each:
 
@@ -866,7 +866,7 @@ The slowest of each:
 - Block: `docs--syntax-block--L12`, two edges out of a composite across an empty row; `tests/block/services.mmd` takes 0.18 ms.
 - Architecture: `spec--architecture-architecture--L118`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
 - Timeline: `e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l`, eleven periods, too many to stand across 100 columns, so drawn down after two placements; `tests/timeline/releases.mmd` takes 21 µs.
-- Git graph: `e2e--diagrams-git-nightly-check-29-should-render-commits-for-more-than-8-branches-ver`, ten lanes down, each branch merged back; `tests/git/release.mmd` takes 19 µs.
+- Git graph: `e2e--diagrams-git-nightly-check-64-should-render-commits-for-more-than-8-branches-ver`, ten lanes down, each branch merged back; `tests/git/release.mmd` takes 19 µs.
 
 ### At the limits
 
@@ -896,7 +896,7 @@ The slowest of each:
 | 199 groups nested around one service | `TooLarge`, over the routing grid's cells | 0.66 ms |
 | 38 periods across of 25 events each, 948 by 79 | Drawn | 2.2 ms |
 | 500 periods of one event, too wide across | Drawn down | 1.4 ms |
-| 1000 commits on 50 branches, tagged commits merged into `main` in turn, too wide across | Drawn down | 2.5 ms |
+| 1000 commits on 50 branches, tagged commits merged into `main` in turn, too wide across | Drawn down | 2.9 ms |
 
 ### In WebAssembly
 
