@@ -23,7 +23,16 @@ const TRANSCRIPT_MARGIN = 2
 
 // Theme keys follow the person's theme, light or dark; a role left out is drawn in the default text colour.
 // A colour the diagram's source sets, `#rrggbb`, is drawn instead: the host brings it down to what the terminal shows.
-const COLOURS: Readonly<Record<string, Color>> = { node: 'claude', edge: 'inactive', label: 'text', group: 'suggestion', code: 'text' }
+const COLOURS: Readonly<Record<string, Color>> = {
+  node: 'claude',
+  edge: 'inactive',
+  label: 'text',
+  group: 'suggestion',
+  code: 'text',
+  done: 'subtle',
+  active: 'permission',
+  critical: 'error',
+}
 
 // Code keeps the label's colour on the theme's own slight shift of the terminal's background, as a user message has.
 // `userMessageBackground` is not in the public `ThemeKey` union, so no type checks it: it is the key the host draws its

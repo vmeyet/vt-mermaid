@@ -119,19 +119,16 @@ impl Time {
     }
 
     /// The day of the year, 1 for January 1st.
-    #[cfg(test)]
     pub(crate) fn day_of_year(self) -> i64 {
         self.0.div_euclid(DAY) - days_from_civil(self.civil().year, 1, 1) + 1
     }
 
     /// Midnight on January 1st of `year`.
-    #[cfg(test)]
     pub(crate) fn year_start(year: i64) -> Option<Self> {
         Self::from_civil(Civil { year, month: 1, day: 1, hour: 0, minute: 0, second: 0, milli: 0 })
     }
 
     /// The first start of a `unit` at this moment or after, weeks starting on the day `week_start` (0 for Sunday).
-    #[cfg(test)]
     pub(crate) fn ceil(self, unit: Unit, week_start: i64) -> Option<Self> {
         let Civil { year, month, .. } = self.civil();
         let month_start = |year, month| Self::from_civil(Civil { year, month, day: 1, hour: 0, minute: 0, second: 0, milli: 0 });
@@ -147,7 +144,6 @@ impl Time {
     }
 
     /// The moment `count` units later, a month or a year later landing on the same day of the month.
-    #[cfg(test)]
     pub(crate) fn later(self, unit: Unit, count: i64) -> Option<Self> {
         match unit {
             Unit::Month => self.add_months(count).ok(),
@@ -190,7 +186,6 @@ impl Time {
     }
 }
 
-#[cfg(test)]
 impl Unit {
     /// How long it lasts; about, for a month, 30 days, and a year, 365.
     pub(crate) const fn millis(self) -> i64 {
@@ -208,7 +203,6 @@ impl Unit {
 }
 
 /// The first multiple of `step` at `value` or past it.
-#[cfg(test)]
 pub(crate) const fn ceil_multiple(value: i64, step: i64) -> i64 {
     value.div_euclid(step) * step + if value.rem_euclid(step) == 0 { 0 } else { step }
 }

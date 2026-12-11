@@ -1,0 +1,14 @@
+gantt
+  title Release 2.0
+  dateFormat YYYY-MM-DD
+  axisFormat %b %d
+  excludes weekends
+
+  section Build
+  Design         :done, design, 2024-03-04, 4d
+  Parser         :active, parser, after design, 5d
+  Renderer       :crit, render, after parser, 6d
+  section Ship
+  Docs           :2024-03-14, 5d
+  Release        :milestone, after render, 0d
+  Freeze         :vert, 2024-03-22, 0d

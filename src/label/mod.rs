@@ -4,7 +4,7 @@ mod icon;
 
 use std::ops::Range;
 
-use vt_canvas::{Canvas, Point, text_width};
+use vt_canvas::{Canvas, Emphasis, Point, text_width};
 
 use crate::markup::{Mark, Marked, Markup};
 use crate::settings::LongWords;
@@ -148,6 +148,11 @@ impl Label {
         Self::new(vec![marked.text.clone()], MAX_LINE_COLUMNS, &marked)
     }
 
+    /// A line for each piece a `<br>` ends, each as written, only its markup left out.
+    pub(crate) fn broken_as_written(text: &str, markup: Markup) -> Self {
+        Self::stacked(with_breaks_as_line_ends(text).split('\n').map(|line| Self::as_written(line, markup)))
+    }
+
     /// The lines of `labels`, one label under the other.
     pub(crate) fn stacked(labels: impl IntoIterator<Item = Self>) -> Self {
         let mut stack = Self::default();
@@ -194,6 +199,13 @@ impl Label {
             width: self.width.saturating_add(2),
             markings: self.markings.iter().map(|marking| marking.moved(1)).collect(),
         }
+    }
+
+    /// The same with every line in bold and no other mark, for a label drawn as written.
+    pub(crate) fn bold(&self) -> Self {
+        let bold = Mark { emphasis: Emphasis::BOLD, code: false };
+        let lines = self.lines.iter().enumerate().filter(|(_, text)| !text.is_empty());
+        Self { markings: lines.map(|(line, text)| Marking { line, bytes: 0..text.len(), mark: bold }).collect(), ..self.clone() }
     }
 
     /// Each line with its markings, to write it.
@@ -471,6 +483,18 @@ mod tests {
     }
 
     const BOLD: Mark = Mark { emphasis: Emphasis::BOLD, code: false };
+
+    #[test]
+    fn a_label_broken_as_written_keeps_each_line_as_written() {
+        assert_eq!(Label::broken_as_written("`a`  b<br/>c", Markup::None).lines, ["`a`  b", "c"]);
+    }
+
+    #[test]
+    fn a_label_in_bold_marks_each_line_whole() {
+        let label = Label::wrapped("one<br>two", Markup::None).bold();
+
+        assert_eq!(label.markings, [Marking { line: 0, bytes: 0..3, mark: BOLD }, Marking { line: 1, bytes: 0..3, mark: BOLD }]);
+    }
     const ITALIC: Mark = Mark { emphasis: Emphasis::ITALIC, code: false };
 
     fn code() -> Mark {

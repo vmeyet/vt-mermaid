@@ -116,14 +116,15 @@ Architecture                            Timeline
 
                                                     Ship
 
-Git graph
+Git graph                               Gantt
 
-                    [v1]
-main  ⬤─────┬───────⬤─────┬◉
-      init  │       fix   │
-            │             │
-dev         └⬤────────────┘
-             feat
+                    [v1]                Build
+main  ⬤─────┬───────⬤─────┬◉              Parse   ████████
+      init  │       fix   │               Draw            ██████████
+            │             │             Ship
+dev         └⬤────────────┘               Release                   ██████
+             feat                                 ────────────┬───────────
+                                                            Mar 10
 ```
 
 | Mermaid header | What you get |
@@ -137,8 +138,9 @@ dev         └⬤────────────┘
 | `architecture-beta` | Services, junctions and groups, edges on the sides the source names |
 | `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
 | `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
+| `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections and `vert` markers; each name over its bar when too narrow |
 
-Other kinds (`pie`, `gantt`, `xychart`…) return `Error::Unsupported`.
+Other kinds (`pie`, `xychart`, `journey`…) return `Error::Unsupported`.
 
 ## Features
 
@@ -150,7 +152,7 @@ Other kinds (`pie`, `gantt`, `xychart`…) return `Error::Unsupported`.
   A sideways diagram (`LR`) may come out upright (`TB`) to fit.
   If nothing fits, you get `Error::TooWide` with the width it needs.
 - **You choose the colours.**
-  Each cell says what it is part of: a node, an edge, a label, a group, or code.
+  Each cell says what it is part of: a node, an edge, a label, a group, code, or a gantt bar done, active or critical.
   You map these [roles](#colours) to your own palette.
   No ANSI codes come out of the library.
 - **Text styles.**

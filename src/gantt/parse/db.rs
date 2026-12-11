@@ -13,6 +13,8 @@ use crate::source::is_space;
 pub(in crate::gantt) struct Gantt {
     /// The last `title`'s text.
     pub(in crate::gantt) title: Option<String>,
+    /// The last `dateFormat`, as written.
+    pub(in crate::gantt) date_format: String,
     /// The last `axisFormat`, as written.
     pub(in crate::gantt) axis_format: Option<String>,
     /// The last `tickInterval`, as written.
@@ -90,16 +92,22 @@ pub(super) enum Start {
 
 /// The gantt chart `statements` make, refused once they add more tasks or walk more days than `limits` allow.
 pub(super) fn apply(statements: Vec<Statement>, limits: Limits) -> Result<Gantt, Error> {
-    let mut gantt =
-        Gantt { title: None, axis_format: None, tick_interval: None, weekday: Weekday::default(), sections: Vec::new(), tasks: Vec::new() };
-    let mut date_format = String::new();
+    let mut gantt = Gantt {
+        title: None,
+        date_format: String::new(),
+        axis_format: None,
+        tick_interval: None,
+        weekday: Weekday::default(),
+        sections: Vec::new(),
+        tasks: Vec::new(),
+    };
     let mut excludes = Excludes::default();
     let mut inclusive = false;
     let mut written: Vec<Written> = Vec::new();
     let mut unnamed = 0;
     for statement in statements {
         match statement {
-            Statement::Setting(Setting::DateFormat, text) => date_format = text,
+            Statement::Setting(Setting::DateFormat, text) => gantt.date_format = text,
             Statement::Setting(Setting::AxisFormat, text) => gantt.axis_format = Some(text),
             Statement::Setting(Setting::TickInterval, text) => gantt.tick_interval = Some(text),
             Statement::Setting(Setting::Excludes, text) => excludes.excluded = merged(&excludes.excluded, &text),
@@ -124,7 +132,7 @@ pub(super) fn apply(statements: Vec<Statement>, limits: Limits) -> Result<Gantt,
             }
         }
     }
-    let calendar = Calendar { format: DateFormat::new(&date_format)?, excludes, inclusive };
+    let calendar = Calendar { format: DateFormat::new(&gantt.date_format)?, excludes, inclusive };
     gantt.tasks = schedule::schedule(&written, &calendar, limits.steps)?;
     Ok(gantt)
 }

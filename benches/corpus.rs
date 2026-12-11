@@ -1,5 +1,5 @@
-//! Times `render` on every flowchart, sequence, state, class, ER, block and architecture diagram, timeline and git graph
-//! of the corpus and prints the spread of each kind: `cargo bench --bench corpus`.
+//! Times `render` on every flowchart, sequence, state, class, ER, block and architecture diagram, timeline, git graph
+//! and gantt chart of the corpus and prints the spread of each kind: `cargo bench --bench corpus`.
 //!
 //! divan times one input at a time; this sweep answers how long a diagram takes across real inputs, and which one
 //! takes longest.
@@ -29,6 +29,7 @@ fn main() -> std::io::Result<()> {
         ("architecture", "architecture diagrams"),
         ("timeline", "timelines"),
         ("git", "git graphs"),
+        ("gantt", "gantt charts"),
     ] {
         let mut timings: Vec<(Duration, PathBuf, &'static str)> =
             diagrams(kind)?.into_iter().map(|(path, source)| timed(&source, path)).collect();

@@ -14,7 +14,6 @@ mod class;
 mod er;
 mod error;
 mod flowchart;
-#[cfg(any(test, fuzzing))]
 mod gantt;
 mod git;
 mod graph;
