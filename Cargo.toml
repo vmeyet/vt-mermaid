@@ -16,6 +16,7 @@ include = [
   "/src/**/snapshots/*a_diagram_draws_in_ascii_too.snap",
   "/src/**/snapshots/*emphasis_markup_*.snap",
   "/src/**/snapshots/*code_tags_*.snap",
+  "/src/**/snapshots/*font_awesome_icons_*.snap",
   "/src/**/snapshots/*_style*.snap",
   "/src/**/snapshots/*_fill_*.snap",
   "/src/**/snapshots/*_click_*.snap",

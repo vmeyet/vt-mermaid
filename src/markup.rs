@@ -52,7 +52,8 @@ impl Markup {
         marked(&tokens, &matched(runs))
     }
 
-    fn reads_tags(self) -> bool {
+    /// An HTML label: mermaid's renderer reads its tags.
+    pub(crate) fn reads_tags(self) -> bool {
         matches!(self, Self::Tags | Self::TagsAndMarkdown)
     }
 

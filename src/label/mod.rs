@@ -1,5 +1,7 @@
 //! Text cut into the lines it is drawn on: where the source breaks it, then wrapped at spaces.
 
+mod icon;
+
 use std::ops::Range;
 
 use vt_canvas::{Canvas, Point, text_width};
@@ -129,9 +131,15 @@ impl Label {
         Self::new(vec![explicit_lines(&marked.text).join(" ")], MAX_LINE_COLUMNS, &marked)
     }
 
+    /// An edge's label: one line as [`Label::single_line`] makes it, none when it draws nothing, as with text that is
+    /// only an icon left out.
+    pub(crate) fn on_edge(text: &str, markup: Markup) -> Option<Self> {
+        (!text.is_empty()).then(|| Self::single_line(text, markup)).filter(|label| label.width > 0)
+    }
+
     /// One line as written, only its markup left out.
     pub(crate) fn as_written(text: &str, markup: Markup) -> Self {
-        let marked = markup.read(text);
+        let marked = marked(text, markup);
         Self::new(vec![marked.text.clone()], MAX_LINE_COLUMNS, &marked)
     }
 
@@ -252,7 +260,12 @@ fn unwrapped(text: &str, markup: Markup) -> Marked {
     let text = text.trim();
     let text = text.strip_prefix('"').and_then(|rest| rest.strip_suffix('"')).unwrap_or(text);
     let text = text.strip_prefix('`').and_then(|rest| rest.strip_suffix('`')).unwrap_or(text);
-    markup.read(&with_breaks_as_line_ends(text))
+    marked(&with_breaks_as_line_ends(text), markup)
+}
+
+/// `text` marked: an HTML label's icons drawn as symbols, then its markup left out.
+fn marked(text: &str, markup: Markup) -> Marked {
+    if markup.reads_tags() { markup.read(&icon::drawn(text)) } else { markup.read(text) }
 }
 
 /// The text's lines, spaces collapsed.
@@ -572,6 +585,34 @@ mod tests {
 
         let parts = vec![Part { line: 0, bytes: 1..3, mark: code() }];
         assert_eq!(padded, Label { lines: vec![" ab ".to_owned()], width: 4, parts });
+    }
+
+    #[test]
+    fn an_html_label_draws_its_icons_inside_its_markup() {
+        let parts = vec![Part { line: 0, bytes: 0..3, mark: BOLD }];
+
+        assert_eq!(
+            Label::wrapped("<b>fa:fa-check</b> fab:fa-github Repo", Markup::Tags),
+            Label { lines: vec!["✓ Repo".to_owned()], width: 6, parts }
+        );
+    }
+
+    #[test]
+    fn an_icon_counts_the_columns_of_its_symbol() {
+        assert_eq!(Label::single_line("fa:fa-car fa:fa-user", Markup::Tags).width, 4);
+    }
+
+    #[test]
+    fn an_edge_label_drawing_nothing_is_none() {
+        assert_eq!(Label::on_edge("", Markup::Tags), None);
+        assert_eq!(Label::on_edge("fab:fa-github", Markup::Tags), None);
+        assert_eq!(Label::on_edge("fab:fa-github", Markup::None).map(|label| label.lines), Some(vec!["fab:fa-github".to_owned()]));
+    }
+
+    #[test]
+    fn a_label_reading_no_tags_shows_its_icons_as_written() {
+        assert_eq!(Label::wrapped("fa:fa-check", Markup::None).lines, ["fa:fa-check"]);
+        assert_eq!(Label::as_written("fa:fa-check", Markup::Markdown).lines, ["fa:fa-check"]);
     }
 
     /// Each row's cells spelt as [`letter`] does.

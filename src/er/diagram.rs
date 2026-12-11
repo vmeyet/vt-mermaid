@@ -142,11 +142,10 @@ fn table_rows(row: &[String; 4], widths: [usize; 4]) -> Label {
 /// Identifying is solid, non-identifying dashed; each end draws the crow's foot of its cardinality, the role on the
 /// line.
 fn edge(relationship: &Relationship, from: End, to: End) -> Edge {
-    let role = entity::decoded(&relationship.role);
     Edge {
         from,
         to,
-        label: (!role.trim().is_empty()).then(|| Label::single_line(&role, MARKUP)),
+        label: Label::on_edge(&entity::decoded(&relationship.role), MARKUP),
         start_label: None,
         end_label: None,
         kind: if relationship.identifying { LineKind::Light } else { LineKind::Dashed },
