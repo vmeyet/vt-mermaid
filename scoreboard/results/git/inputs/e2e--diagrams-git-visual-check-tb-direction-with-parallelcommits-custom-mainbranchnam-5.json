@@ -1,0 +1,26 @@
+{
+  "input": "git/e2e--diagrams-git-visual-check-tb-direction-with-parallelcommits-custom-mainbranchnam-5.mmd",
+  "expected": {"node_labels":14,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph TB:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph TB:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph TB:'. Supported types: 'graph' or 'flow","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph TB:'. Supported types: 'graph' or 'flow","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: checkout: branch \"production\" does not exist","score":0},
+      "100": {"status":"refused","reason":"parse error: checkout: branch \"production\" does not exist","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":39,"rows":32,"area":1248,"fits":true,"node_labels":13,"edge_labels":0,"arrows":0,"crossings":2,"bends":0},"score":86},
+      "100": {"status":"rendered","drawn":{"width":39,"rows":32,"area":1248,"fits":true,"node_labels":13,"edge_labels":0,"arrows":0,"crossings":2,"bends":0},"score":86}
+    },
+    "vt-mermaid": {
+      "80": {"status":"refused","reason":"the diagram does not parse: no branch \"production\"","score":0},
+      "100": {"status":"refused","reason":"the diagram does not parse: no branch \"production\"","score":0}
+    }
+  }
+}

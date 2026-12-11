@@ -1,0 +1,25 @@
+{
+  "input": "git/spec--git-gitGraph--L1240.mmd",
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar"},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar"}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: merge: branch \"testBranch\" has no commits to merge"},
+      "100": {"status":"refused","reason":"parse error: merge: branch \"testBranch\" has no commits to merge"}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":23,"rows":4,"area":92,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":23,"rows":4,"area":92,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
+    "vt-mermaid": {
+      "80": {"status":"refused","reason":"the diagram does not parse: the branch \"testBranch\" has the same head as the branch checked out"},
+      "100": {"status":"refused","reason":"the diagram does not parse: the branch \"testBranch\" has the same head as the branch checked out"}
+    }
+  }
+}

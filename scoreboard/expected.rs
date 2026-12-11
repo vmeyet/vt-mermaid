@@ -20,11 +20,12 @@ pub(crate) enum Kind {
     Block,
     Architecture,
     Timeline,
+    Git,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 8] =
-        [Self::Flowchart, Self::Sequence, Self::State, Self::Class, Self::Er, Self::Block, Self::Architecture, Self::Timeline];
+    pub(crate) const ALL: [Self; 9] =
+        [Self::Flowchart, Self::Sequence, Self::State, Self::Class, Self::Er, Self::Block, Self::Architecture, Self::Timeline, Self::Git];
 
     /// Its folder under `corpus/` and its oracle file's name.
     pub(crate) fn name(self) -> &'static str {
@@ -37,6 +38,7 @@ impl Kind {
             Self::Block => "block",
             Self::Architecture => "architecture",
             Self::Timeline => "timeline",
+            Self::Git => "git",
         }
     }
 
@@ -51,6 +53,7 @@ impl Kind {
             Self::Block => "block diagram",
             Self::Architecture => "architecture diagram",
             Self::Timeline => "timeline",
+            Self::Git => "git graph",
         }
     }
 
@@ -69,16 +72,18 @@ impl Kind {
             Self::Block => "block",
             Self::Architecture => "architecture",
             Self::Timeline => "timeline",
+            Self::Git => "git",
         }
     }
 
     /// The glyphs counted as heads: arrowheads, and for a class diagram its triangles and diamonds too; none for an ER
-    /// diagram, as every tool draws a crow's foot its own way, nor for a timeline, which has no edge.
+    /// diagram (every tool draws a crow's foot its own way), a timeline (no edge) or a git graph (no head in mermaid's
+    /// drawing).
     pub(crate) fn heads(self) -> &'static str {
         match self {
             Self::Flowchart | Self::Sequence | Self::State | Self::Block | Self::Architecture => ARROWS,
             Self::Class => CLASS_HEADS,
-            Self::Er | Self::Timeline => "",
+            Self::Er | Self::Timeline | Self::Git => "",
         }
     }
 
@@ -91,7 +96,9 @@ impl Kind {
     /// timeline has no edges to cross.
     pub(crate) fn crossings(self) -> Crossings {
         match self {
-            Self::Flowchart | Self::Sequence | Self::State | Self::Class | Self::Block | Self::Architecture => Crossings::Glyphs,
+            Self::Flowchart | Self::Sequence | Self::State | Self::Class | Self::Block | Self::Architecture | Self::Git => {
+                Crossings::Glyphs
+            }
             Self::Er => Crossings::JoinedAllRound,
             Self::Timeline => Crossings::Uncounted,
         }
@@ -325,6 +332,18 @@ struct Period {
     events: Vec<String>,
 }
 
+#[derive(Debug, Deserialize)]
+struct Git {
+    branches: Vec<String>,
+    commits: Vec<GitCommit>,
+}
+
+#[derive(Debug, Deserialize)]
+struct GitCommit {
+    id: String,
+    tags: Vec<String>,
+}
+
 /// Every diagram of `kind` the oracle accepted, by its path under `corpus/`.
 pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expected>, Box<dyn Error>> {
     let json = fs::read_to_string(results)?;
@@ -359,6 +378,9 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
             .into_iter()
             .map(|(path, case)| (path, Expected::of_timeline(&case)))
             .collect(),
+        Kind::Git => {
+            serde_json::from_str::<Results<Git>>(&json)?.cases.into_iter().map(|(path, case)| (path, Expected::of_git(&case))).collect()
+        }
     })
 }
 
@@ -473,6 +495,19 @@ impl Expected {
         }
     }
 
+    /// Each branch's name, each commit id written in the source and each tag are node labels; an id mermaid generates is
+    /// random, so it shows none.
+    fn of_git(case: &Git) -> Self {
+        let ids = case.commits.iter().map(|commit| &commit.id).filter(|id| !is_generated_id(id));
+        let tags = case.commits.iter().flat_map(|commit| &commit.tags);
+        let texts = case.branches.iter().chain(ids).chain(tags);
+        Self {
+            node_labels: texts.map(String::as_str).map(words).filter(|words| !words.is_empty()).collect(),
+            edge_labels: Vec::new(),
+            arrows: 0,
+        }
+    }
+
     fn of(case: &Case) -> Self {
         Self {
             node_labels: case.nodes.iter().map(|node| words(&node.text)).filter(|words| !words.is_empty()).collect(),
@@ -480,6 +515,11 @@ impl Expected {
             arrows: case.edges.iter().map(|edge| arrowheads(&edge.kind)).sum(),
         }
     }
+}
+
+/// The oracle writes every id mermaid generates as `id-<n>`.
+fn is_generated_id(id: &str) -> bool {
+    id.strip_prefix("id-").is_some_and(|number| !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit()))
 }
 
 fn arrowheads(kind: &str) -> usize {
@@ -652,6 +692,27 @@ mod tests {
         let json = r#"{"sections": [], "periods": [{"section": "", "text": "2002 ", "events": []}]}"#;
 
         assert_eq!(Expected::of_timeline(&serde_json::from_str(json).unwrap()).node_labels, [vec!["2002"]]);
+    }
+
+    #[test]
+    fn a_git_graph_shows_its_branches_the_ids_written_and_its_tags_but_no_generated_id() {
+        let json = r#"{"branches": ["main", "develop"], "commits": [
+            {"id": "id-1", "tags": []},
+            {"id": "release", "tags": ["v1.0", "cherry-pick:release"]}
+        ]}"#;
+
+        let expected = Expected::of_git(&serde_json::from_str(json).unwrap());
+
+        assert_eq!(expected.node_labels, [vec!["main"], vec!["develop"], vec!["release"], vec!["v1.0"], vec!["cherry-pick:release"]]);
+        assert_eq!((expected.edge_labels.len(), expected.arrows), (0, 0));
+    }
+
+    #[test]
+    fn an_id_is_generated_only_when_it_is_id_and_a_number() {
+        assert_eq!(
+            [is_generated_id("id-12"), is_generated_id("id-"), is_generated_id("id-a1"), is_generated_id("fix-1")],
+            [true, false, false, false]
+        );
     }
 
     #[test]

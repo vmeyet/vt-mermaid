@@ -1,0 +1,26 @@
+{
+  "input": "git/e2e--diagrams-git-nightly-check-76-should-render-a-gitgraph-with-multiple-tags-on-a-m.mmd",
+  "expected": {"node_labels":11,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: merge: branch \"develop id:\\\"Release 1.0\\\" type:HIGHLIGHT tag: \\\"SAML v2.0\\\" tag: \\\"OpenID v1.1\\\"\" does not ","score":0},
+      "100": {"status":"refused","reason":"parse error: merge: branch \"develop id:\\\"Release 1.0\\\" type:HIGHLIGHT tag: \\\"SAML v2.0\\\" tag: \\\"OpenID v1.1\\\"\" does not ","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":58,"rows":6,"area":348,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":2,"bends":0},"score":85},
+      "100": {"status":"rendered","drawn":{"width":58,"rows":6,"area":348,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":2,"bends":0},"score":85}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":53,"rows":7,"area":371,"fits":true,"node_labels":11,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":53,"rows":7,"area":371,"fits":true,"node_labels":11,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100}
+    }
+  }
+}

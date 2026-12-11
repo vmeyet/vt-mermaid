@@ -1,0 +1,26 @@
+{
+  "input": "git/e2e--diagrams-git-visual-check-bt-direction-with-branch-order-keyword-mainbranchorder-5.mmd",
+  "expected": {"node_labels":14,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph BT:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph BT:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph BT:'. Supported types: 'graph' or 'flow","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph BT:'. Supported types: 'graph' or 'flow","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: checkout: branch \"\\\"feature/auth\\\"\" does not exist","score":0},
+      "100": {"status":"refused","reason":"parse error: checkout: branch \"\\\"feature/auth\\\"\" does not exist","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":62,"rows":30,"area":1860,"fits":true,"node_labels":14,"edge_labels":0,"arrows":0,"crossings":5,"bends":0},"score":88},
+      "100": {"status":"rendered","drawn":{"width":62,"rows":30,"area":1860,"fits":true,"node_labels":14,"edge_labels":0,"arrows":0,"crossings":5,"bends":0},"score":88}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":41,"rows":13,"area":533,"fits":true,"node_labels":14,"edge_labels":0,"arrows":0,"crossings":0,"bends":5},"score":100},
+      "100": {"status":"rendered","drawn":{"width":41,"rows":13,"area":533,"fits":true,"node_labels":14,"edge_labels":0,"arrows":0,"crossings":0,"bends":5},"score":100}
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "input": "git/spec--git-gitGraph--L1030.mmd",
+  "expected": {"node_labels":9,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: merge: branch \"feature id: \\\"M\\\"\" does not exist","score":0},
+      "100": {"status":"refused","reason":"parse error: merge: branch \"feature id: \\\"M\\\"\" does not exist","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":66,"rows":8,"area":528,"fits":true,"node_labels":9,"edge_labels":0,"arrows":0,"crossings":5,"bends":0},"score":88},
+      "100": {"status":"rendered","drawn":{"width":66,"rows":8,"area":528,"fits":true,"node_labels":9,"edge_labels":0,"arrows":0,"crossings":5,"bends":0},"score":88}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":40,"rows":8,"area":320,"fits":true,"node_labels":9,"edge_labels":0,"arrows":0,"crossings":0,"bends":4},"score":100},
+      "100": {"status":"rendered","drawn":{"width":40,"rows":8,"area":320,"fits":true,"node_labels":9,"edge_labels":0,"arrows":0,"crossings":0,"bends":4},"score":100}
+    }
+  }
+}

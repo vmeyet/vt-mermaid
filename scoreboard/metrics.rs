@@ -159,6 +159,13 @@ mod tests {
     }
 
     #[test]
+    fn a_git_link_crossing_another_lane_is_a_crossing() {
+        let text = "⬤        main\n├──┐\n│  ⬤     dev\n├──┼──┐\n│  │  ⬤  fix";
+
+        assert_eq!(Drawn::of(text, 80, Some(&expected(&["main"], 0)), Kind::Git).crossings, 1);
+    }
+
+    #[test]
     fn a_label_is_found_whatever_markup_the_drawing_keeps() {
         let expected = expected(&["Markdown:", "bolder", "two"], 0);
 

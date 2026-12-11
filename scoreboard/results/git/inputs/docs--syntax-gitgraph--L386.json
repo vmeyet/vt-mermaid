@@ -1,0 +1,26 @@
+{
+  "input": "git/docs--syntax-gitgraph--L386.mmd",
+  "expected": {"node_labels":12,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":41,"rows":14,"area":574,"fits":true,"node_labels":12,"edge_labels":0,"arrows":0,"crossings":0,"bends":6},"score":100},
+      "100": {"status":"rendered","drawn":{"width":41,"rows":14,"area":574,"fits":true,"node_labels":12,"edge_labels":0,"arrows":0,"crossings":0,"bends":6},"score":100}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":143,"rows":11,"area":1573,"fits":false,"node_labels":12,"edge_labels":0,"arrows":0,"crossings":3,"bends":0},"score":69},
+      "100": {"status":"rendered","drawn":{"width":143,"rows":11,"area":1573,"fits":false,"node_labels":12,"edge_labels":0,"arrows":0,"crossings":3,"bends":0},"score":69}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":78,"rows":9,"area":702,"fits":true,"node_labels":7,"edge_labels":0,"arrows":0,"crossings":0,"bends":5},"score":79},
+      "100": {"status":"rendered","drawn":{"width":98,"rows":9,"area":882,"fits":true,"node_labels":9,"edge_labels":0,"arrows":0,"crossings":0,"bends":5},"score":88}
+    }
+  }
+}

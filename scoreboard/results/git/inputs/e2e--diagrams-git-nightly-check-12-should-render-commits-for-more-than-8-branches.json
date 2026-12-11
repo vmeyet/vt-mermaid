@@ -1,0 +1,26 @@
+{
+  "input": "git/e2e--diagrams-git-nightly-check-12-should-render-commits-for-more-than-8-branches.mmd",
+  "expected": {"node_labels":20,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":76,"rows":36,"area":2736,"fits":true,"node_labels":20,"edge_labels":0,"arrows":0,"crossings":0,"bends":34},"score":100},
+      "100": {"status":"rendered","drawn":{"width":76,"rows":36,"area":2736,"fits":true,"node_labels":20,"edge_labels":0,"arrows":0,"crossings":0,"bends":34},"score":100}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":145,"rows":29,"area":4205,"fits":false,"node_labels":20,"edge_labels":0,"arrows":0,"crossings":17,"bends":0},"score":66},
+      "100": {"status":"rendered","drawn":{"width":145,"rows":29,"area":4205,"fits":false,"node_labels":20,"edge_labels":0,"arrows":0,"crossings":17,"bends":0},"score":66}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":50,"rows":35,"area":1750,"fits":true,"node_labels":20,"edge_labels":0,"arrows":0,"crossings":0,"bends":18},"score":100},
+      "100": {"status":"rendered","drawn":{"width":100,"rows":29,"area":2900,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":18},"score":75}
+    }
+  }
+}

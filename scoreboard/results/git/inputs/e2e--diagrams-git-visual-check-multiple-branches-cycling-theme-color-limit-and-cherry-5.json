@@ -1,0 +1,26 @@
+{
+  "input": "git/e2e--diagrams-git-visual-check-multiple-branches-cycling-theme-color-limit-and-cherry-5.mmd",
+  "expected": {"node_labels":22,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: merge: branch \"\\\"b2-sub\\\" id: \\\"b2m\\\" tag: \\\"sub-merged\\\"\" does not exist","score":0},
+      "100": {"status":"refused","reason":"parse error: merge: branch \"\\\"b2-sub\\\" id: \\\"b2m\\\" tag: \\\"sub-merged\\\"\" does not exist","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":107,"rows":21,"area":2247,"fits":false,"node_labels":21,"edge_labels":0,"arrows":0,"crossings":19,"bends":0},"score":63},
+      "100": {"status":"rendered","drawn":{"width":107,"rows":21,"area":2247,"fits":false,"node_labels":21,"edge_labels":0,"arrows":0,"crossings":19,"bends":0},"score":63}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":50,"rows":23,"area":1150,"fits":true,"node_labels":22,"edge_labels":0,"arrows":0,"crossings":9,"bends":10},"score":87},
+      "100": {"status":"rendered","drawn":{"width":99,"rows":23,"area":2277,"fits":true,"node_labels":19,"edge_labels":0,"arrows":0,"crossings":9,"bends":10},"score":80}
+    }
+  }
+}
