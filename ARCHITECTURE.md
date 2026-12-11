@@ -485,6 +485,8 @@ A diagram whose edges name the side of each end they leave and join (`Edge::side
 - The edges of a side each get a cell, in the order of where they go, 2 cells apart while the side has room, the one going straight on the middle.
 - A side without a cell for each, as the 1-cell side of a 3-row node, gives one cell and one trunk to its edges that draw alike; a folded or packed layout does so on every side.
 - Edges with a hollow head at a side (inheritance) share one cell, one trunk and one head there whatever the room, as UML draws them; an edge leaving that trunk leaves it past the head.
+- Edges arriving at a side next to each other, from different blocks and drawing alike, share one cell and one trunk whatever the room, so they draw one arrow instead of two side by side.
+  Edges from one block keep a cell each, so their labels stay on their own lines.
 - An edge going down or up through the room kept for its label joins both blocks under that room, as near its middle as each side has a free cell, so labels side by side each stand on their edge.
 
 ### Route
@@ -506,7 +508,7 @@ Each path is the cheapest on the grid, priced in steps:
 | A cell right beside the border of a node the edge does not join | 2.5 |
 | Passing behind a frame's title, on top of crossing the frame | 4 |
 
-- Less than a step tells equal paths apart: where they turn, right after the source, or right before the target for an edge that shares only its way in.
+- Less than a step tells equal paths apart: where they turn, right after the source.
 - Trunks: an edge may leave an earlier edge of its trunk between that one's first two turns or up to 2 cells before, and join one between its last two turns or up to 2 cells after.
   Each edge leaves before any joins, so no line reads as going from one source to another's target; twin edges are one line.
 - An edge left without a path goes first on another try, three times at most.

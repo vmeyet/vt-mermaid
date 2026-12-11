@@ -31,18 +31,18 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
         ╱─────────┴───────╲                     │  ╱───────────────────╲                        
         │ Record changed? │                     │  │ Card files differ │                        
         ╲──────┬──┬───────╱                     │  │   from Request?   │                        
-               │  └──────────────────┐          │  ╲───────┬─┬─────────╱                        
-           complete                  │        ┌─┼──────────┘ │                                  
-               │                 no change    │ │           yes                                 
-               ▾                     ▾        │ │            ▾                                  
-     ┌────────────────────┐    ╭───────────╮  │ │ ┏━━━━━━━━━━━━━━━━━━━━━┓                       
-     │ showSubmissionCard │    ( Turn ends )  │ │ ┃  checkRecordAgain   ┃                       
-     │  card with files   │    ╰───────────╯ no │ ┃ rules checked again ┃                       
-     └────────────────────┘                   │ │ ┗━━━━━━━━┯━┯━┯━━━━━━━━┛                       
-                                          ┌───┼─┼──────────┘ │ └────────────────────┐           
-                                  rule broken │ │       rules pass            login needed      
-                                          ▾   ▾ └─┐          ▾                      ▾           
-                         ┌──────────────────────┐ no ┏━━━━━━━━━━━━━━━━━━━━━┓    ┌──────────────┐
-                         │        reply         │◂┘  ┃  showRefreshedCard  ┃    │ Connect card │
+               │  └──────────────────┐         no  ╲───────┬─┬─────────╱                        
+           complete                  │         ┌┼───no─────┘ │                                  
+               │                 no change     ││           yes                                 
+               ▾                     ▾         ││            ▾                                  
+     ┌────────────────────┐    ╭───────────╮   ││ ┏━━━━━━━━━━━━━━━━━━━━━┓                       
+     │ showSubmissionCard │    ( Turn ends )   ││ ┃  checkRecordAgain   ┃                       
+     │  card with files   │    ╰───────────╯   ││ ┃ rules checked again ┃                       
+     └────────────────────┘                    ││ ┗━━━━━━━━┯━┯━┯━━━━━━━━┛                       
+                                    ┌──────────┴┴──────────┘ │ └────────────────────┐           
+                                    │      rule broken  rules pass            login needed      
+                                    ▾                        ▾                      ▾           
+                         ┌──────────────────────┐    ┏━━━━━━━━━━━━━━━━━━━━━┓    ┌──────────────┐
+                         │        reply         │    ┃  showRefreshedCard  ┃    │ Connect card │
                          │ model text to Member │    ┃ new card, all files ┃    └──────────────┘
                          └──────────────────────┘    ┗━━━━━━━━━━━━━━━━━━━━━┛
