@@ -91,7 +91,7 @@ Timelines take the sequence path: their own parse, diagram, layout and draw.
 | `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, `Code` for text inside `<code>`, and `Plain` for empty cells |
 | `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source's styles set for it and behind it |
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
-| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case), `url` (the URL a `click` links a node to) |
+| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case, and the terminals every Langium grammar imports), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
@@ -244,6 +244,7 @@ They share one shape, after the shared preparation:
 | `agreement` | A test comparing the parser with the [oracle](oracle/README.md) on every corpus input of the kind |
 
 - Architecture diagrams are read by a Langium grammar instead: its lexer has no start conditions, and its parser reads ahead (LL), as `grammar` does.
+  The terminals every Langium grammar imports from `common.langium` (strings, `title` and accessibility captions) and their value converters are in `source::lexer::langium`.
 - Every pattern runs in one pass over the text: no regex, no backtracking on the source.
 - Nesting (blocks, composite states) is a stack, so it never deepens the call stack.
 
@@ -348,7 +349,7 @@ They share one shape, after the shared preparation:
 - `lexer` follows the token types Langium builds from `architecture.langium`, in their order, the first that matches winning.
   A keyword followed by more of an id is that id (`rowspan`), but a side letter is a side even at the start of an id: `Bus` is the side `B`, then the id `us`, which the grammar refuses.
   `title`, `accTitle` and `accDescr` are one kind of token, as the grammar takes them alike.
-  The grammar keeps the text of the last `title`, trimmed, as mermaid's common db does; the captions it leaves out.
+  The grammar keeps the text of the last `title`, trimmed and each run of two blanks or more made one space, as mermaid's value converter does; the captions it leaves out.
 - `grammar` ends each statement at a line end or the end of the text, and converts values as mermaid's value converter does: an icon without its parentheses, a title without its brackets, spaces and quotes, a service's quoted icon text with its escapes replaced.
   It keeps each kind of statement apart, in the order written, as Langium's syntax tree does.
 - `db` does what `architectureDb.ts` does, applying groups first, then services, junctions, edges and alignments, as `populateDb` does:
