@@ -1,0 +1,16 @@
+flowchart TB
+  A(["Member sends a message"]) --> B["<code>collect</code><br>the model reads the turn"]
+  B --> C{"Tool call?"}
+  C -->|yes| D["<code>tools</code><br>record values"]
+  C -->|no| E{"Record complete?"}
+  D --> F{"Record changed?"}
+  F -->|not complete| B
+  F -->|complete| G["<code>showSubmissionCard</code><br>card with files"]
+  F -->|no change| H(["Turn ends"])
+  E -->|yes| I{"Card files differ from Request?"}
+  E -->|no| R["<code>reply</code><br>model text to Member"]
+  I -->|no| R
+  I -->|yes| J["<code>checkRecordAgain</code><br>rules checked again"]
+  J -->|rule broken| R
+  J -->|rules pass| K["<code>showRefreshedCard</code><br>new card, all files"]
+  J -->|login needed| L["Connect card"]

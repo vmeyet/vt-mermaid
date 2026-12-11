@@ -174,6 +174,7 @@ pub(super) fn place(grid: &Grid, diagram: &Diagram, fit: Fit) -> Placement {
         shares_ways: false,
         dividers: Vec::new(),
         size: Size { width: to_cells(size.width + 2 * margin), height: to_cells(size.height + 2 * margin) },
+        steps: 0,
     };
     for (item, rect) in rects(&measured, Area { x: margin, y: margin, size }, spacing.padding) {
         match item {

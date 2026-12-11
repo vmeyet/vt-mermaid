@@ -1,0 +1,48 @@
+---
+source: src/flowchart/mod.rs
+expression: "rows(&drawing.canvas).join(\"\\n\")"
+---
+                                           ╭────────────────────────╮                         
+                                           ( Member sends a message )                         
+                                           ╰───────────┬────────────╯                         
+                                                       │                                      
+                                                       │                                      
+                                                       ▾                                      
+                                          ┌──────────────────────────┐                        
+                                          │         collect          │                        
+                                          │ the model reads the turn │◂───────────┐           
+                                          └────────────┬─────────────┘            │           
+                                                       │                          │           
+                                                       │                          │           
+                                                       ▾                          │           
+                                                 ╱────────────╲                   │           
+                                                 │ Tool call? │                   │           
+                                                 ╲────┬─┬─────╱                   │           
+                                                      │ └──────────────┐          │           
+                                                      │               yes   not complete      
+                                                     no                ▾          │           
+                              ╱──────────────────╲    │        ┌───────────────┐  │           
+                              │ Record complete? │◂───┘        │     tools     │  │           
+                              ╲──────┬─┬─────────╱             │ record values │  │           
+ ┌───────────────────────────────────┘ │                       └───────┬───────┘  │           
+ │                                    yes                              │          │           
+ │                                     │                               │          │           
+ │                                     ▾                               ▾          │           
+ │                         ╱────────────────────────╲              ╱──────────────┴──╲        
+ │                         │ Card files differ from │              │ Record changed? │        
+ │   ┌─────────────────────┤        Request?        │              ╲┬───────────────┬╱        
+ │   │                     ╲───────────┬────────────╱               │               │         
+ │   │                                 │                        complete        no change     
+no   │                                yes                           │               │         
+ │   │                                 ▾                            ▾               ▾         
+ │   │                      ┌─────────────────────┐    ┌────────────────────┐    ╭───────────╮
+ │  no                      │  checkRecordAgain   │    │ showSubmissionCard │    ( Turn ends )
+ │   │                      │ rules checked again │    │  card with files   │    ╰───────────╯
+ │   │                      └────────┬─┬─┬────────┘    └────────────────────┘                 
+ │   │      ┌────────────────────────┘ │ └──────────┐                                         
+ │   │ rule broken                rules pass        │                                         
+ ▾   ▾      ▾                          ▾      login needed                                    
+┌──────────────────────┐    ┌─────────────────────┐ │  ┌──────────────┐                       
+│        reply         │    │  showRefreshedCard  │ └─▸│ Connect card │                       
+│ model text to Member │    │ new card, all files │    └──────────────┘                       
+└──────────────────────┘    └─────────────────────┘

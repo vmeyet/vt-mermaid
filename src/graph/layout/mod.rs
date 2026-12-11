@@ -36,6 +36,8 @@ pub(crate) struct Placement {
     /// The dashed lines between concurrent regions, each from one side of the frame holding them to the other.
     pub(crate) dividers: Vec<Divider>,
     pub(crate) size: Size,
+    /// The steps ordering the layers took, on top of those the cells covered count for.
+    pub(crate) steps: usize,
 }
 
 /// A line between two concurrent regions, its ends on the frame holding them.
@@ -60,15 +62,18 @@ struct Arrangement {
     labels: Vec<Kept>,
     /// The edges, laid in it or in a group it holds, whose sides a grid turned a quarter.
     turned: Vec<usize>,
+    /// The steps ordering its layers and those of the groups it holds took.
+    steps: usize,
 }
 
-/// A container's blocks laid out: each one's top-left corner, the room kept for labels, and the edges laid there
-/// whose sides a grid turned a quarter.
+/// A container's blocks laid out: each one's top-left corner, the room kept for labels, the edges laid there
+/// whose sides a grid turned a quarter, and the steps ordering its layers took.
 #[derive(Debug, Clone, Default)]
 struct Laid {
     corners: Vec<Offset>,
     labels: Vec<Kept>,
     turned: Vec<usize>,
+    steps: usize,
 }
 
 /// Columns and rows, signed for the sums.
@@ -143,6 +148,7 @@ pub(super) fn place(diagram: &Diagram, fit: Fit) -> Placement {
         shares_ways: matches!(fit, Fit::Folded { .. } | Fit::Packed { .. }),
         dividers: Vec::new(),
         size: Size { width: to_cells(root.width + 2 * margin), height: to_cells(root.height + 2 * margin) },
+        steps: root.steps,
     };
     for (item, rect) in flatten(&root, margin, margin) {
         match item {
@@ -200,11 +206,12 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
     let vertical = matches!(flow, Direction::Down | Direction::Up);
     let sizes: Vec<Extent> = items.iter().zip(&contents).map(|(item, content)| size(diagram, *item, content)).collect();
     let blocks = Blocks { items: &items, contents: &contents, sizes: &sizes, vertical };
-    let Laid { corners, labels, turned } = match diagram.layout {
+    let Laid { corners, labels, turned, steps } = match diagram.layout {
         Layout::Layered => in_layers(diagram, &blocks, &links(diagram, container, &blocks), flow, fit),
         Layout::Grid => on_grid(diagram, container, &blocks, fit),
     };
     let turned = turned.into_iter().chain(contents.iter().flat_map(|content| content.turned.iter().copied())).collect();
+    let steps = steps + contents.iter().map(|content| content.steps).sum::<usize>();
     let children: Vec<Child> = items
         .into_iter()
         .zip(contents)
@@ -222,7 +229,7 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
     let ends = children.iter().map(|child| (child.x + child.width, child.y + child.height));
     let label_ends = labels.iter().map(|label| (label.x + label.width, label.y + 1));
     let (width, height) = ends.chain(label_ends).fold((0, 0), |(width, height), (right, bottom)| (width.max(right), height.max(bottom)));
-    Arrangement { width, height, children, labels, turned }
+    Arrangement { width, height, children, labels, turned, steps }
 }
 
 /// Each block's top-left corner and the room kept for labels, in layers going the way `flow` says.
@@ -251,7 +258,7 @@ fn in_layers(diagram: &Diagram, blocks: &Blocks<'_>, links: &[(Link, Option<usiz
         })
         .collect();
     let corners = placed.blocks.iter().zip(&spans).map(|(&position, &span)| corner(position, span)).collect();
-    Laid { corners, labels, turned: Vec::new() }
+    Laid { corners, labels, turned: Vec::new(), steps: placed.steps }
 }
 
 /// Each block's top-left corner and the room kept for labels, on a grid placing each edge's other end past the
@@ -285,7 +292,7 @@ fn on_grid(diagram: &Diagram, container: Option<usize>, blocks: &Blocks<'_>, fit
         None => grid::placed(blocks.sizes, &joined, gaps, grid::Sideways::Beside),
     };
     let turned = if placed.turned { edges.iter().map(|&(index, _)| index).collect() } else { Vec::new() };
-    Laid { corners: placed.corners, labels: placed.labels, turned }
+    Laid { corners: placed.corners, labels: placed.labels, turned, steps: 0 }
 }
 
 /// Cells between a grid's columns and between its rows: room for an edge to turn and its arrow.

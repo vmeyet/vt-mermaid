@@ -14,6 +14,12 @@ const SWEEPS: usize = 24;
 /// Sweeps in a row allowed to find nothing better.
 const PATIENCE: usize = 4;
 const TRANSPOSE_PASSES: usize = 4;
+/// The pass counting the crossings of the first order.
+const FIRST_COUNT_PASSES: usize = 1;
+/// Passes over every vertex and link a sweep makes at most: one to place, one per swapping pass, one to count crossings.
+const PASSES_PER_SWEEP: usize = TRANSPOSE_PASSES + 2;
+/// A pass visits this many vertices and links in about the time a path search takes a step.
+const VISITS_PER_STEP: usize = 8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Sweep {
@@ -21,18 +27,40 @@ enum Sweep {
     Up,
 }
 
-/// The layers of `graph` reordered: sweeps down then up put each vertex at the average place of its neighbours on
-/// the layer before, then swap neighbours wherever that uncrosses links; the order with the fewest crossings wins.
-pub(super) fn ordered(graph: &Layered) -> Vec<Vec<usize>> {
-    let mut layers = walked(graph);
+/// Each layer's vertices in order, the links crossing between neighbouring layers, and the steps finding it took.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Ordered {
+    pub(super) layers: Vec<Vec<usize>>,
+    pub(super) crossings: usize,
+    pub(super) steps: usize,
+}
+
+/// The layers of `graph` reordered from two first orders in turn, the walk down the links then the order written,
+/// as sweeps settle on a different order from each; the one with the fewer crossings wins, the walk on a tie.
+pub(super) fn ordered(graph: &Layered) -> Ordered {
+    let from_walk = settled(graph, walked(graph));
+    if from_walk.crossings == 0 {
+        return from_walk;
+    }
+    let from_written = settled(graph, graph.layers.clone());
+    let steps = from_walk.steps + from_written.steps;
+    let fewest = if from_written.crossings < from_walk.crossings { from_written } else { from_walk };
+    Ordered { steps, ..fewest }
+}
+
+/// `layers` swept down then up, each vertex put at the average place of its neighbours on the layer before, then
+/// neighbours swapped wherever that uncrosses links; the best order met on the way.
+fn settled(graph: &Layered, mut layers: Vec<Vec<usize>>) -> Ordered {
     let mut fewest = crossings(graph, &layers);
     let mut best = layers.clone();
+    let mut sweeps = 0;
     let mut stale = 0;
     for sweep in (0..SWEEPS).map(|index| if index % 2 == 0 { Sweep::Down } else { Sweep::Up }) {
         if fewest == 0 || stale == PATIENCE {
             break;
         }
         layers = transposed(graph, swept(graph, layers, sweep));
+        sweeps += 1;
         let count = crossings(graph, &layers);
         if count < fewest {
             (fewest, best, stale) = (count, layers.clone(), 0);
@@ -40,7 +68,9 @@ pub(super) fn ordered(graph: &Layered) -> Vec<Vec<usize>> {
             stale += 1;
         }
     }
-    best
+    let visits_per_pass = graph.up.len() + graph.down.iter().map(Vec::len).sum::<usize>();
+    let passes = FIRST_COUNT_PASSES + sweeps * PASSES_PER_SWEEP;
+    Ordered { layers: best, crossings: fewest, steps: passes * visits_per_pass / VISITS_PER_STEP }
 }
 
 /// The first order: a walk down from each vertex in turn puts every vertex it meets next on its layer, so a
@@ -221,7 +251,7 @@ mod tests {
     fn two_crossed_links_are_uncrossed() {
         let graph = layered(&[2, 2], &[(0, 3), (1, 2)]);
 
-        let layers = ordered(&graph);
+        let layers = ordered(&graph).layers;
 
         assert_eq!(crossings(&graph, &layers), 0);
     }
@@ -237,9 +267,40 @@ mod tests {
     fn a_swap_of_neighbours_removes_a_crossing_averages_leave() {
         let graph = layered(&[2, 2, 2], &[(0, 2), (0, 3), (1, 3), (2, 5), (3, 4), (3, 5)]);
 
-        let layers = ordered(&graph);
+        let layers = ordered(&graph).layers;
 
         assert_eq!(crossings(&graph, &layers), 0);
+    }
+
+    /// Three blocks over three, the walk starting `0 → 4` then `1 → 3`: no sweep from there uncrosses `1 → 3` and
+    /// `2 → 4`, while the order written settles on none crossing.
+    fn crossed_after_the_walk() -> Layered {
+        layered(&[3, 3], &[(0, 4), (1, 3), (2, 4), (2, 5)])
+    }
+
+    #[test]
+    fn an_order_the_walk_leaves_crossed_is_found_from_the_order_written() {
+        let graph = crossed_after_the_walk();
+
+        assert_eq!(settled(&graph, walked(&graph)).crossings, 1);
+        assert_eq!(ordered(&graph).crossings, 0);
+    }
+
+    #[test]
+    fn ordering_from_both_first_orders_takes_the_steps_of_both() {
+        let graph = crossed_after_the_walk();
+
+        let both = settled(&graph, walked(&graph)).steps + settled(&graph, graph.layers.clone()).steps;
+
+        assert_eq!(ordered(&graph).steps, both);
+    }
+
+    #[test]
+    fn an_order_without_crossings_takes_the_steps_of_the_one_pass_counting_them() {
+        let graph = layered(&[8, 8], &(0..8).map(|top| (top, top + 8)).collect::<Vec<_>>());
+        let (vertices, links) = (16, 8);
+
+        assert_eq!(ordered(&graph).steps, (vertices + links) / VISITS_PER_STEP);
     }
 
     #[test]
