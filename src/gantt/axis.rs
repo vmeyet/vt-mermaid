@@ -10,6 +10,9 @@ use crate::markup::Markup;
 
 /// Columns between two tick labels.
 const GAP: u16 = 2;
+/// Eighths into its cell a bar may start at, as `█`, `▐` and `▕` draw it: the right-aligned blocks between them are
+/// missing from many terminal fonts.
+const STARTS: [u32; 3] = [0, 4, 7];
 /// Unit boundaries an interval walks for each tick it may draw before it is given up: a day ticks at least once a
 /// month.
 const WALK_PER_TICK: usize = 64;
@@ -76,11 +79,13 @@ impl Scale {
         8 * u32::from(self.x) + u32::try_from(along.clamp(0, eighths)).unwrap_or_default()
     }
 
-    /// The eighths a bar from `start` to `end` fills, one at least.
+    /// The eighths a bar from `start` to `end` fills: one at least, and its first cell to its end when it starts inside
+    /// it, at the nearest of [`STARTS`].
     pub(super) fn fill(self, start: Time, end: Time) -> Range<u32> {
-        let (from, last) = (self.eighths(start), 8 * u32::from(self.x + self.columns));
-        let to = self.eighths(end).max(from + 1).min(last);
-        from.min(to - 1)..to
+        let last = 8 * u32::from(self.x + self.columns);
+        let from = drawable_start(self.eighths(start)).min(last - 1);
+        let to = self.eighths(end).max(from.next_multiple_of(8)).max(from + 1).min(last);
+        from..to
     }
 
     /// The column `time` falls in.
@@ -92,6 +97,12 @@ impl Scale {
     pub(super) fn column_of_eighth(self, eighths: u32) -> u16 {
         u16::try_from(eighths / 8).unwrap_or(u16::MAX).min(self.x + self.columns - 1)
     }
+}
+
+/// `eighths` moved within its cell to the nearest of [`STARTS`].
+fn drawable_start(eighths: u32) -> u32 {
+    let offset = eighths % 8;
+    eighths - offset + STARTS.into_iter().min_by_key(|start| start.abs_diff(offset)).unwrap_or(0)
 }
 
 /// How the axis labels its ticks.
@@ -350,5 +361,14 @@ mod tests {
 
         assert_eq!(scale.fill(at("2014-01-02"), at("2014-01-04")), 24..40);
         assert_eq!(scale.fill(at("2014-01-11"), at("2014-01-11")), 95..96);
+    }
+
+    #[test]
+    fn a_bar_starts_at_the_edge_the_middle_or_the_last_eighth_of_its_cell_and_fills_it_to_its_end() {
+        let scale = Scale { span: span("2014-01-01", "2014-01-09"), x: 0, columns: 8 };
+
+        assert_eq!(scale.fill(at("2014-01-02T06:00"), at("2014-01-05")), 8..32);
+        assert_eq!(scale.fill(at("2014-01-02T09:00"), at("2014-01-02T12:00")), 12..16);
+        assert_eq!(scale.fill(at("2014-01-02T20:00"), at("2014-01-05")), 15..32);
     }
 }

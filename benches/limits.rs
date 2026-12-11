@@ -1,9 +1,10 @@
-//! How long `render` takes on a typical flowchart, sequence, state, class, ER, block and architecture diagram, timeline
-//! and git graph, and on inputs built at each limit: `cargo bench --bench limits`.
+//! How long `render` takes on a typical flowchart, sequence, state, class, ER, block and architecture diagram, timeline,
+//! git graph and gantt chart, and on inputs built at each limit: `cargo bench --bench limits`.
 
 use divan::black_box;
 use vt_mermaid::{
-    Canvas, Error, MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, Paint,
+    Canvas, Error, MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES,
+    MAX_TASKS, Paint,
 };
 
 /// The widest canvas vt-canvas draws, so no input here is refused for its width.
@@ -271,6 +272,25 @@ fn git_at_the_limits() -> Result<Canvas<Paint>, Error> {
         })
         .collect();
     render(&format!("gitGraph\n  commit\n{branches}{merges}"))
+}
+
+#[divan::bench]
+fn plan() -> Result<Canvas<Paint>, Error> {
+    render(include_str!("../tests/gantt/plan.mmd"))
+}
+
+/// The task limit: each task after the one before, weekends excluded, a section every 50 and a critical task every 7;
+/// 200 columns wide, as 1000 rows of 1000 columns are over the canvas's cells.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn gantt_at_the_limit() -> Result<Canvas<Paint>, Error> {
+    let tasks: String = (1..MAX_TASKS)
+        .map(|index| {
+            let section = if index % 50 == 0 { format!("  section Part {index}\n") } else { String::new() };
+            let tag = if index % 7 == 0 { "crit, " } else { "" };
+            format!("{section}  Task {index} : {tag}t{index}, after t{}, 2d\n", index - 1)
+        })
+        .collect();
+    vt_mermaid::render(black_box(&format!("gantt\n  excludes weekends\n  Task 0 : t0, 2014-01-01, 1d\n{tasks}")), 200)
 }
 
 fn grid_of_blocks(target: impl Fn(usize) -> usize) -> String {

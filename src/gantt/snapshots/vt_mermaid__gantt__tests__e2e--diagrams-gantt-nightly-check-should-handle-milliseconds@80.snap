@@ -1,0 +1,14 @@
+---
+source: src/gantt/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+                                A Gantt Diagram                                 
+                                                                                
+Section                                                                         
+  A task                       ██████████████████████████▎                      
+  Another task                                           █████████████████▊     
+Another                                                                         
+  Another another task                          ▐██████████                     
+  Another another another task                             █████████████████████
+                               ┌───────┬────────┬────────┬────────┬───────┬─────
+                              000     010      020      030      040     050

@@ -72,7 +72,6 @@ pub(in crate::gantt) enum Weekday {
     Sunday,
 }
 
-#[cfg(test)]
 impl Weekday {
     /// Its place in the week, 0 for Sunday to 6 for Saturday, as [`Time::weekday`](crate::gantt::time::Time::weekday)
     /// counts.

@@ -1,0 +1,21 @@
+---
+source: src/gantt/mod.rs
+expression: "rows(include_str!(\"../../tests/gantt/plan.mmd\"), 20).join(\"\\n\")"
+---
+    Release 2.0     
+                    
+Build            ╎  
+Design           ╎  
+███▊             ╎  
+Parser           ╎  
+   ▕██████▍      ╎  
+Renderer         ╎  
+          ▐███████  
+Ship             ╎  
+Docs             ╎  
+         ▐██████▏╎  
+Release          ╎  
+                 ╎ ⬥
+┌───────────────────
+Mar 04              
+              Freeze

@@ -142,7 +142,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use super::*;
-    use vt_mermaid::{MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_NODES, MAX_SOURCE_BYTES, MAX_URL_BYTES, MAX_WIDTH};
+    use vt_mermaid::{MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_NODES, MAX_SOURCE_BYTES, MAX_TASKS, MAX_URL_BYTES, MAX_WIDTH};
 
     /// Widths the corpus is drawn at, from narrow to wide, with those where it takes the most steps: 45 and 100.
     const CORPUS_WIDTHS: [u32; 7] = [40, 45, 60, 80, 100, 120, 160];
@@ -341,6 +341,21 @@ mod tests {
         let source = format!("gitGraph\n{}", (0..MAX_BRANCHES).map(|index| format!("  branch b{index}\n")).collect::<String>());
 
         assert_eq!(rendered(&source, 80)["error"], "limit");
+    }
+
+    #[test]
+    fn a_gantt_chart_over_the_task_limit_is_a_limit() {
+        let source = format!("gantt\n  first : 2014-01-01, 1d\n{}", "  next : 1d\n".repeat(MAX_TASKS));
+
+        assert_eq!(rendered(&source, 80)["error"], "limit");
+    }
+
+    #[test]
+    fn a_gantt_chart_names_the_state_of_each_bar() {
+        let drawing = rendered("gantt\n  a : done, 2014-01-01, 1d\n  b : active, 1d\n  c : crit, 1d", 80);
+
+        let roles: Vec<&str> = rows(&drawing).concat().into_iter().map(|(role, _)| role).collect();
+        assert!(["done", "active", "critical"].iter().all(|state| roles.contains(state)), "{roles:?}");
     }
 
     #[test]

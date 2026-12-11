@@ -14,6 +14,7 @@ When a module or a boundary changes, change this page in the same change.
 - [Step 3, sequence diagrams: lay out and draw](#step-3-sequence-diagrams-lay-out-and-draw)
 - [Step 3, timelines: lay out and draw](#step-3-timelines-lay-out-and-draw)
 - [Step 3, git graphs: lay out and draw](#step-3-git-graphs-lay-out-and-draw)
+- [Step 3, gantt charts: lay out and draw](#step-3-gantt-charts-lay-out-and-draw)
 - [How each graph kind is drawn](#how-each-graph-kind-is-drawn)
 - [Time](#time)
 - [Tests, corpus and tools](#tests-corpus-and-tools)
@@ -62,17 +63,18 @@ The path from source to cells, drawn by vt-mermaid itself:
 
 Block diagrams take the graph path, their blocks placed by `block::layout` where the source puts them instead of by `graph::layout`.
 Architecture diagrams take it too, their services placed by `graph::layout` on a grid, past the sides their edges name.
-Timelines and git graphs take the sequence path: their own parse, diagram, layout and draw.
+Timelines, git graphs and gantt charts take the sequence path: their own parse, diagram, layout and draw.
 
 ### What the crate owns
 
-- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block and architecture diagrams, timelines and git graphs today.
+- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block and architecture diagrams, timelines, git graphs and gantt charts today.
 - Laying a graph (a flowchart, a state, class or ER diagram) out in layers on the grid, then routing its edges on the grid.
 - Placing a block diagram's blocks on the grid its source lays out, then routing its edges as a graph's.
 - Placing an architecture diagram's services on a grid from the sides its edges name, then routing each edge through those sides.
 - Laying a sequence diagram out: each participant's column, then each event on rows of its own.
 - Laying a timeline out: its periods side by side in columns over their events, or one under the other along an axis.
 - Laying a git graph out: a lane per branch, its commits along the lanes in the order made, across or one per row.
+- Laying a gantt chart out: each task's bar on a time axis, to an eighth of a column, its name beside it or over it.
 - Chart kinds (xychart, pie, sankey…) are planned to go to vt-graph, a crate not published yet; today they are `Error::Unsupported`.
 
 ### What it never does
@@ -106,7 +108,7 @@ Timelines and git graphs take the sequence path: their own parse, diagram, layou
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
-| `gantt` | Gantt charts' `parse` (and its `agreement` test), and their dates in `time`: `date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips; and `axis`, the ticks under the bars; built for the tests and the fuzzer only until they are drawn |
+| `gantt` | Gantt charts, end to end: `parse` (and its `agreement` test), their dates in `time` (`date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips), `diagram`, `axis`, `layout`, `draw` |
 
 ## Contract
 
@@ -183,6 +185,14 @@ Down comes before cutting texts across, so a wider terminal never shows less of 
 A `TB` or `BT` git graph is only drawn down.
 That is at most three placements, each a few passes over the commits; one still too wide is `Error::TooWide`, with the narrowest width tried.
 
+**Gantt charts.**
+
+1. Names in a gutter as wide as the widest, 30 columns at most.
+2. The same, 16 columns at most.
+3. Each name on a row of its own over its bar.
+
+Each needs 10 columns of bars at least: that is at most three placements, each one pass over the tasks and the ticks; one still too wide is `Error::TooWide`, with the narrowest width tried.
+
 ### Hidden extras
 
 - The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
@@ -243,7 +253,7 @@ The limits bound the layout before it runs:
 - `kind` holds one table of every header mermaid knows, each a prefix of that word, with the kind it names:
   - a graph kind gives the function reading the prepared text into the graph drawn, which `graph` lays out, routes and draws;
   - a block diagram gives the function reading it into a graph and the way its blocks are placed (`graph::Placed`), which `graph` routes and draws;
-  - a sequence diagram, a timeline and a git graph draw their own way;
+  - a sequence diagram, a timeline, a git graph and a gantt chart draw their own way;
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
@@ -513,6 +523,7 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 | Architecture | Services, groups, edge titles | As written | Emphasis |
 | Timeline | Title, sections, periods, events | As written | As written |
 | Git graph | Title, branch names, ids, tags | As written | As written |
+| Gantt | Title, sections, task names, `vert` names | As written | As written |
 
 - Tags are emphasis where mermaid writes an HTML label, which its sanitizer (DOMPurify) keeps them in; SVG text shows them as written.
   `<s>`, `<del>` and `<strike>` strike their text through and `<u>` and `<ins>` underline it, as a browser draws them.
@@ -800,6 +811,38 @@ Period boxes take `Role::Node`, the axis and the lines `Edge`, periods and event
 
 Commits take `Role::Node` (`⬤`, a merge `◉`, `HIGHLIGHT` `⬥`, `REVERSE` `╳`), links `Edge`, ids and tags `Label`, branch names `Group`.
 
+## Step 3, gantt charts: lay out and draw
+
+| Module | Step |
+|---|---|
+| `diagram` | Turns the db into what is drawn: the title, the rows, a section's title before its first task, the `vert` markers and how the axis is labelled, texts decoded |
+| `axis` | Where each moment falls on the columns (`Scale`), and the ticks whose labels fit |
+| `layout` | Where each part goes, the names beside or over the bars (`Layout`): texts, bars and lines |
+| `draw` | The title (`title::Titled`), then lines, bars over them, then texts, on a `Canvas` |
+
+### Diagram
+
+- Tasks are drawn in the order written, a section's title on a row of its own before its first task, a line for each `<br>` in it, as mermaid draws it.
+  A task before any section has no title over it.
+- A `vert` marker takes no row: a dashed line goes down the rows at its start, its name under the axis on a row of its own.
+- A bar ends at the end mermaid draws (`renderEndTime`), so excluded days at its end are not drawn.
+- A bar is `Role::Critical` when `crit`, else `Done` when `done`, else `Active` when `active`, else `Node`; a critical task's name is bold, so it shows without colour.
+- Texts are decoded and drawn as written, mermaid's SVG text.
+
+### Axis
+
+- The bars take every column the names leave, on the scale and with the ticks of [Gantt axis](#gantt-axis), a bar from its start to its end to an eighth of a column (`Canvas::fill_row`).
+- A bar starts at the edge, the middle or the last eighth of its cell, the nearest, and fills that cell to its end: `█`, `▐` and `▕` are in every terminal font, the right-aligned blocks between them (`🮇`…`🮋`) in few.
+- Labels are written as `axisFormat` says, `%Y-%m-%d` unless set, and `%d` under `dateFormat D`.
+
+### Gutter and stacked
+
+- In a gutter, a section's title from the left and its tasks 2 columns in, each name cut with `⋯` to the gutter; the bars start a column after it.
+- Stacked, each name on a row of its own from the left and its bar on the row under it, across the whole width.
+- A milestone is a `⬥` in the middle of its span; the axis runs under the rows, `┬` at each tick.
+
+Bars take their state's role, the axis and the markers' lines `Edge`, names, labels and markers' names `Label`, section titles `Group`.
+
 ## How each graph kind is drawn
 
 ### Flowcharts
@@ -914,6 +957,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | Architecture | 58 | 20 µs | 0.95 ms | 2.6 ms | 2.7 ms |
 | Timeline | 55 | 15 µs | 35 µs | 53 µs | 77 µs |
 | Git graph | 258 | 7.5 µs | 20 µs | 29 µs | 30 µs |
+| Gantt | 75 | 18 µs | 54 µs | 58 µs | 69 µs |
 
 The slowest of each:
 
@@ -926,6 +970,7 @@ The slowest of each:
 - Architecture: `spec--architecture-architecture--L118`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
 - Timeline: `e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l`, eleven periods, too many to stand across 100 columns, so drawn down after two placements; `tests/timeline/releases.mmd` takes 21 µs.
 - Git graph: `e2e--diagrams-git-nightly-check-64-should-render-commits-for-more-than-8-branches-ver`, ten lanes down, each branch merged back; `tests/git/release.mmd` takes 19 µs.
+- Gantt: `docs--syntax-gantt--L38`, 21 tasks in four sections, weekends excluded; `tests/gantt/plan.mmd` takes 51 µs, its ticks sought over 1000 columns.
 
 ### At the limits
 
@@ -956,6 +1001,7 @@ The slowest of each:
 | 38 periods across of 25 events each, 948 by 79 | Drawn | 2.2 ms |
 | 500 periods of one event, too wide across | Drawn down | 1.4 ms |
 | 1000 commits on 50 branches, tagged commits merged into `main` in turn, too wide across | Drawn down | 2.9 ms |
+| 1000 tasks one after the other, weekends excluded, in 20 sections, at 200 columns | Drawn | 1.6 ms |
 
 ### In WebAssembly
 
@@ -1031,6 +1077,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
   - `tests/timeline/diagrams.txt`: timelines from the corpus and `tests/timeline/releases.mmd`, at 40, 80 and 120 columns; every corpus timeline is drawn within 40 and within 80 columns.
   - `tests/git/diagrams.txt`: git graphs from the corpus and `tests/git/release.mmd`, at 40, 80 and 120 columns; every corpus git graph mermaid accepts is drawn within 40 and within 80 columns.
+  - `tests/gantt/diagrams.txt`: gantt charts from the corpus and `tests/gantt/plan.mmd`, at 30, 80 and 120 columns; every corpus gantt chart mermaid draws is drawn within 20 to 120 columns, with no glyph from Symbols for Legacy Computing.
 - [`scoreboard/`](scoreboard/README.md): every corpus flowchart, sequence, state, class, ER, block and architecture diagram, timeline and git graph drawn by vt-mermaid and four other text renderers, measured the same way, results committed; a dev-only example, run by hand.
   It also writes [`docs/comparison.md`](docs/comparison.md).
 - `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the kinds drawn and prints the spread of each.
@@ -1060,6 +1107,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 `claude-plugin/` is a Claude Code mod: one `ui.render` hook on the terminal's `CodeBlock`, matched on the `mermaid` language.
 - At the opening line it answers a dim placeholder, which holds the source back while the block streams.
 - Closed, it draws the rows `render` returns as `Text` runs, each role a theme key so light and dark themes both work, a bold run at `weight="bold"` and an italic, struck through or underlined one with the `Text` prop of that name, and control characters stripped.
+  A gantt chart's bars are `subtle` done, `permission` under way and `error` critical.
   A run's `colour` replaces its role's and its `fill` is its `backgroundColor`; the host brings `#rrggbb` down to what the terminal shows.
   A run with a `fill` and no `colour` is in black or white, whichever stands out more on the fill by WCAG's contrast, as a fill is the same in light and dark themes and the theme's text colour may not show on it.
   A `colour` without a `fill` stands on the terminal's background as written: the hook cannot read whether the theme is light or dark.

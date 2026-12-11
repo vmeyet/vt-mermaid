@@ -1,0 +1,32 @@
+---
+source: src/gantt/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+GANTT diagram with multiline ⋯
+                              
+A section                     
+multiline                     
+  Completed task █▌           
+  Active task      ███▎       
+  Future task         ████▏   
+  Future task2            ████
+Critical tasks                
+multiline                     
+  Completed tas⋯ ▊            
+  Implement par⋯  ▐█          
+  Create tests ⋯    ▕██       
+  Future task i⋯       ███▉   
+  Create tests ⋯          ▕█▍ 
+  Add to mermaid            ▐▏
+Documentation                 
+multiline                     
+  Describe gant⋯  ▐██▌        
+  Add gantt dia⋯     ▐▏       
+  Add another d⋯     ▐█       
+Last section                  
+multiline                     
+  Describe gant⋯       ██▍    
+  Add gantt dia⋯         ▐    
+  Add another d⋯          █▌  
+                 ┌────────────
+                06/01

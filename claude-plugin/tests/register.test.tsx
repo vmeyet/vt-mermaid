@@ -96,6 +96,15 @@ test('code in a label is drawn in the label\'s colour on a soft background, keep
   await ui.unmount()
 })
 
+test('a gantt chart draws its bars done, under way and critical in theme colours of their own', async $ => {
+  const ui = await $.ui.mount(closed('gantt\n  a : done, 2014-01-01, 1d\n  b : active, 1d\n  c : crit, 1d'))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  const bars = runs.filter(run => run.props['color'] !== undefined && run.text.includes('█')).map(run => run.props['color'])
+  expect(bars).toEqual(['subtle', 'permission', 'error'])
+  await ui.unmount()
+})
+
 test('a node a click links to a URL is drawn inside a hyperlink to it, and no other is, once links are on', { options: { links: true } }, async $ => {
   const ui = await $.ui.mount(closed('flowchart LR\n  A --> B\n  click B "https://b.example"'))
 
