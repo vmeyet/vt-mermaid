@@ -65,7 +65,7 @@ mod tests {
     fn a_member_s_markdown_draws_its_text_bold_or_italic() {
         let source = "classDiagram\n  class A[\"<b>Lab</b> **cl**\"] {\n    +**md** *it* snake_case\n  }\n  A --> B : <i>rel</i> **r**";
 
-        assert_eq!(emphasized(&render(source, 60).unwrap().canvas), ["**Lab cl**", "**md**", "*it*", "*rel*", "**r**"]);
+        assert_eq!(emphasized(&render(source, 60).unwrap().canvas), ["**Lab**", "**cl**", "**md**", "*it*", "*rel*", "**r**"]);
     }
 
     #[test]
