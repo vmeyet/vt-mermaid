@@ -9,7 +9,8 @@ mod lexer;
 
 use std::fmt;
 
-pub(super) use db::Timeline;
+pub(super) use db::{Period, Timeline};
+pub(super) use lexer::Direction;
 
 use crate::error::{Error, MAX_EVENTS, MAX_SOURCE_BYTES};
 use crate::source;
@@ -56,6 +57,7 @@ impl From<Invalid> for Error {
 }
 
 /// The timeline in `source`, refused as mermaid refuses it or once it holds more than `limits` allow.
+#[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<Timeline, Error> {
     if source.len() > limits.bytes {
         return Err(Error::TooLong { bytes: source.len() });

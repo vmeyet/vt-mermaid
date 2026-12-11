@@ -1,0 +1,18 @@
+---
+source: src/timeline/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+                    Timeline of Industrial Revolution                    
+                                                                         
+17th-20th century ─────────────────────────  21st century ───────────────
+╭───────────╮  ╭───────────╮  ╭───────────╮  ╭───────────╮  ╭───────────╮
+│ Industry  │  │ Industry  │  │ Industry  │  │ Industry  │  │ Industry  │
+│    1.0    │  │    2.0    │  │    3.0    │  │    4.0    │  │    5.0    │
+╰─────┬─────╯  ╰─────┬─────╯  ╰─────┬─────╯  ╰─────┬─────╯  ╰─────┬─────╯
+──────┼──────────────┼──────────────┼──────────────┼──────────────┼─────▸
+      ╎              ╎              ╎              ╎              ╎      
+ Machinery,    Electricity,   Electronics,     Internet,     Artificial  
+Water power,     Internal      Computers,      Robotics,    intelligence,
+    Steam       combustion     Automation     Internet of   Big data, 3D 
+    power      engine, Mass                     Things        printing   
+                production

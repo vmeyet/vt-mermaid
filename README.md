@@ -105,12 +105,16 @@ ER                                      Block
 │ CUSTOMER │┼┼─places──o<│ ORDER │      │ Web │    │ API │    │ DB │
 └──────────┘             └───────┘      └─────┘    └─────┘    └────┘
 
-Architecture
+Architecture                            Timeline
 
-┌────────────┐        ┌────────────┐
-│ [internet] ├───────▸│ [database] │
-│    Web     │        │     DB     │
-└────────────┘        └────────────┘
+┌────────────┐        ┌────────────┐    ╭──────╮  ╭──────╮
+│ [internet] ├───────▸│ [database] │    │ 2024 │  │ 2025 │
+│    Web     │        │     DB     │    ╰───┬──╯  ╰───┬──╯
+└────────────┘        └────────────┘    ────┼─────────┼──▸
+                                            ╎         ╎
+                                         Draft     Review
+
+                                                    Ship
 ```
 
 | Mermaid header | What you get |
@@ -122,6 +126,7 @@ Architecture
 | `erDiagram` | Entities with their attributes, relationships with crow's feet |
 | `block`, `block-beta` | Blocks on the grid the source sets, composite blocks as frames |
 | `architecture-beta` | Services, junctions and groups, edges on the sides the source names |
+| `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
 
 Other kinds (`pie`, `gantt`, `xychart`…) return `Error::Unsupported`.
 

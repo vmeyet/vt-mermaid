@@ -1,0 +1,23 @@
+---
+source: src/timeline/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+                                      England's History Timeline                                      
+                                                                                                      
+Stone Age ────────────────────────────────────────  Bronze Age ───────────────────────────────────────
+╭──────────────────────╮  ╭──────────────────────╮  ╭──────────────────────╮  ╭──────────────────────╮
+│       7600 BC        │  │       6000 BC        │  │       2300 BC        │  │       2200 BC        │
+╰───────────┬──────────╯  ╰───────────┬──────────╯  ╰───────────┬──────────╯  ╰───────────┬──────────╯
+────────────┼─────────────────────────┼─────────────────────────┼─────────────────────────┼──────────▸
+            ╎                         ╎                         ╎                         ╎           
+ Britain's oldest known     Sea levels rise and        People arrive from     The last major building 
+   house was built in        Britain becomes an       Europe and settle in     works are completed at 
+    Orkney, Scotland              island.                   Britain.                Stonehenge.       
+                          The people who live here   They bring farming and    People now bury their  
+                           are hunter-gatherers.         metalworking.         dead in stone circles. 
+                                                                                                      
+                                                     New styles of pottery    The first metal objects 
+                                                    and ways of burying the   are made in Britain.Some
+                                                          dead appear.           other nice things    
+                                                                                happen. it is a good  
+                                                                                 time to be alive.

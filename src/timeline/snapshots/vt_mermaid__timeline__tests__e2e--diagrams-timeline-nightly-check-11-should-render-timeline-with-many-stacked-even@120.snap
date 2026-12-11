@@ -1,0 +1,34 @@
+---
+source: src/timeline/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+                                               Medical Device Lifecycle                                               
+                                                                                                                      
+Pre-Development ──────  Development ──────────────────────────────────  Post-Development ─────────────────────────────
+╭────────────────────╮  ╭────────────────────╮  ╭────────────────────╮  ╭────────────────────╮  ╭────────────────────╮
+│ Quality Management │  │     Management     │  │      Resource      │  │      Product       │  │  Post-Production   │
+│       System       │  │   Responsibility   │  │     Management     │  │    Realization     │  │     Activities     │
+│                    │  │                    │  │                    │  │     Activities     │  │                    │
+╰──────────┬─────────╯  ╰──────────┬─────────╯  ╰──────────┬─────────╯  ╰──────────┬─────────╯  ╰──────────┬─────────╯
+───────────┼───────────────────────┼───────────────────────┼───────────────────────┼───────────────────────┼─────────▸
+           ╎                       ╎                       ╎                       ╎                       ╎          
+Regulatory Compliance    Planning Activities      Management Reviews     Planning Activities           Feedback       
+                                                                                                                      
+   Risk Management         Human Resources          Infrastructure         Customer-related           Complaints      
+                                                                              Processes                               
+                                                                                                    Adverse Events    
+                                                                                                                      
+                                                                                                     Research and     
+                                                                                                     Development      
+                                                                                                                      
+                                                                                                Purchasing Activities 
+                                                                                                                      
+                                                                                                Production Activities 
+                                                                                                                      
+                                                                                                     Installation     
+                                                                                                      Activities      
+                                                                                                                      
+                                                                                                 Servicing Activities 
+                                                                                                                      
+                                                                                                     Post-Market      
+                                                                                                     Surveillance

@@ -12,6 +12,7 @@ When a module or a boundary changes, change this page in the same change.
 - [Step 2: parse as mermaid does](#step-2-parse-as-mermaid-does)
 - [Step 3: lay out and draw a graph](#step-3-lay-out-and-draw-a-graph)
 - [Step 3, sequence diagrams: lay out and draw](#step-3-sequence-diagrams-lay-out-and-draw)
+- [Step 3, timelines: lay out and draw](#step-3-timelines-lay-out-and-draw)
 - [How each graph kind is drawn](#how-each-graph-kind-is-drawn)
 - [Time](#time)
 - [Tests, corpus and tools](#tests-corpus-and-tools)
@@ -60,14 +61,16 @@ The path from source to cells, drawn by vt-mermaid itself:
 
 Block diagrams take the graph path, their blocks placed by `block::layout` where the source puts them instead of by `graph::layout`.
 Architecture diagrams take it too, their services placed by `graph::layout` on a grid, past the sides their edges name.
+Timelines take the sequence path: their own parse, diagram, layout and draw.
 
 ### What the crate owns
 
-- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block and architecture diagrams today.
+- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block and architecture diagrams and timelines today.
 - Laying a graph (a flowchart, a state, class or ER diagram) out in layers on the grid, then routing its edges on the grid.
 - Placing a block diagram's blocks on the grid its source lays out, then routing its edges as a graph's.
 - Placing an architecture diagram's services on a grid from the sides its edges name, then routing each edge through those sides.
 - Laying a sequence diagram out: each participant's column, then each event on rows of its own.
+- Laying a timeline out: its periods side by side in columns over their events, or one under the other along an axis.
 - Chart kinds (xychart, pie, sankey…) are planned to go to vt-graph, a crate not published yet; today they are `Error::Unsupported`.
 
 ### What it never does
@@ -98,7 +101,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
-| `timeline` | Timelines' `parse` (and its `agreement` test), built for the tests and the fuzzer only until they are drawn |
+| `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 
 ## Contract
 
@@ -154,6 +157,16 @@ A grid has no ranks to turn, so that is at most nineteen placements.
 
 That is at most sixty-one placements, each a few passes over the events.
 One still too wide is `Error::TooWide`.
+
+**Timelines.**
+
+1. Across, a word up to 30 columns kept whole.
+2. Down, the same.
+3. Across, every word wider than its lines broken or cut as `long_words` says.
+4. Down, the same.
+
+A `TD` timeline skips the two across.
+That is at most four placements, each one pass over the events; one still too wide is `Error::TooWide`, with the narrowest width tried.
 
 ### Hidden extras
 
@@ -212,11 +225,10 @@ The limits bound the layout before it runs:
 - `kind` holds one table of every header mermaid knows, each a prefix of that word, with the kind it names:
   - a graph kind gives the function reading the prepared text into the graph drawn, which `graph` lays out, routes and draws;
   - a block diagram gives the function reading it into a graph and the way its blocks are placed (`graph::Placed`), which `graph` routes and draws;
-  - a sequence diagram draws its own way;
+  - a sequence diagram and a timeline draw their own way;
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
-  Timelines are one: they are parsed but not drawn yet, so `timeline` stays a header without a kind.
 - Every graph kind's parser reads within one `graph::Limits`, and `graph::measured` measures any of them.
 
 ## Step 2: parse as mermaid does
@@ -387,7 +399,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A Font Awesome icon (`fa:fa-car`, `fab:` `fak:` `fal:` `far:` `fas:` alike) in a label that reads tags is drawn as its symbol from `label::icon`, as mermaid's `createText` turns it into an icon in an HTML label.
   An icon without a symbol is left out, as a browser shows mermaid's `<i class="fa fa-…">` without Font Awesome; the spaces around it collapse.
   A symbol is one column with no emoji form, else an emoji always two columns wide.
-  Sequence and architecture labels show icons as written, as mermaid draws them as plain text.
+  Sequence, architecture and timeline labels show icons as written, as mermaid draws them as plain text.
   Class members do too, as they read no tags, though mermaid draws their icons.
 - Entities (`#quot;`, `&amp;`) are shown as the character they name.
 
@@ -407,6 +419,7 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 | ER | Entities, attributes, roles, subgraph titles | Emphasis | Emphasis |
 | Block | Blocks, composite titles, edge labels | Emphasis | As written |
 | Architecture | Services, groups, edge titles | As written | Emphasis |
+| Timeline | Title, sections, periods, events | As written | As written |
 
 - Tags are emphasis where mermaid writes an HTML label, which its sanitizer (DOMPurify) keeps them in; SVG text shows them as written.
   `<s>`, `<del>` and `<strike>` strike their text through and `<u>` and `<ins>` underline it, as a browser draws them.
@@ -626,6 +639,36 @@ Each path is the cheapest on the grid, priced in steps:
 - Boxes of participants frame their heads, with the box's name, and their feet; block frames are square, notes rounded, and `rect` dashed without a title.
 - A box's frame is in its colour, and so is a `rect`'s, with the messages inside it, those of a block in it included: a colour `style` reads (`Style::coloured`).
 
+## Step 3, timelines: lay out and draw
+
+| Module | Step |
+|---|---|
+| `diagram` | Turns the db into what is drawn: the title, then each section with its periods and their events, texts decoded |
+| `layout` | Where each part goes, across or down (`Layout`): the periods' boxes, lines, the axis's head and texts |
+| `draw` | The title (`title::Title`), then the parts, on a `Canvas` |
+
+### Diagram
+
+- Once there are sections, the periods written before the first are left out, as mermaid draws them nowhere; a timeline without sections is one untitled section.
+- A period goes under the section it was written in.
+  Mermaid matches it by the section's name, so a name written twice draws both sections' periods under each; that is not followed.
+- Texts are decoded and drawn as written, mermaid's SVG text, a `<br>` breaking the line.
+
+### Across
+
+- Each period is a column: its text in a rounded box, a line down from the box through the axis, then its events, a row apart, centred under it.
+- Every column is as wide as the widest text, wrapped to an equal share of the width, 24 columns at most and 10 at least; columns are 2 apart.
+- A section's title starts over its first column, cut to its columns, with a rule after it to their end; an empty section takes a column, as mermaid gives it one.
+- The axis runs under every box and ends in `▸`.
+
+### Down
+
+- Each section's title is on a row of its own, then its periods a row apart, in a gutter at most 20 columns wide, 2 in from the title.
+- A line goes from each period across its section's axis, its events right of it one under the other, wrapped to the width left, 10 columns at least.
+- Under 20 columns it is too wide.
+
+Period boxes take `Role::Node`, the axis and the lines `Edge`, periods and events `Label`, section titles and their rules `Group`.
+
 ## How each graph kind is drawn
 
 ### Flowcharts
@@ -738,6 +781,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | ER | 315 | 21 µs | 0.16 ms | 1.1 ms | 1.2 ms |
 | Block | 121 | 7.4 µs | 21 µs | 45 µs | 77 µs |
 | Architecture | 58 | 20 µs | 0.95 ms | 2.6 ms | 2.7 ms |
+| Timeline | 55 | 15 µs | 35 µs | 53 µs | 77 µs |
 
 The slowest of each:
 
@@ -748,6 +792,7 @@ The slowest of each:
 - ER: `e2e--diagrams-er-diagram-visual-check-er-diagram-with-all-relationship-types-neo-look-2`, every kind of crow's foot; `tests/er/shop.mmd` takes 0.16 ms.
 - Block: `docs--syntax-block--L12`, two edges out of a composite across an empty row; `tests/block/services.mmd` takes 0.18 ms.
 - Architecture: `spec--architecture-architecture--L118`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
+- Timeline: `e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l`, eleven periods, too many to stand across 100 columns, so drawn down after two placements; `tests/timeline/releases.mmd` takes 21 µs.
 
 ### At the limits
 
@@ -775,6 +820,8 @@ The slowest of each:
 | 14 groups of 13 services and 4 junctions, 150 edges | Drawn | 4.8 ms |
 | 200 services and 150 edges as a tree, each service with one right of it and one under it | Every placement tried, all too wide at 1000 columns | 6.0 ms |
 | 199 groups nested around one service | `TooLarge`, over the routing grid's cells | 0.66 ms |
+| 38 periods across of 25 events each, 948 by 79 | Drawn | 2.2 ms |
+| 500 periods of one event, too wide across | Drawn down | 1.4 ms |
 
 ### In WebAssembly
 
@@ -846,6 +893,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/er/diagrams.txt`: ER diagrams from the corpus and `tests/er/shop.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, those breaking the invariants only with wide characters the measures miscount, a comment cut past 60 columns or a relationship of an entity to itself.
   - `tests/block/diagrams.txt`: block diagrams from the corpus and `tests/block/services.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too.
   - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
+  - `tests/timeline/diagrams.txt`: timelines from the corpus and `tests/timeline/releases.mmd`, at 40, 80 and 120 columns; every corpus timeline is drawn within 40 and within 80 columns.
 - [`scoreboard/`](scoreboard/README.md): every corpus flowchart, sequence, state, class, ER, block and architecture diagram drawn by vt-mermaid and four other text renderers, measured the same way, results committed; a dev-only example, run by hand.
   It also writes [`docs/comparison.md`](docs/comparison.md).
 - `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the kinds drawn and prints the spread of each.

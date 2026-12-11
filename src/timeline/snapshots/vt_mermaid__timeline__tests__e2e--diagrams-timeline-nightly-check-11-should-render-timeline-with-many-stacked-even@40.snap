@@ -1,0 +1,40 @@
+---
+source: src/timeline/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+        Medical Device Lifecycle        
+                                        
+Pre-Development                         
+  Quality Management ─── Regulatory     
+  System                 Compliance     
+                         Risk Management
+Development                             
+  Management ─────────┬─ Planning       
+  Responsibility      │  Activities     
+                      │  Human Resources
+                      │                 
+  Resource ───────────┴─ Management     
+  Management             Reviews        
+                         Infrastructure 
+Post-Development                        
+  Product ────────────┬─ Planning       
+  Realization         │  Activities     
+  Activities          │  Customer-      
+                      │  related        
+                      │  Processes      
+                      │                 
+  Post-Production ────┴─ Feedback       
+  Activities             Complaints     
+                         Adverse Events 
+                         Research and   
+                         Development    
+                         Purchasing     
+                         Activities     
+                         Production     
+                         Activities     
+                         Installation   
+                         Activities     
+                         Servicing      
+                         Activities     
+                         Post-Market    
+                         Surveillance

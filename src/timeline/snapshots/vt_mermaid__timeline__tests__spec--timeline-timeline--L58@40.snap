@@ -1,0 +1,12 @@
+---
+source: src/timeline/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+abc-123    
+  task1 ─┬─
+         │ 
+  task2 ─┴─
+abc-456    
+  task3 ─┬─
+         │ 
+  task4 ─┴─
