@@ -1,5 +1,6 @@
 use vt_canvas::{Canvas, Point, Rect};
 
+use crate::error::{Error, MAX_CELLS};
 use crate::label::{Label, Line};
 use crate::{Paint, Role};
 
@@ -33,6 +34,29 @@ impl<'a> Title<'a> {
     /// Writes it on the first row of `canvas`.
     pub(crate) fn write(self, canvas: &mut Canvas<Paint>) {
         self.line.write(canvas, Point::new(self.x, 0), self.shown, Role::Label.into());
+    }
+}
+
+/// A blank canvas for a drawing `width` by `height` under its title, the title written on it.
+pub(crate) struct Titled {
+    pub(crate) canvas: Canvas<Paint>,
+    /// The row the drawing starts on.
+    pub(crate) top: u16,
+}
+
+impl Titled {
+    /// A canvas for a drawing `width` by `height` under `title`, no wider than `max_width`; too large over
+    /// [`MAX_CELLS`].
+    pub(crate) fn new(title: Option<&Label>, width: u16, height: u16, max_width: u16) -> Result<Self, Error> {
+        let title = title.map(|title| Title::over(title, Rect::new(0, 0, width, height), max_width));
+        let top = title.map_or(0, |title| title.rows);
+        let (width, height) = (title.map_or(width, |title| title.width), height.saturating_add(top));
+        let too_large = || Error::TooLarge { width: usize::from(width), height: usize::from(height), max_cells: MAX_CELLS };
+        let mut canvas = Canvas::new(width, height).map_err(|_canvas_error| too_large())?;
+        if let Some(title) = title {
+            title.write(&mut canvas);
+        }
+        Ok(Self { canvas, top })
     }
 }
 

@@ -3,22 +3,15 @@
 use vt_canvas::{Canvas, Corner, Direction, LineKind, Point, Rect, Tip, text_width};
 
 use super::layout::{Align, Layout, Text};
-use crate::error::{Error, MAX_CELLS};
+use crate::error::Error;
 use crate::label::Label;
-use crate::title::Title;
+use crate::title::Titled;
 use crate::{Paint, Role};
 
 /// Draws `layout` under `title`, cut to `max_width`.
 pub(super) fn draw(layout: &Layout, title: Option<&Label>, max_width: u16) -> Result<Canvas<Paint>, Error> {
-    let title = title.map(|title| Title::over(title, Rect::new(0, 0, layout.width, layout.height), max_width));
-    let top = title.map_or(0, |title| title.rows);
-    let (width, height) = (title.map_or(layout.width, |title| title.width), layout.height.saturating_add(top));
-    let too_large = || Error::TooLarge { width: usize::from(width), height: usize::from(height), max_cells: MAX_CELLS };
-    let mut canvas = Canvas::new(width, height).map_err(|_canvas_error| too_large())?;
+    let Titled { mut canvas, top } = Titled::new(title, layout.width, layout.height, max_width)?;
     let below = |at: Point| Point::new(at.x, at.y + top);
-    if let Some(title) = title {
-        title.write(&mut canvas);
-    }
     for rect in &layout.boxes {
         canvas.frame(Rect { y: rect.y + top, ..*rect }, LineKind::Light, Corner::Rounded, Role::Node.into());
     }

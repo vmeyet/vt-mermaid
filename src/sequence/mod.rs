@@ -8,7 +8,7 @@ mod parse;
 use vt_canvas::Canvas;
 
 use crate::Paint;
-use crate::error::Error;
+use crate::error::{Error, first_fitting};
 use crate::label::Wrap;
 use crate::settings::Settings;
 use crate::source::Prepared;
@@ -28,14 +28,8 @@ pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Can
     let max_width = settings.max_width;
     let wraps = |gap, padding| WRAPS.map(move |columns| Fit { wrap: Wrap::to(columns, settings.long_words), gap, padding });
     let cut = CUTS.rev().map(|columns| Fit { wrap: Wrap::to(columns, settings.long_words).tight(), gap: TIGHT, padding: SNUG });
-    let mut narrowest = usize::MAX;
-    for fit in wraps(LOOSE, PADDED).into_iter().chain(wraps(TIGHT, PADDED)).chain(wraps(TIGHT, SNUG)).chain(cut) {
-        match draw::draw(&layout::place(&diagram, fit), max_width) {
-            Err(Error::TooWide { width, .. }) => narrowest = narrowest.min(width),
-            drawn => return drawn,
-        }
-    }
-    Err(Error::TooWide { width: narrowest, max_width: usize::from(max_width) })
+    let fits = wraps(LOOSE, PADDED).into_iter().chain(wraps(TIGHT, PADDED)).chain(wraps(TIGHT, SNUG)).chain(cut);
+    first_fitting(fits.map(|fit| draw::draw(&layout::place(&diagram, fit), max_width)), max_width)
 }
 
 /// How much a sequence diagram holds once read.
