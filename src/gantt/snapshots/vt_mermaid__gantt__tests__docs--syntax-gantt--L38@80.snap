@@ -6,24 +6,24 @@ expression: "rows(&source, width).join(\"\\n\")"
                                                                                 
 A section                                                                       
   Completed task               ████▍                                            
-  Active task                        🮈██████████▊                               
-  Future task                                   🮇███████████████▍               
-  Future task2                                                  🮉███████████████
+  Active task                        ▐██████████▊                               
+  Future task                                   ▕███████████████▍               
+  Future task2                                                  ▐███████████████
 Critical tasks                                                                  
   Completed task in the criti⋯ ██▏                                              
-  Implement parser and jison       🮉███▉                                        
+  Implement parser and jison       ▐███▉                                        
   Create tests for parser              ▕███████████                             
   Future task in critical line                     ███████████████▋             
-  Create tests for renderer                                       🮈████         
+  Create tests for renderer                                       ▐████         
   Add to mermaid                                                       ██▎      
   Functionality added                                                    ⬥      
 Documentation                                                                   
-  Describe gantt syntax            🮉██████▏                                     
+  Describe gantt syntax            ▐██████▏                                     
   Add gantt diagram to demo p⋯                ▐█▍                               
   Add another diagram to demo⋯                ▐████                             
 Last section                                                                    
   Describe gantt syntax                            ██████▋                      
-  Add gantt diagram to demo p⋯                                🮋█                
+  Add gantt diagram to demo p⋯                                ██                
   Add another diagram to demo⋯                                  ████▍           
                                ─────────────┬──────────────┬───────────────┬────
                                         2014-01-12     2014-01-19     2014-01-26

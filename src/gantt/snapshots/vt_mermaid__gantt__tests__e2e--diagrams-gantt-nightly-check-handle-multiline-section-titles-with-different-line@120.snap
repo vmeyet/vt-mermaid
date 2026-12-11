@@ -7,22 +7,22 @@ expression: "rows(&source, width).join(\"\\n\")"
 A section                                                                                                               
 multiline                                                                                                               
   Completed task               ██████████▍                                                                              
-  Active task                                 🮈████████████████████▋                                                    
-  Future task                                                      🮈█████████████████████████▊                          
-  Future task2                                                                               🮇██████████████████████████
+  Active task                                 ▐████████████████████▋                                                    
+  Future task                                                      ▐█████████████████████████▊                          
+  Future task2                                                                               ▕██████████████████████████
 Critical tasks                                                                                                          
 multiline                                                                                                               
   Completed task in the criti⋯ █████▏                                                                                   
-  Implement parser and jison             🮉█████████▉                                                                    
-  Create tests for parser                                🮋██████████████▉                                               
+  Implement parser and jison             ▐█████████▉                                                                    
+  Create tests for parser                                ███████████████▉                                               
   Future task in critical line                                          ▕██████████████████████████                     
   Create tests for renderer                                                                        ██████████▌          
   Add to mermaid                                                                                             ▐████▊     
 Documentation                                                                                                           
 multiline                                                                                                               
-  Describe gantt syntax                  🮉████████████████████▍                                                         
-  Add gantt diagram to demo p⋯                                🮉███▊                                                     
-  Add another diagram to demo⋯                                🮉█████████▉                                               
+  Describe gantt syntax                  ▐████████████████████▍                                                         
+  Add gantt diagram to demo p⋯                                ▐███▊                                                     
+  Add another diagram to demo⋯                                ▐█████████▉                                               
 Last section                                                                                                            
 multiline                                                                                                               
   Describe gantt syntax                                                 ▕███████████████▌                               

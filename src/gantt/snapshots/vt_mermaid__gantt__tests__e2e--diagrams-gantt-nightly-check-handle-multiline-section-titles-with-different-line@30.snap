@@ -7,17 +7,17 @@ GANTT diagram with multiline ⋯
 A section                     
 multiline                     
   Completed task █▌           
-  Active task      🮊██▎       
-  Future task         🮊███▏   
-  Future task2            🮋███
+  Active task      ███▎       
+  Future task         ████▏   
+  Future task2            ████
 Critical tasks                
 multiline                     
   Completed tas⋯ ▊            
   Implement par⋯  ▐█          
-  Create tests ⋯    🮇██       
+  Create tests ⋯    ▕██       
   Future task i⋯       ███▉   
   Create tests ⋯          ▕█▍ 
-  Add to mermaid            🮉▏
+  Add to mermaid            ▐▏
 Documentation                 
 multiline                     
   Describe gant⋯  ▐██▌        
@@ -26,7 +26,7 @@ multiline
 Last section                  
 multiline                     
   Describe gant⋯       ██▍    
-  Add gantt dia⋯         🮉    
+  Add gantt dia⋯         ▐    
   Add another d⋯          █▌  
                  ┌────────────
                 06/01

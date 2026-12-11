@@ -85,15 +85,18 @@ mod tests {
         insta::assert_snapshot!(rows(source, 50).join("\n"));
     }
 
-    /// Every corpus gantt chart mermaid draws is drawn within the width.
+    /// Every corpus gantt chart mermaid draws is drawn within the width, from 20 to 120 columns, with block glyphs every
+    /// terminal font holds: none from Symbols for Legacy Computing.
     #[test]
-    fn corpus_diagrams_are_drawn_within_30_and_80_columns() {
+    fn corpus_diagrams_are_drawn_within_the_width_in_common_glyphs() {
         for (name, source) in listed("corpus/gantt") {
-            let Ok(canvas) = render(&source, 80) else { continue };
-            let wide: Vec<String> = canvas.lines(GlyphSet::Unicode).collect();
-            let narrow = rows(&source, 30);
-            assert!(wide.iter().all(|row| vt_canvas::text_width(row) <= 80), "{name} at 80: {wide:#?}");
-            assert!(narrow.iter().all(|row| vt_canvas::text_width(row) <= 30), "{name} at 30: {narrow:#?}");
+            for width in [20, 30, 50, 80, 120] {
+                let Ok(canvas) = render(&source, width) else { continue };
+                let drawn: Vec<String> = canvas.lines(GlyphSet::Unicode).collect();
+                let fits = |row: &String| vt_canvas::text_width(row) <= usize::from(width);
+                let common = |row: &String| !row.chars().any(|char| ('\u{1FB00}'..='\u{1FBFF}').contains(&char));
+                assert!(drawn.iter().all(|row| fits(row) && common(row)), "{name} at {width}: {drawn:#?}");
+            }
         }
     }
 

@@ -832,6 +832,7 @@ Commits take `Role::Node` (`⬤`, a merge `◉`, `HIGHLIGHT` `⬥`, `REVERSE` `�
 ### Axis
 
 - The bars take every column the names leave, on the scale and with the ticks of [Gantt axis](#gantt-axis), a bar from its start to its end to an eighth of a column (`Canvas::fill_row`).
+- A bar starts at the edge, the middle or the last eighth of its cell, the nearest, and fills that cell to its end: `█`, `▐` and `▕` are in every terminal font, the right-aligned blocks between them (`🮇`…`🮋`) in few.
 - Labels are written as `axisFormat` says, `%Y-%m-%d` unless set, and `%d` under `dateFormat D`.
 
 ### Gutter and stacked
@@ -1076,7 +1077,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
   - `tests/timeline/diagrams.txt`: timelines from the corpus and `tests/timeline/releases.mmd`, at 40, 80 and 120 columns; every corpus timeline is drawn within 40 and within 80 columns.
   - `tests/git/diagrams.txt`: git graphs from the corpus and `tests/git/release.mmd`, at 40, 80 and 120 columns; every corpus git graph mermaid accepts is drawn within 40 and within 80 columns.
-  - `tests/gantt/diagrams.txt`: gantt charts from the corpus and `tests/gantt/plan.mmd`, at 30, 80 and 120 columns; every corpus gantt chart mermaid draws is drawn within 30 and within 80 columns.
+  - `tests/gantt/diagrams.txt`: gantt charts from the corpus and `tests/gantt/plan.mmd`, at 30, 80 and 120 columns; every corpus gantt chart mermaid draws is drawn within 20 to 120 columns, with no glyph from Symbols for Legacy Computing.
 - [`scoreboard/`](scoreboard/README.md): every corpus flowchart, sequence, state, class, ER, block and architecture diagram, timeline and git graph drawn by vt-mermaid and four other text renderers, measured the same way, results committed; a dev-only example, run by hand.
   It also writes [`docs/comparison.md`](docs/comparison.md).
 - `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the kinds drawn and prints the spread of each.

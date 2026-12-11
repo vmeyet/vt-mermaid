@@ -6,24 +6,24 @@ Adding GANTT diagram function⋯
                               
 A section                     
   Completed task █▏           
-  Active task     🮇██▋        
-  Future task        🮈███▊    
-  Future task2           🮇████
+  Active task     ▕██▋        
+  Future task        ▐███▊    
+  Future task2           ▕████
 Critical tasks                
   Completed tas⋯ ▌            
-  Implement par⋯  🮋▎          
-  Create tests ⋯   🮊██▎       
-  Future task i⋯      🮊███▍   
-  Create tests ⋯          🮉▋  
-  Add to mermaid           🮈▏ 
+  Implement par⋯  █▎          
+  Create tests ⋯   ███▎       
+  Future task i⋯      ████▍   
+  Create tests ⋯          ▐▋  
+  Add to mermaid           ▐▏ 
   Functionality⋯            ⬥ 
 Documentation                 
-  Describe gant⋯  🮋▉          
-  Add gantt dia⋯     ▌        
-  Add another d⋯     🮋▎       
+  Describe gant⋯  █▉          
+  Add gantt dia⋯     ▋        
+  Add another d⋯     █▎       
 Last section                  
-  Describe gant⋯      🮊█      
-  Add gantt dia⋯         ▐    
-  Add another d⋯         🮇▉   
+  Describe gant⋯      ██      
+  Add gantt dia⋯         ▊    
+  Add another d⋯         ▕▉   
                  ┌────────────
              2014-01-06

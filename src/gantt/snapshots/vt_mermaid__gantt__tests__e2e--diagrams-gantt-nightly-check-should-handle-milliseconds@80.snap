@@ -6,7 +6,7 @@ expression: "rows(&source, width).join(\"\\n\")"
                                                                                 
 Section                                                                         
   A task                       ██████████████████████████▎                      
-  Another task                                           🮊████████████████▊     
+  Another task                                           █████████████████▊     
 Another                                                                         
   Another another task                          ▐██████████                     
   Another another another task                             █████████████████████
