@@ -7,6 +7,7 @@ use super::Invalid;
 use super::db::{Alignment, Axis, Edge, End, Group, Icon, Node, NodeKind, Statements};
 use super::lexer::{Kind, Side, Token};
 use crate::source::is_space;
+use crate::source::lexer::langium::{title_text, unquoted};
 use crate::source::lexer::line_of;
 
 /// The statements of `tokens`, read from `text`.
@@ -70,8 +71,8 @@ impl<'a> Parser<'a> {
                     self.advance();
                 }
                 Kind::Caption => {
-                    if let Some(title) = self.advance().strip_prefix("title") {
-                        self.statements.title = Some(title.trim_matches(is_space).to_owned());
+                    if let Some(title) = title_text(self.advance()) {
+                        self.statements.title = Some(title);
                     }
                     self.end_of_line()?;
                 }
@@ -210,30 +211,6 @@ fn title(written: &str) -> String {
         return text.to_owned();
     }
     text.get(1..text.len() - 1).unwrap_or_default().replace("\\\"", "\"").replace("\\'", "'").trim_matches(is_space).to_owned()
-}
-
-/// A quoted string without its quotes, each backslash escape replaced by the character it stands for.
-fn unquoted(written: &str) -> String {
-    let inside = written.get(1..written.len() - 1).unwrap_or_default();
-    let mut text = String::with_capacity(inside.len());
-    let mut chars = inside.chars();
-    while let Some(char) = chars.next() {
-        text.push(if char == '\\' { escaped(chars.next().unwrap_or_default()) } else { char });
-    }
-    text
-}
-
-fn escaped(char: char) -> char {
-    match char {
-        'b' => '\u{8}',
-        'f' => '\u{c}',
-        'n' => '\n',
-        'r' => '\r',
-        't' => '\t',
-        'v' => '\u{b}',
-        '0' => '\0',
-        _ => char,
-    }
 }
 
 #[cfg(test)]

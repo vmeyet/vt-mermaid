@@ -91,7 +91,7 @@ Timelines take the sequence path: their own parse, diagram, layout and draw.
 | `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, `Code` for text inside `<code>`, and `Plain` for empty cells |
 | `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source's styles set for it and behind it |
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
-| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case), `url` (the URL a `click` links a node to) |
+| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case, and the terminals every Langium grammar imports), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
@@ -102,6 +102,7 @@ Timelines take the sequence path: their own parse, diagram, layout and draw.
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
+| `git` | Git graphs' `parse` (and its `agreement` test), built for the tests and the fuzzer only until they are drawn |
 
 ## Contract
 
@@ -173,7 +174,7 @@ That is at most four placements, each one pass over the events; one still too wi
 - The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
-  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`.
+  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`.
   No feature turns them on, so they are no part of the API; `scripts/check` lints them with `cargo clippy --lib -- --cfg fuzzing`.
 
 ## Limits and how work is bounded
@@ -190,6 +191,8 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_PARTICIPANTS` | 50 | Participants of a sequence diagram |
 | `MAX_MESSAGES` | 1000 | Messages of a sequence diagram, notes, activations and the starts, sections and ends of blocks included |
 | `MAX_EVENTS` | 1000 | Sections, periods and events of a timeline together |
+| `MAX_COMMITS` | 1000 | Commits a git graph makes, merges and cherry-picks included |
+| `MAX_BRANCHES` | 50 | Branches of a git graph, `main` included |
 | `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, half the cells of each layout and an eighth of the places and links its ordering passes visit, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
 | `MAX_CLASSES` | 200 | Classes a flowchart or a state diagram defines (`classDef`), a name defined again counted once |
@@ -229,6 +232,7 @@ The limits bound the layout before it runs:
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
+  Git graphs are one: they are parsed but not drawn yet, so `gitGraph` stays a header without a kind.
 - Every graph kind's parser reads within one `graph::Limits`, and `graph::measured` measures any of them.
 
 ## Step 2: parse as mermaid does
@@ -243,7 +247,8 @@ They share one shape, after the shared preparation:
 | `db` | Does what the kind's `*Db.ts` does with each statement |
 | `agreement` | A test comparing the parser with the [oracle](oracle/README.md) on every corpus input of the kind |
 
-- Architecture diagrams are read by a Langium grammar instead: its lexer has no start conditions, and its parser reads ahead (LL), as `grammar` does.
+- Architecture diagrams and git graphs are read by a Langium grammar instead: its lexer has no start conditions, and its parser reads ahead (LL), as `grammar` does.
+  The terminals every Langium grammar imports from `common.langium` (strings, `title` and accessibility captions) and their value converters are in `source::lexer::langium`.
 - Every pattern runs in one pass over the text: no regex, no backtracking on the source.
 - Nesting (blocks, composite states) is a stack, so it never deepens the call stack.
 
@@ -259,6 +264,7 @@ They share one shape, after the shared preparation:
 | Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
+| Git graph | 241 | 217: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
 
 ### Flowchart parser
 
@@ -348,7 +354,7 @@ They share one shape, after the shared preparation:
 - `lexer` follows the token types Langium builds from `architecture.langium`, in their order, the first that matches winning.
   A keyword followed by more of an id is that id (`rowspan`), but a side letter is a side even at the start of an id: `Bus` is the side `B`, then the id `us`, which the grammar refuses.
   `title`, `accTitle` and `accDescr` are one kind of token, as the grammar takes them alike.
-  The grammar keeps the text of the last `title`, trimmed, as mermaid's common db does; the captions it leaves out.
+  The grammar keeps the text of the last `title`, trimmed and each run of two blanks or more made one space, as mermaid's value converter does; the captions it leaves out.
 - `grammar` ends each statement at a line end or the end of the text, and converts values as mermaid's value converter does: an icon without its parentheses, a title without its brackets, spaces and quotes, a service's quoted icon text with its escapes replaced.
   It keeps each kind of statement apart, in the order written, as Langium's syntax tree does.
 - `db` does what `architectureDb.ts` does, applying groups first, then services, junctions, edges and alignments, as `populateDb` does:
@@ -370,6 +376,23 @@ They share one shape, after the shared preparation:
   - an event goes to the last period written, and one before any period is refused, as mermaid's db fails on it;
   - the last `title` counts.
 - Tried against mermaid itself on 18919 inputs mutated from the corpus, it differs only on the 741 whose front matter mermaid's YAML reader refuses.
+
+### Git graph parser
+
+- `lexer` follows the token types Langium builds from `gitGraph.langium`: keywords longest first, then the terminals in their order, the first that matches winning.
+  A keyword not ending in `:` followed by more of a branch name is that name (`commits`); `gitGraph` is a keyword only before a space, a comment or the end of the text.
+  `title` comes before any branch name, so `titled` is a caption then `d`; a number gives a digit back rather than stand before a dot, so `12.5` is `1` then `2.5`.
+  Spaces, comments, leftover directives and YAML blocks are skipped, the last two with the line end after them.
+- `grammar` takes the header (`gitGraph`, `gitGraph:` or `gitGraph LR:`), then statements ending at a line end, the first possibly on the header's line.
+  An option given twice keeps the last, tags add up, and a commit's bare string is its message; `order:` saturates past `u64::MAX`.
+- `db` does what `gitGraphAst.ts` does, raising its errors in its order:
+  - a commit follows the head of the branch checked out, a merge both heads, and a cherry-pick that head and its source;
+  - commits refer to each other by id, so a commit taking an id written before replaces that commit, for every commit after it too;
+  - a cherry-pick without tags is tagged `cherry-pick:<id>`, with `|parent:<parent>` for a merge;
+  - an id mermaid makes up holds random digits, and the message it makes up for a merge or a cherry-pick repeats names: both are drawn nowhere, so they are none here;
+  - branches are drawn by `order:`, then as made, `main` first at 0.
+- Front matter setting `mainBranchName` or `mainBranchOrder` is not read yet: `agreement` leaves out the 17 corpus inputs that set either.
+- Tried against mermaid itself on 15685 inputs mutated from the corpus, it differs only on the 629 whose front matter mermaid's YAML reader refuses.
 
 ## Step 3: lay out and draw a graph
 
@@ -848,13 +871,13 @@ A call gets 800000 steps (`max_steps`): the corpus's costliest drawing, `elk-leg
 
 ### Fuzzing
 
-`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture` and `corpus/timeline` for those kinds.
+`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/timeline` and `corpus/git` for those kinds.
 
 | Target | Feeds | Checks |
 |---|---|---|
 | `render` | Any source to `render` | It never panics and every row fits |
 | `parse` | The flowchart parser alone, through `read_flowchart` | It never panics and keeps the limits |
-| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_timeline` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture` and `read_timeline` | The same |
+| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_timeline`, `parse_git` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_timeline` and `read_git` | The same |
 
 Run one with `cargo +nightly fuzz run <target>`.
 On stable, build a target with `cargo build --release --target <host>` and the sanitizer-coverage `RUSTFLAGS` cargo-fuzz passes, then run the binary.
@@ -878,6 +901,7 @@ Runs so far:
 | Architecture parser | 10 min | 19.6 million | None |
 | `render`, seeded with architecture diagrams | 10 min | 3.2 million | None |
 | Timeline parser | 10 min | 11.2 million | None |
+| Git graph parser | 10 min | 13.7 million | None |
 
 Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept are accepted and refused alike, except where mermaid's YAML reader refuses a front matter, or over the node limit; the 1130 both read hold as many nodes and edges.
 

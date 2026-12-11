@@ -6,8 +6,9 @@
 //! Spaces and comments are skipped; line ends are tokens, as statements end at one.
 
 use super::Invalid;
-use crate::source::lexer::{is_line_end, line_of, until};
-use crate::source::{is_space, is_word};
+use crate::source::is_word;
+use crate::source::lexer::langium::{caption, string};
+use crate::source::lexer::{line_of, until};
 
 /// A token kind, named after the grammar's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -136,52 +137,6 @@ fn id(rest: &str) -> usize {
         return 0;
     }
     rest[..until(rest, |char| !is_word(char) && char != '-')].trim_end_matches('-').len()
-}
-
-/// `accDescr` then `:` and the rest of its line or `{…}`, `accTitle:` and the rest of its line, or `title`, alone or
-/// with the rest of its line; a line's rest ends before a comment.
-fn caption(rest: &str) -> Option<usize> {
-    let taken = |after: &str| rest.len() - after.len();
-    if let Some(after) = rest.strip_prefix("accDescr") {
-        if let Some(length) = colon_line(after) {
-            return Some(taken(after) + length);
-        }
-        let body = after.trim_start_matches(is_space).strip_prefix('{')?;
-        return body.find('}').map(|close| taken(body) + close + 1);
-    }
-    if let Some(after) = rest.strip_prefix("accTitle") {
-        return colon_line(after).map(|length| taken(after) + length);
-    }
-    let after = rest.strip_prefix("title")?;
-    Some(taken(after) + if after.starts_with([' ', '\t']) { 1 + line_rest(&after[1..]) } else { 0 })
-}
-
-/// `[\t ]*:` and the rest of its line.
-fn colon_line(text: &str) -> Option<usize> {
-    let after = text.trim_start_matches([' ', '\t']).strip_prefix(':')?;
-    Some(text.len() - after.len() + line_rest(after))
-}
-
-/// Bytes up to the line's end or its first `%%`.
-fn line_rest(text: &str) -> usize {
-    let line = until(text, |char| matches!(char, '\n' | '\r'));
-    text[..line].find("%%").unwrap_or(line)
-}
-
-/// `"([^"\\]|\\.)*"` or the same in single quotes: a backslash escapes any character but a line end.
-fn string(rest: &str) -> Option<usize> {
-    let quote = rest.chars().next().filter(|char| matches!(char, '"' | '\''))?;
-    let mut chars = rest.char_indices().skip(1);
-    while let Some((at, char)) = chars.next() {
-        match char {
-            '\\' => {
-                chars.next().filter(|&(_, escaped)| !is_line_end(escaped))?;
-            }
-            _ if char == quote => return Some(at + 1),
-            _ => {}
-        }
-    }
-    None
 }
 
 /// `\([\w-:]+\)`.

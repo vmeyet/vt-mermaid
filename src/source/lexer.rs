@@ -1,5 +1,5 @@
-//! Helpers every kind's lexer shares: how far a run of text goes, the line a byte is on, and keyword matching, either
-//! exact or ignoring case (jison's `case-insensitive`).
+//! Helpers every kind's lexer shares: how far a run of text goes, the line a byte is on, keyword matching, either
+//! exact or ignoring case (jison's `case-insensitive`), and the terminals every Langium grammar imports.
 
 use super::{is_space, is_word};
 
@@ -55,6 +55,97 @@ pub(crate) mod ignoring_case {
     /// `word\s*"mark"\s*`.
     pub(crate) fn keyword_then(text: &str, word: &str, mark: char) -> Option<usize> {
         spaced_mark(text, strip_prefix_ignoring_case(text, word)?, mark)
+    }
+}
+
+/// The terminals of mermaid's `common.langium`, which every Langium grammar imports, and their value converters.
+pub(crate) mod langium {
+    use super::{is_line_end, until};
+    use crate::source::is_space;
+
+    /// `ACC_DESCR`, `ACC_TITLE` or `TITLE`: `accDescr` then `:` and the rest of its line or `{…}`, `accTitle:` and the
+    /// rest of its line, or `title`, alone or with the rest of its line; a line's rest ends before a comment.
+    pub(crate) fn caption(rest: &str) -> Option<usize> {
+        let taken = |after: &str| rest.len() - after.len();
+        if let Some(after) = rest.strip_prefix("accDescr") {
+            if let Some(length) = colon_line(after) {
+                return Some(taken(after) + length);
+            }
+            let body = after.trim_start_matches(is_space).strip_prefix('{')?;
+            return body.find('}').map(|close| taken(body) + close + 1);
+        }
+        if let Some(after) = rest.strip_prefix("accTitle") {
+            return colon_line(after).map(|length| taken(after) + length);
+        }
+        let after = rest.strip_prefix("title")?;
+        Some(taken(after) + if after.starts_with([' ', '\t']) { 1 + line_rest(&after[1..]) } else { 0 })
+    }
+
+    /// The text of a `title` caption as its converter leaves it: trimmed, each run of two blanks or more made one space;
+    /// none for an accessibility caption.
+    pub(crate) fn title_text(caption: &str) -> Option<String> {
+        let mut text = String::new();
+        let mut rest = caption.strip_prefix("title")?.trim_matches(is_space);
+        while let Some(start) = rest.find([' ', '\t']) {
+            let blanks = until(&rest[start..], |char| !matches!(char, ' ' | '\t'));
+            text.push_str(&rest[..start]);
+            text.push_str(if blanks > 1 { " " } else { &rest[start..=start] });
+            rest = &rest[start + blanks..];
+        }
+        text.push_str(rest);
+        Some(text)
+    }
+
+    /// `[\t ]*:` and the rest of its line.
+    fn colon_line(text: &str) -> Option<usize> {
+        let after = text.trim_start_matches([' ', '\t']).strip_prefix(':')?;
+        Some(text.len() - after.len() + line_rest(after))
+    }
+
+    /// Bytes up to the line's end or its first `%%`.
+    fn line_rest(text: &str) -> usize {
+        let line = until(text, |char| matches!(char, '\n' | '\r'));
+        text[..line].find("%%").unwrap_or(line)
+    }
+
+    /// `STRING`: `"([^"\\]|\\.)*"` or the same in single quotes, where a backslash escapes any character but a line end.
+    pub(crate) fn string(rest: &str) -> Option<usize> {
+        let quote = rest.chars().next().filter(|char| matches!(char, '"' | '\''))?;
+        let mut chars = rest.char_indices().skip(1);
+        while let Some((at, char)) = chars.next() {
+            match char {
+                '\\' => {
+                    chars.next().filter(|&(_, escaped)| !is_line_end(escaped))?;
+                }
+                _ if char == quote => return Some(at + 1),
+                _ => {}
+            }
+        }
+        None
+    }
+
+    /// A `STRING` without its quotes, each backslash escape replaced by the character it stands for.
+    pub(crate) fn unquoted(written: &str) -> String {
+        let inside = written.get(1..written.len() - 1).unwrap_or_default();
+        let mut text = String::with_capacity(inside.len());
+        let mut chars = inside.chars();
+        while let Some(char) = chars.next() {
+            text.push(if char == '\\' { escaped(chars.next().unwrap_or_default()) } else { char });
+        }
+        text
+    }
+
+    fn escaped(char: char) -> char {
+        match char {
+            'b' => '\u{8}',
+            'f' => '\u{c}',
+            'n' => '\n',
+            'r' => '\r',
+            't' => '\t',
+            'v' => '\u{b}',
+            '0' => '\0',
+            _ => char,
+        }
     }
 }
 
@@ -114,5 +205,12 @@ mod tests {
         assert_eq!(strip_prefix_ignoring_case("AS b", "as"), Some(" b"));
         assert_eq!(strip_prefix_ignoring_case("a", "as"), None);
         assert!(!starts_with_ignoring_case("ä", "a"));
+    }
+
+    #[test]
+    fn a_title_caption_is_trimmed_with_each_run_of_spaces_made_one() {
+        assert_eq!(langium::title_text("title  My \t diagram\tof  mine "), Some("My diagram\tof mine".to_owned()));
+        assert_eq!(langium::title_text("title"), Some(String::new()));
+        assert_eq!(langium::title_text("accTitle: a"), None);
     }
 }

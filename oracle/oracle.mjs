@@ -1,5 +1,5 @@
 // Parses every corpus input with mermaid and writes what it accepts (level A) and, for flowchart, sequence, state,
-// class, er, block, architecture and timeline, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
+// class, er, block, architecture, timeline and git, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
 // Usage: node oracle/oracle.mjs <corpus-dir> <results-dir>
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,6 +22,7 @@ const MEANINGS = {
   block: blockMeaning,
   architecture: architectureMeaning,
   timeline: timelineMeaning,
+  git: gitMeaning,
 };
 const parse = {};
 const meanings = Object.fromEntries(Object.keys(MEANINGS).map((kind) => [kind, {}]));
@@ -83,12 +84,12 @@ function sequenceMeaning(db) {
   };
 }
 
-// A random id mermaid's `generateId` gives, renamed `id-<n>` wherever it appears, in the order it appears, so a run is
-// deterministic.
-function stableIds() {
+// A random id mermaid's `generateId` gives, or any other `generatedId` matches, renamed `id-<n>` wherever it appears,
+// in the order it appears, so a run is deterministic.
+function stableIds(generatedId = /\bid-[0-9a-z]+-\d+/g) {
   const generated = new Map();
   return (text) =>
-    text?.replace(/\bid-[0-9a-z]+-\d+/g, (id) => {
+    text?.replace(generatedId, (id) => {
       if (!generated.has(id)) generated.set(id, `id-${generated.size + 1}`);
       return generated.get(id);
     }) ?? null;
@@ -236,6 +237,27 @@ function timelineMeaning(db) {
     title: db.getCommonDb().getDiagramTitle(),
     sections: [...db.getSections()],
     periods: db.getTasks().map(({ section, task, events }) => ({ section, text: task, events: [...events] })),
+  };
+}
+
+// The commits of mermaid's gitGraph db in order, each with its branch and parents, and the branches in the order drawn.
+// A commit without an id gets `<seq>-<7 random hex digits>`.
+function gitMeaning(db) {
+  const stable = stableIds(/\b\d+-[0-9a-f]{7}\b/g);
+  const types = Object.fromEntries(Object.entries(db.commitType).map(([name, value]) => [value, name]));
+  return {
+    direction: db.getDirection(),
+    title: db.getDiagramTitle(),
+    branches: db.getBranchesAsObjArray().map(({ name }) => name),
+    commits: db.getCommitsArray().map(({ id, message, branch, parents, type, customType, tags }) => ({
+      id: stable(id),
+      message,
+      branch,
+      parents: parents.map(stable),
+      type: types[type],
+      customType: types[customType] ?? null,
+      tags: [...tags],
+    })),
   };
 }
 
