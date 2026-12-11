@@ -382,6 +382,7 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**
 - Markdown is read by `marked`, through `markdownToHTML` for an HTML label and `markdownToLines` for SVG text.
 - `markup::Markup` names which of the two a label reads; `Markup::read` leaves them out in one pass, nested or not, and keeps each character's `Emphasis`.
 - A delimiter run opens or closes by CommonMark's flanking rules, so a `_` inside a word (`snake_case_word`) stays; an unmatched one stays as written.
+- `<code>` is read where the tags are and left out without emphasis: mermaid only sets its text in a monospace font, as every cell already is.
 - A tag left open goes on to the end of the label and a closing tag with none open is left out, as a browser does; any other tag stays as written.
 - Emphasis goes on across a `<br>`.
 - `Label::emphasized` keeps the bold and italic parts of each line, and `Line::write` writes each of `Label::styled_lines` with vt-canvas's `Emphasis`, so each cell's `Run::emphasis` says it is bold or italic.

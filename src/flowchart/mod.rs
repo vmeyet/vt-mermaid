@@ -94,6 +94,16 @@ mod tests {
     }
 
     #[test]
+    fn emphasis_markup_leaves_code_tags_out_and_keeps_the_bold_around_them() {
+        let source = "flowchart LR\n  A[\"<code>collect</code><br>the model reads\"] --> B[\"<b><code>x</code></b> y\"]";
+
+        let drawing = render(source, 60).unwrap();
+
+        insta::assert_snapshot!(rows(&drawing.canvas).join("\n"));
+        assert_eq!(emphasized(&drawing.canvas), ["**x**"]);
+    }
+
+    #[test]
     fn a_group_title_draws_its_emphasis_between_its_spaces() {
         let source = "flowchart LR\n  subgraph S [\"<i>group</i> name\"]\n    A\n  end";
 
