@@ -271,13 +271,23 @@ mod tests {
     }
 
     #[test]
-    fn turning_top_down_changes_only_the_flows_going_sideways() {
+    fn turning_upright_changes_only_the_flows_going_sideways() {
         let source = "flowchart LR\n  subgraph Up\n    direction BT\n    A --> B\n  end\n  subgraph Side\n    C --> D\n  end";
 
-        let turned = read(source).unwrap().turned_top_down();
+        let turned = read(source).unwrap().turned_upright();
 
         assert_eq!(turned.flow, Direction::Down);
         assert_eq!(turned.groups.iter().map(|group| group.flow).collect::<Vec<_>>(), [Direction::Up, Direction::Down]);
+    }
+
+    #[test]
+    fn turning_upright_makes_a_flow_going_left_go_up() {
+        let source = "flowchart RL\n  subgraph Back\n    direction RL\n    A --> B\n  end";
+
+        let turned = read(source).unwrap().turned_upright();
+
+        assert_eq!(turned.flow, Direction::Up);
+        assert_eq!(turned.groups[0].flow, Direction::Up);
     }
 
     #[test]

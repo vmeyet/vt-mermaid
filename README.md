@@ -118,6 +118,8 @@ At the prompt of a Claude Code session in the terminal:
 
 - Any other kind mermaid knows (`pie`, `gantt`, `xychart`…) is `Error::Unsupported`.
 - A drawing too wide is laid out again, tighter, its labels wrapped narrower and its ranks folded, until it fits `max_width` or no form does.
+  A flowchart, state, class or ER diagram flowing sideways may come out turned upright: `LR` drawn as `TB`, `RL` as `BT`.
+  Draw it again wider to see it as written.
 - A `graph` or `flowchart` with nothing after its header is an empty canvas, 0 by 0: mermaid accepts it and draws nothing.
 
 ## Links

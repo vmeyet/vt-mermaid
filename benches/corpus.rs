@@ -8,7 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-/// The width mrk usually gets, so the top-down retry runs as it does there.
+/// The width mrk usually gets, so turning upright runs as it does there.
 const WIDTH: u16 = 100;
 /// Inputs faster than this are timed again, keeping the fastest run, so noise does not hide the spread.
 const RETRY_UNDER: Duration = Duration::from_millis(50);
