@@ -123,6 +123,7 @@ A drawing too wide, or with an edge left without a path, is tried in this order:
 
 Each is tried as written, then turned top-down when it or one of its groups flows sideways.
 That is at most thirty-eight placements, each routed only when its blocks fit.
+A placement met again, the same blocks of the same diagram wrapped and turned the same, takes its layout's steps and comes to its earlier error without being routed again: a narrower fold often places the blocks as the one before it did.
 
 - One still too wide is `Error::TooWide`, so the caller can fall back.
 - The ladder stops once the same edge found no path in two placements (`Error::Unroutable`).
@@ -192,9 +193,10 @@ The limits bound the layout before it runs:
 - At most 200 blocks on 200 ranks, a layer for each rank and one for the labels after it, and a place on each layer for each of 150 links: 60000 places at most.
 - Ordering sweeps them 24 times at most from each of its two first orders, placing 16.
 - The library has no clock: the step budget bounds the work instead, the same on every machine.
-- The corpus's drawings take at most 684000 steps at 40 to 1000 columns; the inputs built at the limits take 3.8 million at most at 1000 columns, `fuzzed-subgraphs` 5.6 million.
-- An input spending the whole budget is refused after about 0.3 s, as `fuzzed-subgraphs` is at 80 columns.
-- `wasm/` sets `max_steps` to 800000, over every drawing of the corpus, so no call takes much more than 0.1 s.
+- The corpus's drawings take at most 707000 steps at 20 to 1000 columns, `elk-legacy-preset-regression` at 100; the inputs built at the limits take 3.8 million at most at 1000 columns, `fuzzed-subgraphs` 5.4 million.
+- An input spending the whole budget is refused after about 0.5 s, as `fuzzed-subgraphs` is at 80 columns.
+- `wasm/` sets `max_steps` to 800000, over every drawing of the corpus: a test there draws the corpus at 40 to 160 columns within it.
+  A step is no fixed time: a call spending them all takes 0.15 to 0.35 s under Node.
 
 ## Step 1: prepare the text and find the kind
 
@@ -732,14 +734,13 @@ The slowest of each:
 | Class | 0.03 ms | 0.35 ms | 2.6 ms | 9.9 ms |
 | ER | 0.05 ms | 0.31 ms | 1.7 ms | 1.8 ms |
 
-A call gets 800000 steps (`max_steps`): the slowest input built at the limits, 200 states and 150 labelled transitions at 80 columns, is refused after 66 ms.
-`fuzzed-subgraphs.mmd`, drawn natively at 1000 columns, is refused after 36 ms.
+A call gets 800000 steps (`max_steps`): the corpus's costliest drawing, `elk-legacy-preset-regression` at 100 columns, takes about 0.15 s; `fuzzed-subgraphs.mmd` is refused after about 0.1 s at 1000 columns and 0.25 s at 80.
 
 ### Found by fuzzing
 
 - A 27 KiB flowchart took mermaid-rs-renderer 35 s to lay out.
-  Mended where the mutation broke mermaid's grammar, 19 subgraphs and 149 edges, it is drawn in 0.33 s, 5.6 million steps at 1000 columns.
-  At 80 columns it spends the whole budget and is refused as `TooComplex` after 0.28 s (`benches/inputs/fuzzed-subgraphs.mmd`).
+  Mended where the mutation broke mermaid's grammar, 19 subgraphs and 149 edges, it is drawn in 0.4 s, 5.4 million steps at 1000 columns.
+  At 80 columns it spends the whole budget and is refused as `TooComplex` after 0.5 s (`benches/inputs/fuzzed-subgraphs.mmd`).
 - A 2 KiB ER diagram, subgraphs named alike around a relationship repeated between two entities, is refused as `Unroutable` once the same edge is stuck in two placements: after 0.07 s at 200 columns, 0.19 s at most (`benches/inputs/fuzzed-er.mmd`).
 
 ## Tests, corpus and tools

@@ -25,7 +25,7 @@
 //! - `invalid`: the source does not parse;
 //! - `too-wide`: the drawing does not fit the width;
 //! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages or block columns, or the
-//!   work to lay it out and route it, kept to about 0.1 s here;
+//!   work to lay it out and route it, kept to 800000 steps here, 0.15 to 0.35 s;
 //! - `unroutable`: two nodes have no path between them;
 //! - `other`: a refusal newer than this list.
 //!
@@ -35,19 +35,22 @@ use serde_json::{Value, json};
 use vt_mermaid::{Canvas, Error, GlyphSet, Paint, Role, Run, Settings};
 use wasm_bindgen::prelude::wasm_bindgen;
 
-/// The host cannot interrupt a call, so a call gets about 0.1 s of layout and routing; every diagram of the corpus
-/// takes fewer steps.
+/// The host cannot interrupt a call, so its layout and routing is bounded; every diagram of the corpus takes fewer
+/// steps, as a test holds.
 const STEPS_PER_CALL: usize = 800_000;
 
 /// Draws the diagram in `source` no wider than `width` columns, as the JSON the crate's doc describes.
 #[wasm_bindgen]
 pub fn render(source: &str, width: u32) -> String {
-    let settings = Settings::new(u16::try_from(width).unwrap_or(u16::MAX)).max_steps(STEPS_PER_CALL);
-    match vt_mermaid::render_with(source, settings) {
+    match vt_mermaid::render_with(source, settings(width)) {
         Ok(canvas) => drawn(&canvas),
         Err(error) => refused(&error),
     }
     .to_string()
+}
+
+fn settings(width: u32) -> Settings {
+    Settings::new(u16::try_from(width).unwrap_or(u16::MAX)).max_steps(STEPS_PER_CALL)
 }
 
 fn drawn(canvas: &Canvas<Paint>) -> Value {
@@ -107,8 +110,14 @@ fn error_kind(error: &Error) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
     use super::*;
     use vt_mermaid::{MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES, MAX_WIDTH};
+
+    /// Widths the corpus is drawn at, from narrow to wide, with those where it takes the most steps: 45 and 100.
+    const CORPUS_WIDTHS: [u32; 7] = [40, 45, 60, 80, 100, 120, 160];
 
     fn rendered(source: &str, width: u32) -> Value {
         serde_json::from_str(&render(source, width)).unwrap()
@@ -259,6 +268,36 @@ mod tests {
         let source = include_str!("../../benches/inputs/fuzzed-subgraphs.mmd");
 
         assert_eq!(rendered(source, 1_000)["error"], "limit");
+    }
+
+    /// Each file of the corpus with its source, in name order.
+    fn corpus() -> Vec<(PathBuf, String)> {
+        let root = fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../corpus")).unwrap();
+        let kinds = root.map(|entry| entry.unwrap().path()).filter(|path| path.is_dir());
+        let mut paths: Vec<PathBuf> = kinds.flat_map(|kind| fs::read_dir(kind).unwrap()).map(|file| file.unwrap().path()).collect();
+        paths.sort();
+        paths.into_iter().map(|path| (path.clone(), fs::read_to_string(path).unwrap())).collect()
+    }
+
+    /// The corpus files refused at `width` for taking more steps than a call gets.
+    fn too_complex_at(corpus: &[(PathBuf, String)], width: u32) -> Vec<String> {
+        corpus
+            .iter()
+            .filter(|(_, source)| matches!(vt_mermaid::render_with(source, settings(width)), Err(Error::TooComplex)))
+            .map(|(path, _)| format!("{} at {width} columns", path.display()))
+            .collect()
+    }
+
+    #[test]
+    fn every_corpus_diagram_takes_fewer_steps_than_a_call_gets() {
+        let files = &corpus();
+
+        let too_complex: Vec<String> = std::thread::scope(|scope| {
+            let per_width = CORPUS_WIDTHS.map(|width| scope.spawn(move || too_complex_at(files, width)));
+            per_width.into_iter().flat_map(|handle| handle.join().unwrap()).collect()
+        });
+
+        assert_eq!(too_complex, [""; 0]);
     }
 
     #[test]

@@ -23,7 +23,7 @@ At the prompt of a Claude Code session in the terminal:
 - A width change draws the diagram again at the new width.
 - The terminal alone draws it: the desktop app, VS Code and the mobile app show the source.
 
-The mod cannot cut a drawing short, so it gives each diagram about 0.1 s of work and shows the source of one needing more; the reply waits for it.
+The mod cannot cut a drawing short, so it gives each diagram a bounded amount of work, at most about 0.3 s, and shows the source of one needing more; the reply waits for it.
 
 ## Develop
 
