@@ -13,7 +13,7 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
                          Succeeded   │      
                              ▾       │      
                           ┌────────┐ │      
-                          │ State2 │ Aborted
+                          │ State2 │ │      
                           └┬─────┬─┘ │      
                            │     │   │      
                     Succeeded    │   │      
@@ -41,4 +41,5 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
            │       └▴ Failed  │    │        
 Succeeded / Save Result    Aborted │        
            └────────────────▾ │    │        
-                            ◉◂┴────┘
+                            ◉◂┴────┘        
+                             Aborted

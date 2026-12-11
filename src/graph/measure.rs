@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 
-use vt_canvas::{Canvas, GlyphSet, Point, Rect};
+use vt_canvas::{Canvas, Direction, GlyphSet, Point, Rect};
 
 use super::Drawing;
 use super::diagram::{self, Diagram, GroupKind};
@@ -22,6 +22,12 @@ pub struct Measures {
     pub edge_cells: usize,
     /// Cells an edge runs through right beside the border of a node it does not join.
     pub beside_nodes: usize,
+    /// Edge labels covering or touching another edge's line, or a crossing on their own.
+    pub labels_on_lines: usize,
+    /// Edge labels across their own vertical line with the line under their first or last cell.
+    pub labels_off_centre: usize,
+    /// Pairs of arrows into one side of a node standing at most two cells apart, instead of meeting on one cell.
+    pub crowded_arrows: usize,
     /// Level C invariants the drawing breaks, one line each.
     pub violations: Vec<String>,
 }
@@ -33,6 +39,9 @@ pub(crate) fn measures(diagram: &Diagram, drawing: &Drawing) -> Measures {
         bends: bends(drawing),
         edge_cells: drawing.routes.iter().flat_map(|route| &route.cells).collect::<HashSet<_>>().len(),
         beside_nodes: beside_nodes(diagram, drawing),
+        labels_on_lines: labels_on_lines(drawing),
+        labels_off_centre: labels_off_centre(drawing),
+        crowded_arrows: crowded_arrows(diagram, drawing),
         violations: violations(diagram, drawing),
     }
 }
@@ -82,6 +91,59 @@ fn beside_nodes(diagram: &Diagram, drawing: &Drawing) -> usize {
         cells.extend(route.straight().filter(|&run| beside(run).any(hugs)).map(|(cell, _)| cell));
     }
     cells.len()
+}
+
+/// Labels covering or touching another edge's line: a cell of it beside or under the label, or a crossing on the
+/// label's own line.
+fn labels_on_lines(drawing: &Drawing) -> usize {
+    let placed = drawing.labels.iter().enumerate().filter_map(|(index, label)| Some((index, (*label)?)));
+    placed.filter(|&(index, label)| touches_another_line(drawing, index, label)).count()
+}
+
+fn touches_another_line(drawing: &Drawing, index: usize, label: Rect) -> bool {
+    let own = &drawing.routes[index];
+    let own_straight: HashSet<(Point, bool)> = own.straight().collect();
+    let crosses_own =
+        |route: &Route, cell: Point| route.straight().any(|(at, sideways)| at == cell && own_straight.contains(&(cell, !sideways)));
+    let others = drawing.routes.iter().enumerate().filter(|&(other, _)| other != index).map(|(_, route)| route);
+    let with_side_cells = Rect::new(label.x.saturating_sub(1), label.y, label.width + 1 + u16::from(label.x > 0), 1);
+    others
+        .flat_map(|route| route.cells.iter().map(move |&cell| (route, cell)))
+        .any(|(route, cell)| contains(with_side_cells, cell) && (!own.cells.contains(&cell) || crosses_own(route, cell)))
+}
+
+/// Labels at least 3 cells wide standing across their own vertical line with the line under their first or last
+/// cell: the label reads as cut off its edge.
+fn labels_off_centre(drawing: &Drawing) -> usize {
+    let off_centre = |label: Rect, route: &Route| {
+        let at_an_end = |(cell, sideways): (Point, bool)| {
+            !sideways && contains(label, cell) && (cell.x == label.x || cell.x == label.x + label.width - 1)
+        };
+        label.width >= 3 && route.straight().any(at_an_end)
+    };
+    drawing.labels.iter().zip(&drawing.routes).filter(|&(label, route)| label.is_some_and(|label| off_centre(label, route))).count()
+}
+
+/// Pairs of arrows going into one node the same way from cells at most two apart, not on the same cell: they read
+/// as one edge drawn twice.
+fn crowded_arrows(diagram: &Diagram, drawing: &Drawing) -> usize {
+    let mut arrows: Vec<Arrow> = Vec::new();
+    for (edge, route) in diagram.edges.iter().zip(&drawing.routes) {
+        let arrow = route.cells.last().map(|&cell| Arrow { target: edge.to, heading: route.arrival(), cell });
+        arrows.extend(arrow.filter(|arrow| !arrows.contains(arrow)));
+    }
+    let crowded = |first: &Arrow, second: &Arrow| {
+        (first.target, first.heading) == (second.target, second.heading)
+            && first.cell.x.abs_diff(second.cell.x) + first.cell.y.abs_diff(second.cell.y) <= 2
+    };
+    arrows.iter().enumerate().map(|(index, first)| arrows[index + 1..].iter().filter(|second| crowded(first, second)).count()).sum()
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Arrow {
+    target: diagram::End,
+    heading: Direction,
+    cell: Point,
 }
 
 pub(crate) fn rows(canvas: &Canvas<Paint>) -> Vec<String> {
@@ -210,7 +272,45 @@ pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use crate::flowchart::measure;
+    use vt_canvas::Rect;
+
+    use super::{crowded_arrows, labels_off_centre, labels_on_lines};
+    use crate::flowchart::{measure, read_source, render};
+
+    #[test]
+    fn a_label_over_the_line_of_another_edge_is_counted() {
+        let mut drawing = render("flowchart LR\n  A -->|go| B\n  C --> D", 80).unwrap();
+        let other = drawing.routes[1].cells[1];
+
+        let apart = labels_on_lines(&drawing);
+        drawing.labels[0] = Some(Rect::new(other.x, other.y, 2, 1));
+
+        assert_eq!((apart, labels_on_lines(&drawing)), (0, 1));
+    }
+
+    #[test]
+    fn a_label_with_its_vertical_line_under_its_first_cell_is_off_centre() {
+        let mut drawing = render("flowchart TB\n  A -->|go| B", 80).unwrap();
+        let line = drawing.routes[0].cells[1];
+
+        drawing.labels[0] = Some(Rect::new(line.x - 1, line.y, 3, 1));
+        let centred = labels_off_centre(&drawing);
+        drawing.labels[0] = Some(Rect::new(line.x, line.y, 3, 1));
+
+        assert_eq!((centred, labels_off_centre(&drawing)), (0, 1));
+    }
+
+    #[test]
+    fn arrows_into_one_side_two_cells_apart_are_crowded_and_arrows_on_one_cell_are_not() {
+        let source = "flowchart TB\n  A & B --> C";
+        let diagram = read_source(source).unwrap();
+        let mut drawing = render(source, 80).unwrap();
+
+        let apart = crowded_arrows(&diagram, &drawing);
+        drawing.routes[1] = drawing.routes[0].clone();
+
+        assert_eq!((apart, crowded_arrows(&diagram, &drawing)), (1, 0));
+    }
 
     #[test]
     fn edges_crossing_each_other_are_counted_once_each() {

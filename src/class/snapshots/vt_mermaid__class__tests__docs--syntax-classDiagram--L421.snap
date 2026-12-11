@@ -13,7 +13,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
 │ │               └──────┬─┬──────┘                 │ │
 │ │                      │ │                        │ │
 │ │                      │ │                        │ │
-│ │                  leads leads                    │ │
+│ │                leads │ │ leads                  │ │
 │ │ ╭─ Backend ────────╮ │ │╭─ Frontend ──────────╮ │ │
 │ │ │                  │ │ ││                     │ │ │
 │ │ │ ┌──────────────┐ │ │ ││ ┌─────────────────┐ │ │ │
