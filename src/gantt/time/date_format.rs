@@ -118,9 +118,10 @@ impl DateFormat {
         Ok(Self { reading, writing: writing(text)? })
     }
 
-    /// The moment `text` names, read strictly: none unless writing that moment gives `text` back.
+    /// The moment `text` names, read strictly: none unless writing that moment gives `text` back, and none from no text,
+    /// as dayjs reads none.
     pub(crate) fn read(&self, text: &str) -> Option<Time> {
-        if text.chars().count() > self.widest() {
+        if text.is_empty() || text.chars().count() > self.widest() {
             return None;
         }
         let time = match &self.reading {
@@ -128,6 +129,11 @@ impl DateFormat {
             Reading::Fields(steps) => Time::from_civil(read_fields(steps, text)?)?,
         };
         (self.write(time) == text).then_some(time)
+    }
+
+    /// Whether it is `X` or `x` alone, under which mermaid reads a task's start as milliseconds, whatever the unit.
+    pub(crate) fn is_timestamp(&self) -> bool {
+        matches!(self.reading, Reading::Unix(_))
     }
 
     pub(crate) fn write(&self, time: Time) -> String {
@@ -315,21 +321,21 @@ impl Pattern {
 
 impl Fields {
     fn with(self, read: Read, value: &str) -> Option<Self> {
-        let number = Some(integer(value));
+        let number = || Some(integer(value));
         Some(match read {
             Read::Meridiem(afternoon) => Self { afternoon: Some(value == afternoon), ..self },
-            Read::Milli(scale) => Self { milli: number.map(|units| units * scale), ..self },
-            Read::Second => Self { second: number, ..self },
-            Read::Minute => Self { minute: number, ..self },
-            Read::Hour => Self { hour: number, ..self },
-            Read::Day => Self { day: number, ..self },
+            Read::Milli(scale) => Self { milli: number().map(|units| units * scale), ..self },
+            Read::Second => Self { second: number(), ..self },
+            Read::Minute => Self { minute: number(), ..self },
+            Read::Hour => Self { hour: number(), ..self },
+            Read::Day => Self { day: number(), ..self },
             Read::Ordinal => {
                 Self { day: Some(integer(value.split(|c: char| !c.is_ascii_digit()).find(|digits| !digits.is_empty())?)), ..self }
             }
-            Read::Month => Self { month: number, ..self },
+            Read::Month => Self { month: number(), ..self },
             Read::MonthName(length) => Self { month: Some((1..=12).find(|&month| cut(month_name(month), length) == value)?), ..self },
-            Read::Year2 => Self { year: number.map(|year| year + if year > 68 { 1900 } else { 2000 }), ..self },
-            Read::Year4 => Self { year: number, ..self },
+            Read::Year2 => Self { year: number().map(|year| year + if year > 68 { 1900 } else { 2000 }), ..self },
+            Read::Year4 => Self { year: number(), ..self },
         })
     }
 
@@ -511,5 +517,16 @@ mod tests {
             assert!(matches!(DateFormat::new(format), Err(Error::Invalid { .. })), "{format}");
         }
         assert!(DateFormat::new("[Q] YYYY").is_ok());
+    }
+
+    /// Found by fuzzing: a name read with a sign below `0` in it overflowed, read as a number it never is.
+    #[test]
+    fn a_name_holding_signs_is_read_without_overflowing() {
+        assert_eq!(DateFormat::new("MMM").unwrap().read("J#n"), None);
+    }
+
+    #[test]
+    fn no_text_reads_as_no_date_even_where_the_format_writes_none() {
+        assert_eq!(DateFormat::new("").unwrap().read(""), None);
     }
 }

@@ -66,7 +66,8 @@ fn once(source: &str) -> (Duration, &'static str) {
             | vt_mermaid::Error::TooManyMessages { .. }
             | vt_mermaid::Error::TooManyEvents { .. }
             | vt_mermaid::Error::TooManyCommits { .. }
-            | vt_mermaid::Error::TooManyBranches { .. },
+            | vt_mermaid::Error::TooManyBranches { .. }
+            | vt_mermaid::Error::TooManyTasks { .. },
         ) => "over a count limit",
         Err(_) => "refused",
     };

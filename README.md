@@ -280,6 +280,7 @@ Going over a limit is an `Error` you can match, never a panic.
 | `TooManyParticipants`, `TooManyMessages` | A sequence diagram over 50 participants or 1000 messages |
 | `TooManyEvents` | A timeline over 1000 sections, periods and events together |
 | `TooManyCommits`, `TooManyBranches` | A git graph over 1000 commits or 50 branches |
+| `TooManyTasks` | A gantt chart over 1000 tasks |
 | `TooManyColumns` | A block diagram over 250 columns |
 | `TooManyClasses`, `TooManyStyledIds`, `TooManyDeclarations`, `TooManyNodeClasses` | Too many styles: over 200 classes, 200 ids in one statement, 100 declarations in one style, or 50 classes on one node |
 | `UrlTooLong` | A `click` URL over 2048 bytes |
