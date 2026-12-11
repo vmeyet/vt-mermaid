@@ -7,7 +7,8 @@
 //! { "rows": [[{ "text": "┏━━━┓", "role": "node", "colour": "#2f9e44" }, { "text": "Storage", "role": "label", "bold": true }]] }
 //! ```
 //!
-//! `role` is `plain`, `node`, `edge`, `label` or `group`; the caller maps each to a colour.
+//! `role` is `plain`, `node`, `edge`, `label`, `group` or `code`, text inside `<code>` in a label; the caller maps each to
+//! a colour.
 //! `colour` and `fill` are there, `#rrggbb`, only where the source's styles set the cells' colour and the colour
 //! behind them; the caller draws them instead of the role's.
 //! `bold` and `italic` are there, `true`, only on text a label's markup sets so.
@@ -82,6 +83,7 @@ fn role_name(role: Role) -> &'static str {
         Role::Edge => "edge",
         Role::Label => "label",
         Role::Group => "group",
+        Role::Code => "code",
         _ => "plain",
     }
 }
@@ -168,6 +170,14 @@ mod tests {
             styled,
             [("bold", yes, None), (" ", None, None), ("it", None, yes), (" ", None, None), ("both", yes, yes), (" plain", None, None)]
         );
+    }
+
+    #[test]
+    fn text_inside_code_tags_is_named_code_and_keeps_its_bold() {
+        let drawing = rendered("flowchart LR\n  A[\"run <b><code>make</code></b>\"]", 80);
+
+        let code: Vec<&Value> = drawing["rows"][1].as_array().unwrap().iter().filter(|run| run["role"] == "code").collect();
+        assert_eq!(code, [&json!({ "text": "make", "role": "code", "bold": true })]);
     }
 
     #[test]

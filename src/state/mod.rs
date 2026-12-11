@@ -31,7 +31,7 @@ mod tests {
     use crate::Paint;
     use crate::graph::{
         self,
-        measure::{emphasized, rows},
+        measure::{emphasized, in_code, rows},
     };
     use crate::paint::painted;
     use crate::settings::{Settings, Styles};
@@ -69,6 +69,13 @@ mod tests {
         for (name, source) in listed("tests/state/diagrams.txt") {
             insta::assert_snapshot!(name, rows(&render_with(&source, Settings::new(100)).unwrap()).join("\n"));
         }
+    }
+
+    #[test]
+    fn a_state_s_description_and_a_transition_draw_their_code_in_the_code_role() {
+        let source = "stateDiagram-v2\n  A : <code>a</code> b\n  A --> B : <code>t</code>";
+
+        assert_eq!(in_code(&render_with(source, Settings::new(60)).unwrap()), ["`a`", "`t`"]);
     }
 
     #[test]

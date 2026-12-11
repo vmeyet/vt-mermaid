@@ -1,26 +1,43 @@
-//! Emphasis written in a label, as HTML tags or Markdown: left out of the text, kept as each character's emphasis.
-//! A `<code>` tag is left out too; mermaid only sets its text in a monospace font, as every cell already is.
+//! Emphasis written in a label, as HTML tags or Markdown: left out of the text, kept as each character's mark.
+//! A `<code>` tag is left out too, its text marked as code.
 
 use vt_canvas::Emphasis;
+
+use crate::{Paint, Role};
 
 /// The emphasis a label's renderer in mermaid shows as bold or italic; what it does not read shows as written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Markup {
     /// Nothing: the label shows as written.
     None,
-    /// `<b>` and `<strong>` bold, `<i>` and `<em>` italic, `<code>` plain, in any case, as an HTML label shows them.
+    /// `<b>` and `<strong>` bold, `<i>` and `<em>` italic, `<code>` code, in any case, as an HTML label shows them.
     Tags,
     /// `**bold**` and `__bold__`, `*italic*` and `_italic_`, as mermaid's Markdown (marked) reads them.
     Markdown,
     TagsAndMarkdown,
 }
 
-/// Text with its markup left out, and the emphasis of each of its characters.
+/// Text with its markup left out, and the mark of each of its characters.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Marked {
     pub(crate) text: String,
     /// One for each character of `text`, in order.
-    pub(crate) emphasis: Vec<Emphasis>,
+    pub(crate) marks: Vec<Mark>,
+}
+
+/// What a label's markup sets on one of its characters: bold or italic, and whether it is inside `<code>`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct Mark {
+    pub(crate) emphasis: Emphasis,
+    pub(crate) code: bool,
+}
+
+impl Mark {
+    /// How text with this mark is written in `paint`: code takes [`Role::Code`] and keeps the colours.
+    pub(crate) fn written(self, paint: Paint) -> vt_canvas::Style<Paint> {
+        let role = if self.code { Role::Code } else { paint.role };
+        vt_canvas::Style { role: Paint { role, ..paint }, emphasis: self.emphasis }
+    }
 }
 
 impl Markup {
@@ -181,14 +198,18 @@ fn matched(runs: Vec<Run>) -> Vec<Run> {
     runs
 }
 
-/// The characters left once the markup is out, each with the emphasis of the tags and runs open around it: how many
+/// The characters left once the markup is out, each with the mark of the tags and runs open around it: how many
 /// of each style are open.
 fn marked(tokens: &[Token], runs: &[Run]) -> Marked {
     let mut open = [0_usize; Style::ALL.len()];
     let mut text = String::new();
-    let mut emphasis = Vec::new();
-    let now = |open: [usize; Style::ALL.len()]| {
-        Style::ALL.into_iter().filter(|&style| open[style as usize] > 0).fold(Emphasis::default(), |all, style| all | style.emphasis())
+    let mut marks = Vec::new();
+    let now = |open: [usize; Style::ALL.len()]| Mark {
+        emphasis: Style::ALL
+            .into_iter()
+            .filter(|&style| open[style as usize] > 0)
+            .fold(Emphasis::default(), |all, style| all | style.emphasis()),
+        code: open[Style::Code as usize] > 0,
     };
     for token in tokens {
         let (closes, kept, opens): (&[Style], usize, &[Style]) = match token {
@@ -207,12 +228,12 @@ fn marked(tokens: &[Token], runs: &[Run]) -> Marked {
         for &style in closes {
             open[style as usize] = open[style as usize].saturating_sub(1);
         }
-        emphasis.extend(std::iter::repeat_n(now(open), kept));
+        marks.extend(std::iter::repeat_n(now(open), kept));
         for &style in opens {
             open[style as usize] += 1;
         }
     }
-    Marked { text, emphasis }
+    Marked { text, marks }
 }
 
 /// An emphasis spelt one letter, for tests: `.` plain, `b` bold, `i` italic, `B` both.
@@ -233,7 +254,12 @@ mod tests {
     /// The text, and its characters' emphasis spelt as [`letter`] does.
     fn read(markup: Markup, text: &str) -> (String, String) {
         let marked = markup.read(text);
-        (marked.text, marked.emphasis.into_iter().map(letter).collect())
+        (marked.text, marked.marks.into_iter().map(|mark| letter(mark.emphasis)).collect())
+    }
+
+    /// Its characters spelt `c` inside code, `.` outside.
+    fn code(markup: Markup, text: &str) -> String {
+        markup.read(text).marks.into_iter().map(|mark| if mark.code { 'c' } else { '.' }).collect()
     }
 
     fn expected(text: &str, emphasis: &str) -> (String, String) {
@@ -261,18 +287,42 @@ mod tests {
     }
 
     #[test]
-    fn code_tags_in_any_case_are_left_out_and_add_no_emphasis() {
-        assert_eq!(read(Markup::Tags, "a <code>b</code> <CODE>c</Code>"), expected("a b c", "....."));
+    fn code_tags_in_any_case_are_left_out_and_mark_their_text_as_code_without_emphasis() {
+        let source = "a <code>b</code> <CODE>c</Code>";
+
+        assert_eq!(read(Markup::Tags, source), expected("a b c", "....."));
+        assert_eq!(code(Markup::Tags, source), "..c.c");
     }
 
     #[test]
     fn code_inside_bold_keeps_it_bold() {
         assert_eq!(read(Markup::Tags, "<b><code>x</code>y</b>"), expected("xy", "bb"));
+        assert_eq!(code(Markup::Tags, "<b><code>x</code>y</b>"), "c.");
+    }
+
+    #[test]
+    fn nested_code_tags_end_at_the_last_closing_one() {
+        assert_eq!(code(Markup::Tags, "<code>a<code>b</code>c</code>d"), "ccc.");
     }
 
     #[test]
     fn a_code_tag_left_open_or_closed_with_none_open_is_left_out() {
         assert_eq!(read(Markup::Tags, "a</code><code>b"), expected("ab", ".."));
+        assert_eq!(code(Markup::Tags, "a</code><code>b"), ".c");
+    }
+
+    #[test]
+    fn code_goes_on_across_a_line_end() {
+        assert_eq!(code(Markup::Tags, "a<code>b\nc</code>d"), ".ccc.");
+    }
+
+    #[test]
+    fn code_text_is_written_in_the_code_role_with_its_colours_and_emphasis() {
+        let paint = Paint { role: Role::Label, colour: Some(crate::paint::Rgb::new(1, 2, 3)), fill: None };
+        let mark = Mark { emphasis: Emphasis::BOLD, code: true };
+
+        assert_eq!(mark.written(paint), vt_canvas::Style { role: Paint { role: Role::Code, ..paint }, emphasis: Emphasis::BOLD });
+        assert_eq!(Mark::default().written(paint), vt_canvas::Style::from(paint));
     }
 
     #[test]

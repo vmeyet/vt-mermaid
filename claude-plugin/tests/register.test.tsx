@@ -40,6 +40,18 @@ test('a label marked bold or italic is drawn bold or italic', async $ => {
   await ui.unmount()
 })
 
+test('code in a label is drawn in the label\'s colour on a soft background, keeping its bold', async $ => {
+  const ui = await $.ui.mount(closed('flowchart LR\n  A["run <b><code>make</code></b>"]'))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  const code = runs.find(run => run.text === 'make')
+  expect(code?.props['color']).toBe('text')
+  expect(code?.props['backgroundColor']).toBe('userMessageBackground')
+  expect(code?.props['weight']).toBe('bold')
+  expect(runs.find(run => run.text.includes('run'))?.props['backgroundColor']).toBeUndefined()
+  await ui.unmount()
+})
+
 test('a kind vt-mermaid does not draw shows the source', async $ => {
   const ui = await $.ui.mount(closed('pie\n  "a" : 1'))
 

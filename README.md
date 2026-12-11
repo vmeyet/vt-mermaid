@@ -33,7 +33,7 @@ flowchart LR
 - **It is safe on untrusted input.**
   No I/O, no clock, no environment; every size has a limit, and a limit hit is a typed error, never a panic.
 - **You choose the colours.**
-  Each cell carries a `Paint`: its `Role` (node, edge, label, group), and the RGB colours the source's styles set, never an ANSI escape.
+  Each cell carries a `Paint`: its `Role` (node, edge, label, group, code), and the RGB colours the source's styles set, never an ANSI escape.
 - **It is fast.**
   The median diagram of mermaid's corpus is drawn in tens of microseconds.
 
@@ -147,6 +147,7 @@ let canvas = vt_mermaid::render_with("flowchart TB\n  A[a-word-far-too-long-for-
 | `Edge` | A line between nodes, a lifeline or a message, and its tips |
 | `Label` | Text: a node's name, an edge's label, a message |
 | `Group` | A frame around nodes, a sequence block, a note, and its title |
+| `Code` | Text inside `<code>` in a label, as wide as written, to draw on a soft background |
 | `Plain` | Empty cells |
 
 ## Styles

@@ -34,7 +34,7 @@ mod tests {
 
     use super::*;
     use crate::error::{MAX_COLUMNS, MAX_NODES, MAX_WIDTH};
-    use crate::graph::measure::{emphasized, rows, violations};
+    use crate::graph::measure::{emphasized, in_code, rows, violations};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -110,5 +110,12 @@ mod tests {
         let source = format!("block\n{}  a\n{}", "  block\n".repeat(MAX_NODES - 1), "  end\n".repeat(MAX_NODES - 1));
 
         assert!(matches!(render(&source, MAX_WIDTH), Err(Error::TooWide { .. } | Error::TooLarge { .. })));
+    }
+
+    #[test]
+    fn a_block_and_an_edge_label_draw_their_code_in_the_code_role() {
+        let source = "block-beta\n  a[\"<code>x</code>\"] b\n  a -- \"<code>go</code>\" --> b";
+
+        assert_eq!(in_code(&render(source, 60).unwrap().canvas), ["`x`", "`go`"]);
     }
 }

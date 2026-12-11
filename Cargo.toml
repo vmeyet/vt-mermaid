@@ -15,6 +15,7 @@ include = [
   "/src/**/*.rs",
   "/src/**/snapshots/*a_diagram_draws_in_ascii_too.snap",
   "/src/**/snapshots/*emphasis_markup_*.snap",
+  "/src/**/snapshots/*code_tags_*.snap",
   "/src/**/snapshots/*_style*.snap",
   "/src/**/snapshots/*_fill_*.snap",
   "/src/graph/snapshots/*.snap",

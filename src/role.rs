@@ -13,6 +13,8 @@ pub enum Role {
     Label,
     /// The frame around a group of nodes, a sequence block, a note, and its title.
     Group,
+    /// Text inside `<code>` in a label, bold or italic as the label's markup sets it.
+    Code,
 }
 
 impl vt_canvas::Role for Role {}
