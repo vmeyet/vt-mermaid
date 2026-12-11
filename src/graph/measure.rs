@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use vt_canvas::{Canvas, Direction, GlyphSet, Point, Rect};
 
 use super::Drawing;
-use super::diagram::{self, Diagram, GroupKind};
+use super::diagram::{self, Diagram, GroupKind, Head};
 use super::route::Route;
 use crate::Paint;
 
@@ -124,11 +124,11 @@ fn labels_off_centre(drawing: &Drawing) -> usize {
     drawing.labels.iter().zip(&drawing.routes).filter(|&(label, route)| label.is_some_and(|label| off_centre(label, route))).count()
 }
 
-/// Pairs of arrows going into one node the same way from cells at most two apart, not on the same cell: they read
+/// Pairs of heads going into one node the same way from cells at most two apart, not on the same cell: they read
 /// as one edge drawn twice.
 fn crowded_arrows(diagram: &Diagram, drawing: &Drawing) -> usize {
     let mut arrows: Vec<Arrow> = Vec::new();
-    for (edge, route) in diagram.edges.iter().zip(&drawing.routes) {
+    for (edge, route) in diagram.edges.iter().zip(&drawing.routes).filter(|(edge, _)| edge.end != Head::None) {
         let arrow = route.cells.last().map(|&cell| Arrow { target: edge.to, heading: route.arrival(), cell });
         arrows.extend(arrow.filter(|arrow| !arrows.contains(arrow)));
     }
@@ -302,7 +302,7 @@ mod tests {
 
     #[test]
     fn arrows_into_one_side_two_cells_apart_are_crowded_and_arrows_on_one_cell_are_not() {
-        let source = "flowchart TB\n  A & B --> C";
+        let source = "flowchart TB\n  A --> C\n  B -.-> C";
         let diagram = read_source(source).unwrap();
         let mut drawing = render(source, 80).unwrap();
 
@@ -310,6 +310,13 @@ mod tests {
         drawing.routes[1] = drawing.routes[0].clone();
 
         assert_eq!((apart, crowded_arrows(&diagram, &drawing)), (1, 0));
+    }
+
+    #[test]
+    fn lines_without_a_head_into_one_side_are_not_crowded() {
+        let source = "flowchart TB\n  A --- C\n  B -.- C";
+
+        assert_eq!(crowded_arrows(&read_source(source).unwrap(), &render(source, 80).unwrap()), 0);
     }
 
     #[test]
