@@ -59,24 +59,24 @@ impl Markup {
     }
 }
 
-/// Declares `Kind` and its `ALL` from one list, so no kind is left out of the open counts `marked` keeps.
+/// Declares `MarkKind` and its `ALL` from one list, so no kind is left out of the open counts `marked` keeps.
 macro_rules! kinds {
     ($($kind:ident),+) => {
         /// What a tag or a run of delimiters marks its text as.
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-        enum Kind {
+        enum MarkKind {
             $($kind),+
         }
 
-        impl Kind {
-            const ALL: [Self; [$(Kind::$kind),+].len()] = [$(Self::$kind),+];
+        impl MarkKind {
+            const ALL: [Self; [$(MarkKind::$kind),+].len()] = [$(Self::$kind),+];
         }
     };
 }
 
 kinds!(Bold, Italic, Code);
 
-impl Kind {
+impl MarkKind {
     fn mark(self) -> Mark {
         match self {
             Self::Bold => Mark { emphasis: Emphasis::BOLD, code: false },
@@ -89,8 +89,8 @@ impl Kind {
 #[derive(Debug, Clone, Copy)]
 enum Token {
     Character(char),
-    Open(Kind),
-    Close(Kind),
+    Open(MarkKind),
+    Close(MarkKind),
     /// The run of Markdown delimiters at this index of the runs.
     Run(usize),
 }
@@ -103,21 +103,21 @@ struct Run {
     left: usize,
     can_open: bool,
     can_close: bool,
-    opens: Vec<Kind>,
-    closes: Vec<Kind>,
+    opens: Vec<MarkKind>,
+    closes: Vec<MarkKind>,
 }
 
 const TAGS: [(&str, Token); 10] = [
-    ("<b>", Token::Open(Kind::Bold)),
-    ("</b>", Token::Close(Kind::Bold)),
-    ("<strong>", Token::Open(Kind::Bold)),
-    ("</strong>", Token::Close(Kind::Bold)),
-    ("<i>", Token::Open(Kind::Italic)),
-    ("</i>", Token::Close(Kind::Italic)),
-    ("<em>", Token::Open(Kind::Italic)),
-    ("</em>", Token::Close(Kind::Italic)),
-    ("<code>", Token::Open(Kind::Code)),
-    ("</code>", Token::Close(Kind::Code)),
+    ("<b>", Token::Open(MarkKind::Bold)),
+    ("</b>", Token::Close(MarkKind::Bold)),
+    ("<strong>", Token::Open(MarkKind::Bold)),
+    ("</strong>", Token::Close(MarkKind::Bold)),
+    ("<i>", Token::Open(MarkKind::Italic)),
+    ("</i>", Token::Close(MarkKind::Italic)),
+    ("<em>", Token::Open(MarkKind::Italic)),
+    ("</em>", Token::Close(MarkKind::Italic)),
+    ("<code>", Token::Open(MarkKind::Code)),
+    ("</code>", Token::Close(MarkKind::Code)),
 ];
 
 /// The text as characters, the tags `markup` reads and its runs of Markdown delimiters, those apart.
@@ -187,7 +187,7 @@ fn matched(runs: Vec<Run>) -> Vec<Run> {
             && let Some(&opener) = openers[delimiter].last()
         {
             let used = if runs[opener].left >= 2 && runs[closer].left >= 2 { 2 } else { 1 };
-            let kind = if used == 2 { Kind::Bold } else { Kind::Italic };
+            let kind = if used == 2 { MarkKind::Bold } else { MarkKind::Italic };
             runs[opener].left -= used;
             runs[opener].opens.push(kind);
             runs[closer].left -= used;
@@ -209,14 +209,14 @@ fn matched(runs: Vec<Run>) -> Vec<Run> {
 /// The characters left once the markup is out, each with the mark of the tags and runs open around it: how many
 /// of each kind are open.
 fn marked(tokens: &[Token], runs: &[Run]) -> Marked {
-    let mut open = [0_usize; Kind::ALL.len()];
+    let mut open = [0_usize; MarkKind::ALL.len()];
     let mut text = String::new();
     let mut marks = Vec::new();
-    let mark_of = |open: [usize; Kind::ALL.len()]| {
-        Kind::ALL.into_iter().filter(|&kind| open[kind as usize] > 0).fold(Mark::default(), |mark, kind| mark | kind.mark())
+    let mark_of = |open: [usize; MarkKind::ALL.len()]| {
+        MarkKind::ALL.into_iter().filter(|&kind| open[kind as usize] > 0).fold(Mark::default(), |mark, kind| mark | kind.mark())
     };
     for token in tokens {
-        let (closes, kept, opens): (&[Kind], usize, &[Kind]) = match token {
+        let (closes, kept, opens): (&[MarkKind], usize, &[MarkKind]) = match token {
             Token::Character(character) => {
                 text.push(*character);
                 (&[], 1, &[])
