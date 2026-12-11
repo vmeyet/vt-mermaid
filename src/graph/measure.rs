@@ -28,6 +28,9 @@ pub struct Measures {
     pub labels_off_centre: usize,
     /// Pairs of arrows into one side of a node standing at most two cells apart, instead of meeting on one cell.
     pub crowded_arrows: usize,
+    /// Cells where an edge runs right beside another edge into the same block, the same way, instead of on one line
+    /// with it.
+    pub parallel_runs: usize,
     /// Level C invariants the drawing breaks, one line each.
     pub violations: Vec<String>,
 }
@@ -42,6 +45,7 @@ pub(crate) fn measures(diagram: &Diagram, drawing: &Drawing) -> Measures {
         labels_on_lines: labels_on_lines(drawing),
         labels_off_centre: labels_off_centre(drawing),
         crowded_arrows: crowded_arrows(diagram, drawing),
+        parallel_runs: parallel_runs(diagram, drawing),
         violations: violations(diagram, drawing),
     }
 }
@@ -80,15 +84,11 @@ fn beside_nodes(diagram: &Diagram, drawing: &Drawing) -> usize {
         diagram::End::Node(index) => drawing.nodes[index],
         diagram::End::Group(index) => drawing.groups[index],
     };
-    let beside = |(cell, sideways): (Point, bool)| {
-        let (before, after) = if sideways { ((0, -1), (0, 1)) } else { ((-1, 0), (1, 0)) };
-        [before, after].into_iter().filter_map(move |(x, y)| Some(Point::new(cell.x.checked_add_signed(x)?, cell.y.checked_add_signed(y)?)))
-    };
     let mut cells = HashSet::new();
     for (edge, route) in diagram.edges.iter().zip(&drawing.routes) {
         let ends = [rect(edge.from), rect(edge.to)];
         let hugs = |near: Point| drawing.nodes.iter().any(|node| contains(*node, near) && !ends.contains(node));
-        cells.extend(route.straight().filter(|&run| beside(run).any(hugs)).map(|(cell, _)| cell));
+        cells.extend(route.straight().filter(|&run| across(run).any(hugs)).map(|(cell, _)| cell));
     }
     cells.len()
 }
@@ -137,6 +137,27 @@ fn crowded_arrows(diagram: &Diagram, drawing: &Drawing) -> usize {
             && first.cell.x.abs_diff(second.cell.x) + first.cell.y.abs_diff(second.cell.y) <= 2
     };
     arrows.iter().enumerate().map(|(index, first)| arrows[index + 1..].iter().filter(|second| crowded(first, second)).count()).sum()
+}
+
+/// Cells an edge runs straight through with another edge into the same block running straight the same way right
+/// beside it: two lines that could have met read as two ways in.
+fn parallel_runs(diagram: &Diagram, drawing: &Drawing) -> usize {
+    let straight: Vec<HashSet<(Point, bool)>> = drawing.routes.iter().map(|route| route.straight().collect()).collect();
+    let mut cells = HashSet::new();
+    for (index, (edge, own)) in diagram.edges.iter().zip(&straight).enumerate() {
+        let same_block = |other: &usize| *other != index && diagram.edges[*other].to == edge.to;
+        let others_runs: HashSet<&(Point, bool)> =
+            (0..straight.len()).filter(same_block).flat_map(|other| &straight[other]).filter(|run| !own.contains(run)).collect();
+        let beside_another = |run: &&(Point, bool)| across(**run).any(|near| others_runs.contains(&(near, run.1)));
+        cells.extend(own.iter().filter(beside_another).map(|(cell, _)| *cell));
+    }
+    cells.len()
+}
+
+/// The cells on each side of a straight run's `cell`, across the way it runs.
+fn across((cell, sideways): (Point, bool)) -> impl Iterator<Item = Point> {
+    let offsets = if sideways { [(0, -1), (0, 1)] } else { [(-1, 0), (1, 0)] };
+    offsets.into_iter().filter_map(move |(x, y)| Some(Point::new(cell.x.checked_add_signed(x)?, cell.y.checked_add_signed(y)?)))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -272,9 +293,9 @@ pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use vt_canvas::Rect;
+    use vt_canvas::{Point, Rect};
 
-    use super::{crowded_arrows, labels_off_centre, labels_on_lines};
+    use super::{crowded_arrows, labels_off_centre, labels_on_lines, parallel_runs};
     use crate::flowchart::{measure, read_source, render};
 
     #[test]
@@ -317,6 +338,20 @@ mod tests {
         let source = "flowchart TB\n  A --- C\n  B -.- C";
 
         assert_eq!(crowded_arrows(&read_source(source).unwrap(), &render(source, 80).unwrap()), 0);
+    }
+
+    #[test]
+    fn edges_into_one_block_apart_run_side_by_side_nowhere_and_right_beside_each_other_on_every_cell() {
+        let source = "flowchart TB\n  A --> B\n  A --> B";
+        let diagram = read_source(source).unwrap();
+        let mut drawing = render(source, 80).unwrap();
+
+        let before = parallel_runs(&diagram, &drawing);
+        let beside = |cell: &Point| Point::new(cell.x + 1, cell.y);
+        drawing.routes[1].cells = drawing.routes[0].cells.iter().map(beside).collect();
+        drawing.routes[1].end = beside(&drawing.routes[0].end);
+
+        assert_eq!((before, parallel_runs(&diagram, &drawing)), (0, 2 * drawing.routes[0].straight().count()));
     }
 
     #[test]

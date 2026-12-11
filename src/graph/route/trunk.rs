@@ -18,6 +18,8 @@ pub(super) struct Tap {
     pub(super) route: usize,
     /// The cell's place along the route.
     pub(super) position: usize,
+    /// Steps an edge joining here pays on top of its own: the cells along the route from here to its last legs.
+    pub(super) toll: u32,
 }
 
 /// The cells edges sharing a way out of a block may leave each other at, and those edges sharing a way in may
@@ -47,9 +49,9 @@ impl Trunks {
     }
 
     /// Notes where `found` leaves and joins earlier routes, then offers cells it laid itself to the edges of its
-    /// trunks: to leave it at, the leg between its first two turns and the [`STUB`] cells before; to join it at,
-    /// the leg between its last two turns and the cells after; so edges part right after their source and meet
-    /// right before their target.
+    /// trunks: to leave it at, the leg between its first two turns and the [`STUB`] cells before; to join it at, any
+    /// cell up to the leg between its last two turns and the cells after, a cell before that leg for its toll.
+    /// So edges part right after their source, and meet where their ways meet, else right before their target.
     pub(super) fn add(&mut self, index: usize, found: &Found, joins: Joins) {
         if let Some(tap) = found.left {
             let last = self.last_left.entry(tap.route).or_insert(tap.position);
@@ -70,12 +72,15 @@ impl Trunks {
         let first_legs = if turns.is_empty() { own.start..own.end.min(own.start + STUB) } else { first_legs };
         let last_legs = turns.iter().rev().nth(1).copied().unwrap_or(last)..own.end.min(last + 1 + STUB);
         let last_legs = if turns.is_empty() { own.start.max(own.end.saturating_sub(STUB))..own.end } else { last_legs };
-        let taps = |legs: Range<usize>| legs.map(|position| Tap { cell: cells[position], route: index, position });
+        let taps = |legs: Range<usize>, toll_free: usize| {
+            let toll = move |position: usize| u32::try_from(toll_free.saturating_sub(position)).unwrap_or(u32::MAX);
+            legs.map(move |position| Tap { cell: cells[position], route: index, position, toll: toll(position) })
+        };
         if let Some(trunk) = joins.exit.trunk {
-            self.leaving.entry(trunk).or_default().extend(taps(first_legs));
+            self.leaving.entry(trunk).or_default().extend(taps(first_legs.clone(), first_legs.start));
         }
         if let Some(trunk) = joins.entry.trunk {
-            self.joining.entry(trunk).or_default().extend(taps(last_legs));
+            self.joining.entry(trunk).or_default().extend(taps(own.start..last_legs.end, last_legs.start));
         }
     }
 }

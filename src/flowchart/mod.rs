@@ -100,6 +100,18 @@ mod tests {
     }
 
     #[test]
+    fn collect_turn_draws_the_edges_into_reply_as_one_line_without_crossing_at_100_columns() {
+        let measures = measure(include_str!("../../tests/spike/collect-turn.mmd"), 100).unwrap();
+
+        assert_eq!((measures.parallel_runs, measures.crossings), (0, 1));
+    }
+
+    #[test]
+    fn decisions_keeps_a_free_column_between_its_merged_line_and_the_nodes_it_passes_at_100_columns() {
+        assert_eq!(measure(include_str!("../../tests/spike/decisions.mmd"), 100).unwrap().beside_nodes, 0);
+    }
+
+    #[test]
     fn emphasis_markup_is_drawn_left_out_as_mermaid_renders_it() {
         let source = "flowchart LR\n  A[\"<b>Storage</b>\"] --> B[\"**Admin** *form*\"]\n  C[\"<i>x</i> <strong>y</strong>\"] -- <b>go</b> --> D[\"`**a *b* c** **x snake_case_word`\"]\n  E[\"<b>one<br>two</b> <b><i>both</i></b>\"]";
 
