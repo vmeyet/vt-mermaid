@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::expected::{Expected, Kind};
+use crate::expected::{Crossings, Expected, Kind};
 use crate::lines::{self, BOTTOM_LEFT, BOTTOM_RIGHT, CROSSINGS, Lines, TOP_LEFT, TOP_RIGHT};
 use crate::tool::{Run, Status};
 
@@ -76,10 +76,10 @@ impl Drawn {
             node_labels: expected.map_or(0, |expected| found(&expected.node_labels)),
             edge_labels: expected.map_or(0, |expected| found(&expected.edge_labels)),
             arrows: count(&all, heads) + lines.shared_arrows,
-            crossings: if kind.crossings_joined_all_round() {
-                lines::joined_crossings(&grid)
-            } else {
-                count(&all, CROSSINGS).saturating_sub(lines.trunk_crossings)
+            crossings: match kind.crossings() {
+                Crossings::Glyphs => count(&all, CROSSINGS).saturating_sub(lines.trunk_crossings),
+                Crossings::JoinedAllRound => lines::joined_crossings(&grid),
+                Crossings::Uncounted => 0,
             },
             bends: corners.saturating_sub(4 * boxes.len()),
         }
@@ -148,6 +148,14 @@ mod tests {
         let drawn = Drawn::of(text, 80, Some(&expected(&["A", "B", "C", "D"], 3)), Kind::Flowchart);
 
         assert_eq!((drawn.arrows, drawn.crossings), (3, 0));
+    }
+
+    #[test]
+    fn a_timeline_connector_meeting_its_axis_is_no_crossing() {
+        let text = "╭──────╮\n│ 2002 │\n╰───┬──╯\n────┼───▸\n    ╎\nLinkedIn";
+
+        assert_eq!(Drawn::of(text, 80, Some(&expected(&["2002"], 0)), Kind::Timeline).crossings, 0);
+        assert_eq!(Drawn::of(text, 80, Some(&expected(&["2002"], 0)), Kind::Flowchart).crossings, 1);
     }
 
     #[test]

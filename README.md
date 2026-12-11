@@ -164,13 +164,13 @@ Other kinds (`pie`, `gantt`, `xychart`…) return `Error::Unsupported`.
 Mean score out of 100 at 80 columns, on every diagram of each kind in mermaid's test corpus.
 The score is our own: [`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md) gives its rules, the drawings side by side, and our known weak spots.
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 |
-| mermaid-text 0.58.0 | 81.0 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 |
-| mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 |
-| beautiful-mermaid 1.1.3 | 60.7 | 65.3 | 79.7 | 74.9 | 73.2 | 0.0 | 0.0 |
-| termaid 0.14.1 | 94.5 | 85.7 | 83.1 | 83.9 | 85.5 | 97.0 | 82.8 |
+| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 |
+| mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 | 82.9 |
+| mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 | 0.0 |
+| beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.2 | 0.0 | 0.0 | 0.0 |
+| termaid 0.14.1 | 94.4 | 85.7 | 83.1 | 83.9 | 85.5 | 97.0 | 82.8 | 98.0 |
 
 A tool that does not draw a kind scores 0 there.
 

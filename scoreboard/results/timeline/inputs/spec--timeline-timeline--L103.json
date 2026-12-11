@@ -1,0 +1,26 @@
+{
+  "input": "timeline/spec--timeline-timeline--L103.mmd",
+  "expected": {"node_labels":3,"edge_labels":3,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"timeline\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"timeline\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'timeline'. Supported types: 'graph' or 'flowchar","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'timeline'. Supported types: 'graph' or 'flowchar","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":50,"rows":5,"area":250,"fits":true,"node_labels":3,"edge_labels":2,"arrows":0,"crossings":0,"bends":2},"score":92},
+      "100": {"status":"rendered","drawn":{"width":50,"rows":5,"area":250,"fits":true,"node_labels":3,"edge_labels":2,"arrows":0,"crossings":0,"bends":2},"score":92}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":40,"rows":5,"area":200,"fits":true,"node_labels":3,"edge_labels":3,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":40,"rows":5,"area":200,"fits":true,"node_labels":3,"edge_labels":3,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":58,"rows":9,"area":522,"fits":true,"node_labels":3,"edge_labels":3,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":58,"rows":9,"area":522,"fits":true,"node_labels":3,"edge_labels":3,"arrows":0,"crossings":0,"bends":0},"score":100}
+    }
+  }
+}

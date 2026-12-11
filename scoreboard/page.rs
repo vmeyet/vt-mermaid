@@ -88,7 +88,7 @@ fn intro(page: &Page) -> String {
     let machine = &page.machine;
     format!(
         "# How vt-mermaid compares\n\n\
-         vt-mermaid and four other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram in mermaid's own test [corpus](../corpus/README.md).\n\
+         vt-mermaid and four other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram and every timeline in mermaid's own test [corpus](../corpus/README.md).\n\
          This page is written by the [scoreboard](../scoreboard/README.md) from one run: do not edit it by hand.\n\
          The run was on {}, took {} minutes, on {} ({} cores) with {}.\n\n\
          - [At a glance](#at-a-glance)\n\
@@ -156,7 +156,7 @@ fn rules(page: &Page) -> String {
          | Labels | 50 × the share found | Node and edge labels together. A label is found when every word of it appears somewhere in the drawing, markup removed. Full points when mermaid expects no label. |\n\
          | Fits | 20 or 0 | The widest row is at most the columns asked for. |\n\
          | Arrowheads | 15 × (1 − min(\\|drawn − expected\\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. Class diagrams count triangles and diamonds too. ER diagrams count none, so every ER drawing gets these 15 points. |\n\
-         | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In ER diagrams only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. |\n\n\
+         | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In ER diagrams only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. Timelines count none, for every tool: a timeline has no edges to cross, so a `┼` there is where a period meets the axis. |\n\n\
          - A refusal, a crash or a timeout scores 0.\n\
          - The mean is over the inputs where mermaid's meaning has at least one node: {}.\n\
          - It does not judge how easy a drawing is to follow, nor its size: the per-kind summaries count rows, area and bends on the inputs every tool drew.\n\
@@ -252,7 +252,7 @@ fn others(page: &Page) -> String {
     let tools = &page.installed;
     let mut text = format!(
         "## Kinds other tools draw that we don't yet\n\n\
-         vt-mermaid draws seven kinds; for every other kind mermaid knows, `render` returns `Unsupported`.\n\
+         vt-mermaid draws eight kinds; for every other kind mermaid knows, `render` returns `Unsupported`.\n\
          Every corpus input of those kinds was run through each tool at {} columns.\n\
          Drawn means the tool exited without error and printed something: the drawing was not checked against mermaid's meaning.\n\n",
         WIDTHS[0]
@@ -276,7 +276,7 @@ fn others(page: &Page) -> String {
         })
         .collect();
     if !gaps.is_empty() {
-        text.push_str(&format!("\nAmong the seven kinds on the board, {}.\n", gaps.join("; ")));
+        text.push_str(&format!("\nAmong the eight kinds on the board, {}.\n", gaps.join("; ")));
     }
     text
 }
@@ -402,6 +402,7 @@ fn title(kind: Kind) -> String {
         Kind::Er => "ER",
         Kind::Block => "Block",
         Kind::Architecture => "Architecture",
+        Kind::Timeline => "Timeline",
     }
     .to_owned()
 }

@@ -18,7 +18,7 @@ On the 153 inputs every tool drawing this kind drew:
 | Tool | Rows | Area | Crossings | Bends | Score |
 |---|--:|--:|--:|--:|--:|
 | vt-mermaid | 19.3 | 535.9 | 15 | 267 | 99.3 |
-| mermaid-text | 12.9 | 702.8 | 80 | 1265 | 96.2 |
+| mermaid-text | 12.9 | 702.7 | 80 | 1265 | 96.2 |
 | beautiful-mermaid | 25.4 | 965.4 | 78 | 330 | 89.0 |
 | termaid | 32.1 | 1047.2 | 20 | 204 | 92.5 |
 
@@ -37,7 +37,7 @@ On the 164 inputs every tool drawing this kind drew:
 | Tool | Rows | Area | Crossings | Bends | Score |
 |---|--:|--:|--:|--:|--:|
 | vt-mermaid | 19.8 | 555.6 | 25 | 312 | 98.9 |
-| mermaid-text | 12.7 | 749.3 | 100 | 1447 | 95.7 |
+| mermaid-text | 12.7 | 749.1 | 100 | 1447 | 95.7 |
 | beautiful-mermaid | 25.9 | 1005.1 | 78 | 378 | 89.8 |
 | termaid | 32.4 | 1145.2 | 40 | 229 | 92.7 |
 

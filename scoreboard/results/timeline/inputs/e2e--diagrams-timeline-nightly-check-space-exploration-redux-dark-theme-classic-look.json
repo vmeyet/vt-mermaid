@@ -1,0 +1,26 @@
+{
+  "input": "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-redux-dark-theme-classic-look.mmd",
+  "expected": {"node_labels":10,"edge_labels":12,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"timeline\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"timeline\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'timeline'. Supported types: 'graph' or 'flowchar","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'timeline'. Supported types: 'graph' or 'flowchar","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":50,"rows":14,"area":700,"fits":true,"node_labels":10,"edge_labels":7,"arrows":0,"crossings":0,"bends":0},"score":89},
+      "100": {"status":"rendered","drawn":{"width":50,"rows":14,"area":700,"fits":true,"node_labels":10,"edge_labels":7,"arrows":0,"crossings":0,"bends":0},"score":89}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":35,"rows":38,"area":1330,"fits":true,"node_labels":10,"edge_labels":12,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":35,"rows":38,"area":1330,"fits":true,"node_labels":10,"edge_labels":12,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":39,"rows":21,"area":819,"fits":true,"node_labels":10,"edge_labels":12,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":96,"rows":15,"area":1440,"fits":true,"node_labels":10,"edge_labels":12,"arrows":0,"crossings":0,"bends":0},"score":100}
+    }
+  }
+}

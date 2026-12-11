@@ -1,6 +1,6 @@
 # How vt-mermaid compares
 
-vt-mermaid and four other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram in mermaid's own test [corpus](../corpus/README.md).
+vt-mermaid and four other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram and every timeline in mermaid's own test [corpus](../corpus/README.md).
 This page is written by the [scoreboard](../scoreboard/README.md) from one run: do not edit it by hand.
 The run was on 2026-12-11, took 6 minutes, on Apple M5 (10 cores) with macOS 27.0.1.
 
@@ -22,23 +22,23 @@ The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusa
 
 ### 80 columns
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 |
-| mermaid-text 0.58.0 | 81.0 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 |
-| mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 |
-| beautiful-mermaid 1.1.3 | 60.7 | 65.3 | 79.7 | 74.9 | 73.2 | 0.0 | 0.0 |
-| termaid 0.14.1 | 94.5 | 85.7 | 83.1 | 83.9 | 85.5 | 97.0 | 82.8 |
+| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 |
+| mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 | 82.9 |
+| mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 | 0.0 |
+| beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.2 | 0.0 | 0.0 | 0.0 |
+| termaid 0.14.1 | 94.4 | 85.7 | 83.1 | 83.9 | 85.5 | 97.0 | 82.8 | 98.0 |
 
 ### 100 columns
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.7 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 |
-| mermaid-text 0.58.0 | 84.8 | 44.1 | 66.7 | 22.7 | 45.2 | 93.2 | 54.9 |
-| mermaid-ascii 1.6.2 | 76.1 | 52.4 | 0.0 | 0.0 | 82.5 | 0.0 | 0.0 |
-| beautiful-mermaid 1.1.3 | 61.0 | 66.0 | 80.6 | 75.8 | 73.2 | 0.0 | 0.0 |
-| termaid 0.14.1 | 95.2 | 87.6 | 83.8 | 83.9 | 86.7 | 98.0 | 82.8 |
+| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid 0.5.0 | 95.6 | 99.7 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 |
+| mermaid-text 0.58.0 | 84.8 | 44.1 | 66.7 | 22.7 | 45.2 | 93.2 | 54.9 | 82.9 |
+| mermaid-ascii 1.6.2 | 76.1 | 52.4 | 0.0 | 0.0 | 82.5 | 0.0 | 0.0 | 0.0 |
+| beautiful-mermaid 1.1.3 | 60.9 | 66.0 | 80.6 | 75.8 | 73.2 | 0.0 | 0.0 | 0.0 |
+| termaid 0.14.1 | 95.1 | 87.6 | 83.8 | 83.9 | 86.7 | 98.0 | 82.8 | 98.0 |
 
 ## It's our own metric: here are its rules
 
@@ -54,10 +54,10 @@ Each input scores from 0 to 100, rounded to a whole number:
 | Labels | 50 × the share found | Node and edge labels together. A label is found when every word of it appears somewhere in the drawing, markup removed. Full points when mermaid expects no label. |
 | Fits | 20 or 0 | The widest row is at most the columns asked for. |
 | Arrowheads | 15 × (1 − min(\|drawn − expected\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. Class diagrams count triangles and diamonds too. ER diagrams count none, so every ER drawing gets these 15 points. |
-| Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In ER diagrams only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. |
+| Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In ER diagrams only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. Timelines count none, for every tool: a timeline has no edges to cross, so a `┼` there is where a period meets the axis. |
 
 - A refusal, a crash or a timeout scores 0.
-- The mean is over the inputs where mermaid's meaning has at least one node: 905 of 946 flowcharts, 386 of 394 sequence diagrams, 268 of 279 state diagrams, 313 of 372 class diagrams, 310 of 315 ER diagrams, 121 of 121 block diagrams, 39 of 58 architecture diagrams.
+- The mean is over the inputs where mermaid's meaning has at least one node: 905 of 946 flowcharts, 386 of 394 sequence diagrams, 268 of 279 state diagrams, 313 of 372 class diagrams, 310 of 315 ER diagrams, 121 of 121 block diagrams, 39 of 58 architecture diagrams, 55 of 55 timelines.
 - It does not judge how easy a drawing is to follow, nor its size: the per-kind summaries count rows, area and bends on the inputs every tool drew.
 - Words can match elsewhere in the drawing, and a label cut short with `⋯` counts as missing.
 - Glyph counts are proxies; vt-mermaid's exact geometry, in the same summaries, shows how far off they are.
@@ -84,6 +84,7 @@ Two levels are checked against mermaid.js on the corpus:
 | ER | 315 | 312 | 315 | 315 of 315 | 312 |
 | Block | 121 | 121 | 121 | 121 of 121 | 121 |
 | Architecture | 58 | 50 | 58 | 58 of 58 | 50 |
+| Timeline | 55 | 55 | 55 | 55 of 55 | 55 |
 
 ## Speed
 
@@ -103,6 +104,10 @@ The last column is what `render` returned; the [README](../README.md#errors-and-
 | ER | 315 | 36 µs | 200 µs | 287 µs | drawn 312, Invalid 3 |
 | Block | 121 | 11 µs | 29 µs | 139 µs | drawn 121 |
 | Architecture | 58 | 17 µs | 325 µs | 3.7 ms | drawn 48, Invalid 8, empty 2 |
+| Timeline | 55 | – | – | – | drawn 55 |
+
+Timelines are not timed yet, here or below: their only runs shared a busy machine, so their times would not compare with the other kinds'.
+The next full run on a quiet machine fills them in.
 
 ### Every tool, start-up included
 
@@ -110,13 +115,13 @@ Wall time of one child process per input at 80 columns, as median / p95 / slowes
 The runs share all cores, and start-up counts: Node starts again for every input of beautiful-mermaid, Python for every input of termaid.
 Only the order of magnitude means something here.
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid | 8 / 14 / 48 | 8 / 13 / 21 | 8 / 13 / 24 | 8 / 12 / 16 | 8 / 12 / 17 | 8 / 11 / 13 | 8 / 13 / 21 |
-| mermaid-text | 8 / 17 / 10572 | 8 / 12 / 19 | 9 / 13 / 21 | 8 / 12 / 16 | 8 / 12 / 18 | 8 / 11 / 14 | 8 / 11 / 14 |
-| mermaid-ascii | 17 / 50 / 10301 | 16 / 28 / 53 | 16 / 27 / 50 | 16 / 28 / 43 | 16 / 27 / 64 | 16 / 27 / 37 | 15 / 26 / 35 |
-| beautiful-mermaid | 147 / 221 / 10187 | 157 / 210 / 315 | 172 / 235 / 375 | 154 / 203 / 311 | 161 / 205 / 241 | 156 / 198 / 253 | 155 / 193 / 226 |
-| termaid | 101 / 162 / 10076 | 119 / 159 / 247 | 113 / 155 / 344 | 112 / 141 / 252 | 114 / 140 / 186 | 109 / 137 / 186 | 109 / 132 / 201 |
+| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid | 8 / 14 / 48 | 8 / 13 / 21 | 8 / 13 / 24 | 8 / 12 / 16 | 8 / 12 / 17 | 8 / 11 / 13 | 8 / 13 / 21 | – |
+| mermaid-text | 8 / 17 / 10572 | 8 / 12 / 19 | 9 / 13 / 21 | 8 / 12 / 16 | 8 / 12 / 18 | 8 / 11 / 14 | 8 / 11 / 14 | – |
+| mermaid-ascii | 17 / 50 / 10301 | 16 / 28 / 53 | 16 / 27 / 50 | 16 / 28 / 43 | 16 / 27 / 64 | 16 / 27 / 37 | 15 / 26 / 35 | – |
+| beautiful-mermaid | 147 / 221 / 10187 | 157 / 210 / 315 | 172 / 235 / 375 | 154 / 203 / 311 | 161 / 205 / 241 | 156 / 198 / 253 | 155 / 193 / 226 | – |
+| termaid | 101 / 162 / 10076 | 119 / 159 / 247 | 113 / 155 / 344 | 112 / 141 / 252 | 114 / 140 / 186 | 109 / 137 / 186 | 109 / 132 / 201 | – |
 
 ## Side by side
 
@@ -326,7 +331,7 @@ erDiagram
 
 ## Kinds other tools draw that we don't yet
 
-vt-mermaid draws seven kinds; for every other kind mermaid knows, `render` returns `Unsupported`.
+vt-mermaid draws eight kinds; for every other kind mermaid knows, `render` returns `Unsupported`.
 Every corpus input of those kinds was run through each tool at 80 columns.
 Drawn means the tool exited without error and printed something: the drawing was not checked against mermaid's meaning.
 
@@ -343,14 +348,13 @@ Drawn means the tool exited without error and printed something: the drawing was
 | requirement | 186 | 0 | 147 | 0 | 0 | 0 |
 | sankey | 30 | 0 | 30 | 0 | 0 | 0 |
 | swimlane | 117 | 0 | 0 | 0 | 0 | 3 |
-| timeline | 55 | 0 | 49 | 0 | 0 | 55 |
 | treemap | 52 | 0 | 0 | 0 | 0 | 43 |
 | unknown | 10 | 0 | 0 | 0 | 0 | 8 |
 | xychart | 118 | 0 | 27 | 0 | 68 | 57 |
 
 No tool drew any input of: agentflow, c4, cynefin, eventmodeling, info, ishikawa, radar, railroad, tree-view, usecase, venn, wardley, zenuml.
 
-Among the seven kinds on the board, mermaid-ascii draws no state diagram and no class diagram and no block diagram and no architecture diagram; beautiful-mermaid draws no block diagram and no architecture diagram.
+Among the eight kinds on the board, mermaid-ascii draws no state diagram and no class diagram and no block diagram and no architecture diagram and no timeline; beautiful-mermaid draws no block diagram and no architecture diagram and no timeline.
 
 ## Known weak spots
 
@@ -451,10 +455,10 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | vt-mermaid 0.5.0 | 898 | 48 | 0 | 0 | 898 | 97.2% | 94.6% | 89.6% | 95.6 | 8 | 14 |
-| mermaid-text 0.58.0 | 777 | 158 | 0 | 11 | 771 | 81.6% | 80.7% | 78.5% | 81.0 | 8 | 17 |
+| mermaid-text 0.58.0 | 777 | 158 | 0 | 11 | 771 | 81.6% | 80.7% | 78.5% | 80.9 | 8 | 17 |
 | mermaid-ascii 1.6.2 | 751 | 143 | 45 | 7 | 595 | 79.1% | 78.5% | 74.2% | 75.1 | 17 | 50 |
-| beautiful-mermaid 1.1.3 | 715 | 216 | 3 | 12 | 655 | 55.8% | 62.5% | 47.2% | 60.7 | 147 | 221 |
-| termaid 0.14.1 | 917 | 20 | 0 | 9 | 867 | 97.2% | 96.0% | 89.6% | 94.5 | 101 | 162 |
+| beautiful-mermaid 1.1.3 | 714 | 216 | 3 | 13 | 655 | 55.8% | 62.0% | 47.2% | 60.6 | 147 | 221 |
+| termaid 0.14.1 | 916 | 20 | 0 | 10 | 867 | 97.1% | 95.5% | 89.5% | 94.4 | 101 | 162 |
 
 ### Sequence
 
@@ -527,6 +531,18 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 | mermaid-ascii 1.6.2 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 15 | 26 |
 | beautiful-mermaid 1.1.3 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 155 | 193 |
 | termaid 0.14.1 | 44 | 14 | 0 | 0 | 40 | 91.5% | 0.0% | 58.0% | 82.8 | 109 | 132 |
+
+### Timeline
+
+55 inputs, 55 with a meaning from mermaid; [full summary](../scoreboard/results/timeline/summary.md).
+
+| Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid 0.5.0 | 55 | 0 | 0 | 0 | 55 | 99.1% | 100.0% | 100.0% | 99.8 | – | – |
+| mermaid-text 0.58.0 | 49 | 6 | 0 | 0 | 49 | 86.7% | 71.4% | 89.1% | 82.9 | – | – |
+| mermaid-ascii 1.6.2 | 0 | 55 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | – | – |
+| beautiful-mermaid 1.1.3 | 0 | 55 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | – | – |
+| termaid 0.14.1 | 55 | 0 | 0 | 0 | 53 | 100.0% | 93.3% | 100.0% | 98.0 | – | – |
 
 ## Tools and machine
 
