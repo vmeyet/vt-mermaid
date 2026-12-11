@@ -658,7 +658,8 @@ Each path is the cheapest on the grid, priced in steps:
 
 - Each period is a column: its text in a rounded box, a line down from the box through the axis, then its events, a row apart, centred under it.
 - Every column is as wide as the widest text, wrapped to an equal share of the width, 24 columns at most and 10 at least; columns are 2 apart.
-- A section's title starts over its first column, cut to its columns, with a rule after it to their end; an empty section takes a column, as mermaid gives it one.
+- Every column is also wide enough for each section's title to stand whole over its columns; a title too wide for the width makes the timeline too wide across, so it is drawn down, and is cut to its share only once words are fitted to their lines.
+- A section's title starts over its first column, with a rule after it to their end; an empty section takes a column, as mermaid gives it one.
 - The axis runs under every box and ends in `▸`.
 
 ### Down

@@ -1,8 +1,10 @@
 corpus/timeline/docs--syntax-timeline--L12.mmd
 corpus/timeline/docs--syntax-timeline--L76.mmd
 corpus/timeline/docs--syntax-timeline--L100.mmd
+corpus/timeline/docs--syntax-timeline--L114.mmd
 corpus/timeline/docs--syntax-timeline--L131.mmd
 corpus/timeline/e2e--diagrams-timeline-nightly-check-11-should-render-timeline-with-many-stacked-even.mmd
 corpus/timeline/spec--timeline-timeline--L14.mmd
 corpus/timeline/spec--timeline-timeline--L58.mmd
+corpus/timeline/spec--timeline-timeline--L170.mmd
 tests/timeline/releases.mmd
