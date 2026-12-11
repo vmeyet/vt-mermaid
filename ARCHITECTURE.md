@@ -106,7 +106,7 @@ Timelines and git graphs take the sequence path: their own parse, diagram, layou
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
-| `gantt` | Gantt charts' `parse` (and its `agreement` test), and their dates in `time`: `date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips; built for the tests only until they are drawn |
+| `gantt` | Gantt charts' `parse` (and its `agreement` test), and their dates in `time`: `date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips; built for the tests and the fuzzer only until they are drawn |
 
 ## Contract
 
@@ -188,7 +188,7 @@ That is at most three placements, each a few passes over the commits; one still 
 - The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
-  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`.
+  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`; `read_gantt` returns `GanttCounts`.
   No feature turns them on, so they are no part of the API; `scripts/check` lints them with `cargo clippy --lib -- --cfg fuzzing`.
 
 ## Limits and how work is bounded
@@ -207,6 +207,7 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_EVENTS` | 1000 | Sections, periods and events of a timeline together |
 | `MAX_COMMITS` | 1000 | Commits a git graph makes, merges and cherry-picks included |
 | `MAX_BRANCHES` | 50 | Branches of a git graph, `main` included |
+| `MAX_TASKS` | 1000 | Tasks of a gantt chart, `vert` markers included |
 | `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, half the cells of each layout and an eighth of the places and links its ordering passes visit, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
 | `MAX_CLASSES` | 200 | Classes a flowchart or a state diagram defines (`classDef`), a name defined again counted once |
@@ -265,7 +266,7 @@ They share one shape, after the shared preparation:
 - Every pattern runs in one pass over the text: no regex, no backtracking on the source.
 - Nesting (blocks, composite states) is a stack, so it never deepens the call stack.
 
-`agreement` checks two levels on the corpus, and every case agrees today:
+`agreement` checks two levels on the corpus, and every case agrees today but three gantt charts listed apart:
 
 | Kind | Level A: accepts and refuses as mermaid | Level B: same meaning, on the inputs mermaid accepts |
 |---|--:|--:|
@@ -278,7 +279,7 @@ They share one shape, after the shared preparation:
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
 | Git graph | 258 | 234: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
-| Gantt | 75, by its parser alone | Not checked yet: its `db` is not ported |
+| Gantt | 72 of 75, the 3 others dated as only V8's free-form date parser reads | Not checked yet |
 
 ### Flowchart parser
 
@@ -418,7 +419,18 @@ They share one shape, after the shared preparation:
   `click` reads its ids, then `href "…"` and `call f(…)` in either order.
 - `grammar` takes the header, then statements in the order written; accessibility and `click` statements are read and left out.
   `topAxis` is refused, as mermaid 12.3.0's grammar calls a db function that does not exist; a date opening a statement, `accDescription` and a `:` with no data are tokens no rule takes.
-- `db` holds only the statements the grammar hands it; what `ganttDb.js` does with them is not ported yet.
+- `db` does what `ganttDb.js` does:
+  - the last `dateFormat`, and every `inclusiveEndDates`, `excludes`, `includes` and `weekend`, count for every task, wherever written;
+  - `excludes` and `includes` add their words, lowercased and split at spaces and commas, each once; `todayMarker` is read and left out;
+  - a task's data opens with its tags in any order, then holds its end alone, its start and end, or its id, start and end; a task without an id is `task<n>`, counting those without one;
+  - tags alone, more than 3 fields, or a first task with its end alone are refused, as mermaid fails on them.
+- `schedule` works the dates out as `getTasks` does, in up to 11 passes over the tasks, each task taking the dates known when the pass reaches it, so a task may start after one written later:
+  - a start is a number of milliseconds under `dateFormat x` or `X`, whatever the unit, the latest end of the tasks `after` names, a date as `dateFormat` writes it, or an ISO date;
+  - an end is the earliest start of the tasks `until` names, a date as `dateFormat` writes it (a day later under `inclusiveEndDates`), or a duration after the start; any other text ends the task where it starts;
+  - excluded days push an end not written `YYYY-MM-DD`;
+  - a task named but not dated yet compares as JavaScript compares `undefined`, so `after a b` takes `a`'s end while `b` has none;
+  - `after` or `until` naming no task is refused, where mermaid takes today, as is a date neither ISO nor as `dateFormat` writes it, where mermaid falls back to V8's free-form parser, and a task still without dates after the last pass.
+- Tried against mermaid itself on 20000 inputs mutated from the corpus, each read by a fresh mermaid, it differs only where `after` or `until` names no task, and where mermaid's YAML reader refuses a front matter.
 
 ### Gantt dates
 
@@ -427,11 +439,11 @@ mermaid's gantt reads dates with dayjs and labels its axis with d3, both in loca
 - `date` holds a moment as milliseconds since 1970 UTC, with the calendar arithmetic written in the crate, so no date crate is needed.
   A moment stays within the years -10000 to 10000; arithmetic past them is `Error::Invalid`, never an overflow.
 - A duration is read as mermaid's `parseDuration` reads it (`3d`, `1.5h`, `2w`, `1M`, `1y`, `250ms`) and added as dayjs's `add` adds it: days and weeks rounded to whole days, months and years cut to whole ones and kept within a shorter month, smaller units cut to the millisecond.
-- `Time::from_iso` reads `YYYY-MM-DD`, then `THH:mm`, `:ss` and a fraction, as `new Date(text)` reads them; any other string `new Date` reads is not read.
+- `Time::from_iso` reads `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, then `THH:mm`, `:ss` and a fraction, as `new Date(text)` reads them; any other string `new Date` reads is not read.
 - `axis_format` writes a tick's label as d3's `timeFormat` writes it, with `%Y %y %m %d %e %H %I %M %S %L %p %a %A %b %B %j %s %Q %%` and the pad modifiers `-`, `_` and `0`.
   Another d3 directive is written as the source writes it, and a `%` before a character d3 does not know is left out, as d3 leaves it.
 - `date_format` reads a date as `dayjs(text, dateFormat, true)` reads it and writes one as dayjs's `format` writes it, with the `customParseFormat` and `advancedFormat` tokens.
-  A date reads only when writing it gives the text back, as dayjs's strict mode checks; a date the format leaves out is 1970-01-01, where dayjs takes today's.
+  A date reads only when writing it gives the text back, as dayjs's strict mode checks, and no text reads as none; a date the format leaves out is 1970-01-01, where dayjs takes today's.
   A `dateFormat` holding a dayjs token not ported (`Q`, `w`, `W`, `z`, `Z`, `k`, `L`, `l`, a lone `Y`) is `Error::Invalid`.
 - `excludes` walks a task's days one at a time, as mermaid's `checkTaskDates` does, each excluded day (`weekends` from the `weekend` day, a weekday named, a date written as `dateFormat` or `YYYY-MM-DD`, unless `includes` keeps it) pushing its end a day later.
   Each day walked is a step of `max_steps` (`TooComplex`), and an end pushed over 10000 days is `Error::Invalid`, as mermaid throws there.
@@ -955,13 +967,13 @@ A call gets 800000 steps (`max_steps`): the corpus's costliest drawing, `elk-leg
 
 ### Fuzzing
 
-`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/timeline` and `corpus/git` for those kinds.
+`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/timeline`, `corpus/git` and `corpus/gantt` for those kinds.
 
 | Target | Feeds | Checks |
 |---|---|---|
 | `render` | Any source to `render` | It never panics and every row fits |
 | `parse` | The flowchart parser alone, through `read_flowchart` | It never panics and keeps the limits |
-| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_timeline`, `parse_git` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_timeline` and `read_git` | The same |
+| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_timeline`, `parse_git`, `parse_gantt` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_timeline`, `read_git` and `read_gantt` | The same |
 
 Run one with `cargo +nightly fuzz run <target>`.
 On stable, build a target with `cargo build --release --target <host>` and the sanitizer-coverage `RUSTFLAGS` cargo-fuzz passes, then run the binary.
@@ -986,6 +998,7 @@ Runs so far:
 | `render`, seeded with architecture diagrams | 10 min | 3.2 million | None |
 | Timeline parser | 10 min | 11.2 million | None |
 | Git graph parser | 5 min | 8.6 million | None |
+| Gantt parser | 5 min | 3.4 million | A name read in a date, holding a sign below `0`, overflowed in `date_format` within seconds: mended before the run |
 
 Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept are accepted and refused alike, except where mermaid's YAML reader refuses a front matter, or over the node limit; the 1130 both read hold as many nodes and edges.
 

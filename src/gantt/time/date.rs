@@ -73,11 +73,12 @@ impl Time {
         i64::try_from(millis + i128::from(milli)).ok().and_then(Self::from_millis)
     }
 
-    /// The moment an ISO string names as `new Date(text)` reads it: `YYYY-MM-DD`, then `THH:mm`, `:ss` and a fraction.
+    /// The moment an ISO string names as `new Date(text)` reads it: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, then `THH:mm`,
+    /// `:ss` and a fraction.
     pub(crate) fn from_iso(text: &str) -> Option<Self> {
         let (year, rest) = number(text, 4)?;
-        let (month, rest) = number(rest.strip_prefix('-')?, 2)?;
-        let (day, rest) = number(rest.strip_prefix('-')?, 2)?;
+        let (month, rest) = rest.strip_prefix('-').map_or(Some((1, rest)), |rest| number(rest, 2))?;
+        let (day, rest) = rest.strip_prefix('-').map_or(Some((1, rest)), |rest| number(rest, 2))?;
         let date = Civil { year, month, day, hour: 0, minute: 0, second: 0, milli: 0 };
         let civil = match rest.strip_prefix('T') {
             Some(clock) => with_iso_clock(date, clock)?,
@@ -117,6 +118,7 @@ impl Time {
     }
 
     /// The day of the year, 1 for January 1st.
+    #[cfg(test)]
     pub(crate) fn day_of_year(self) -> i64 {
         self.0.div_euclid(DAY) - days_from_civil(self.civil().year, 1, 1) + 1
     }
@@ -301,12 +303,16 @@ mod tests {
         assert_eq!(at("2014-01-06T10:00:00.5").millis(), 1_389_002_400_500);
         assert_eq!(at("2014-01-06T10:00:00.123456").millis(), 1_389_002_400_123);
         assert_eq!(at("2014-02-30").millis(), 1_393_718_400_000);
+        assert_eq!(at("1982").millis(), 378_691_200_000);
+        assert_eq!(at("1982-03T10:00").millis(), 383_824_800_000);
     }
 
     #[test]
     fn a_string_new_date_reads_but_not_as_iso_is_not_read() {
         for text in [
             "2014-1-6",
+            "1982-3",
+            "1982-",
             "2014-13-01",
             "2014-02-32",
             "2014-01-00",
