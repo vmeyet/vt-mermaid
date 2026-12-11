@@ -1,8 +1,10 @@
-//! How long `render` takes on a typical flowchart, sequence, state, class, ER, block and architecture diagram and
-//! timeline, and on inputs built at each limit: `cargo bench --bench limits`.
+//! How long `render` takes on a typical flowchart, sequence, state, class, ER, block and architecture diagram, timeline
+//! and git graph, and on inputs built at each limit: `cargo bench --bench limits`.
 
 use divan::black_box;
-use vt_mermaid::{Canvas, Error, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, Paint};
+use vt_mermaid::{
+    Canvas, Error, MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, Paint,
+};
 
 /// The widest canvas vt-canvas draws, so no input here is refused for its width.
 const WIDTH: u16 = 1_000;
@@ -250,6 +252,25 @@ fn timeline_across_at_the_limit() -> Result<Canvas<Paint>, Error> {
 #[divan::bench(sample_count = 3, sample_size = 1)]
 fn timeline_down_at_the_limit() -> Result<Canvas<Paint>, Error> {
     render(&format!("timeline\n{}", (0..MAX_EVENTS / 2).map(|index| format!("  period {index} : an event\n")).collect::<String>()))
+}
+
+#[divan::bench]
+fn release() -> Result<Canvas<Paint>, Error> {
+    render(include_str!("../tests/git/release.mmd"))
+}
+
+/// The commit and branch limits: a commit on each branch, then tagged commits on each in turn, each merged into
+/// `main`; too wide across, so drawn down.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn git_at_the_limits() -> Result<Canvas<Paint>, Error> {
+    let branches: String = (1..MAX_BRANCHES).map(|index| format!("  branch b{index}\n  commit\n")).collect();
+    let merges: String = (0..(MAX_COMMITS - MAX_BRANCHES) / 2)
+        .map(|index| {
+            let branch = index % (MAX_BRANCHES - 1) + 1;
+            format!("  checkout b{branch}\n  commit id: \"c{index}\" tag: \"t{index}\"\n  checkout main\n  merge b{branch}\n")
+        })
+        .collect();
+    render(&format!("gitGraph\n  commit\n{branches}{merges}"))
 }
 
 fn grid_of_blocks(target: impl Fn(usize) -> usize) -> String {

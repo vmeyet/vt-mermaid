@@ -139,7 +139,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use super::*;
-    use vt_mermaid::{MAX_EDGES, MAX_EVENTS, MAX_NODES, MAX_SOURCE_BYTES, MAX_URL_BYTES, MAX_WIDTH};
+    use vt_mermaid::{MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_NODES, MAX_SOURCE_BYTES, MAX_URL_BYTES, MAX_WIDTH};
 
     /// Widths the corpus is drawn at, from narrow to wide, with those where it takes the most steps: 45 and 100.
     const CORPUS_WIDTHS: [u32; 7] = [40, 45, 60, 80, 100, 120, 160];
@@ -322,6 +322,20 @@ mod tests {
     #[test]
     fn a_timeline_over_the_event_limit_is_a_limit() {
         let source = format!("timeline\n{}", "  period : event\n".repeat(MAX_EVENTS / 2 + 1));
+
+        assert_eq!(rendered(&source, 80)["error"], "limit");
+    }
+
+    #[test]
+    fn a_git_graph_over_the_commit_limit_is_a_limit() {
+        let source = format!("gitGraph\n{}", "  commit\n".repeat(MAX_COMMITS + 1));
+
+        assert_eq!(rendered(&source, 80)["error"], "limit");
+    }
+
+    #[test]
+    fn a_git_graph_over_the_branch_limit_is_a_limit() {
+        let source = format!("gitGraph\n{}", (0..MAX_BRANCHES).map(|index| format!("  branch b{index}\n")).collect::<String>());
 
         assert_eq!(rendered(&source, 80)["error"], "limit");
     }

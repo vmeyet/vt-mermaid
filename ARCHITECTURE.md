@@ -13,6 +13,7 @@ When a module or a boundary changes, change this page in the same change.
 - [Step 3: lay out and draw a graph](#step-3-lay-out-and-draw-a-graph)
 - [Step 3, sequence diagrams: lay out and draw](#step-3-sequence-diagrams-lay-out-and-draw)
 - [Step 3, timelines: lay out and draw](#step-3-timelines-lay-out-and-draw)
+- [Step 3, git graphs: lay out and draw](#step-3-git-graphs-lay-out-and-draw)
 - [How each graph kind is drawn](#how-each-graph-kind-is-drawn)
 - [Time](#time)
 - [Tests, corpus and tools](#tests-corpus-and-tools)
@@ -61,16 +62,17 @@ The path from source to cells, drawn by vt-mermaid itself:
 
 Block diagrams take the graph path, their blocks placed by `block::layout` where the source puts them instead of by `graph::layout`.
 Architecture diagrams take it too, their services placed by `graph::layout` on a grid, past the sides their edges name.
-Timelines take the sequence path: their own parse, diagram, layout and draw.
+Timelines and git graphs take the sequence path: their own parse, diagram, layout and draw.
 
 ### What the crate owns
 
-- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block and architecture diagrams and timelines today.
+- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block and architecture diagrams, timelines and git graphs today.
 - Laying a graph (a flowchart, a state, class or ER diagram) out in layers on the grid, then routing its edges on the grid.
 - Placing a block diagram's blocks on the grid its source lays out, then routing its edges as a graph's.
 - Placing an architecture diagram's services on a grid from the sides its edges name, then routing each edge through those sides.
 - Laying a sequence diagram out: each participant's column, then each event on rows of its own.
 - Laying a timeline out: its periods side by side in columns over their events, or one under the other along an axis.
+- Laying a git graph out: a lane per branch, its commits along the lanes in the order made, across or one per row.
 - Chart kinds (xychart, pie, sankey…) are planned to go to vt-graph, a crate not published yet; today they are `Error::Unsupported`.
 
 ### What it never does
@@ -102,7 +104,7 @@ Timelines take the sequence path: their own parse, diagram, layout and draw.
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
-| `git` | Git graphs' `parse` (and its `agreement` test), built for the tests and the fuzzer only until they are drawn |
+| `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 
 ## Contract
 
@@ -169,6 +171,15 @@ One still too wide is `Error::TooWide`.
 A `TD` timeline skips the two across.
 That is at most four placements, each one pass over the events; one still too wide is `Error::TooWide`, with the narrowest width tried.
 
+**Git graphs.**
+
+1. Across, ids and tags cut to the most columns that fit, 12 at most and 4 at least.
+2. Across, without ids and tags.
+3. Down, texts cut to the width left.
+
+A `TB` or `BT` git graph is only drawn down.
+That is at most three placements, each one pass over the commits; one still too wide is `Error::TooWide`, with the narrowest width tried.
+
 ### Hidden extras
 
 - The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
@@ -228,11 +239,10 @@ The limits bound the layout before it runs:
 - `kind` holds one table of every header mermaid knows, each a prefix of that word, with the kind it names:
   - a graph kind gives the function reading the prepared text into the graph drawn, which `graph` lays out, routes and draws;
   - a block diagram gives the function reading it into a graph and the way its blocks are placed (`graph::Placed`), which `graph` routes and draws;
-  - a sequence diagram and a timeline draw their own way;
+  - a sequence diagram, a timeline and a git graph draw their own way;
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
-  Git graphs are one: they are parsed but not drawn yet, so `gitGraph` stays a header without a kind.
 - Every graph kind's parser reads within one `graph::Limits`, and `graph::measured` measures any of them.
 
 ## Step 2: parse as mermaid does
@@ -443,6 +453,7 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 | Block | Blocks, composite titles, edge labels | Emphasis | As written |
 | Architecture | Services, groups, edge titles | As written | Emphasis |
 | Timeline | Title, sections, periods, events | As written | As written |
+| Git graph | Title, branch names, ids, tags | As written | As written |
 
 - Tags are emphasis where mermaid writes an HTML label, which its sanitizer (DOMPurify) keeps them in; SVG text shows them as written.
   `<s>`, `<del>` and `<strike>` strike their text through and `<u>` and `<ins>` underline it, as a browser draws them.
@@ -668,7 +679,7 @@ Each path is the cheapest on the grid, priced in steps:
 |---|---|
 | `diagram` | Turns the db into what is drawn: the title, then each section with its periods and their events, texts decoded |
 | `layout` | Where each part goes, across or down (`Layout`): the periods' boxes, lines, the axis's head and texts |
-| `draw` | The title (`title::Title`), then the parts, on a `Canvas` |
+| `draw` | The title (`title::Titled`), then the parts, on a `Canvas` |
 
 ### Diagram
 
@@ -692,6 +703,41 @@ Each path is the cheapest on the grid, priced in steps:
 - Under 20 columns it is too wide.
 
 Period boxes take `Role::Node`, the axis and the lines `Edge`, periods and events `Label`, section titles and their rules `Group`.
+
+## Step 3, git graphs: lay out and draw
+
+| Module | Step |
+|---|---|
+| `diagram` | Turns the db into what is drawn: the title, the branches in order, then each commit with its links to its parents, its id and its tags, texts decoded |
+| `layout` | Where each part goes, across or down (`Layout`): the commits, the links and texts |
+| `draw` | The title (`title::Titled`), then links, commits and texts, on a `Canvas` |
+
+### Diagram
+
+- A commit's id is drawn only where the source writes it: mermaid makes the others up from random digits.
+  As mermaid, a cherry-pick has none and a merge has one only when written.
+- A merge is drawn as the type it names; a tag is drawn in brackets, `[v1.0]`.
+- Texts are decoded and drawn as written, mermaid's SVG text.
+
+### Links
+
+- Each link runs along its parent's lane up to the slot before its commit, then across to the commit's lane, then into it.
+  No commit stands in that slot, so no link runs over a commit and none needs a search; a link crossing a lane makes `┼`.
+- The link from the commit a cherry-pick takes is dashed, drawn under the others so a lane it shares stays solid.
+
+### Across
+
+- A lane per branch in order, its name in a gutter at most 20 columns wide; a branch without commits has its name and no line.
+- Commits one per slot, left to right in the order made; a slot is the widest id or tag, cut to what fits between 12 and 4 columns, plus 3.
+- A commit's tags stand over it, the last nearest, and its id under it; lanes are a row apart.
+
+### Down
+
+- A lane per branch holding commits, 3 columns apart; commits one per row, 2 rows apart, upwards for `BT`.
+- Right of the lanes, on its row, each commit's id, its branch's name in brackets on the first commit of the branch, then its tags, cut to the width left.
+- Lanes too wide for the width are too wide.
+
+Commits take `Role::Node` (`⬤`, a merge `◉`, `HIGHLIGHT` `⬥`, `REVERSE` `╳`), links `Edge`, ids and tags `Label`, branch names `Group`.
 
 ## How each graph kind is drawn
 
@@ -806,6 +852,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | Block | 121 | 7.4 µs | 21 µs | 45 µs | 77 µs |
 | Architecture | 58 | 20 µs | 0.95 ms | 2.6 ms | 2.7 ms |
 | Timeline | 55 | 15 µs | 35 µs | 53 µs | 77 µs |
+| Git graph | 258 | 7.3 µs | 20 µs | 24 µs | 30 µs |
 
 The slowest of each:
 
@@ -817,6 +864,7 @@ The slowest of each:
 - Block: `docs--syntax-block--L12`, two edges out of a composite across an empty row; `tests/block/services.mmd` takes 0.18 ms.
 - Architecture: `spec--architecture-architecture--L118`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
 - Timeline: `e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l`, eleven periods, too many to stand across 100 columns, so drawn down after two placements; `tests/timeline/releases.mmd` takes 21 µs.
+- Git graph: `e2e--diagrams-git-nightly-check-29-should-render-commits-for-more-than-8-branches-ver`, ten lanes down, each branch merged back; `tests/git/release.mmd` takes 19 µs.
 
 ### At the limits
 
@@ -846,6 +894,7 @@ The slowest of each:
 | 199 groups nested around one service | `TooLarge`, over the routing grid's cells | 0.66 ms |
 | 38 periods across of 25 events each, 948 by 79 | Drawn | 2.2 ms |
 | 500 periods of one event, too wide across | Drawn down | 1.4 ms |
+| 1000 commits on 50 branches, tagged commits merged into `main` in turn, too wide across | Drawn down | 2.5 ms |
 
 ### In WebAssembly
 
@@ -919,6 +968,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/block/diagrams.txt`: block diagrams from the corpus and `tests/block/services.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too.
   - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
   - `tests/timeline/diagrams.txt`: timelines from the corpus and `tests/timeline/releases.mmd`, at 40, 80 and 120 columns; every corpus timeline is drawn within 40 and within 80 columns.
+  - `tests/git/diagrams.txt`: git graphs from the corpus and `tests/git/release.mmd`, at 40, 80 and 120 columns; every corpus git graph mermaid accepts is drawn within 40 and within 80 columns.
 - [`scoreboard/`](scoreboard/README.md): every corpus flowchart, sequence, state, class, ER, block and architecture diagram and timeline drawn by vt-mermaid and four other text renderers, measured the same way, results committed; a dev-only example, run by hand.
   It also writes [`docs/comparison.md`](docs/comparison.md).
 - `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the kinds drawn and prints the spread of each.

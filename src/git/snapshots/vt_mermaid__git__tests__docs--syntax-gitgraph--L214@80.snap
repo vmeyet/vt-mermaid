@@ -1,0 +1,9 @@
+---
+source: src/git/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+main               ⬤──⬤─┬───⬤─────⬤────┬╳─────⬤
+                        │              │       
+nice_feature            └⬤────┬──────⬤─┘       
+                              │                
+very_nice_feature             └⬤───────────⬤
