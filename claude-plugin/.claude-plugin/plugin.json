@@ -4,5 +4,13 @@
   "description": "Draws the Mermaid diagrams in Claude's replies as coloured text, with vt-mermaid.",
   "author": { "name": "vmeyet" },
   "repository": "https://github.com/vmeyet/vt-mermaid",
-  "license": "MIT"
+  "license": "MIT",
+  "userConfig": {
+    "links": {
+      "type": "boolean",
+      "title": "Hyperlinks",
+      "description": "Draw a node a click links to a URL as a hyperlink. Turn on only in a terminal that draws hyperlinks (OSC 8): another one writes each link's URL after it, which breaks the drawing.",
+      "default": false
+    }
+  }
 }

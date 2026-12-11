@@ -812,7 +812,8 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 ### WebAssembly
 
 `wasm/` wraps `render` for the Claude Code plugin, which runs it in a JavaScript engine without WASI or a DOM.
-- Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `colour` and `fill` as `#rrggbb`, `bold`, `italic`, `strikethrough`, `underline` and `url`, or the kind of error and its message; its module doc gives the shape.
+- Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `colour` and `fill` as `#rrggbb`, `bold`, `italic`, `strikethrough`, `underline` and `url`, the index of the run's URL in the drawing's `urls`, or the kind of error and its message; its module doc gives the shape.
+  Each URL is written once in `urls`, so 200 nodes linked to a 2 KiB URL make no more than the drawing's own JSON and one URL.
 - It maps roles to names (`code` for `Role::Code`) and errors to kinds, the plugin maps names to colours.
   A limit is any error `Error::is_limit` says is one, which the library decides with an exhaustive match, so a new limit never lands in `other`.
 - wasm-bindgen writes the export and its glue, so the crate holds no `unsafe`; the plugin hands the compiled module to the glue's `initSync`.
@@ -831,7 +832,8 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   A run with a `fill` and no `colour` is in black or white, whichever stands out more on the fill by WCAG's contrast, as a fill is the same in light and dark themes and the theme's text colour may not show on it.
   A `colour` without a `fill` stands on the terminal's background as written: the hook cannot read whether the theme is light or dark.
   A `code` run is in the label's colour on `userMessageBackground`, the theme's slight shift of the terminal's background behind the person's messages, unless its `fill` is set.
-  A run with a `url` is inside a `Link` to it, which the host writes as an OSC 8 hyperlink.
+  With its `links` option on, a run with a `url` is inside a `Link` to it, which the host writes as an OSC 8 hyperlink.
+  The option is off unless the person turns it on: on a terminal without OSC 8 the host writes the URL after each linked run, which breaks the drawing's columns, and neither `Link` nor the host's API offers a way to turn that off or to tell such a terminal apart.
 - The width is the screen's, `e.viewport.columns`, less the two columns of the reply's `⏺`; a new width asks again.
   A screen with no column left answers `next(e)`: the width crosses to WebAssembly as a `u32`, where a negative one wraps round to the widest.
 - Any refusal, a throw or a missing module answers `next(e)`, the engine's plain code block.
