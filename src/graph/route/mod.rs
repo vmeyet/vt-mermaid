@@ -7,7 +7,7 @@ mod trunk;
 use vt_canvas::{Direction, Point, Rect};
 
 pub(super) use self::grid::{Grid, Use};
-use self::search::{Found, Search, Turns};
+use self::search::{Found, Search};
 use self::trunk::Trunks;
 use super::budget::Budget;
 use super::diagram::{Diagram, End};
@@ -137,7 +137,6 @@ fn laid(
             leaving: &trunks.ways_off(joins[index].exit.trunk),
             joining: &trunks.ways_in(joins[index].entry.trunk),
             routes: &routes,
-            turns: if joins[index].entry.trunk.is_some() && joins[index].exit.trunk.is_none() { Turns::Late } else { Turns::Early },
             straight: Straight { from: edge.start.straight(), to: edge.end.straight() },
             labelled: edge.label.is_some(),
             named: placement.sides[index].is_some(),
@@ -298,6 +297,13 @@ mod tests {
 
         assert_eq!(&rows[1..6], ["      ┌───▸│ B │", "┌───┐ │    └───┘", "│ A ├─┤         ", "└───┘ │    ┌───┐", "      └───▸│ C │"]);
         assert_eq!(routed.routes[0].cells[..3], routed.routes[1].cells[..3]);
+    }
+
+    #[test]
+    fn edges_from_two_blocks_into_one_meet_before_it_and_draw_one_arrow() {
+        let (_, rows) = routed("flowchart TB\n  A --> C\n  B --> C");
+
+        assert_eq!(&rows[3..7], ["  └───┬────┘  ", "      │       ", "      ▾       ", "    ┌───┐     "]);
     }
 
     #[test]

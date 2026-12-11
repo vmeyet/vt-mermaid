@@ -15,9 +15,9 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
                           ┌────────┐ │      
                           │ State2 │ │      
                           └┬─────┬─┘ │      
-                           │     │   │      
-                    Succeeded    │   │      
-                           ▾     └─┬─┘      
+                           │     └─┬─┘      
+                    Succeeded      │        
+                           ▾       │        
      ╭─ State3 ───────────────────╮│        
      │                            ││        
      │             ⬤              ││        
@@ -28,8 +28,8 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
      │ │ Accumulate Enough Data │ ││        
      │ │    Long State Name     │ ││        
      │ ├────────────────────────┤ ││        
-     │ │ Just a test            │ ││        
-     │ └───────────┬────────────┘ ││ Aborted
+     │ │ Just a test            │ ││ Aborted
+     │ └───────────┬────────────┘ ││        
      │             │              ││        
      │        Enough Data         ││        
      │             ▾              ││        

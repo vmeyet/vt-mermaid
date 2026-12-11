@@ -24,24 +24,24 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
                               ╱──────────────────╲    │        ┌───────────────┐  │           
                               │ Record complete? │◂───┘        │     tools     │  │           
                               ╲──────┬─┬─────────╱             │ record values │  │           
- ┌───────────────────────────────────┘ │                       └───────┬───────┘  │           
- │                                    yes                              │          │           
- │                                     │                               │          │           
- │                                     ▾                               ▾          │           
- │                         ╱────────────────────────╲              ╱──────────────┴──╲        
- │                         │ Card files differ from │              │ Record changed? │        
- │   ┌─────────────────────┤        Request?        │              ╲┬───────────────┬╱        
- │   │                     ╲───────────┬────────────╱               │               │         
- │   │                                 │                        complete        no change     
-no   │                                yes                           │               │         
- │   │                                 ▾                            ▾               ▾         
- │   │                      ┌─────────────────────┐    ┌────────────────────┐    ╭───────────╮
- │  no                      │  checkRecordAgain   │    │ showSubmissionCard │    ( Turn ends )
- │   │                      │ rules checked again │    │  card with files   │    ╰───────────╯
- │   │                      └────────┬─┬─┬────────┘    └────────────────────┘                 
- │   │      ┌────────────────────────┘ │ └──────────┐                                         
- │   │ rule broken                rules pass        │                                         
- ▾   ▾      ▾                          ▾      login needed                                    
+                          ┌────no────┘ │                       └───────┬───────┘  │           
+                          │           yes                              │          │           
+                          │            │                               │          │           
+                          │            ▾                               ▾          │           
+                          │╱────────────────────────╲              ╱──────────────┴──╲        
+                          ││ Card files differ from │              │ Record changed? │        
+                          ├┤        Request?        │              ╲┬───────────────┬╱        
+                          │╲───────────┬────────────╱               │               │         
+                          │            │                        complete        no change     
+                          │           yes                           │               │         
+                          │            ▾                            ▾               ▾         
+                          │ ┌─────────────────────┐    ┌────────────────────┐    ╭───────────╮
+                          │ │  checkRecordAgain   │    │ showSubmissionCard │    ( Turn ends )
+                          │ │ rules checked again │    │  card with files   │    ╰───────────╯
+                  no      │ └────────┬─┬─┬────────┘    └────────────────────┘                 
+           ┌──────────────┴──────────┘ │ └──────────┐                                         
+           │ rule broken          rules pass        │                                         
+           ▾                           ▾      login needed                                    
 ┌──────────────────────┐    ┌─────────────────────┐ │  ┌──────────────┐                       
 │        reply         │    │  showRefreshedCard  │ └─▸│ Connect card │                       
 │ model text to Member │    │ new card, all files │    └──────────────┘                       

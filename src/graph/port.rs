@@ -162,25 +162,28 @@ struct Unit {
 /// Each end a unit while the side has a cell for each and the layout does not ask them to share; else the ends that draw alike, all leaving
 /// or all arriving with one kind of line and head, share a unit, so they share a trunk; an edge with a head at its start shares none.
 /// Ends whose head gathers (a hollow head) share a unit whatever the room.
+/// Ends arriving alike side by side from different blocks share a unit whatever the room too, so their arrows are one.
 fn units(diagram: &Diagram, waiting: &[Waiting], side: Side, shares_ways: bool) -> Vec<Unit> {
     let alone = |end: &Waiting| Unit { ends: vec![*end], towards: end.towards };
     let towards: Vec<u16> = waiting.iter().map(|end| end.towards).collect();
     let here = |end: &Waiting| if end.leaves { diagram.edges[end.edge].start } else { diagram.edges[end.edge].end };
+    let source = |end: &Waiting| diagram.edges[end.edge].from;
     let shares = shares_ways || spread(side, &towards).is_none();
-    if !shares && !waiting.iter().any(|end| here(end).gathers()) {
-        return waiting.iter().map(alone).collect();
-    }
     let alike = |end: &Waiting| {
         let edge = &diagram.edges[end.edge];
         if here(end).gathers() {
             return Some((true, end.leaves, edge.kind, here(end)));
         }
-        (shares && edge.start == Head::None).then_some((false, end.leaves, edge.kind, edge.end))
+        ((shares || !end.leaves) && edge.start == Head::None).then_some((false, end.leaves, edge.kind, edge.end))
     };
     let mut units: Vec<Unit> = Vec::new();
     for end in waiting {
         let like = alike(end);
-        match units.iter_mut().find(|unit| like.is_some() && alike(&unit.ends[0]) == like) {
+        let same = |unit: &&mut Unit| like.is_some() && alike(&unit.ends[0]) == like;
+        let from_elsewhere = |unit: &&mut Unit| unit.ends.iter().all(|other| source(other) != source(end));
+        let unit =
+            if shares || here(end).gathers() { units.iter_mut().find(same) } else { units.last_mut().filter(same).filter(from_elsewhere) };
+        match unit {
             Some(unit) => unit.ends.push(*end),
             None => units.push(alone(end)),
         }
@@ -348,6 +351,22 @@ mod tests {
         assert!(apart.iter().all(|joins| joins.exit.trunk.is_none()));
         assert_eq!(gathered[0].exit, gathered[1].exit);
         assert!(gathered[0].exit.trunk.is_some() && gathered[2].exit.trunk.is_none());
+    }
+
+    #[test]
+    fn edges_arriving_alike_from_blocks_side_by_side_share_a_cell_on_a_side_with_room() {
+        let joins = joins_of("flowchart TB\n  A --> C[A target wide enough]\n  B --> C", Fit::Loose);
+
+        assert_eq!(joins[0].entry, joins[1].entry);
+        assert!(joins[0].entry.trunk.is_some() && joins[0].exit.trunk.is_none());
+    }
+
+    #[test]
+    fn edges_arriving_drawn_differently_keep_a_cell_each() {
+        let joins = joins_of("flowchart TB\n  A --> C[A target wide enough]\n  B -.-> C", Fit::Loose);
+
+        assert_ne!(joins[0].entry.cell, joins[1].entry.cell);
+        assert!(joins.iter().all(|joins| joins.entry.trunk.is_none()));
     }
 
     #[test]

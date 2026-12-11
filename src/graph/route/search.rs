@@ -64,19 +64,10 @@ pub(super) struct Search<'a> {
     pub(super) leaving: &'a [Tap],
     pub(super) joining: &'a [Tap],
     pub(super) routes: &'a [Option<Route>],
-    pub(super) turns: Turns,
     pub(super) straight: Straight,
     pub(super) labelled: bool,
     /// Whether the edge names its sides: it then leaves and joins through the sides of its joins only.
     pub(super) named: bool,
-}
-
-/// Where an edge turns when it may anywhere: right after its source, so edges leaving one block turn together and
-/// a label has the rest of the way; or right before its target, when it shares its way in and not its way out.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Turns {
-    Early,
-    Late,
 }
 
 impl Search<'_> {
@@ -228,18 +219,16 @@ impl Search<'_> {
         if hugs { HUG } else { 0 }
     }
 
-    /// How far a turn at `cell` stands from where this edge's turns read best: two cells off the block they stand
-    /// by sideways, one below or above a block left, two before a block joined, which leaves the arrow a cell.
+    /// How far a turn at `cell` stands from where this edge's turns read best, right after its source: two cells off
+    /// it sideways, one below or above it, so edges leaving one block turn together and a label has the rest of the
+    /// way.
     fn stray(&self, cell: Point) -> u32 {
         let gap = |value: u16, start: u16, length: u16| {
             u32::from(start.saturating_sub(value)) + u32::from(value.saturating_sub(start + length - 1))
         };
         let off = |gap: u32, best: u32| if gap == 0 { 0 } else { gap.abs_diff(best) };
-        let (near, upright) = match self.turns {
-            Turns::Early => (self.from, 1),
-            Turns::Late => (self.to, 2),
-        };
-        (off(gap(cell.x, near.x, near.width), 2) + off(gap(cell.y, near.y, near.height), upright)).min(STRAY)
+        let from = self.from;
+        (off(gap(cell.x, from.x, from.width), 2) + off(gap(cell.y, from.y, from.height), 1)).min(STRAY)
     }
 
     /// Whether `cell` is among those kept straight next to either end: a turn or a crossing there would break its
@@ -389,24 +378,10 @@ mod tests {
     fn search_straight(grid: &Grid, from: Rect, to: Rect, straight: Straight) -> Option<Route> {
         let exit = Join { heading: Direction::Down, cell: Point::new(from.x + from.width / 2, from.y + from.height - 1), trunk: None };
         let entry = Join { heading: Direction::Down, cell: Point::new(to.x + to.width / 2, to.y), trunk: None };
-        Search {
-            grid,
-            edge: 0,
-            from,
-            to,
-            exit,
-            entry,
-            leaving: &[],
-            joining: &[],
-            routes: &[],
-            turns: Turns::Early,
-            straight,
-            labelled: false,
-            named: false,
-        }
-        .run(&mut Budget::new(usize::MAX))
-        .unwrap()
-        .map(|found| found.route)
+        Search { grid, edge: 0, from, to, exit, entry, leaving: &[], joining: &[], routes: &[], straight, labelled: false, named: false }
+            .run(&mut Budget::new(usize::MAX))
+            .unwrap()
+            .map(|found| found.route)
     }
 
     #[test]

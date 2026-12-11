@@ -345,6 +345,6 @@ mod tests {
         let apart = measure("flowchart TB\n  A --> B", 80).unwrap();
         let beside = measure("flowchart TB\n  A & B --> C & D", 80).unwrap();
 
-        assert_eq!((apart.beside_nodes, beside.beside_nodes), (0, 2));
+        assert_eq!((apart.beside_nodes, beside.beside_nodes), (0, 3));
     }
 }
