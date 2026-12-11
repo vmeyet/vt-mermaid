@@ -121,7 +121,8 @@ A drawing too wide, or with an edge left without a path, is tried in this order:
 4. Folded again to 8 down to 2 eighths, with labels wrapped at 14.
 5. Packed to 8, 6 and 4 eighths, without room for the links passing a rank.
 
-Each is tried as written, then turned top-down when it or one of its groups flows sideways.
+Each is tried as written, then turned upright when it or one of its groups flows sideways: right becomes down, left becomes up.
+The drawing does not say it was turned.
 That is at most thirty-eight placements, each routed only when its blocks fit.
 A placement met again, the same blocks of the same diagram wrapped and turned the same, takes its layout's steps and comes to its earlier error without being routed again: a narrower fold often places the blocks as the one before it did.
 
@@ -612,7 +613,7 @@ Each path is the cheapest on the grid, priced in steps:
   A dashed line runs across the frame in the middle of the gap between two of them, meeting its sides (`├╌╌┤`); edges cross it only at a right angle.
 - A note is rounded, beside its state: the state and its notes stand in a group without a frame or room around it (`GroupKind::Bare`), flowing right.
   The note is linked to its state by a dashed line without a head, on the left for `left of`.
-  When the drawing is too wide, the ladder turns that group top-down and the note goes under its state.
+  When the drawing is too wide, the ladder turns that group upright and the note goes under its state.
 
 ### Class diagrams
 

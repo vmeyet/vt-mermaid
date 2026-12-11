@@ -86,7 +86,7 @@ const UNROUTABLE_TRIES: usize = 2;
 /// Draws `written` in the first form that fits the width and whose edges find a path: laid out loose, then tight,
 /// then tight with its labels wrapped narrower, then with its wide ranks folded narrower and narrower, the labels
 /// wide then at their narrowest, then packed without room for the links passing a rank; each time as written, then
-/// turned top-down when it flows sideways; stopped once one edge found no path in [`UNROUTABLE_TRIES`] placements, or
+/// turned upright when it flows sideways; stopped once one edge found no path in [`UNROUTABLE_TRIES`] placements, or
 /// the layouts and searches spent the steps `settings` allow.
 pub(crate) fn render(written: &Diagram, settings: Settings) -> Result<Drawing, Error> {
     let max_width = settings.max_width;
@@ -132,7 +132,7 @@ fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, settings: 
             break;
         }
         let wrapped = written.wrapped(wrap);
-        let turned = wrapped.flows_sideways().then(|| wrapped.turned_top_down());
+        let turned = wrapped.flows_sideways().then(|| wrapped.turned_upright());
         for (diagram, fit) in fits.iter().flat_map(|fit| std::iter::once(&wrapped).chain(&turned).map(move |diagram| (diagram, *fit))) {
             if !may_fit_tighter(&drawing, &unroutable) {
                 break;
@@ -269,7 +269,7 @@ mod tests {
     }
 
     #[test]
-    fn a_sideways_flowchart_too_wide_is_turned_top_down() {
+    fn a_sideways_flowchart_too_wide_is_turned_upright() {
         let source = "flowchart LR\n  A[First step] --> B[Second step] --> C[Third step]";
 
         let sideways = render(source, WIDTH).unwrap();
@@ -280,7 +280,7 @@ mod tests {
     }
 
     #[test]
-    fn a_group_flowing_sideways_too_wide_is_turned_top_down() {
+    fn a_group_flowing_sideways_too_wide_is_turned_upright() {
         let source = "flowchart TB\n  subgraph Steps\n    direction LR\n    A[First step] --> B[Second step] --> C[Third step]\n  end";
 
         let sideways = render(source, WIDTH).unwrap();
@@ -288,6 +288,15 @@ mod tests {
 
         assert_eq!(rows(&sideways.canvas).len(), 7);
         assert!(rows(&turned.canvas).len() > 13);
+    }
+
+    #[test]
+    fn a_flowchart_flowing_left_too_wide_is_turned_bottom_up() {
+        let turned = render("flowchart RL\n  A[First step] --> B[Second step] --> C[Third step]", 20).unwrap();
+
+        let lines = rows(&turned.canvas);
+        let row_of = |text: &str| lines.iter().position(|line| line.contains(text));
+        assert!(row_of("First") > row_of("Second") && row_of("Second") > row_of("Third"), "{lines:#?}");
     }
 
     #[test]

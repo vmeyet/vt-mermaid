@@ -194,9 +194,13 @@ impl Diagram {
         Self { nodes, wrap, ..self.clone() }
     }
 
-    /// Its ranks and those of its groups going down where they go sideways.
-    pub(crate) fn turned_top_down(&self) -> Self {
-        let turned = |flow: Direction| if matches!(flow, Direction::Left | Direction::Right) { Direction::Down } else { flow };
+    /// Its ranks and those of its groups turned where they go sideways: down where they go right, up where they go left.
+    pub(crate) fn turned_upright(&self) -> Self {
+        let turned = |flow: Direction| match flow {
+            Direction::Right => Direction::Down,
+            Direction::Left => Direction::Up,
+            other => other,
+        };
         let groups = self.groups.iter().map(|group| Group { flow: turned(group.flow), ..group.clone() }).collect();
         Self { groups, flow: turned(self.flow), ..self.clone() }
     }
