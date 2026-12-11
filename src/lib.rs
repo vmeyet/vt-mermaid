@@ -14,6 +14,8 @@ mod class;
 mod er;
 mod error;
 mod flowchart;
+#[cfg(test)]
+mod gantt;
 mod git;
 mod graph;
 mod kind;

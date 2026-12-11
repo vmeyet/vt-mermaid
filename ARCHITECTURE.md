@@ -106,6 +106,7 @@ Timelines and git graphs take the sequence path: their own parse, diagram, layou
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
+| `gantt` | Gantt charts' dates in `time`: `date`, the calendar, and `axis_format`, tick labels; built for the tests only until gantts are read |
 
 ## Contract
 
@@ -406,6 +407,17 @@ They share one shape, after the shared preparation:
   - branches are drawn by `order:`, then as made, `main` first at 0.
 - The main branch takes the name and the order `mainBranchName` and `mainBranchOrder` set in the front matter or a directive, `main` at 0 otherwise.
   The last setting written counts, a key only where a key can stand, so a description mentioning one is not read.
+
+### Gantt dates
+
+mermaid's gantt reads dates with dayjs and labels its axis with d3, both in local time; its oracle runs under `TZ=UTC`, so `gantt::time` works in UTC and needs no time zone.
+
+- `date` holds a moment as milliseconds since 1970 UTC, with the calendar arithmetic written in the crate, so no date crate is needed.
+  A moment stays within the years -10000 to 10000; arithmetic past them is `Error::Invalid`, never an overflow.
+- A duration is read as mermaid's `parseDuration` reads it (`3d`, `1.5h`, `2w`, `1M`, `1y`, `250ms`) and added as dayjs's `add` adds it: days and weeks rounded to whole days, months and years cut to whole ones and kept within a shorter month, smaller units cut to the millisecond.
+- `Time::from_iso` reads `YYYY-MM-DD`, then `THH:mm`, `:ss` and a fraction, as `new Date(text)` reads them; any other string `new Date` reads is not read.
+- `axis_format` writes a tick's label as d3's `timeFormat` writes it, with `%Y %y %m %d %e %H %I %M %S %L %p %a %A %b %B %j %s %Q %%` and the pad modifiers `-`, `_` and `0`.
+  Another d3 directive is written as the source writes it, and a `%` before a character d3 does not know is left out, as d3 leaves it.
 
 ## Step 3: lay out and draw a graph
 
