@@ -15,8 +15,8 @@
       "100": {"status":"timed_out","reason":"","score":0}
     },
     "termaid": {
-      "80": {"status":"rendered","drawn":{"width":21005,"rows":80,"area":1680400,"fits":false,"node_labels":373,"edge_labels":50,"arrows":48,"crossings":359,"bends":103},"score":49},
-      "100": {"status":"rendered","drawn":{"width":21005,"rows":80,"area":1680400,"fits":false,"node_labels":373,"edge_labels":50,"arrows":48,"crossings":359,"bends":103},"score":49}
+      "80": {"status":"timed_out","reason":"","score":0},
+      "100": {"status":"timed_out","reason":"","score":0}
     },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram is 244352 bytes, over the 65536 byte limit","score":0},
