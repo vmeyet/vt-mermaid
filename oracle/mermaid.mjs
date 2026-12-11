@@ -2,6 +2,19 @@
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
+// A gantt's dates are read in local time, and today's date fills what a dateFormat leaves out or an unknown `after`
+// names: UTC and a clock stopped at 1970-01-01, the date vt-mermaid fills in, make them the same on every machine and day.
+process.env.TZ = 'UTC';
+globalThis.Date = class StoppedDate extends Date {
+  constructor(...time) {
+    super(...(time.length > 0 ? time : [0]));
+  }
+
+  static now() {
+    return 0;
+  }
+};
+
 // mermaid sanitizes labels with DOMPurify, which needs a window; jsdom runs no scripts and loads no resources by default.
 const { window } = new JSDOM('');
 globalThis.window = window;

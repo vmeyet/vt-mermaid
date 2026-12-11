@@ -1,5 +1,5 @@
 // Parses every corpus input with mermaid and writes what it accepts (level A) and, for flowchart, sequence, state,
-// class, er, block, architecture, timeline and git, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
+// class, er, block, architecture, timeline, git and gantt, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
 // Usage: node oracle/oracle.mjs <corpus-dir> <results-dir>
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,6 +23,7 @@ const MEANINGS = {
   architecture: architectureMeaning,
   timeline: timelineMeaning,
   git: gitMeaning,
+  gantt: ganttMeaning,
 };
 const parse = {};
 const meanings = Object.fromEntries(Object.keys(MEANINGS).map((kind) => [kind, {}]));
@@ -257,6 +258,28 @@ function gitMeaning(db) {
       type: types[type],
       customType: types[customType] ?? null,
       tags: [...tags],
+    })),
+  };
+}
+
+// The tasks of mermaid's gantt db as its renderer gets them from `getTasks`, which works their dates out and may throw,
+// each date in milliseconds since 1970 UTC, and the settings the drawing reads.
+function ganttMeaning(db) {
+  const time = (date) => (date ? date.getTime() : null);
+  return {
+    title: db.getDiagramTitle(),
+    axisFormat: db.getAxisFormat(),
+    tickInterval: db.getTickInterval() ?? null,
+    weekday: db.getWeekday(),
+    sections: [...db.getSections()],
+    tasks: db.getTasks().map(({ id, task, section, startTime, endTime, renderEndTime, ...tags }) => ({
+      id,
+      name: task,
+      section,
+      start: time(startTime),
+      end: time(endTime),
+      renderEnd: time(renderEndTime),
+      tags: ['active', 'done', 'crit', 'milestone', 'vert'].filter((tag) => tags[tag]),
     })),
   };
 }

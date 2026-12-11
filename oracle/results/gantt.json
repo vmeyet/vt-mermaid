@@ -1,0 +1,4670 @@
+{
+ "mermaid": "12.3.0",
+ "cases": {
+  "gantt/docs--config-accessibility--L182.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1391126400000,
+     "end": 1392854400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1389484800000,
+     "end": 1390521600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task      ",
+     "section": "Another",
+     "start": 1390521600000,
+     "end": 1392595200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--intro-examples--L42.mmd": {
+   "title": "Adding GANTT diagram to mermaid",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389571200000,
+     "renderEnd": 1389571200000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389571200000,
+     "end": 1390003200000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2               ",
+     "section": "A section",
+     "start": 1390003200000,
+     "end": 1390435200000,
+     "renderEnd": 1390435200000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--intro-syntax-reference--L78.mmd": {
+   "title": "",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Waffle"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "Iron  ",
+     "section": "Waffle",
+     "start": 378691200000,
+     "end": 473385600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "House ",
+     "section": "Waffle",
+     "start": 504921600000,
+     "end": 599616000000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L122.mmd": {
+   "title": "",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": [
+    {
+     "id": "a",
+     "name": "apple ",
+     "section": "",
+     "start": 1500508800000,
+     "end": 1501113600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "b",
+     "name": "banana ",
+     "section": "",
+     "start": 1500768000000,
+     "end": 1500854400000,
+     "renderEnd": null,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "c",
+     "name": "cherry ",
+     "section": "",
+     "start": 1501113600000,
+     "end": 1501200000000,
+     "renderEnd": null,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "d",
+     "name": "kiwi   ",
+     "section": "",
+     "start": 1500508800000,
+     "end": 1500768000000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L156.mmd": {
+   "title": "A Gantt Diagram Excluding Fri - Sat weekends",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task          ",
+     "section": "Section",
+     "start": 1704067200000,
+     "end": 1707696000000,
+     "renderEnd": 1707696000000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task    ",
+     "section": "Section",
+     "start": 1707696000000,
+     "end": 1710115200000,
+     "renderEnd": 1710115200000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L177.mmd": {
+   "title": "",
+   "axisFormat": "%H:%M",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": [
+    {
+     "id": "m1",
+     "name": "Initial milestone ",
+     "section": "",
+     "start": 64140000,
+     "end": 64260000,
+     "renderEnd": null,
+     "tags": [
+      "milestone"
+     ]
+    },
+    {
+     "id": "task1",
+     "name": "Task A ",
+     "section": "",
+     "start": 64260000,
+     "end": 64860000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task B ",
+     "section": "",
+     "start": 64860000,
+     "end": 65160000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "m2",
+     "name": "Final milestone ",
+     "section": "",
+     "start": 65280000,
+     "end": 65520000,
+     "renderEnd": null,
+     "tags": [
+      "milestone"
+     ]
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L191.mmd": {
+   "title": "",
+   "axisFormat": "%H:%M",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": [
+    {
+     "id": "v1",
+     "name": "Initial vert ",
+     "section": "",
+     "start": 63000000,
+     "end": 63120000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "task1",
+     "name": "Task A ",
+     "section": "",
+     "start": 63120000,
+     "end": 63300000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task B ",
+     "section": "",
+     "start": 63300000,
+     "end": 63780000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "v2",
+     "name": "Final vert ",
+     "section": "",
+     "start": 64680000,
+     "end": 64920000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L24.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task          ",
+     "section": "Section",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task    ",
+     "section": "Section",
+     "start": 1391126400000,
+     "end": 1392854400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in Another ",
+     "section": "Another",
+     "start": 1389484800000,
+     "end": 1390521600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task    ",
+     "section": "Another",
+     "start": 1390521600000,
+     "end": 1392595200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L296.mmd": {
+   "title": "",
+   "axisFormat": "",
+   "tickInterval": "1week",
+   "weekday": "monday",
+   "sections": [],
+   "tasks": []
+  },
+  "gantt/docs--syntax-gantt--L310.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "a2",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1390176000000,
+     "end": 1392336000000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "a3",
+     "name": "Another one      ",
+     "section": "Section",
+     "start": 1391990400000,
+     "end": 1393718400000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L328.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task          ",
+     "section": "Section",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task    ",
+     "section": "Section",
+     "start": 1391126400000,
+     "end": 1392854400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in Another ",
+     "section": "Another",
+     "start": 1389484800000,
+     "end": 1390521600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task    ",
+     "section": "Another",
+     "start": 1390521600000,
+     "end": 1392595200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L38.mmd": {
+   "title": "      Adding GANTT diagram functionality to mermaid",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks",
+    "Documentation",
+    "Last section"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389657600000,
+     "end": 1390262400000,
+     "renderEnd": 1390262400000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2              ",
+     "section": "A section",
+     "start": 1390262400000,
+     "end": 1390867200000,
+     "renderEnd": 1390867200000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison          ",
+     "section": "Critical tasks",
+     "start": 1389139200000,
+     "end": 1389312000000,
+     "renderEnd": 1389312000000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks",
+     "start": 1389312000000,
+     "end": 1389744000000,
+     "renderEnd": 1389744000000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    },
+    {
+     "id": "task4",
+     "name": "Future task in critical line        ",
+     "section": "Critical tasks",
+     "start": 1389744000000,
+     "end": 1390348800000,
+     "renderEnd": 1390348800000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "task5",
+     "name": "Create tests for renderer           ",
+     "section": "Critical tasks",
+     "start": 1390348800000,
+     "end": 1390521600000,
+     "renderEnd": 1390521600000,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Add to mermaid                      ",
+     "section": "Critical tasks",
+     "start": 1390521600000,
+     "end": 1390780800000,
+     "renderEnd": 1390608000000,
+     "tags": []
+    },
+    {
+     "id": "isadded",
+     "name": "Functionality added                 ",
+     "section": "Critical tasks",
+     "start": 1390608000000,
+     "end": 1390608000000,
+     "renderEnd": null,
+     "tags": [
+      "milestone"
+     ]
+    },
+    {
+     "id": "a1",
+     "name": "Describe gantt syntax               ",
+     "section": "Documentation",
+     "start": 1389139200000,
+     "end": 1389571200000,
+     "renderEnd": 1389398400000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task7",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Documentation",
+     "start": 1389571200000,
+     "end": 1389643200000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "doc1",
+     "name": "Add another diagram to demo page    ",
+     "section": "Documentation",
+     "start": 1389571200000,
+     "end": 1389744000000,
+     "renderEnd": 1389744000000,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "Describe gantt syntax               ",
+     "section": "Last section",
+     "start": 1389744000000,
+     "end": 1390176000000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Last section",
+     "start": 1390176000000,
+     "end": 1390248000000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "Add another diagram to demo page    ",
+     "section": "Last section",
+     "start": 1390248000000,
+     "end": 1390420800000,
+     "renderEnd": 1390420800000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L505.mmd": {
+   "title": "Git Issues - days since last update",
+   "axisFormat": "%s",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Issue19062",
+    "Issue19401",
+    "Issue193",
+    "Issue7441",
+    "Issue1300"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "71   ",
+     "section": "Issue19062",
+     "start": 0,
+     "end": 71000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "36   ",
+     "section": "Issue19401",
+     "start": 0,
+     "end": 36000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "34   ",
+     "section": "Issue193",
+     "start": 0,
+     "end": 34000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task4",
+     "name": "9    ",
+     "section": "Issue7441",
+     "start": 0,
+     "end": 9000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task5",
+     "name": "5    ",
+     "section": "Issue1300",
+     "start": 0,
+     "end": 5000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/docs--syntax-gantt--L524.mmd": {
+   "title": "Timeline - Gantt Sampler",
+   "axisFormat": "%y",
+   "tickInterval": "1decade",
+   "weekday": "sunday",
+   "sections": [
+    "Issue19062",
+    "Issue19401",
+    "Issue1300"
+   ],
+   "tasks": [
+    {
+     "id": "item71",
+     "name": "71   ",
+     "section": "Issue19062",
+     "start": -2208988800000,
+     "end": -1262304000000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "item36",
+     "name": "36   ",
+     "section": "Issue19401",
+     "start": -1798761600000,
+     "end": -1104537600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "item94",
+     "name": "94   ",
+     "section": "Issue1300",
+     "start": -1893456000000,
+     "end": -1735689600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "item5",
+     "name": "5    ",
+     "section": "Issue1300",
+     "start": -1577923200000,
+     "end": -1420070400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "item0",
+     "name": "0    ",
+     "section": "Issue1300",
+     "start": -1640995200000,
+     "end": -1640995199000,
+     "renderEnd": null,
+     "tags": [
+      "milestone"
+     ]
+    },
+    {
+     "id": "task1",
+     "name": "9    ",
+     "section": "Issue1300",
+     "start": -2019686400000,
+     "end": -2019686400000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "workaround",
+     "name": "64   ",
+     "section": "Issue1300",
+     "start": -1483228800000,
+     "end": -1483228800000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-handle-multiline-section-titles-with-different-line.mmd": {
+   "title": "      GANTT diagram with multiline section titles",
+   "axisFormat": " %d/%m",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section<br>multiline",
+    "Critical tasks<br/>multiline",
+    "Documentation<br />multiline",
+    "Last section<br\t/>multiline"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section<br>multiline",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section<br>multiline",
+     "start": 1389225600000,
+     "end": 1389571200000,
+     "renderEnd": 1389571200000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section<br>multiline",
+     "start": 1389571200000,
+     "end": 1390003200000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2              ",
+     "section": "A section<br>multiline",
+     "start": 1390003200000,
+     "end": 1390435200000,
+     "renderEnd": 1390435200000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks<br/>multiline",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison          ",
+     "section": "Critical tasks<br/>multiline",
+     "start": 1389139200000,
+     "end": 1389398400000,
+     "renderEnd": 1389312000000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks<br/>multiline",
+     "start": 1389398400000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    },
+    {
+     "id": "task4",
+     "name": "Future task in critical line        ",
+     "section": "Critical tasks<br/>multiline",
+     "start": 1389657600000,
+     "end": 1390089600000,
+     "renderEnd": 1390089600000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "task5",
+     "name": "Create tests for renderer           ",
+     "section": "Critical tasks<br/>multiline",
+     "start": 1390089600000,
+     "end": 1390262400000,
+     "renderEnd": 1390262400000,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Add to mermaid                      ",
+     "section": "Critical tasks<br/>multiline",
+     "start": 1390262400000,
+     "end": 1390348800000,
+     "renderEnd": 1390348800000,
+     "tags": []
+    },
+    {
+     "id": "a1",
+     "name": "Describe gantt syntax               ",
+     "section": "Documentation<br />multiline",
+     "start": 1389139200000,
+     "end": 1389484800000,
+     "renderEnd": 1389484800000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task7",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Documentation<br />multiline",
+     "start": 1389484800000,
+     "end": 1389556800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "doc1",
+     "name": "Add another diagram to demo page    ",
+     "section": "Documentation<br />multiline",
+     "start": 1389484800000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "Describe gantt syntax               ",
+     "section": "Last section<br\t/>multiline",
+     "start": 1389657600000,
+     "end": 1389916800000,
+     "renderEnd": 1389916800000,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Last section<br\t/>multiline",
+     "start": 1389916800000,
+     "end": 1389988800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "Add another diagram to demo page    ",
+     "section": "Last section<br\t/>multiline",
+     "start": 1389988800000,
+     "end": 1390161600000,
+     "renderEnd": 1390161600000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-default-to-showing-today-marker.mmd": {
+   "title": "Show today marker (vertical line should be visible)",
+   "axisFormat": "%d",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section1"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "Yesterday",
+     "section": "Section1",
+     "start": -30270412800000,
+     "end": -30270326400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Today",
+     "section": "Section1",
+     "start": -30270326400000,
+     "end": -30270240000000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-fail-rendering-a-gantt-chart-for-issue-1060-.mmd": {
+   "title": "Projects Timeline",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "asdf",
+    "CEL",
+    "DEX",
+    "Events",
+    "Plasma Calls & updates"
+   ],
+   "tasks": [
+    {
+     "id": ":ps",
+     "name": "specs ",
+     "section": "asdf",
+     "start": 1557446400000,
+     "end": 1561766400000,
+     "renderEnd": 1561766400000,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "pc",
+     "name": "Plasma      ",
+     "section": "asdf",
+     "start": 1560988800000,
+     "end": 1566172800000,
+     "renderEnd": 1566172800000,
+     "tags": []
+    },
+    {
+     "id": "or",
+     "name": "Rollup  ",
+     "section": "asdf",
+     "start": 1566259200000,
+     "end": 1570579200000,
+     "renderEnd": 1570579200000,
+     "tags": []
+    },
+    {
+     "id": ":pc",
+     "name": "plasma-chamber      ",
+     "section": "CEL",
+     "start": 1558310400000,
+     "end": 1563494400000,
+     "renderEnd": 1563494400000,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "por",
+     "name": "Plasma Implementation (Rust)      ",
+     "section": "CEL",
+     "start": 1560988800000,
+     "end": 1571356800000,
+     "renderEnd": 1571356800000,
+     "tags": []
+    },
+    {
+     "id": "pred",
+     "name": "Predicates (Atomic Swap)      ",
+     "section": "CEL",
+     "start": 1563580800000,
+     "end": 1568764800000,
+     "renderEnd": 1568764800000,
+     "tags": []
+    },
+    {
+     "id": "hs",
+     "name": "History zkSNARK  ",
+     "section": "DEX",
+     "start": 1565395200000,
+     "end": 1568851200000,
+     "renderEnd": 1568851200000,
+     "tags": []
+    },
+    {
+     "id": "vs",
+     "name": "Exit           ",
+     "section": "DEX",
+     "start": 1568851200000,
+     "end": 1574035200000,
+     "renderEnd": 1574035200000,
+     "tags": []
+    },
+    {
+     "id": "ps",
+     "name": "PredicateSpec          ",
+     "section": "DEX",
+     "start": 1567296000000,
+     "end": 1569024000000,
+     "renderEnd": 1569024000000,
+     "tags": []
+    },
+    {
+     "id": "pi",
+     "name": "PlasmaIntegration     ",
+     "section": "DEX",
+     "start": 1569024000000,
+     "end": 1572480000000,
+     "renderEnd": 1572480000000,
+     "tags": []
+    },
+    {
+     "id": ":eb",
+     "name": "ETHBoston ",
+     "section": "Events",
+     "start": 1567900800000,
+     "end": 1568160000000,
+     "renderEnd": 1568160000000,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": ":dc",
+     "name": "DevCon ",
+     "section": "Events",
+     "start": 1570492800000,
+     "end": 1570752000000,
+     "renderEnd": 1570752000000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "ovm",
+     "name": "OVM      ",
+     "section": "Plasma Calls & updates",
+     "start": 1562889600000,
+     "end": 1573257600000,
+     "renderEnd": 1573257600000,
+     "tags": []
+    },
+    {
+     "id": "pc26",
+     "name": "Plasma call 26 ",
+     "section": "Plasma Calls & updates",
+     "start": 1566345600000,
+     "end": 1566432000000,
+     "renderEnd": 1566432000000,
+     "tags": []
+    },
+    {
+     "id": "pc27",
+     "name": "Plasma call 27 ",
+     "section": "Plasma Calls & updates",
+     "start": 1567468800000,
+     "end": 1567555200000,
+     "renderEnd": 1567555200000,
+     "tags": []
+    },
+    {
+     "id": "pc28",
+     "name": "Plasma call 28 ",
+     "section": "Plasma Calls & updates",
+     "start": 1568678400000,
+     "end": 1568764800000,
+     "renderEnd": 1568764800000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-handle-dates-with-year-typo-like-202-instead.mmd": {
+   "title": "Schedule",
+   "axisFormat": "%m-%d",
+   "tickInterval": "1week",
+   "weekday": "sunday",
+   "sections": [
+    "Vacation"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "London ",
+     "section": "Vacation",
+     "start": 1733011200000,
+     "end": 1733616000000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "London ",
+     "section": "Vacation",
+     "start": -55763856000000,
+     "end": -55763251200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-handle-milliseconds.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "%L",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 0,
+     "end": 30,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 30,
+     "end": 50,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "b1",
+     "name": "Another another task      ",
+     "section": "Another",
+     "start": 20,
+     "end": 32,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Another another another task     ",
+     "section": "Another",
+     "start": 32,
+     "end": 56,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-handle-multiple-dependencies-syntax-with-aft.mmd": {
+   "title": "Adding GANTT diagram to mermaid",
+   "axisFormat": " %d/%m",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "team's critical event",
+    "new intern"
+   ],
+   "tasks": [
+    {
+     "id": "deadlineA",
+     "name": "deadline A           ",
+     "section": "team's critical event",
+     "start": 1706745600000,
+     "end": 1706745600000,
+     "renderEnd": null,
+     "tags": [
+      "crit",
+      "milestone"
+     ]
+    },
+    {
+     "id": "deadlineB",
+     "name": "deadline B           ",
+     "section": "team's critical event",
+     "start": 1707955200000,
+     "end": 1707955200000,
+     "renderEnd": null,
+     "tags": [
+      "crit",
+      "milestone"
+     ]
+    },
+    {
+     "id": "bossaway",
+     "name": "boss on leave        ",
+     "section": "team's critical event",
+     "start": 1706400000000,
+     "end": 1707609600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "onboarding",
+     "name": "onboarding           ",
+     "section": "new intern",
+     "start": 1704153600000,
+     "end": 1704758400000,
+     "renderEnd": 1704758400000,
+     "tags": []
+    },
+    {
+     "id": "litreview",
+     "name": "literature review    ",
+     "section": "new intern",
+     "start": 1704153600000,
+     "end": 1705017600000,
+     "renderEnd": 1705017600000,
+     "tags": []
+    },
+    {
+     "id": "projectA",
+     "name": "project A            ",
+     "section": "new intern",
+     "start": 1705017600000,
+     "end": 1706400000000,
+     "renderEnd": 1706400000000,
+     "tags": []
+    },
+    {
+     "id": "chilling",
+     "name": "chilling             ",
+     "section": "new intern",
+     "start": 1706400000000,
+     "end": 1706745600000,
+     "renderEnd": 1706745600000,
+     "tags": []
+    },
+    {
+     "id": "projectB",
+     "name": "project B            ",
+     "section": "new intern",
+     "start": 1706745600000,
+     "end": 1707955200000,
+     "renderEnd": 1707955200000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-handle-numeric-timestamps-with-dateformat-x-.mmd": {
+   "title": "Process time profile (ms)",
+   "axisFormat": "%L",
+   "tickInterval": "250millisecond",
+   "weekday": "sunday",
+   "sections": [
+    "Pipeline"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "Parse JSON p1",
+     "section": "Pipeline",
+     "start": 0,
+     "end": 120000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-handle-numeric-timestamps-with-dateformat-x.mmd": {
+   "title": "Process time profile (ms)",
+   "axisFormat": "%L",
+   "tickInterval": "250millisecond",
+   "weekday": "sunday",
+   "sections": [
+    "Pipeline"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "Parse JSON p1",
+     "section": "Pipeline",
+     "start": 0,
+     "end": 120,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-handle-seconds-only-format-with-tickinterval.mmd": {
+   "title": "",
+   "axisFormat": "%s",
+   "tickInterval": "1second",
+   "weekday": "sunday",
+   "sections": [
+    "Network Request"
+   ],
+   "tasks": [
+    {
+     "id": "rtt",
+     "name": "RTT ",
+     "section": "Network Request",
+     "start": 946684800000,
+     "end": 20000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-hide-today-marker.mmd": {
+   "title": "Hide today marker (vertical line should not be visible)",
+   "axisFormat": "%d",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section1"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "Yesterday",
+     "section": "Section1",
+     "start": -30270412800000,
+     "end": -30270326400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Today",
+     "section": "Section1",
+     "start": -30270326400000,
+     "end": -30270240000000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-excluding-friday-and--2.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section1"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task ",
+     "section": "Section1",
+     "start": 1709078400000,
+     "end": 1710288000000,
+     "renderEnd": 1710288000000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-excluding-friday-and-.mmd": {
+   "title": "",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "    Section"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task      ",
+     "section": "    Section",
+     "start": 1751661030000,
+     "end": 1752057030000,
+     "renderEnd": 1752057030000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task",
+     "section": "    Section",
+     "start": 1752057030000,
+     "end": 1752129030000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-excluding-saturday-an.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section1"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task ",
+     "section": "Section1",
+     "start": 1709078400000,
+     "end": 1710288000000,
+     "renderEnd": 1710288000000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-day-an.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %m-%d",
+   "tickInterval": "1day",
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1664582400000,
+     "end": 1668124800000,
+     "renderEnd": 1668124800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1668124800000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1666224000000,
+     "end": 1667779200000,
+     "renderEnd": 1667606400000,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 1667779200000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-day.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %m-%d",
+   "tickInterval": "1day",
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1664582400000,
+     "end": 1668124800000,
+     "renderEnd": 1668124800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1668124800000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1666224000000,
+     "end": 1667779200000,
+     "renderEnd": 1667606400000,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 1667779200000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-month.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %m-%d",
+   "tickInterval": "1month",
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1664582400000,
+     "end": 1668124800000,
+     "renderEnd": 1668124800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1668124800000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1666224000000,
+     "end": 1667779200000,
+     "renderEnd": 1667606400000,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 1667779200000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-week.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %m-%d",
+   "tickInterval": "1week",
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1664582400000,
+     "end": 1668124800000,
+     "renderEnd": 1668124800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1668124800000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1666224000000,
+     "end": 1667779200000,
+     "renderEnd": 1667606400000,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 1667779200000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-15-minut.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %H:%M",
+   "tickInterval": "15minute",
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1664755200000,
+     "end": 1664776800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1664776800000,
+     "end": 1664798400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1664755200000,
+     "end": 1664766000000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 1664766000000,
+     "end": 1664776800000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-2-millis.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %Lms",
+   "tickInterval": "2millisecond",
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 0,
+     "end": 6,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 6,
+     "end": 12,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "a2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 6,
+     "end": 9,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 9,
+     "end": 12,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-2-second.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %Ss",
+   "tickInterval": "2second",
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 0,
+     "end": 6000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 6000,
+     "end": 12000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 6000,
+     "end": 9000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 9000,
+     "end": 12000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-6-hours.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %d %H:%M",
+   "tickInterval": "6hour",
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1664755200000,
+     "end": 1664841600000,
+     "renderEnd": 1664841600000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1664841600000,
+     "end": 1665014400000,
+     "renderEnd": 1665014400000,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1664841600000,
+     "end": 1665014400000,
+     "renderEnd": 1665014400000,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 1665014400000,
+     "end": 1665360000000,
+     "renderEnd": 1665187200000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-done-task-outside-text-readable-in-da.mmd": {
+   "title": "Gantt dark mode done-task outside-text readability",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "A very long label that will not fit inside the short bar ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Active short bar                                         ",
+     "section": "A section",
+     "start": 1389052800000,
+     "end": 1389139200000,
+     "renderEnd": null,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "A very long label that will not fit inside the short bar ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": null,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-done-tasks-with-readable-text-in-dark.mmd": {
+   "title": "Gantt dark mode done-task readability",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389657600000,
+     "end": 1390262400000,
+     "renderEnd": 1390262400000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison          ",
+     "section": "Critical tasks",
+     "start": 1389139200000,
+     "end": 1389312000000,
+     "renderEnd": 1389312000000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks",
+     "start": 1389312000000,
+     "end": 1389744000000,
+     "renderEnd": 1389744000000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-multi-line-excludes-issue-6270.mmd": {
+   "title": "Multi-line excludes",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "Task across closures ",
+     "section": "A section",
+     "start": 1389571200000,
+     "end": 1391558400000,
+     "renderEnd": 1391558400000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-only-the-day-when-using-dateformat-d.mmd": {
+   "title": "Test",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": [
+    {
+     "id": "a",
+     "name": "A ",
+     "section": "",
+     "start": 0,
+     "end": 86400000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-when-compact-is-true.mmd": {
+   "title": "GANTT compact",
+   "axisFormat": " %Hh%M",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "DB Clean",
+    "Sessions"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "Clean",
+     "section": "DB Clean",
+     "start": 43200000,
+     "end": 43800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Clean",
+     "section": "DB Clean",
+     "start": 45000000,
+     "end": 45720000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "Clean",
+     "section": "DB Clean",
+     "start": 46800000,
+     "end": 47280000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task4",
+     "name": "Clean",
+     "section": "DB Clean",
+     "start": 48600000,
+     "end": 49140000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task5",
+     "name": "Clean",
+     "section": "DB Clean",
+     "start": 50400000,
+     "end": 51180000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Clean",
+     "section": "DB Clean",
+     "start": 52200000,
+     "end": 52800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task7",
+     "name": "Clean",
+     "section": "DB Clean",
+     "start": 54000000,
+     "end": 54660000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "A",
+     "section": "Sessions",
+     "start": 43200000,
+     "end": 46980000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "B",
+     "section": "Sessions",
+     "start": 45000000,
+     "end": 45720000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "C",
+     "section": "Sessions",
+     "start": 47100000,
+     "end": 47820000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task11",
+     "name": "D",
+     "section": "Sessions",
+     "start": 47160000,
+     "end": 49140000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task12",
+     "name": "E",
+     "section": "Sessions",
+     "start": 47700000,
+     "end": 51000000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task13",
+     "name": "F",
+     "section": "Sessions",
+     "start": 48000000,
+     "end": 48720000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task14",
+     "name": "G",
+     "section": "Sessions",
+     "start": 48720000,
+     "end": 49800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task15",
+     "name": "H",
+     "section": "Sessions",
+     "start": 49800000,
+     "end": 51000000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task16",
+     "name": "I",
+     "section": "Sessions",
+     "start": 51000000,
+     "end": 51600000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-when-theres-a-hashtag-in-a-section-is.mmd": {
+   "title": "Gantt Digram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "#Section With a Hashtag",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "#Section With a Hashtag",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "#Section With a Hashtag",
+     "start": 1391126400000,
+     "end": 1392854400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1389484800000,
+     "end": 1390521600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task      ",
+     "section": "Another",
+     "start": 1390521600000,
+     "end": 1392595200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-when-theres-a-hashtag-in-the-task-dat.mmd": {
+   "title": "Gantt Digram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "#A task with a hashtag           ",
+     "section": "Section",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1391126400000,
+     "end": 1392854400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1389484800000,
+     "end": 1390521600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task      ",
+     "section": "Another",
+     "start": 1390521600000,
+     "end": 1392595200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-when-theres-a-hashtag-in-the-title.mmd": {
+   "title": "#Gantt With a Hashtag in the Title",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1391126400000,
+     "end": 1392854400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1389484800000,
+     "end": 1390521600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task      ",
+     "section": "Another",
+     "start": 1390521600000,
+     "end": 1392595200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-when-theres-a-semicolon-in-a-section-.mmd": {
+   "title": "Gantt Digram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    ";Section With a Semicolon",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": ";Section With a Semicolon",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": ";Section With a Semicolon",
+     "start": 1391126400000,
+     "end": 1392854400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1389484800000,
+     "end": 1390521600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task      ",
+     "section": "Another",
+     "start": 1390521600000,
+     "end": 1392595200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-when-theres-a-semicolon-in-the-task-d.mmd": {
+   "title": "Gantt Digram",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": ";A task with a semicolon           ",
+     "section": "Section",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1391126400000,
+     "end": 1392854400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1389484800000,
+     "end": 1390521600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task      ",
+     "section": "Another",
+     "start": 1390521600000,
+     "end": 1392595200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-render-when-theres-a-semicolon-in-the-title.mmd": {
+   "title": ";Gantt With a Semicolon in the Title",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1391126400000,
+     "end": 1392854400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1389484800000,
+     "end": 1390521600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task      ",
+     "section": "Another",
+     "start": 1390521600000,
+     "end": 1392595200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-nightly-check-should-style-today-marker.mmd": {
+   "title": "Style today marker (vertical line should be 5px wide and half-transparent blue)",
+   "axisFormat": "%d",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section1"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "Yesterday",
+     "section": "Section1",
+     "start": -30270412800000,
+     "end": -30270326400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Today",
+     "section": "Section1",
+     "start": -30270326400000,
+     "end": -30270240000000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-multiple-dependencies-syntax.mmd": {
+   "title": "Adding GANTT diagram to mermaid",
+   "axisFormat": " %d/%m",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": [
+    {
+     "id": "a",
+     "name": "apple ",
+     "section": "",
+     "start": 1500508800000,
+     "end": 1501113600000,
+     "renderEnd": 1501113600000,
+     "tags": []
+    },
+    {
+     "id": "b",
+     "name": "banana ",
+     "section": "",
+     "start": 1500768000000,
+     "end": 1500854400000,
+     "renderEnd": 1500854400000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "c",
+     "name": "cherry ",
+     "section": "",
+     "start": 1501113600000,
+     "end": 1501200000000,
+     "renderEnd": 1501200000000,
+     "tags": [
+      "active"
+     ]
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-a-gantt-chart-usemaxwidth-false.mmd": {
+   "title": "Adding GANTT diagram to mermaid",
+   "axisFormat": " %d/%m",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks",
+    "Documentation",
+    "Last section"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389571200000,
+     "renderEnd": 1389571200000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389571200000,
+     "end": 1390003200000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2               ",
+     "section": "A section",
+     "start": 1390003200000,
+     "end": 1390435200000,
+     "renderEnd": 1390435200000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison ",
+     "section": "Critical tasks",
+     "start": 1389139200000,
+     "end": 1389398400000,
+     "renderEnd": 1389312000000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks",
+     "start": 1389398400000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    },
+    {
+     "id": "task4",
+     "name": "Future task in critical line        ",
+     "section": "Critical tasks",
+     "start": 1389657600000,
+     "end": 1390089600000,
+     "renderEnd": 1390089600000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "task5",
+     "name": "Create tests for renderer           ",
+     "section": "Critical tasks",
+     "start": 1390089600000,
+     "end": 1390262400000,
+     "renderEnd": 1390262400000,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Add to mermaid                      ",
+     "section": "Critical tasks",
+     "start": 1390262400000,
+     "end": 1390348800000,
+     "renderEnd": 1390348800000,
+     "tags": []
+    },
+    {
+     "id": "a1",
+     "name": "Describe gantt syntax               ",
+     "section": "Documentation",
+     "start": 1389139200000,
+     "end": 1389484800000,
+     "renderEnd": 1389484800000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task7",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Documentation",
+     "start": 1389484800000,
+     "end": 1389556800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "doc1",
+     "name": "Add another diagram to demo page    ",
+     "section": "Documentation",
+     "start": 1389484800000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "Describe gantt syntax               ",
+     "section": "Last section",
+     "start": 1389657600000,
+     "end": 1389916800000,
+     "renderEnd": 1389916800000,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Last section",
+     "start": 1389916800000,
+     "end": 1389988800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "Add another diagram to demo page    ",
+     "section": "Last section",
+     "start": 1389988800000,
+     "end": 1390161600000,
+     "renderEnd": 1390161600000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-a-gantt-chart.mmd": {
+   "title": "Adding GANTT diagram to mermaid",
+   "axisFormat": " %d/%m",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks",
+    "Documentation",
+    "Last section"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389571200000,
+     "renderEnd": 1389571200000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389571200000,
+     "end": 1390003200000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2               ",
+     "section": "A section",
+     "start": 1390003200000,
+     "end": 1390435200000,
+     "renderEnd": 1390435200000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison ",
+     "section": "Critical tasks",
+     "start": 1389139200000,
+     "end": 1389398400000,
+     "renderEnd": 1389312000000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks",
+     "start": 1389398400000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    },
+    {
+     "id": "task4",
+     "name": "Future task in critical line        ",
+     "section": "Critical tasks",
+     "start": 1389657600000,
+     "end": 1390089600000,
+     "renderEnd": 1390089600000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "task5",
+     "name": "Create tests for renderer           ",
+     "section": "Critical tasks",
+     "start": 1390089600000,
+     "end": 1390262400000,
+     "renderEnd": 1390262400000,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Add to mermaid                      ",
+     "section": "Critical tasks",
+     "start": 1390262400000,
+     "end": 1390348800000,
+     "renderEnd": 1390348800000,
+     "tags": []
+    },
+    {
+     "id": "a1",
+     "name": "Describe gantt syntax               ",
+     "section": "Documentation",
+     "start": 1389139200000,
+     "end": 1389484800000,
+     "renderEnd": 1389484800000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task7",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Documentation",
+     "start": 1389484800000,
+     "end": 1389556800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "doc1",
+     "name": "Add another diagram to demo page    ",
+     "section": "Documentation",
+     "start": 1389484800000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "Describe gantt syntax               ",
+     "section": "Last section",
+     "start": 1389657600000,
+     "end": 1389916800000,
+     "renderEnd": 1389916800000,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Last section",
+     "start": 1389916800000,
+     "end": 1389988800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "Add another diagram to demo page    ",
+     "section": "Last section",
+     "start": 1389988800000,
+     "end": 1390161600000,
+     "renderEnd": 1390161600000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-a-gantt-diagram-excluding-a-specific-date-.mmd": {
+   "title": "",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "    Section"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task      ",
+     "section": "    Section",
+     "start": 1751661030000,
+     "end": 1752057030000,
+     "renderEnd": 1751970630000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task",
+     "section": "    Section",
+     "start": 1752057030000,
+     "end": 1752129030000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-a-gantt-diagram-excluding-saturday-and-sun.mmd": {
+   "title": "",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "    Section"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task      ",
+     "section": "    Section",
+     "start": 1751661030000,
+     "end": 1752143430000,
+     "renderEnd": 1752143430000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task",
+     "section": "    Section",
+     "start": 1752143430000,
+     "end": 1752215430000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-a-gantt-diagram-with-a-vert-tag.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %Ss",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 0,
+     "end": 6000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Milestone     ",
+     "section": "Section",
+     "start": 1000,
+     "end": 1000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 6000,
+     "end": 9000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 9000,
+     "end": 12000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-a-gantt-diagram-with-data-labels-at-the-to.mmd": {
+   "title": "Adding GANTT diagram to mermaid",
+   "axisFormat": " %d/%m",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks",
+    "Documentation",
+    "Last section"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389571200000,
+     "renderEnd": 1389571200000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389571200000,
+     "end": 1390003200000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2               ",
+     "section": "A section",
+     "start": 1390003200000,
+     "end": 1390435200000,
+     "renderEnd": 1390435200000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison ",
+     "section": "Critical tasks",
+     "start": 1389139200000,
+     "end": 1389398400000,
+     "renderEnd": 1389312000000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks",
+     "start": 1389398400000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    },
+    {
+     "id": "task4",
+     "name": "Future task in critical line        ",
+     "section": "Critical tasks",
+     "start": 1389657600000,
+     "end": 1390089600000,
+     "renderEnd": 1390089600000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "task5",
+     "name": "Create tests for renderer           ",
+     "section": "Critical tasks",
+     "start": 1390089600000,
+     "end": 1390262400000,
+     "renderEnd": 1390262400000,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Add to mermaid                      ",
+     "section": "Critical tasks",
+     "start": 1390262400000,
+     "end": 1390348800000,
+     "renderEnd": 1390348800000,
+     "tags": []
+    },
+    {
+     "id": "a1",
+     "name": "Describe gantt syntax               ",
+     "section": "Documentation",
+     "start": 1389139200000,
+     "end": 1389484800000,
+     "renderEnd": 1389484800000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task7",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Documentation",
+     "start": 1389484800000,
+     "end": 1389556800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "doc1",
+     "name": "Add another diagram to demo page    ",
+     "section": "Documentation",
+     "start": 1389484800000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "Describe gantt syntax               ",
+     "section": "Last section",
+     "start": 1389657600000,
+     "end": 1389916800000,
+     "renderEnd": 1389916800000,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Last section",
+     "start": 1389916800000,
+     "end": 1389988800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "Add another diagram to demo page    ",
+     "section": "Last section",
+     "start": 1389988800000,
+     "end": 1390161600000,
+     "renderEnd": 1390161600000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-a-gantt-diagram-with-tick-is-1-week-with-t.mmd": {
+   "title": "A Gantt Diagram",
+   "axisFormat": "  %m-%d",
+   "tickInterval": "1week",
+   "weekday": "monday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 1664582400000,
+     "end": 1668124800000,
+     "renderEnd": 1668124800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 1668124800000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1666224000000,
+     "end": 1667779200000,
+     "renderEnd": 1667606400000,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 1667779200000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-a-gantt-diagram-with-very-large-intervals-.mmd": {
+   "title": "A long Gantt Diagram",
+   "axisFormat": "  %m-%d",
+   "tickInterval": "1day",
+   "weekday": "sunday",
+   "sections": [
+    "Section",
+    "Another"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "A task           ",
+     "section": "Section",
+     "start": 253394352000000,
+     "end": 253397980800000,
+     "renderEnd": 253397980800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Another task     ",
+     "section": "Section",
+     "start": 253397980800000,
+     "end": 253400400000000,
+     "renderEnd": 253400400000000,
+     "tags": []
+    },
+    {
+     "id": "task2",
+     "name": "Task in sec      ",
+     "section": "Another",
+     "start": 1666224000000,
+     "end": 1667779200000,
+     "renderEnd": 1667606400000,
+     "tags": []
+    },
+    {
+     "id": "task3",
+     "name": "another task     ",
+     "section": "Another",
+     "start": 1667779200000,
+     "end": 1670544000000,
+     "renderEnd": 1670544000000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-done-task-inside-text-readable-in-dark-mod.mmd": {
+   "title": "Gantt dark mode done-task inside-text readability",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks"
+   ],
+   "tasks": [
+    {
+     "id": "task1",
+     "name": "Done ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1390176000000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Active ",
+     "section": "A section",
+     "start": 1390176000000,
+     "end": 1391385600000,
+     "renderEnd": null,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Done critical ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1390176000000,
+     "renderEnd": null,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-pr-check-should-render-vertical-markers-without-creating-extra-ro.mmd": {
+   "title": "",
+   "axisFormat": "%H:%M",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": [
+    {
+     "id": "v1",
+     "name": "Initial vert ",
+     "section": "",
+     "start": 63000000,
+     "end": 63120000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v1",
+     "name": "Initial vert ",
+     "section": "",
+     "start": 63000000,
+     "end": 63120000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v1",
+     "name": "Initial vert ",
+     "section": "",
+     "start": 63000000,
+     "end": 63120000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v1",
+     "name": "Initial vert ",
+     "section": "",
+     "start": 63000000,
+     "end": 63120000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v1",
+     "name": "Initial vert ",
+     "section": "",
+     "start": 63000000,
+     "end": 63120000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v1",
+     "name": "Initial vert ",
+     "section": "",
+     "start": 63000000,
+     "end": 63120000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "task1",
+     "name": "Task A ",
+     "section": "",
+     "start": 63120000,
+     "end": 63300000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "v3",
+     "name": "Middle vert ",
+     "section": "",
+     "start": 63900000,
+     "end": 64020000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v3",
+     "name": "Middle vert ",
+     "section": "",
+     "start": 63900000,
+     "end": 64020000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v3",
+     "name": "Middle vert ",
+     "section": "",
+     "start": 63900000,
+     "end": 64020000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v3",
+     "name": "Middle vert ",
+     "section": "",
+     "start": 63900000,
+     "end": 64020000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v3",
+     "name": "Middle vert ",
+     "section": "",
+     "start": 63900000,
+     "end": 64020000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v3",
+     "name": "Middle vert ",
+     "section": "",
+     "start": 63900000,
+     "end": 64020000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Task B ",
+     "section": "",
+     "start": 64020000,
+     "end": 64500000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "v2",
+     "name": "Final vert ",
+     "section": "",
+     "start": 64680000,
+     "end": 64920000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v2",
+     "name": "Final vert ",
+     "section": "",
+     "start": 64680000,
+     "end": 64920000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v2",
+     "name": "Final vert ",
+     "section": "",
+     "start": 64680000,
+     "end": 64920000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v2",
+     "name": "Final vert ",
+     "section": "",
+     "start": 64680000,
+     "end": 64920000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v2",
+     "name": "Final vert ",
+     "section": "",
+     "start": 64680000,
+     "end": 64920000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    },
+    {
+     "id": "v2",
+     "name": "Final vert ",
+     "section": "",
+     "start": 64680000,
+     "end": 64920000,
+     "renderEnd": null,
+     "tags": [
+      "vert"
+     ]
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-visual-check-dark-theme.mmd": {
+   "title": "                    :Adding GANTT diagram functionality to mermaid",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks",
+    "Documentation",
+    "Last section"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1388966400000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389484800000,
+     "renderEnd": 1389484800000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389484800000,
+     "end": 1389916800000,
+     "renderEnd": 1389916800000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2              ",
+     "section": "A section",
+     "start": 1389916800000,
+     "end": 1390348800000,
+     "renderEnd": 1390348800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison          ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": 1389139200000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks",
+     "start": 1389139200000,
+     "end": 1389398400000,
+     "renderEnd": 1389398400000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    },
+    {
+     "id": "task4",
+     "name": "Future task in critical line        ",
+     "section": "Critical tasks",
+     "start": 1389398400000,
+     "end": 1389830400000,
+     "renderEnd": 1389830400000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "task5",
+     "name": "Create tests for renderer           ",
+     "section": "Critical tasks",
+     "start": 1389830400000,
+     "end": 1390003200000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Add to mermaid                      ",
+     "section": "Critical tasks",
+     "start": 1390003200000,
+     "end": 1390089600000,
+     "renderEnd": 1390089600000,
+     "tags": []
+    },
+    {
+     "id": "a1",
+     "name": "Describe gantt syntax               ",
+     "section": "Documentation",
+     "start": 1388966400000,
+     "end": 1389225600000,
+     "renderEnd": 1389225600000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task7",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Documentation",
+     "start": 1389225600000,
+     "end": 1389297600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "doc1",
+     "name": "Add another diagram to demo page    ",
+     "section": "Documentation",
+     "start": 1389225600000,
+     "end": 1389398400000,
+     "renderEnd": 1389398400000,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "Describe gantt syntax               ",
+     "section": "Last section",
+     "start": 1389398400000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Last section",
+     "start": 1389657600000,
+     "end": 1389729600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "Add another diagram to demo page    ",
+     "section": "Last section",
+     "start": 1389729600000,
+     "end": 1389902400000,
+     "renderEnd": 1389902400000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-visual-check-default-theme.mmd": {
+   "title": "                    :Adding GANTT diagram functionality to mermaid",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks",
+    "Documentation",
+    "Last section"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1388966400000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389484800000,
+     "renderEnd": 1389484800000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389484800000,
+     "end": 1389916800000,
+     "renderEnd": 1389916800000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2              ",
+     "section": "A section",
+     "start": 1389916800000,
+     "end": 1390348800000,
+     "renderEnd": 1390348800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison          ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": 1389139200000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks",
+     "start": 1389139200000,
+     "end": 1389398400000,
+     "renderEnd": 1389398400000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    },
+    {
+     "id": "task4",
+     "name": "Future task in critical line        ",
+     "section": "Critical tasks",
+     "start": 1389398400000,
+     "end": 1389830400000,
+     "renderEnd": 1389830400000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "task5",
+     "name": "Create tests for renderer           ",
+     "section": "Critical tasks",
+     "start": 1389830400000,
+     "end": 1390003200000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Add to mermaid                      ",
+     "section": "Critical tasks",
+     "start": 1390003200000,
+     "end": 1390089600000,
+     "renderEnd": 1390089600000,
+     "tags": []
+    },
+    {
+     "id": "a1",
+     "name": "Describe gantt syntax               ",
+     "section": "Documentation",
+     "start": 1388966400000,
+     "end": 1389225600000,
+     "renderEnd": 1389225600000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task7",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Documentation",
+     "start": 1389225600000,
+     "end": 1389297600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "doc1",
+     "name": "Add another diagram to demo page    ",
+     "section": "Documentation",
+     "start": 1389225600000,
+     "end": 1389398400000,
+     "renderEnd": 1389398400000,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "Describe gantt syntax               ",
+     "section": "Last section",
+     "start": 1389398400000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Last section",
+     "start": 1389657600000,
+     "end": 1389729600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "Add another diagram to demo page    ",
+     "section": "Last section",
+     "start": 1389729600000,
+     "end": 1389902400000,
+     "renderEnd": 1389902400000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-visual-check-forest-theme.mmd": {
+   "title": "                    :Adding GANTT diagram functionality to mermaid",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks",
+    "Documentation",
+    "Last section"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1388966400000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389484800000,
+     "renderEnd": 1389484800000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389484800000,
+     "end": 1389916800000,
+     "renderEnd": 1389916800000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2              ",
+     "section": "A section",
+     "start": 1389916800000,
+     "end": 1390348800000,
+     "renderEnd": 1390348800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison          ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": 1389139200000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks",
+     "start": 1389139200000,
+     "end": 1389398400000,
+     "renderEnd": 1389398400000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    },
+    {
+     "id": "task4",
+     "name": "Future task in critical line        ",
+     "section": "Critical tasks",
+     "start": 1389398400000,
+     "end": 1389830400000,
+     "renderEnd": 1389830400000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "task5",
+     "name": "Create tests for renderer           ",
+     "section": "Critical tasks",
+     "start": 1389830400000,
+     "end": 1390003200000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Add to mermaid                      ",
+     "section": "Critical tasks",
+     "start": 1390003200000,
+     "end": 1390089600000,
+     "renderEnd": 1390089600000,
+     "tags": []
+    },
+    {
+     "id": "a1",
+     "name": "Describe gantt syntax               ",
+     "section": "Documentation",
+     "start": 1388966400000,
+     "end": 1389225600000,
+     "renderEnd": 1389225600000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task7",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Documentation",
+     "start": 1389225600000,
+     "end": 1389297600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "doc1",
+     "name": "Add another diagram to demo page    ",
+     "section": "Documentation",
+     "start": 1389225600000,
+     "end": 1389398400000,
+     "renderEnd": 1389398400000,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "Describe gantt syntax               ",
+     "section": "Last section",
+     "start": 1389398400000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Last section",
+     "start": 1389657600000,
+     "end": 1389729600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "Add another diagram to demo page    ",
+     "section": "Last section",
+     "start": 1389729600000,
+     "end": 1389902400000,
+     "renderEnd": 1389902400000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-visual-check-neutral-theme.mmd": {
+   "title": "                    :Adding GANTT diagram functionality to mermaid",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "A section",
+    "Critical tasks",
+    "Documentation",
+    "Last section"
+   ],
+   "tasks": [
+    {
+     "id": "des1",
+     "name": "Completed task            ",
+     "section": "A section",
+     "start": 1388966400000,
+     "end": 1388966400000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "des2",
+     "name": "Active task               ",
+     "section": "A section",
+     "start": 1389225600000,
+     "end": 1389484800000,
+     "renderEnd": 1389484800000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "des3",
+     "name": "Future task               ",
+     "section": "A section",
+     "start": 1389484800000,
+     "end": 1389916800000,
+     "renderEnd": 1389916800000,
+     "tags": []
+    },
+    {
+     "id": "des4",
+     "name": "Future task2              ",
+     "section": "A section",
+     "start": 1389916800000,
+     "end": 1390348800000,
+     "renderEnd": 1390348800000,
+     "tags": []
+    },
+    {
+     "id": "task1",
+     "name": "Completed task in the critical line ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389052800000,
+     "renderEnd": 1389052800000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task2",
+     "name": "Implement parser and jison          ",
+     "section": "Critical tasks",
+     "start": 1388966400000,
+     "end": 1389139200000,
+     "renderEnd": 1389139200000,
+     "tags": [
+      "done",
+      "crit"
+     ]
+    },
+    {
+     "id": "task3",
+     "name": "Create tests for parser             ",
+     "section": "Critical tasks",
+     "start": 1389139200000,
+     "end": 1389398400000,
+     "renderEnd": 1389398400000,
+     "tags": [
+      "active",
+      "crit"
+     ]
+    },
+    {
+     "id": "task4",
+     "name": "Future task in critical line        ",
+     "section": "Critical tasks",
+     "start": 1389398400000,
+     "end": 1389830400000,
+     "renderEnd": 1389830400000,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "task5",
+     "name": "Create tests for renderer           ",
+     "section": "Critical tasks",
+     "start": 1389830400000,
+     "end": 1390003200000,
+     "renderEnd": 1390003200000,
+     "tags": []
+    },
+    {
+     "id": "task6",
+     "name": "Add to mermaid                      ",
+     "section": "Critical tasks",
+     "start": 1390003200000,
+     "end": 1390089600000,
+     "renderEnd": 1390089600000,
+     "tags": []
+    },
+    {
+     "id": "a1",
+     "name": "Describe gantt syntax               ",
+     "section": "Documentation",
+     "start": 1388966400000,
+     "end": 1389225600000,
+     "renderEnd": 1389225600000,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "task7",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Documentation",
+     "start": 1389225600000,
+     "end": 1389297600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "doc1",
+     "name": "Add another diagram to demo page    ",
+     "section": "Documentation",
+     "start": 1389225600000,
+     "end": 1389398400000,
+     "renderEnd": 1389398400000,
+     "tags": []
+    },
+    {
+     "id": "task8",
+     "name": "Describe gantt syntax               ",
+     "section": "Last section",
+     "start": 1389398400000,
+     "end": 1389657600000,
+     "renderEnd": 1389657600000,
+     "tags": []
+    },
+    {
+     "id": "task9",
+     "name": "Add gantt diagram to demo page      ",
+     "section": "Last section",
+     "start": 1389657600000,
+     "end": 1389729600000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "task10",
+     "name": "Add another diagram to demo page    ",
+     "section": "Last section",
+     "start": 1389729600000,
+     "end": 1389902400000,
+     "renderEnd": 1389902400000,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-visual-check-redux-color-theme.mmd": {
+   "title": "Section banding",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Discovery",
+    "Design",
+    "Build",
+    "Launch"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "Interviews      ",
+     "section": "Discovery",
+     "start": 1704067200000,
+     "end": 1705104000000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "a2",
+     "name": "Synthesis       ",
+     "section": "Discovery",
+     "start": 1705104000000,
+     "end": 1705795200000,
+     "renderEnd": null,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "b1",
+     "name": "Wireframes      ",
+     "section": "Design",
+     "start": 1704844800000,
+     "end": 1705708800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "b2",
+     "name": "Review          ",
+     "section": "Design",
+     "start": 1705708800000,
+     "end": 1706227200000,
+     "renderEnd": null,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "c1",
+     "name": "Backend         ",
+     "section": "Build",
+     "start": 1705708800000,
+     "end": 1706918400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "c2",
+     "name": "Frontend        ",
+     "section": "Build",
+     "start": 1706918400000,
+     "end": 1707955200000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "d1",
+     "name": "Beta            ",
+     "section": "Launch",
+     "start": 1707523200000,
+     "end": 1708214400000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-visual-check-redux-dark-color-theme.mmd": {
+   "title": "Section banding",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Discovery",
+    "Design",
+    "Build",
+    "Launch"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "Interviews      ",
+     "section": "Discovery",
+     "start": 1704067200000,
+     "end": 1705104000000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "a2",
+     "name": "Synthesis       ",
+     "section": "Discovery",
+     "start": 1705104000000,
+     "end": 1705795200000,
+     "renderEnd": null,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "b1",
+     "name": "Wireframes      ",
+     "section": "Design",
+     "start": 1704844800000,
+     "end": 1705708800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "b2",
+     "name": "Review          ",
+     "section": "Design",
+     "start": 1705708800000,
+     "end": 1706227200000,
+     "renderEnd": null,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "c1",
+     "name": "Backend         ",
+     "section": "Build",
+     "start": 1705708800000,
+     "end": 1706918400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "c2",
+     "name": "Frontend        ",
+     "section": "Build",
+     "start": 1706918400000,
+     "end": 1707955200000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "d1",
+     "name": "Beta            ",
+     "section": "Launch",
+     "start": 1707523200000,
+     "end": 1708214400000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-visual-check-redux-dark-theme.mmd": {
+   "title": "Section banding",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Discovery",
+    "Design",
+    "Build",
+    "Launch"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "Interviews      ",
+     "section": "Discovery",
+     "start": 1704067200000,
+     "end": 1705104000000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "a2",
+     "name": "Synthesis       ",
+     "section": "Discovery",
+     "start": 1705104000000,
+     "end": 1705795200000,
+     "renderEnd": null,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "b1",
+     "name": "Wireframes      ",
+     "section": "Design",
+     "start": 1704844800000,
+     "end": 1705708800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "b2",
+     "name": "Review          ",
+     "section": "Design",
+     "start": 1705708800000,
+     "end": 1706227200000,
+     "renderEnd": null,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "c1",
+     "name": "Backend         ",
+     "section": "Build",
+     "start": 1705708800000,
+     "end": 1706918400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "c2",
+     "name": "Frontend        ",
+     "section": "Build",
+     "start": 1706918400000,
+     "end": 1707955200000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "d1",
+     "name": "Beta            ",
+     "section": "Launch",
+     "start": 1707523200000,
+     "end": 1708214400000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/e2e--diagrams-gantt-visual-check-redux-theme.mmd": {
+   "title": "Section banding",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Discovery",
+    "Design",
+    "Build",
+    "Launch"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "Interviews      ",
+     "section": "Discovery",
+     "start": 1704067200000,
+     "end": 1705104000000,
+     "renderEnd": null,
+     "tags": [
+      "done"
+     ]
+    },
+    {
+     "id": "a2",
+     "name": "Synthesis       ",
+     "section": "Discovery",
+     "start": 1705104000000,
+     "end": 1705795200000,
+     "renderEnd": null,
+     "tags": [
+      "active"
+     ]
+    },
+    {
+     "id": "b1",
+     "name": "Wireframes      ",
+     "section": "Design",
+     "start": 1704844800000,
+     "end": 1705708800000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "b2",
+     "name": "Review          ",
+     "section": "Design",
+     "start": 1705708800000,
+     "end": 1706227200000,
+     "renderEnd": null,
+     "tags": [
+      "crit"
+     ]
+    },
+    {
+     "id": "c1",
+     "name": "Backend         ",
+     "section": "Build",
+     "start": 1705708800000,
+     "end": 1706918400000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "c2",
+     "name": "Frontend        ",
+     "section": "Build",
+     "start": 1706918400000,
+     "end": 1707955200000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "d1",
+     "name": "Beta            ",
+     "section": "Launch",
+     "start": 1707523200000,
+     "end": 1708214400000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/spec--config-appearance--L41.mmd": {
+   "title": "A",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "S"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "Task ",
+     "section": "S",
+     "start": 1388534400000,
+     "end": 1391126400000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  },
+  "gantt/spec--gantt-parser-gantt--L18.mmd": {
+   "title": "",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": []
+  },
+  "gantt/spec--gantt-parser-gantt--L24.mmd": {
+   "title": "",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": []
+  },
+  "gantt/spec--gantt-parser-gantt--L29.mmd": {
+   "title": "Adding gantt diagram functionality to mermaid",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": []
+  },
+  "gantt/spec--gantt-parser-gantt--L30.mmd": {
+   "title": ";Gantt diagram titles support semicolons",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": []
+  },
+  "gantt/spec--gantt-parser-gantt--L31.mmd": {
+   "title": "#Gantt diagram titles support hashtags",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": []
+  },
+  "gantt/spec--gantt-parser-gantt--L39.mmd": {
+   "title": "Adding gantt diagram functionality to mermaid",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": []
+  },
+  "gantt/spec--gantt-parser-gantt--L66.mmd": {
+   "title": "Adding gantt diagram functionality to mermaid",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [],
+   "tasks": []
+  },
+  "gantt/spec--rendering-util-multi-diagram-id-uniqueness--L154.mmd": {
+   "title": "",
+   "axisFormat": "",
+   "tickInterval": null,
+   "weekday": "sunday",
+   "sections": [
+    "Section"
+   ],
+   "tasks": [
+    {
+     "id": "a1",
+     "name": "Task A ",
+     "section": "Section",
+     "start": 1704067200000,
+     "end": 1706659200000,
+     "renderEnd": null,
+     "tags": []
+    },
+    {
+     "id": "a2",
+     "name": "Task B ",
+     "section": "Section",
+     "start": 1706659200000,
+     "end": 1708387200000,
+     "renderEnd": null,
+     "tags": []
+    }
+   ]
+  }
+ }
+}
