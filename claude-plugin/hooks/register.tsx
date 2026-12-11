@@ -15,6 +15,8 @@ const TRANSCRIPT_MARGIN = 2
 const COLOURS: Readonly<Record<string, Color>> = { node: 'claude', edge: 'inactive', label: 'text', group: 'suggestion', code: 'text' }
 
 // Code keeps the label's colour on the theme's own slight shift of the terminal's background, as a user message has.
+// `userMessageBackground` is not in the public `ThemeKey` union, so no type checks it: it is the key the host draws its
+// own user messages with, and a rename there would drop this background without an error.
 const BACKGROUNDS: Readonly<Record<string, Color>> = { code: 'userMessageBackground' }
 
 let renderer: Promise<typeof render> | undefined

@@ -380,13 +380,14 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**
 
 - Tags are emphasis where mermaid writes an HTML label, which its sanitizer (DOMPurify) keeps them in; SVG text shows them as written.
 - Markdown is read by `marked`, through `markdownToHTML` for an HTML label and `markdownToLines` for SVG text.
-- `markup::Markup` names which of the two a label reads; `Markup::read` leaves them out in one pass, nested or not, and keeps each character's `Mark`: its `Emphasis` and whether it is inside `<code>`.
+- `markup::Markup` names which of the two a label reads; `Markup::read` leaves them out in one pass, nested or not, and keeps each character's `Mark`: its `Emphasis` and whether it is inside `<code>`, each tag or delimiter run adding the `Mark` of its kind.
 - A delimiter run opens or closes by CommonMark's flanking rules, so a `_` inside a word (`snake_case_word`) stays; an unmatched one stays as written.
 - `<code>` is read where the tags are and left out without emphasis; its text is marked as code, which mermaid sets in a monospace font.
   Every cell already is, so its text is drawn in `Role::Code` instead, as wide as written, for the caller to set apart, with the label's colours and its bold or italic.
 - A tag left open goes on to the end of the label and a closing tag with none open is left out, as a browser does; any other tag stays as written.
 - Emphasis and code go on across a `<br>`.
-- `Label::parts` keeps the bold, italic and code parts of each line, and `Line::write` writes each of `Label::styled_lines` with what `Mark::written` makes of its parts, so each cell's `Run::emphasis` says it is bold or italic and its role is `Code` inside `<code>`.
+- `Label::parts` keeps the bold, italic and code parts of each line, and `Line::write` writes each of `Label::styled_lines` with the role and emphasis of its parts' marks, so each cell's `Run::emphasis` says it is bold or italic and its role is `Code` inside `<code>`.
+  A space takes the mark of the space it stands for in the source, the first of a run collapsed to one, as a browser keeps the first: the space between two `<code>` tags stays out of their parts, so they are drawn apart.
   A line cut with `⋯` keeps its marks up to the ellipsis, which is plain and in the label's role.
 - Every kind writes its labels through `Line::write`, so each kind reading tags draws code; a sequence block's title is written as it stands, without markup, as all sequence text is.
 - A compartment (a class's members, an entity's attributes, a state's descriptions) is a `Label` too: `Label::stacked` puts lines one under the other and `Label::beside` an entity's attribute cells side by side, each keeping its emphasis.

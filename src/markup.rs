@@ -1,9 +1,9 @@
 //! Emphasis written in a label, as HTML tags or Markdown: left out of the text, kept as each character's mark.
 //! A `<code>` tag is left out too, its text marked as code.
 
-use vt_canvas::Emphasis;
+use std::ops::BitOr;
 
-use crate::{Paint, Role};
+use vt_canvas::Emphasis;
 
 /// The emphasis a label's renderer in mermaid shows as bold or italic; what it does not read shows as written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -32,11 +32,11 @@ pub(crate) struct Mark {
     pub(crate) code: bool,
 }
 
-impl Mark {
-    /// How text with this mark is written in `paint`: code takes [`Role::Code`] and keeps the colours.
-    pub(crate) fn written(self, paint: Paint) -> vt_canvas::Style<Paint> {
-        let role = if self.code { Role::Code } else { paint.role };
-        vt_canvas::Style { role: Paint { role, ..paint }, emphasis: self.emphasis }
+impl BitOr for Mark {
+    type Output = Self;
+
+    fn bitor(self, other: Self) -> Self {
+        Self { emphasis: self.emphasis | other.emphasis, code: self.code || other.code }
     }
 }
 
@@ -59,21 +59,29 @@ impl Markup {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Style {
-    Bold,
-    Italic,
-    Code,
+/// Declares `MarkKind` and its `ALL` from one list, so no kind is left out of the open counts `marked` keeps.
+macro_rules! kinds {
+    ($($kind:ident),+) => {
+        /// What a tag or a run of delimiters marks its text as.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        enum MarkKind {
+            $($kind),+
+        }
+
+        impl MarkKind {
+            const ALL: [Self; [$(MarkKind::$kind),+].len()] = [$(Self::$kind),+];
+        }
+    };
 }
 
-impl Style {
-    const ALL: [Self; 3] = [Self::Bold, Self::Italic, Self::Code];
+kinds!(Bold, Italic, Code);
 
-    fn emphasis(self) -> Emphasis {
+impl MarkKind {
+    fn mark(self) -> Mark {
         match self {
-            Self::Bold => Emphasis::BOLD,
-            Self::Italic => Emphasis::ITALIC,
-            Self::Code => Emphasis::default(),
+            Self::Bold => Mark { emphasis: Emphasis::BOLD, code: false },
+            Self::Italic => Mark { emphasis: Emphasis::ITALIC, code: false },
+            Self::Code => Mark { code: true, ..Mark::default() },
         }
     }
 }
@@ -81,8 +89,8 @@ impl Style {
 #[derive(Debug, Clone, Copy)]
 enum Token {
     Character(char),
-    Open(Style),
-    Close(Style),
+    Open(MarkKind),
+    Close(MarkKind),
     /// The run of Markdown delimiters at this index of the runs.
     Run(usize),
 }
@@ -95,21 +103,21 @@ struct Run {
     left: usize,
     can_open: bool,
     can_close: bool,
-    opens: Vec<Style>,
-    closes: Vec<Style>,
+    opens: Vec<MarkKind>,
+    closes: Vec<MarkKind>,
 }
 
 const TAGS: [(&str, Token); 10] = [
-    ("<b>", Token::Open(Style::Bold)),
-    ("</b>", Token::Close(Style::Bold)),
-    ("<strong>", Token::Open(Style::Bold)),
-    ("</strong>", Token::Close(Style::Bold)),
-    ("<i>", Token::Open(Style::Italic)),
-    ("</i>", Token::Close(Style::Italic)),
-    ("<em>", Token::Open(Style::Italic)),
-    ("</em>", Token::Close(Style::Italic)),
-    ("<code>", Token::Open(Style::Code)),
-    ("</code>", Token::Close(Style::Code)),
+    ("<b>", Token::Open(MarkKind::Bold)),
+    ("</b>", Token::Close(MarkKind::Bold)),
+    ("<strong>", Token::Open(MarkKind::Bold)),
+    ("</strong>", Token::Close(MarkKind::Bold)),
+    ("<i>", Token::Open(MarkKind::Italic)),
+    ("</i>", Token::Close(MarkKind::Italic)),
+    ("<em>", Token::Open(MarkKind::Italic)),
+    ("</em>", Token::Close(MarkKind::Italic)),
+    ("<code>", Token::Open(MarkKind::Code)),
+    ("</code>", Token::Close(MarkKind::Code)),
 ];
 
 /// The text as characters, the tags `markup` reads and its runs of Markdown delimiters, those apart.
@@ -173,64 +181,60 @@ fn matched(runs: Vec<Run>) -> Vec<Run> {
     let mut runs = runs;
     let mut openers: [Vec<usize>; 2] = [Vec::new(), Vec::new()];
     for closer in 0..runs.len() {
-        let kind = usize::from(runs[closer].delimiter == '_');
+        let delimiter = usize::from(runs[closer].delimiter == '_');
         while runs[closer].can_close
             && runs[closer].left > 0
-            && let Some(&opener) = openers[kind].last()
+            && let Some(&opener) = openers[delimiter].last()
         {
             let used = if runs[opener].left >= 2 && runs[closer].left >= 2 { 2 } else { 1 };
-            let style = if used == 2 { Style::Bold } else { Style::Italic };
+            let kind = if used == 2 { MarkKind::Bold } else { MarkKind::Italic };
             runs[opener].left -= used;
-            runs[opener].opens.push(style);
+            runs[opener].opens.push(kind);
             runs[closer].left -= used;
-            runs[closer].closes.push(style);
+            runs[closer].closes.push(kind);
             if runs[opener].left == 0 {
-                openers[kind].pop();
+                openers[delimiter].pop();
             }
-            while openers[1 - kind].last().is_some_and(|&other| other > opener) {
-                openers[1 - kind].pop();
+            while openers[1 - delimiter].last().is_some_and(|&other| other > opener) {
+                openers[1 - delimiter].pop();
             }
         }
         if runs[closer].can_open && runs[closer].left > 0 {
-            openers[kind].push(closer);
+            openers[delimiter].push(closer);
         }
     }
     runs
 }
 
 /// The characters left once the markup is out, each with the mark of the tags and runs open around it: how many
-/// of each style are open.
+/// of each kind are open.
 fn marked(tokens: &[Token], runs: &[Run]) -> Marked {
-    let mut open = [0_usize; Style::ALL.len()];
+    let mut open = [0_usize; MarkKind::ALL.len()];
     let mut text = String::new();
     let mut marks = Vec::new();
-    let now = |open: [usize; Style::ALL.len()]| Mark {
-        emphasis: Style::ALL
-            .into_iter()
-            .filter(|&style| open[style as usize] > 0)
-            .fold(Emphasis::default(), |all, style| all | style.emphasis()),
-        code: open[Style::Code as usize] > 0,
+    let mark_of = |open: [usize; MarkKind::ALL.len()]| {
+        MarkKind::ALL.into_iter().filter(|&kind| open[kind as usize] > 0).fold(Mark::default(), |mark, kind| mark | kind.mark())
     };
     for token in tokens {
-        let (closes, kept, opens): (&[Style], usize, &[Style]) = match token {
+        let (closes, kept, opens): (&[MarkKind], usize, &[MarkKind]) = match token {
             Token::Character(character) => {
                 text.push(*character);
                 (&[], 1, &[])
             }
-            Token::Open(style) => (&[], 0, std::slice::from_ref(style)),
-            Token::Close(style) => (std::slice::from_ref(style), 0, &[]),
+            Token::Open(kind) => (&[], 0, std::slice::from_ref(kind)),
+            Token::Close(kind) => (std::slice::from_ref(kind), 0, &[]),
             Token::Run(index) => {
                 let run = &runs[*index];
                 text.extend(std::iter::repeat_n(run.delimiter, run.left));
                 (&run.closes, run.left, &run.opens)
             }
         };
-        for &style in closes {
-            open[style as usize] = open[style as usize].saturating_sub(1);
+        for &kind in closes {
+            open[kind as usize] = open[kind as usize].saturating_sub(1);
         }
-        marks.extend(std::iter::repeat_n(now(open), kept));
-        for &style in opens {
-            open[style as usize] += 1;
+        marks.extend(std::iter::repeat_n(mark_of(open), kept));
+        for &kind in opens {
+            open[kind as usize] += 1;
         }
     }
     Marked { text, marks }
@@ -314,15 +318,6 @@ mod tests {
     #[test]
     fn code_goes_on_across_a_line_end() {
         assert_eq!(code(Markup::Tags, "a<code>b\nc</code>d"), ".ccc.");
-    }
-
-    #[test]
-    fn code_text_is_written_in_the_code_role_with_its_colours_and_emphasis() {
-        let paint = Paint { role: Role::Label, colour: Some(crate::paint::Rgb::new(1, 2, 3)), fill: None };
-        let mark = Mark { emphasis: Emphasis::BOLD, code: true };
-
-        assert_eq!(mark.written(paint), vt_canvas::Style { role: Paint { role: Role::Code, ..paint }, emphasis: Emphasis::BOLD });
-        assert_eq!(Mark::default().written(paint), vt_canvas::Style::from(paint));
     }
 
     #[test]

@@ -4,9 +4,9 @@ use std::ops::Range;
 
 use vt_canvas::{Canvas, Point, text_width};
 
-use crate::Paint;
 use crate::markup::{Mark, Marked, Markup};
 use crate::settings::LongWords;
+use crate::{Paint, Role};
 
 /// Widest line of a wrapped label: longer text wraps at spaces, a longer word goes on as many lines as it takes.
 const MAX_WRAPPED_COLUMNS: usize = 30;
@@ -59,9 +59,15 @@ impl Line<'_> {
             byte = part.bytes.start;
             let Some(left) = shown.checked_sub(column).filter(|&left| left > 0) else { break };
             let x = at.x.saturating_add(u16::try_from(column).unwrap_or(u16::MAX));
-            canvas.text(Point::new(x, at.y), within(&self.text[part.bytes.clone()], left), part.mark.written(paint));
+            canvas.text(Point::new(x, at.y), within(&self.text[part.bytes.clone()], left), style(part.mark, paint));
         }
     }
+}
+
+/// How text marked `mark` is written in `paint`: code takes [`Role::Code`] and keeps the colours.
+fn style(mark: Mark, paint: Paint) -> vt_canvas::Style<Paint> {
+    let role = if mark.code { Role::Code } else { paint.role };
+    vt_canvas::Style { role: Paint { role, ..paint }, emphasis: mark.emphasis }
 }
 
 /// How a label's text is cut into lines.
@@ -195,33 +201,42 @@ impl Label {
         u16::try_from(self.lines.len()).unwrap_or(u16::MAX)
     }
 
-    /// Cutting text into lines only drops spaces, so the characters of `lines` take the marks of the characters of
-    /// `marked` but its spaces, in turn.
     fn new(lines: Vec<String>, max_width: usize, marked: &Marked) -> Self {
         let widest = lines.iter().map(|line| text_width(line)).max().unwrap_or(0).min(max_width);
-        let shown: Vec<Mark> =
-            marked.text.chars().zip(&marked.marks).filter(|(character, _)| !character.is_whitespace()).map(|(_, &mark)| mark).collect();
+        let marks = line_marks(&lines, marked);
         let starts = lines.iter().scan(0, |taken, line| {
             let start = *taken;
-            *taken += line.chars().filter(|character| !character.is_whitespace()).count();
+            *taken += line.chars().count();
             Some(start)
         });
         let parts = lines
             .iter()
             .zip(starts)
             .enumerate()
-            .flat_map(|(line, (text, start))| marked_parts(line, text, shown.get(start..).unwrap_or_default()))
+            .flat_map(|(line, (text, start))| marked_parts(line, text, marks.get(start..).unwrap_or_default()))
             .collect();
         Self { lines, width: u16::try_from(widest).unwrap_or(u16::MAX), parts }
     }
 }
 
-/// The marked parts of `text`, the `line`th line, its characters but spaces taking `marks` in turn; a space between
-/// two characters of one mark is in their part.
+/// The mark of each character of `lines`, in turn. Cutting text into lines only collapses and drops spaces, so each
+/// character takes the mark of the same character in `marked`; a space that replaces several takes the mark of the
+/// first, as a browser does.
+fn line_marks(lines: &[String], marked: &Marked) -> Vec<Mark> {
+    let mut source = marked.text.chars().zip(&marked.marks);
+    lines
+        .iter()
+        .flat_map(|line| line.chars())
+        .map(|character| {
+            source.find(|(from, _)| from.is_whitespace() == character.is_whitespace()).map(|(_, &mark)| mark).unwrap_or_default()
+        })
+        .collect()
+}
+
+/// The marked parts of `text`, the `line`th line, its characters taking `marks` in turn.
 fn marked_parts(line: usize, text: &str, marks: &[Mark]) -> Vec<Part> {
     let mut parts: Vec<Part> = Vec::new();
-    let shown = text.char_indices().filter(|(_, character)| !character.is_whitespace());
-    for ((start, character), &mark) in shown.zip(marks) {
+    for ((start, character), &mark) in text.char_indices().zip(marks) {
         let end = start + character.len_utf8();
         match parts.last_mut() {
             Some(last) if last.mark == mark => last.bytes.end = end,
@@ -523,8 +538,32 @@ mod tests {
     fn code_inside_bold_is_one_part_apart_from_the_bold_text_around_it() {
         let label = Label::single_line("<b>a <code>x</code></b>", Markup::Tags);
 
-        let parts = vec![Part { line: 0, bytes: 0..1, mark: BOLD }, Part { line: 0, bytes: 2..3, mark: Mark { code: true, ..BOLD } }];
+        let parts = vec![Part { line: 0, bytes: 0..2, mark: BOLD }, Part { line: 0, bytes: 2..3, mark: Mark { code: true, ..BOLD } }];
         assert_eq!(label.parts, parts);
+    }
+
+    #[test]
+    fn a_space_between_two_code_tags_stays_out_of_their_parts() {
+        let parts = vec![Part { line: 0, bytes: 0..1, mark: code() }, Part { line: 0, bytes: 2..3, mark: code() }];
+
+        assert_eq!(Label::single_line("<code>a</code> <code>b</code> x", Markup::Tags).parts, parts);
+        assert_eq!(Label::wrapped("<code>a</code>   <code>b</code> x", Markup::Tags).parts, parts);
+    }
+
+    #[test]
+    fn spaces_collapsed_into_one_take_the_mark_of_the_first() {
+        assert_eq!(Label::wrapped("<code>a </code> b", Markup::Tags).parts, [Part { line: 0, bytes: 0..2, mark: code() }]);
+        assert_eq!(
+            Label::wrapped("<code>a</code> <code> b</code>", Markup::Tags).parts,
+            [Part { line: 0, bytes: 0..1, mark: code() }, Part { line: 0, bytes: 2..3, mark: code() }]
+        );
+    }
+
+    #[test]
+    fn a_label_as_written_keeps_the_mark_of_each_of_its_spaces() {
+        let label = Label::as_written("<code>a </code> b", Markup::Tags);
+
+        assert_eq!(label.parts, [Part { line: 0, bytes: 0..2, mark: code() }]);
     }
 
     #[test]
@@ -607,5 +646,14 @@ mod tests {
 
         assert_eq!(drawn(&canvas), ["long ⋯"]);
         assert_eq!(code_drawn(&canvas), ["ccccc."]);
+    }
+
+    #[test]
+    fn code_text_is_written_in_the_code_role_with_its_colours_and_emphasis() {
+        let paint = Paint { role: Role::Label, colour: Some(crate::paint::Rgb::new(1, 2, 3)), fill: None };
+        let mark = Mark { code: true, ..BOLD };
+
+        assert_eq!(style(mark, paint), vt_canvas::Style { role: Paint { role: Role::Code, ..paint }, emphasis: Emphasis::BOLD });
+        assert_eq!(style(Mark::default(), paint), vt_canvas::Style::from(paint));
     }
 }

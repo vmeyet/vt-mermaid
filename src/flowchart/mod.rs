@@ -98,7 +98,7 @@ mod tests {
     fn emphasis_markup_draws_its_text_bold_or_italic() {
         let source = "flowchart LR\n  A[\"<b>Storage</b>\"] -- <i>go</i> --> B[\"`**a *b* c** *x*`\"]\n  E[\"<b>one<br>two</b> <b><i>both</i></b>\"]";
 
-        let expected = ["**Storage**", "*go*", "**a**", "***b***", "**c**", "*x*", "**one**", "**two**", "***both***"];
+        let expected = ["**Storage**", "*go*", "**a **", "***b***", "** c**", "*x*", "**one**", "**two**", "***both***"];
         assert_eq!(emphasized(&render(source, 60).unwrap().canvas), expected);
     }
 
