@@ -16,8 +16,9 @@ use crate::source::Prepared;
 use diagram::Diagram;
 use layout::Form;
 
-/// Placements tried: names in a gutter up to 30 columns, then up to 16, then each over its bar.
-const FORMS: [Form; 3] = [Form::Gutter { most: 30 }, Form::Gutter { most: 16 }, Form::Stacked];
+/// Placements tried: names in a gutter cut to half the width or to 30 columns, whichever is more, then to 16, then each
+/// over its bar.
+const FORMS: [Form; 3] = [Form::Gutter { cut: 30 }, Form::Gutter { cut: 16 }, Form::Stacked];
 
 /// Draws `prepared` in the first form that fits.
 pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
@@ -118,6 +119,14 @@ mod tests {
 
         assert_eq!(rows(source, 28)[0], "a task named at⋯ ███████████");
         assert_eq!(rows(source, 26)[..2], ["a task named at length    ", "██████████████████████████"]);
+    }
+
+    #[test]
+    fn a_long_name_stays_whole_while_the_bars_keep_half_the_width() {
+        let source = "gantt\n  axisFormat %d\n  a task named at length past thirty : 2014-01-01, 2d";
+
+        assert_eq!(rows(source, 69)[0], format!("a task named at length past thirty {}", "█".repeat(34)));
+        assert_eq!(rows(source, 68)[0], format!("a task named at length past thir⋯ {}", "█".repeat(34)));
     }
 
     #[test]
