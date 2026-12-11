@@ -90,8 +90,8 @@ Timelines and git graphs take the sequence path: their own parse, diagram, layou
 | `lib` | `render`, `render_with`, and the re-exports |
 | `error` | `Error` and every limit constant |
 | `settings` | `Settings`, `LongWords` and `Styles` |
-| `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, `Code` for text inside `<code>`, and `Plain` for empty cells |
-| `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source's styles set for it and behind it |
+| `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, `Code` for text inside `<code>`, `Done`, `Active` and `Critical` for a gantt chart's bar in that state, and `Plain` for empty cells; each bar's state fills with a character of its own in ASCII |
+| `paint` | `Paint`, each cell's `Role`, whose ASCII texture it takes, and the `Rgb` colours the source's styles set for it and behind it |
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
 | `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks, and a setting the front matter or a directive writes), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case, and the terminals every Langium grammar imports), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
@@ -106,7 +106,7 @@ Timelines and git graphs take the sequence path: their own parse, diagram, layou
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
-| `gantt` | Gantt charts' `parse` (and its `agreement` test), and their dates in `time`: `date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips; built for the tests and the fuzzer only until they are drawn |
+| `gantt` | Gantt charts' `parse` (and its `agreement` test), and their dates in `time`: `date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips; and `axis`, the ticks under the bars; built for the tests and the fuzzer only until they are drawn |
 
 ## Contract
 
@@ -440,6 +440,7 @@ mermaid's gantt reads dates with dayjs and labels its axis with d3, both in loca
 
 - `date` holds a moment as milliseconds since 1970 UTC, with the calendar arithmetic written in the crate, so no date crate is needed.
   A moment stays within the years -10000 to 10000; arithmetic past them is `Error::Invalid`, never an overflow.
+- `Time::ceil` finds the first start of a unit at a moment or after, a week starting on the `weekday` set, and `Time::later` steps by units from it, for the axis's ticks.
 - A duration is read as mermaid's `parseDuration` reads it (`3d`, `1.5h`, `2w`, `1M`, `1y`, `250ms`) and added as dayjs's `add` adds it: days and weeks rounded to whole days, months and years cut to whole ones and kept within a shorter month, smaller units cut to the millisecond.
 - `Time::from_iso` reads `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, then `THH:mm`, `:ss` and a fraction, as `new Date(text)` reads them; any other string `new Date` reads is not read.
 - `axis_format` writes a tick's label as d3's `timeFormat` writes it, with `%Y %y %m %d %e %H %I %M %S %L %p %a %A %b %B %j %s %Q %%` and the pad modifiers `-`, `_` and `0`.
@@ -449,6 +450,18 @@ mermaid's gantt reads dates with dayjs and labels its axis with d3, both in loca
   A `dateFormat` holding a dayjs token not ported (`Q`, `w`, `W`, `z`, `Z`, `k`, `L`, `l`, a lone `Y`) is `Error::Invalid`.
 - `excludes` walks a task's days one at a time, as mermaid's `checkTaskDates` does, each excluded day (`weekends` from the `weekend` day, a weekday named, a date written as `dateFormat` or `YYYY-MM-DD`, unless `includes` keeps it) pushing its end a day later.
   Each day walked is a step of `max_steps` (`TooComplex`), and an end pushed over 10000 days is `Error::Invalid`, as mermaid throws there.
+
+### Gantt axis
+
+`gantt::axis` places moments on the columns and picks the ticks under the bars.
+
+- `Scale` lays the span, from the earliest start to the latest end, `vert` markers included, as mermaid's time scale does, over the columns given, to an eighth of a column; a bar fills an eighth at least.
+- Ticks follow d3's intervals, from 1 millisecond to 1 month, then years: the finest with a tick in the span whose labels fit 2 columns apart and say something new, as a tick a day labelled with the year alone does not.
+  A `tickInterval` is tried first, then the intervals coarser than it.
+- A day every 2 starts again each month and a month every 3 each year, as d3's `every` does; weeks start on the `weekday` set.
+- An interval with more than twice the ticks the width holds is given up at once, as is one walking 64 of its units for each tick it may draw, so the work stays within the columns however long the span.
+- No interval fits: a lone tick at the start.
+- Each label is centred under its tick and moved to stay within the drawing.
 
 ## Step 3: lay out and draw a graph
 
@@ -1033,7 +1046,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 `wasm/` wraps `render` for the Claude Code plugin, which runs it in a JavaScript engine without WASI or a DOM.
 - Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `colour` and `fill` as `#rrggbb`, `bold`, `italic`, `strikethrough`, `underline` and `url`, the index of the run's URL in the drawing's `urls`, or the kind of error and its message; its module doc gives the shape.
   Each URL is written once in `urls`, so 200 nodes linked to a 2 KiB URL make no more than the drawing's own JSON and one URL.
-- It maps roles to names (`code` for `Role::Code`) and errors to kinds, the plugin maps names to colours.
+- It maps roles to names (`code` for `Role::Code`, `done`, `active` and `critical` for a gantt chart's bars) and errors to kinds, the plugin maps names to colours.
   A limit is any error `Error::is_limit` says is one, which the library decides with an exhaustive match, so a new limit never lands in `other`.
 - wasm-bindgen writes the export and its glue, so the crate holds no `unsafe`; the plugin hands the compiled module to the glue's `initSync`.
 - No deadline import: the library has no point to check one, so the limits alone bound a call, which the host cannot interrupt.

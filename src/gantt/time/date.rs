@@ -6,7 +6,7 @@ use crate::source::lexer::until;
 const SECOND: i64 = 1000;
 const MINUTE: i64 = 60 * SECOND;
 const HOUR: i64 = 60 * MINUTE;
-const DAY: i64 = 24 * HOUR;
+pub(crate) const DAY: i64 = 24 * HOUR;
 const FIRST_YEAR: i64 = -10_000;
 const LAST_YEAR: i64 = 10_000;
 const EARLIEST_MILLIS: i64 = days_from_civil(FIRST_YEAR, 1, 1) * DAY;
@@ -41,8 +41,9 @@ pub(crate) struct Duration {
     unit: Unit,
 }
 
+/// A unit of time, as dayjs and d3 name them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Unit {
+pub(crate) enum Unit {
     Millisecond,
     Second,
     Minute,
@@ -123,6 +124,38 @@ impl Time {
         self.0.div_euclid(DAY) - days_from_civil(self.civil().year, 1, 1) + 1
     }
 
+    /// Midnight on January 1st of `year`.
+    #[cfg(test)]
+    pub(crate) fn year_start(year: i64) -> Option<Self> {
+        Self::from_civil(Civil { year, month: 1, day: 1, hour: 0, minute: 0, second: 0, milli: 0 })
+    }
+
+    /// The first start of a `unit` at this moment or after, weeks starting on the day `week_start` (0 for Sunday).
+    #[cfg(test)]
+    pub(crate) fn ceil(self, unit: Unit, week_start: i64) -> Option<Self> {
+        let Civil { year, month, .. } = self.civil();
+        let month_start = |year, month| Self::from_civil(Civil { year, month, day: 1, hour: 0, minute: 0, second: 0, milli: 0 });
+        match unit {
+            Unit::Week => {
+                let day = self.ceil(Unit::Day, week_start)?;
+                day.add_days((week_start - i64::try_from(day.weekday()).ok()?).rem_euclid(7)).ok()
+            }
+            Unit::Month => Some(self).filter(|&time| month_start(year, month) == Some(time)).or_else(|| month_start(year, month + 1)),
+            Unit::Year => Some(self).filter(|&time| Self::year_start(year) == Some(time)).or_else(|| Self::year_start(year + 1)),
+            fixed => Self::from_millis(ceil_multiple(self.0, fixed.millis())),
+        }
+    }
+
+    /// The moment `count` units later, a month or a year later landing on the same day of the month.
+    #[cfg(test)]
+    pub(crate) fn later(self, unit: Unit, count: i64) -> Option<Self> {
+        match unit {
+            Unit::Month => self.add_months(count).ok(),
+            Unit::Year => self.add_months(count.checked_mul(12)?).ok(),
+            fixed => fixed.millis().checked_mul(count).and_then(|millis| self.0.checked_add(millis)).and_then(Self::from_millis),
+        }
+    }
+
     /// The same time of day `days` days later.
     pub(crate) fn add_days(self, days: i64) -> Result<Self, Error> {
         days.checked_mul(DAY).and_then(|millis| self.0.checked_add(millis)).and_then(Self::from_millis).ok_or_else(out_of_range)
@@ -155,6 +188,29 @@ impl Time {
         let Civil { year, month, .. } = first.civil();
         first.add_days(civil.day.min(days_in_month(year, month)) - 1)
     }
+}
+
+#[cfg(test)]
+impl Unit {
+    /// How long it lasts; about, for a month, 30 days, and a year, 365.
+    pub(crate) const fn millis(self) -> i64 {
+        match self {
+            Self::Millisecond => 1,
+            Self::Second => SECOND,
+            Self::Minute => MINUTE,
+            Self::Hour => HOUR,
+            Self::Day => DAY,
+            Self::Week => 7 * DAY,
+            Self::Month => 30 * DAY,
+            Self::Year => 365 * DAY,
+        }
+    }
+}
+
+/// The first multiple of `step` at `value` or past it.
+#[cfg(test)]
+pub(crate) const fn ceil_multiple(value: i64, step: i64) -> i64 {
+    value.div_euclid(step) * step + if value.rem_euclid(step) == 0 { 0 } else { step }
 }
 
 impl Duration {
@@ -270,6 +326,22 @@ mod tests {
 
     fn plus(iso: &str, duration: &str) -> i64 {
         at(iso).add(Duration::parse(duration).unwrap()).unwrap().millis()
+    }
+
+    #[test]
+    fn a_moment_ceils_to_the_first_start_of_its_unit_at_it_or_after() {
+        let moment = at("2014-01-01T10:30");
+
+        assert_eq!(moment.ceil(Unit::Hour, 0), Some(at("2014-01-01T11:00")));
+        assert_eq!(moment.ceil(Unit::Week, 1), Some(at("2014-01-06")));
+        assert_eq!(moment.ceil(Unit::Month, 0), Some(at("2014-02-01")));
+        assert_eq!(at("2014-01-01").ceil(Unit::Year, 0), Some(at("2014-01-01")));
+    }
+
+    #[test]
+    fn a_moment_some_units_later_keeps_its_day_of_the_month() {
+        assert_eq!(at("2014-01-31").later(Unit::Month, 1), Some(at("2014-02-28")));
+        assert_eq!(at("2014-01-01").later(Unit::Week, 2), Some(at("2014-01-15")));
     }
 
     #[test]

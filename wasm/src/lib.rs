@@ -7,8 +7,8 @@
 //! { "rows": [[{ "text": "┏━━━┓", "role": "node", "colour": "#2f9e44" }, { "text": "Storage", "role": "label", "bold": true }]] }
 //! ```
 //!
-//! `role` is `plain`, `node`, `edge`, `label`, `group` or `code`, text inside `<code>` in a label; the caller maps each to
-//! a colour.
+//! `role` is `plain`, `node`, `edge`, `label`, `group`, `code`, text inside `<code>` in a label, or `done`, `active` or
+//! `critical`, a gantt chart's bar in that state; the caller maps each to a colour.
 //! `colour` and `fill` are there, `#rrggbb`, only where the source's styles set the cells' colour and the colour
 //! behind them; the caller draws them instead of the role's.
 //! `bold`, `italic`, `strikethrough` and `underline` are there, `true`, only on text a label's markup sets so.
@@ -118,6 +118,9 @@ fn role_name(role: Role) -> &'static str {
         Role::Label => "label",
         Role::Group => "group",
         Role::Code => "code",
+        Role::Done => "done",
+        Role::Active => "active",
+        Role::Critical => "critical",
         _ => "plain",
     }
 }

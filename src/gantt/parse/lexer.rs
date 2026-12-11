@@ -72,6 +72,23 @@ pub(in crate::gantt) enum Weekday {
     Sunday,
 }
 
+#[cfg(test)]
+impl Weekday {
+    /// Its place in the week, 0 for Sunday to 6 for Saturday, as [`Time::weekday`](crate::gantt::time::Time::weekday)
+    /// counts.
+    pub(in crate::gantt) const fn number(self) -> i64 {
+        match self {
+            Self::Sunday => 0,
+            Self::Monday => 1,
+            Self::Tuesday => 2,
+            Self::Wednesday => 3,
+            Self::Thursday => 4,
+            Self::Friday => 5,
+            Self::Saturday => 6,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Token {
     pub(super) kind: Kind,

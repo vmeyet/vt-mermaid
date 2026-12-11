@@ -229,11 +229,12 @@ A run is some text plus how to draw it:
 
 | `Role` | Cells |
 |---|---|
-| `Node` | A node's border, a participant's box |
+| `Node` | A node's border, a participant's box, a gantt chart's bar |
 | `Edge` | A line between nodes, a message, a lifeline, and their arrow heads |
 | `Label` | Text: a node's name, an edge's label, a message |
 | `Group` | A frame around nodes, a sequence block, a note, and its title |
 | `Code` | Text inside `<code>` in a label |
+| `Done`, `Active`, `Critical` | A gantt chart's bar for a task done, under way or critical |
 | `Plain` | Empty cells |
 
 This prints a diagram with one ANSI colour per role:
