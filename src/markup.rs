@@ -59,17 +59,24 @@ impl Markup {
     }
 }
 
-/// What a tag or a run of delimiters marks its text as.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Kind {
-    Bold,
-    Italic,
-    Code,
+/// Declares `Kind` and its `ALL` from one list, so no kind is left out of the open counts `marked` keeps.
+macro_rules! kinds {
+    ($($kind:ident),+) => {
+        /// What a tag or a run of delimiters marks its text as.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        enum Kind {
+            $($kind),+
+        }
+
+        impl Kind {
+            const ALL: [Self; [$(Kind::$kind),+].len()] = [$(Self::$kind),+];
+        }
+    };
 }
 
-impl Kind {
-    const ALL: [Self; 3] = [Self::Bold, Self::Italic, Self::Code];
+kinds!(Bold, Italic, Code);
 
+impl Kind {
     fn mark(self) -> Mark {
         match self {
             Self::Bold => Mark { emphasis: Emphasis::BOLD, code: false },
