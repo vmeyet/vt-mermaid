@@ -427,6 +427,19 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 
 ### Styles
 
+A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle`, and a state diagram's `classDef`, `class`, `:::` and `style`, are drawn as mermaid applies them: `style` over the classes, a flowchart's classes over `classDef default`, an edge's `linkStyle` over `linkStyle default`.
+
+| Declaration | Drawn |
+|---|---|
+| `stroke` | The colour of a node's border, of an edge's line and tips |
+| `color` | The colour of a node's or an edge's text |
+| `fill` | The colour behind a node's text, inside its border |
+| `stroke-width` | Heavy lines (`┏━┓`) from 3px |
+| `stroke-dasharray` | Dashed lines (`╌ ╎`) |
+
+A sequence diagram draws a `box`'s frame in its colour, and a `rect`'s frame and the messages inside it in the `rect`'s colour.
+Colours are read as `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa`, `rgb(…)`, `rgba(…)`, `hsl(…)`, `hsla(…)` and CSS's names.
+
 - A node and an edge each carry the `Style` their kind reads from the source; the layout never reads it, so a style changes no cell's place.
 - A class is read once into its `Declarations`, each property its last value; a part's style folds the classes it is given over them in turn (`Classes`), a step for each, so a class given thousands of times costs no more than its name.
 - A node with a fill has spaces in it on every cell inside its border, under its label; its outline, rules and heads are in the stroke colour, its text in its colour on the fill, and so are a compartment's rule and a cylinder's lid inside the border.

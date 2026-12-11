@@ -1,8 +1,8 @@
 # vt-mermaid for Claude Code
 
-A Claude Code mod that draws the ` ```mermaid ` blocks of Claude's replies as coloured text, with [vt-mermaid](https://github.com/vmeyet/vt-mermaid).
+A Claude Code mod that draws the ` ```mermaid ` blocks of Claude's replies as coloured diagrams in your terminal, with [vt-mermaid](https://github.com/vmeyet/vt-mermaid).
 
-![Claude replies with a mermaid block, drawn as a coloured diagram](demo/demo.gif)
+![Claude Code replies with two mermaid blocks, drawn as coloured diagrams](demo/demo.gif)
 
 ## Install
 
@@ -13,25 +13,40 @@ At the prompt of a Claude Code session in the terminal:
 /plugin install vt-mermaid@vt-mermaid
 ```
 
-## What it does
+## What you see
 
-- A closed `mermaid` block is drawn as a diagram, as wide as the reply leaves room for, in your theme's colours, or in those its `classDef`, `style` and `linkStyle` set.
-- A `stroke-width` of 3 or more draws heavy lines, and text and lines on a `fill` with no colour of their own is drawn in black or white, whichever reads better on it.
-- Text a label's markup sets bold, italic, struck through or underlined (`<b>`, `**md**`, `<s>`, `<u>`…) is drawn so, where mermaid shows it so.
-- Text inside `<code>` in a label is drawn on a soft background, your theme's shade behind your own messages.
-- A Font Awesome icon in a label (`fa:fa-check`, `fab:fa-github`…) is drawn as a symbol (`✓`, `🚗`) where one stands for it, else left out, where mermaid shows it.
-- A node a `click` links to a URL is drawn as a hyperlink to it (OSC 8) once you turn on the mod's `links` option in `/config` (off by default).
-  Turn it on only in a terminal that draws hyperlinks: another one writes each link's URL after its text, which breaks the drawing.
-- While the block streams, one dim line stands in for it.
-- A diagram vt-mermaid does not draw shows as the source: a kind not drawn yet, a source that does not parse, a drawing too wide for the screen, or one over a limit.
-- A width change draws the diagram again at the new width.
-- The terminal alone draws it: the desktop app, VS Code and the mobile app show the source.
+- Each ` ```mermaid ` block is drawn as a diagram, as wide as the reply has room for.
+- Colours come from your theme, or from the diagram's own `classDef`, `style` and `linkStyle`.
+  A `stroke-width` of 3 or more draws heavy lines.
+  On a `fill`, text and lines with no colour of their own are drawn black or white, whichever reads better.
+- Bold, italic, struck-through and underlined text (`<b>`, `**bold**`, `<i>`, `<s>`, `<u>`…) looks as it does in mermaid.
+- Text in `<code>` is drawn on a soft background.
+- Font Awesome icons (`fa:fa-check`, `fa:fa-user`…) are drawn as symbols (`✓`, `☻`), or left out when there is none.
+- While Claude is still writing the block, one grey line stands in for it.
+- When the terminal changes width, the diagram is drawn again to fit.
 
-The mod cannot cut a drawing short, so it gives each diagram a bounded amount of work, 0.15 to 0.35 s at most, and shows the source of one needing more; the reply waits for it.
+## Links
+
+A node that a `click` links to a URL can be drawn as a terminal hyperlink (OSC 8).
+This is off by default.
+To turn it on, set the mod's `links` option in `/config`.
+Do so only if your terminal shows hyperlinks.
+Other terminals write each URL after its text, which breaks the drawing.
+
+## When you see the source instead
+
+The mod shows the Mermaid source, as Claude Code does without it, when:
+
+- the kind of diagram is not drawn yet (`pie`, `gantt`…);
+- the source does not parse;
+- the drawing does not fit the screen, or is over a size limit;
+- the diagram takes too long to draw: over 0.15 to 0.35 s, as the reply waits for it;
+- you are not in the terminal: the desktop app, VS Code and the mobile app always show the source.
 
 ## Develop
 
-`vt.wasm`, `vt.js` and `vt.d.ts` are built by `scripts/wasm` from the repository's root and committed, so an install needs no build.
+`scripts/wasm`, run from the repository's root, builds `vt.wasm`, `vt.js` and `vt.d.ts`.
+These files are committed, so installing needs no build.
 
 ```sh
 claude plugin validate claude-plugin
@@ -40,7 +55,8 @@ tsc -p claude-plugin
 claude --plugin-dir claude-plugin
 ```
 
-The test run lays the engine's types in `.claude-plugin/types/`, which `tsc` reads.
+The test run puts the engine's types in `.claude-plugin/types/`, which `tsc` reads.
 CI has no `claude` CLI: run the first three by hand after a change here.
 
-`vhs claude-plugin/demo/demo.tape`, from the repository's root, records `demo/demo.gif` again; it calls the real model.
+`vhs claude-plugin/demo/demo.tape`, from the repository's root, records `demo/demo.gif` and `demo/demo.mp4` again.
+It drives the real Claude Code with this mod and calls the real model.
