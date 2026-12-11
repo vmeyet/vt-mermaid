@@ -226,14 +226,16 @@ impl Search<'_> {
 
     /// How far a turn at `cell` stands from where this edge's turns read best, right after its source: two cells off
     /// it sideways, one below or above it, so edges leaving one block turn together and a label has the rest of the
-    /// way.
+    /// way. An edge sharing its way in and not its way out turns best two cells below or above, after a stub, so edges
+    /// from blocks side by side meet on one line clear of their borders.
     fn stray(&self, cell: Point) -> u32 {
         let gap = |value: u16, start: u16, length: u16| {
             u32::from(start.saturating_sub(value)) + u32::from(value.saturating_sub(start + length - 1))
         };
         let off = |gap: u32, best: u32| if gap == 0 { 0 } else { gap.abs_diff(best) };
+        let ahead = if self.entry.trunk.is_some() && self.exit.trunk.is_none() { 2 } else { 1 };
         let from = self.from;
-        (off(gap(cell.x, from.x, from.width), 2) + off(gap(cell.y, from.y, from.height), 1)).min(STRAY)
+        (off(gap(cell.x, from.x, from.width), 2) + off(gap(cell.y, from.y, from.height), ahead)).min(STRAY)
     }
 
     /// Whether `cell` is among those kept straight next to either end: a turn or a crossing there would break its

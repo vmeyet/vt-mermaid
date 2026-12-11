@@ -516,6 +516,7 @@ Each path is the cheapest on the grid, priced in steps:
 | Passing behind a frame's title, on top of crossing the frame | 4 |
 
 - Less than a step tells equal paths apart: where they turn, right after the source.
+  An edge sharing its way in and not its way out turns a cell further, after a stub, so edges from blocks side by side meet on one line clear of their borders.
 - Trunks: an edge may leave an earlier edge of its trunk between that one's first two turns or up to 2 cells before, and join one between its last two turns or up to 2 cells after.
   It may also join one earlier, where their ways meet, paying for the cells along the trunk up to its last legs, so it never goes out of its way to meet it but no longer runs beside it to meet it there.
   Each edge leaves before any joins, so no line reads as going from one source to another's target; twin edges are one line.
