@@ -152,7 +152,7 @@ One still too wide is `Error::TooWide`.
 
 ### Hidden extras
 
-- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, and level C violations, read from where each part went.
+- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
   `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`.
@@ -195,7 +195,7 @@ The limits bound the layout before it runs:
 - At most 200 blocks on 200 ranks, a layer for each rank and one for the labels after it, and a place on each layer for each of 150 links: 60000 places at most.
 - Ordering sweeps them 24 times at most from each of its two first orders, placing 16.
 - The library has no clock: the step budget bounds the work instead, the same on every machine.
-- The corpus's drawings take at most 707000 steps at 20 to 1000 columns, `elk-legacy-preset-regression` at 100; the inputs built at the limits take 3.8 million at most at 1000 columns, `fuzzed-subgraphs` 5.4 million.
+- The corpus's drawings take at most 556000 steps at 20 to 1000 columns, `elk-legacy-preset-regression` at 100; the inputs built at the limits take 3.8 million at most at 1000 columns, `fuzzed-subgraphs` 5.4 million.
 - An input spending the whole budget is refused after about 0.5 s, as `fuzzed-subgraphs` is at 80 columns.
 - `wasm/` sets `max_steps` to 800000, over every drawing of the corpus: a test there draws the corpus at 40 to 160 columns within it.
   A step is no fixed time: a call spending them all takes 0.15 to 0.35 s under Node.
@@ -510,15 +510,17 @@ Each path is the cheapest on the grid, priced in steps:
 | Running through the room kept for another edge's label | 3 |
 | The same for an edge without a label, which the layout gave a place beside that room | 14 |
 | Leaving or joining a trunk where it runs straight | 3 |
-| A cell right beside the border of a node the edge does not join | 2.5 |
+| A cell right beside the border of a node the edge does not join, or beside the left or right side of one it joins, running up or down | 2.5 |
+| Joining a trunk before the leg it is best joined at, per cell along the trunk up to that leg | 1 |
 | Passing behind a frame's title, on top of crossing the frame | 4 |
 
 - Less than a step tells equal paths apart: where they turn, right after the source.
 - Trunks: an edge may leave an earlier edge of its trunk between that one's first two turns or up to 2 cells before, and join one between its last two turns or up to 2 cells after.
+  It may also join one earlier, where their ways meet, paying for the cells along the trunk up to its last legs, so it never goes out of its way to meet it but no longer runs beside it to meet it there.
   Each edge leaves before any joins, so no line reads as going from one source to another's target; twin edges are one line.
 - An edge left without a path goes first on another try, three times at most.
 - Lines cross only at a right angle, never where one turns or ends, and never run on a node's border or along another line they do not share a trunk with.
-  They keep a cell off a node they pass wherever going round costs less.
+  They keep a cell off a node they pass wherever going round costs less, and a free column beside the side of a node they leave or join before running up or down along it.
 - Two lines crossing draw `┼` (vt-canvas).
 - The arrow sits on the cell before the target; a line may turn there into `▾` or `▴`, never into `▸` or `◂`.
 - An edge ending on tips (a class relation's head, a crow's foot) runs straight through as many cells next to that end as it has tips, never turning or crossing there, and no later edge crosses them.

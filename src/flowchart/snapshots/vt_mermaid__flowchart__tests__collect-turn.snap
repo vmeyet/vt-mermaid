@@ -32,14 +32,14 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
         │ Record changed? │                     │  │ Card files differ │                        
         ╲──────┬──┬───────╱                     │  │   from Request?   │                        
                │  └──────────────────┐         no  ╲───────┬─┬─────────╱                        
-           complete                  │         ┌┼───no─────┘ │                                  
-               │                 no change     ││           yes                                 
-               ▾                     ▾         ││            ▾                                  
-     ┌────────────────────┐    ╭───────────╮   ││ ┏━━━━━━━━━━━━━━━━━━━━━┓                       
-     │ showSubmissionCard │    ( Turn ends )   ││ ┃  checkRecordAgain   ┃                       
-     │  card with files   │    ╰───────────╯   ││ ┃ rules checked again ┃                       
-     └────────────────────┘                    ││ ┗━━━━━━━━┯━┯━┯━━━━━━━━┛                       
-                                    ┌──────────┴┴──────────┘ │ └────────────────────┐           
+           complete                  │          ├────no────┘ │                                  
+               │                 no change      │           yes                                 
+               ▾                     ▾          │            ▾                                  
+     ┌────────────────────┐    ╭───────────╮    │ ┏━━━━━━━━━━━━━━━━━━━━━┓                       
+     │ showSubmissionCard │    ( Turn ends )    │ ┃  checkRecordAgain   ┃                       
+     │  card with files   │    ╰───────────╯    │ ┃ rules checked again ┃                       
+     └────────────────────┘                     │ ┗━━━━━━━━┯━┯━┯━━━━━━━━┛                       
+                                    ┌───────────┴──────────┘ │ └────────────────────┐           
                                     │      rule broken  rules pass            login needed      
                                     ▾                        ▾                      ▾           
                          ┌──────────────────────┐    ┏━━━━━━━━━━━━━━━━━━━━━┓    ┌──────────────┐

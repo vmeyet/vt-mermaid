@@ -283,11 +283,11 @@ mod tests {
     }
 
     #[test]
-    fn edges_into_a_side_with_one_cell_meet_on_a_trunk_right_before_it() {
+    fn edges_into_a_side_with_one_cell_meet_on_a_trunk_where_their_ways_meet() {
         let (routed, rows) = routed("flowchart LR\n  A --> D\n  B --> D\n  C --> D");
 
-        assert_eq!(&rows[1..6], ["│ A ├───┐       ", "└───┘   │       ", "        │       ", "┌───┐   │  ┌───┐", "│ B ├───┼─▸│ D │"]);
-        assert_eq!(rows[9], "│ C ├───┘       ");
+        assert_eq!(&rows[1..6], ["│ A ├─┐         ", "└───┘ │         ", "      │         ", "┌───┐ │    ┌───┐", "│ B ├─┼───▸│ D │"]);
+        assert_eq!(rows[9], "│ C ├─┘         ");
         assert!(routed.routes.iter().all(|route| route.end == routed.routes[0].end));
     }
 

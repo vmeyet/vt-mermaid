@@ -29,7 +29,7 @@ const KEPT_UNLABELLED: u32 = 14 * STEP;
 const JUNCTION: u32 = 3 * STEP;
 /// The most a turn pays for standing away from where turns best stand.
 const STRAY: u32 = 15;
-/// Running right beside the border of a node the edge does not join, a cell: the line reads as the node's own.
+/// Running right beside the border of a node, a cell, or of the side of one of its own ends: the line reads as the node's own.
 const HUG: u32 = 5 * STEP / 2;
 /// Passing behind a frame's title, on top of crossing the frame.
 const BEHIND_A_TITLE: u32 = 4 * STEP;
@@ -76,7 +76,9 @@ impl Search<'_> {
         budget.start(self.grid.width * self.grid.height * 4);
         let mut best: Option<(u32, usize, Finish)> = None;
         let joining: HashMap<Point, Tap> = self.joining.iter().map(|tap| (tap.cell, *tap)).collect();
-        let target = self.joining.iter().fold(self.to, |target, tap| around(target, tap.cell));
+        // A tap with a toll costs at least the way to the toll-free tap its toll leads to, so the estimate needs only those.
+        let toll_free = self.joining.iter().filter(|tap| tap.toll == 0);
+        let target = toll_free.fold(self.to, |target, tap| around(target, tap.cell));
         let ports =
             self.ports_of(self.from).filter_map(|(cell, outward)| Some((cell, outward, self.away(self.from, self.exit, cell, outward)?)));
         for (cell, heading, price) in ports.chain(self.leaving.iter().flat_map(|tap| self.ways_off(*tap))) {
@@ -147,8 +149,8 @@ impl Search<'_> {
         })
     }
 
-    /// What joining the trunk at `tap` costs, coming from `cell`, a free cell; never among the cells kept straight for
-    /// its tips.
+    /// What joining the trunk at `tap` costs, coming from `cell`, a free cell, its toll included; never among the cells
+    /// kept straight for its tips.
     fn joining_cost(&self, cell: Point, heading: Direction, direction: Direction, tap: Tap) -> Option<u32> {
         if within(tap.cell, self.to, self.straight.to) {
             return None;
@@ -160,7 +162,7 @@ impl Search<'_> {
             _ => return None,
         };
         let (arriving, leaving) = self.routes[tap.route].as_ref().and_then(|route| directions_at(route, tap.position))?;
-        Some(STEP + turning + if arriving == leaving { JUNCTION } else { 0 })
+        Some(STEP + turning + STEP.saturating_mul(tap.toll) + if arriving == leaving { JUNCTION } else { 0 })
     }
 
     /// What arriving costs when `next` is a free border cell of the target, entered from a free cell.
@@ -205,8 +207,9 @@ impl Search<'_> {
         Some(entering + turning + self.hugging(next, horizontal))
     }
 
-    /// What running through `cell` right beside a node that is not one of the edge's ends costs: a line there
-    /// hides the node's side from the edges joining it.
+    /// What running through `cell` right beside a node costs: a line there hides the node's side from the edges
+    /// joining it. Beside the edge's own ends only running up or down their left or right side pays, so an edge keeps
+    /// a free column before it turns along its end; edges part and meet right under or over their ends.
     fn hugging(&self, cell: Point, horizontal: bool) -> u32 {
         let beside = if horizontal { [Direction::Up, Direction::Down] } else { [Direction::Left, Direction::Right] };
         let own = |cell: Point| {
@@ -214,8 +217,10 @@ impl Search<'_> {
                 .into_iter()
                 .any(|rect| (rect.x..rect.x + rect.width).contains(&cell.x) && (rect.y..rect.y + rect.height).contains(&cell.y))
         };
-        let hugs =
-            beside.into_iter().filter_map(|side| neighbour(cell, side)).any(|beside| self.grid.get(beside) == Use::Border && !own(beside));
+        let hugs = beside
+            .into_iter()
+            .filter_map(|side| neighbour(cell, side))
+            .any(|beside| self.grid.get(beside) == Use::Border && !(horizontal && own(beside)));
         if hugs { HUG } else { 0 }
     }
 
@@ -422,6 +427,32 @@ mod tests {
         let route = search(&grid(&[TOP, BOTTOM, beside]), TOP, BOTTOM).unwrap();
 
         assert_eq!(route.corners(), [Point::new(4, 2), Point::new(4, 7)]);
+    }
+
+    #[test]
+    fn an_edge_leaving_a_side_keeps_a_free_column_beside_it_before_turning_along_it() {
+        let (from, to) = (Rect::new(10, 0, 7, 5), Rect::new(13, 9, 7, 3));
+        let exit = Join { heading: Direction::Right, cell: Point::new(16, 2), trunk: None };
+        let entry = Join { heading: Direction::Down, cell: Point::new(17, 9), trunk: None };
+        let grid = grid(&[from, to]);
+        let search = Search {
+            grid: &grid,
+            edge: 0,
+            from,
+            to,
+            exit,
+            entry,
+            leaving: &[],
+            joining: &[],
+            routes: &[],
+            straight: Straight::default(),
+            labelled: false,
+            named: false,
+        };
+
+        let route = search.run(&mut Budget::new(usize::MAX)).unwrap().unwrap().route;
+
+        assert_eq!(route.corners()[..2], [Point::new(16, 2), Point::new(18, 2)]);
     }
 
     #[test]

@@ -24,22 +24,22 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
                               ╱──────────────────╲    │        ┌───────────────┐  │           
                               │ Record complete? │◂───┘        │     tools     │  │           
                               ╲──────┬─┬─────────╱             │ record values │  │           
-                          ┌────no────┘ │                       └───────┬───────┘  │           
-                          │           yes                              │          │           
-                          │            │                               │          │           
-                          │            ▾                               ▾          │           
-                          │╱────────────────────────╲              ╱──────────────┴──╲        
-                          ││ Card files differ from │              │ Record changed? │        
-                          ├┤        Request?        │              ╲┬───────────────┬╱        
-                          │╲───────────┬────────────╱               │               │         
-                          │            │                        complete        no change     
-                          │           yes                           │               │         
-                          │            ▾                            ▾               ▾         
-                          │ ┌─────────────────────┐    ┌────────────────────┐    ╭───────────╮
-                          │ │  checkRecordAgain   │    │ showSubmissionCard │    ( Turn ends )
-                          │ │ rules checked again │    │  card with files   │    ╰───────────╯
-                  no      │ └────────┬─┬─┬────────┘    └────────────────────┘                 
-           ┌──────────────┴──────────┘ │ └──────────┐                                         
+                         ┌────no─────┘ │                       └───────┬───────┘  │           
+                         │            yes                              │          │           
+                         │             │                               │          │           
+                         │             ▾                               ▾          │           
+                         │ ╱────────────────────────╲              ╱──────────────┴──╲        
+                         │ │ Card files differ from │              │ Record changed? │        
+                         ├─┤        Request?        │              ╲┬───────────────┬╱        
+                         │ ╲───────────┬────────────╱               │               │         
+                         │             │                        complete        no change     
+                         │            yes                           │               │         
+                         │             ▾                            ▾               ▾         
+                         │  ┌─────────────────────┐    ┌────────────────────┐    ╭───────────╮
+                         │  │  checkRecordAgain   │    │ showSubmissionCard │    ( Turn ends )
+                         │  │ rules checked again │    │  card with files   │    ╰───────────╯
+                 no      │  └────────┬─┬─┬────────┘    └────────────────────┘                 
+           ┌─────────────┴───────────┘ │ └──────────┐                                         
            │ rule broken          rules pass        │                                         
            ▾                           ▾      login needed                                    
 ┌──────────────────────┐    ┌─────────────────────┐ │  ┌──────────────┐                       
