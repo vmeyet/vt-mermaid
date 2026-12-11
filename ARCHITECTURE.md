@@ -102,7 +102,7 @@ Timelines take the sequence path: their own parse, diagram, layout and draw.
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
-| `git` | Git graphs' `parse` (and its `agreement` test), built for the tests only until they are drawn |
+| `git` | Git graphs' `parse` (and its `agreement` test), built for the tests and the fuzzer only until they are drawn |
 
 ## Contract
 
@@ -174,7 +174,7 @@ That is at most four placements, each one pass over the events; one still too wi
 - The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
-  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`.
+  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`.
   No feature turns them on, so they are no part of the API; `scripts/check` lints them with `cargo clippy --lib -- --cfg fuzzing`.
 
 ## Limits and how work is bounded
@@ -191,6 +191,8 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_PARTICIPANTS` | 50 | Participants of a sequence diagram |
 | `MAX_MESSAGES` | 1000 | Messages of a sequence diagram, notes, activations and the starts, sections and ends of blocks included |
 | `MAX_EVENTS` | 1000 | Sections, periods and events of a timeline together |
+| `MAX_COMMITS` | 1000 | Commits a git graph makes, merges and cherry-picks included |
+| `MAX_BRANCHES` | 50 | Branches of a git graph, `main` included |
 | `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, half the cells of each layout and an eighth of the places and links its ordering passes visit, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
 | `MAX_CLASSES` | 200 | Classes a flowchart or a state diagram defines (`classDef`), a name defined again counted once |
@@ -262,7 +264,7 @@ They share one shape, after the shared preparation:
 | Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
-| Git graph | 258, by its parser alone | Not checked yet: its `db` is not ported |
+| Git graph | 241 | 217: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
 
 ### Flowchart parser
 
@@ -384,8 +386,13 @@ They share one shape, after the shared preparation:
   Once a `%%{` finds no `}%%` closing it, no later one can, so the text is searched in vain for a closer at most once.
 - `grammar` takes the header (`gitGraph`, `gitGraph:` or `gitGraph LR:`), then statements ending at a line end, the first possibly on the header's line.
   An option given twice keeps the last, tags add up, and a commit's bare string is its message; `order:` saturates past `u64::MAX`.
-- `db` holds only the statements the grammar hands it; what `gitGraphAst.ts` does with them is not ported yet.
-  `agreement` counts a source mermaid's db refuses as read, since its parser reads it.
+- `db` does what `gitGraphAst.ts` does, raising its errors in its order:
+  - a commit follows the head of the branch checked out, a merge both heads, and a cherry-pick that head and its source;
+  - commits refer to each other by id, so a commit taking an id written before replaces that commit, for every commit after it too;
+  - a cherry-pick without tags is tagged `cherry-pick:<id>`, with `|parent:<parent>` for a merge;
+  - an id mermaid makes up holds random digits, and the message it makes up for a merge or a cherry-pick repeats names: both are drawn nowhere, so they are none here;
+  - branches are drawn by `order:`, then as made, `main` first at 0.
+- Front matter setting `mainBranchName` or `mainBranchOrder` is not read yet: `agreement` leaves out the 17 corpus inputs that set either.
 
 ## Step 3: lay out and draw a graph
 
@@ -865,13 +872,13 @@ A call gets 800000 steps (`max_steps`): the corpus's costliest drawing, `elk-leg
 
 ### Fuzzing
 
-`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture` and `corpus/timeline` for those kinds.
+`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/timeline` and `corpus/git` for those kinds.
 
 | Target | Feeds | Checks |
 |---|---|---|
 | `render` | Any source to `render` | It never panics and every row fits |
 | `parse` | The flowchart parser alone, through `read_flowchart` | It never panics and keeps the limits |
-| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_timeline` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture` and `read_timeline` | The same |
+| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_timeline`, `parse_git` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_timeline` and `read_git` | The same |
 
 Run one with `cargo +nightly fuzz run <target>`.
 On stable, build a target with `cargo build --release --target <host>` and the sanitizer-coverage `RUSTFLAGS` cargo-fuzz passes, then run the binary.
@@ -895,6 +902,7 @@ Runs so far:
 | Architecture parser | 10 min | 19.6 million | None |
 | `render`, seeded with architecture diagrams | 10 min | 3.2 million | None |
 | Timeline parser | 10 min | 11.2 million | None |
+| Git graph parser | 5 min | 8.6 million | None |
 
 Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept are accepted and refused alike, except where mermaid's YAML reader refuses a front matter, or over the node limit; the 1130 both read hold as many nodes and edges.
 

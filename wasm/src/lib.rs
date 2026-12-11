@@ -32,8 +32,9 @@
 //! - `unsupported`: a Mermaid kind not drawn as text yet;
 //! - `invalid`: the source does not parse;
 //! - `too-wide`: the drawing does not fit the width;
-//! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages, timeline events, block
-//!   columns or a link's URL, or the work to lay it out and route it, kept to 800000 steps here, 0.15 to 0.35 s;
+//! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages, timeline events, git
+//!   commits or branches, block columns or a link's URL, or the work to lay it out and route it, kept to 800000 steps
+//!   here, 0.15 to 0.35 s;
 //! - `unroutable`: two nodes have no path between them;
 //! - `other`: a refusal newer than this list.
 //!

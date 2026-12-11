@@ -124,6 +124,8 @@ impl Outcome {
                         | Error::TooManyParticipants { .. }
                         | Error::TooManyMessages { .. }
                         | Error::TooManyEvents { .. }
+                        | Error::TooManyCommits { .. }
+                        | Error::TooManyBranches { .. }
                         | Error::TooManyClasses { .. }
                         | Error::TooManyStyledIds { .. }
                         | Error::TooManyDeclarations { .. }

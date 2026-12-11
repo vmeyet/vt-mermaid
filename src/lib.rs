@@ -13,7 +13,7 @@ mod class;
 mod er;
 mod error;
 mod flowchart;
-#[cfg(test)]
+#[cfg(any(test, fuzzing))]
 mod git;
 mod graph;
 mod kind;
@@ -30,8 +30,8 @@ mod timeline;
 mod title;
 
 pub use error::{
-    Error, MAX_AREA, MAX_CELLS, MAX_CLASSES, MAX_COLUMNS, MAX_DECLARATIONS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODE_CLASSES,
-    MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_STYLED_IDS, MAX_URL_BYTES, MAX_WIDTH,
+    Error, MAX_AREA, MAX_BRANCHES, MAX_CELLS, MAX_CLASSES, MAX_COLUMNS, MAX_COMMITS, MAX_DECLARATIONS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES,
+    MAX_NODE_CLASSES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_STYLED_IDS, MAX_URL_BYTES, MAX_WIDTH,
 };
 use kind::Kind;
 pub use paint::{Paint, Rgb};
@@ -54,6 +54,7 @@ pub use {
     class::counts as read_class,
     er::counts as read_er,
     flowchart::counts as read_flowchart,
+    git::{Counts as GitCounts, counts as read_git},
     graph::Counts as GraphCounts,
     sequence::{Counts as SequenceCounts, counts as read_sequence},
     state::counts as read_state,

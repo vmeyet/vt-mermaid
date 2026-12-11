@@ -26,6 +26,10 @@ pub const MAX_PARTICIPANTS: usize = 50;
 pub const MAX_MESSAGES: usize = 1_000;
 /// Most sections, periods and events a timeline may have together.
 pub const MAX_EVENTS: usize = 1_000;
+/// Most commits a git graph may make, merges and cherry-picks included.
+pub const MAX_COMMITS: usize = 1_000;
+/// Most branches a git graph may have, `main` included.
+pub const MAX_BRANCHES: usize = 50;
 /// Most columns a block diagram's grid may have, and a block may span: a block one character wide takes 4 columns
 /// with its border and the gap to the next, and [`MAX_WIDTH`] holds 250 of those.
 pub const MAX_COLUMNS: usize = 250;
@@ -98,6 +102,18 @@ pub enum Error {
         /// Sections, periods and events read when reading stopped, at the first over the limit: a lower bound of what
         /// the source holds.
         events: usize,
+    },
+    /// The git graph makes more than [`MAX_COMMITS`] commits.
+    #[non_exhaustive]
+    TooManyCommits {
+        /// Commits made when reading stopped, at the first over the limit: a lower bound of what the source makes.
+        commits: usize,
+    },
+    /// The git graph has more than [`MAX_BRANCHES`] branches.
+    #[non_exhaustive]
+    TooManyBranches {
+        /// Branches made when reading stopped, at the first over the limit: a lower bound of what the source makes.
+        branches: usize,
     },
     /// The block diagram has a grid of more than [`MAX_COLUMNS`] columns, or a block spanning more.
     #[non_exhaustive]
@@ -184,6 +200,10 @@ impl fmt::Display for Error {
             Self::TooManyEvents { events } => {
                 write!(f, "the timeline has over {MAX_EVENTS} sections, periods and events: reading stopped at {events}")
             }
+            Self::TooManyCommits { commits } => write!(f, "the git graph makes over {MAX_COMMITS} commits: reading stopped at {commits}"),
+            Self::TooManyBranches { branches } => {
+                write!(f, "the git graph has over {MAX_BRANCHES} branches: reading stopped at {branches}")
+            }
             Self::TooManyColumns { columns } => {
                 write!(f, "the block diagram asks for {columns} columns, over the {MAX_COLUMNS} column limit")
             }
@@ -215,6 +235,8 @@ impl Error {
             | Self::TooManyParticipants { .. }
             | Self::TooManyMessages { .. }
             | Self::TooManyEvents { .. }
+            | Self::TooManyCommits { .. }
+            | Self::TooManyBranches { .. }
             | Self::TooManyColumns { .. }
             | Self::TooManyClasses { .. }
             | Self::TooManyStyledIds { .. }
@@ -243,6 +265,8 @@ mod tests {
             Error::TooManyParticipants { participants: MAX_PARTICIPANTS + 1 },
             Error::TooManyMessages { messages: MAX_MESSAGES + 1 },
             Error::TooManyEvents { events: MAX_EVENTS + 1 },
+            Error::TooManyCommits { commits: MAX_COMMITS + 1 },
+            Error::TooManyBranches { branches: MAX_BRANCHES + 1 },
             Error::TooManyColumns { columns: MAX_COLUMNS + 1 },
             Error::TooManyClasses { classes: MAX_CLASSES + 1 },
             Error::TooManyStyledIds { ids: MAX_STYLED_IDS + 1 },

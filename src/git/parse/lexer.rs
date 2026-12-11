@@ -63,6 +63,8 @@ pub(in crate::git) enum CommitType {
     Normal,
     Reverse,
     Highlight,
+    Merge,
+    CherryPick,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -98,17 +100,15 @@ const KEYWORDS: [(&str, Kind); 20] = [
 
 /// Every token of `text`, ending with one `Finished`; text no token type matches is an error.
 ///
-/// A directive is tried first, as no token type before it starts with `%%{`; once one finds no `}%%` closing it, none
-/// after it can, so the text is searched in vain for a closer at most once.
+/// A directive is tried first, as no token type before it starts with `%%{`.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     let mut position = 0;
     let mut tokens = Vec::new();
-    let mut closer_may_follow = true;
+    let mut directives = Directives::default();
     while position < text.len() {
         let rest = &text[position..];
-        let directive = if closer_may_follow { directive(rest) } else { None };
-        closer_may_follow &= directive.is_some() || !rest.starts_with("%%{");
-        let (length, kind) = directive
+        let (length, kind) = directives
+            .at(rest)
             .map(|length| (length, None))
             .or_else(|| token(rest))
             .ok_or_else(|| Invalid::Unrecognized { line: line_of(text, position) })?;
@@ -117,6 +117,25 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     }
     tokens.push(Token { kind: Kind::Finished, start: text.len(), end: text.len() });
     Ok(tokens)
+}
+
+/// The directives of one text, read in order: once a `%%{` finds no `}%%` closing it, none after it can, so the text
+/// is searched in vain for a closer at most once.
+#[derive(Debug, Default)]
+struct Directives {
+    unclosed: bool,
+}
+
+impl Directives {
+    /// The bytes the directive at the start of `rest` takes, if one is there and may close.
+    fn at(&mut self, rest: &str) -> Option<usize> {
+        if self.unclosed {
+            return None;
+        }
+        let length = directive(rest);
+        self.unclosed = length.is_none() && rest.starts_with("%%{");
+        length
+    }
 }
 
 /// A terminal: the bytes it takes at the start of a text, if it matches there, and its kind; none when skipped.
@@ -253,6 +272,15 @@ mod tests {
         let text = "%%{\n".repeat(MAX_SOURCE_BYTES / 4);
 
         assert_eq!(tokens(&text).map(|tokens| tokens.len()), Ok(MAX_SOURCE_BYTES / 4 + 1));
+    }
+
+    #[test]
+    fn once_a_directive_is_unclosed_no_later_one_is_searched_for() {
+        let mut directives = Directives::default();
+
+        assert_eq!(directives.at("%%{x}%%"), Some(7));
+        assert_eq!(directives.at("%%{ never closed"), None);
+        assert_eq!(directives.at("%%{x}%%"), None);
     }
 
     #[test]
