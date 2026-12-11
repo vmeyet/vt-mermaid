@@ -108,6 +108,16 @@ pub(crate) mod langium {
         text[..line].find("%%").unwrap_or(line)
     }
 
+    /// `WHITESPACE`, `[\t ]+`.
+    pub(crate) fn blanks(rest: &str) -> Option<usize> {
+        Some(until(rest, |char| !matches!(char, ' ' | '\t'))).filter(|&length| length > 0)
+    }
+
+    /// `SINGLE_LINE_COMMENT`, `%%[^\n\r]*`.
+    pub(crate) fn comment(rest: &str) -> Option<usize> {
+        rest.starts_with("%%").then(|| until(rest, |char| matches!(char, '\n' | '\r')))
+    }
+
     /// `STRING`: `"([^"\\]|\\.)*"` or the same in single quotes, where a backslash escapes any character but a line end.
     pub(crate) fn string(rest: &str) -> Option<usize> {
         let quote = rest.chars().next().filter(|char| matches!(char, '"' | '\''))?;

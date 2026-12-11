@@ -7,7 +7,7 @@
 
 use super::Invalid;
 use crate::source::is_word;
-use crate::source::lexer::langium::{caption, string};
+use crate::source::lexer::langium::{blanks, caption, comment, string};
 use crate::source::lexer::{line_of, until};
 
 /// A token kind, named after the grammar's.
@@ -121,12 +121,8 @@ fn token(rest: &str) -> Option<(usize, Option<Kind>)> {
     if first == '\n' {
         return Some((1, Some(Kind::Newline)));
     }
-    let blank = until(rest, |char| !matches!(char, ' ' | '\t'));
-    if blank > 0 {
-        return Some((blank, None));
-    }
-    if rest.starts_with("%%") {
-        return Some((until(rest, |char| matches!(char, '\n' | '\r')), None));
+    if let Some(length) = blanks(rest).or_else(|| comment(rest)) {
+        return Some((length, None));
     }
     icon(rest).map(|length| (length, Some(Kind::Icon))).or_else(|| title(rest).map(|length| (length, Some(Kind::Title))))
 }
