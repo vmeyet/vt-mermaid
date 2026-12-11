@@ -1,0 +1,17 @@
+---
+source: src/timeline/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+                             vt-mermaid releases                              
+                                                                              
+Graphs ───────────────────────  Planned ──────  Own layouts ──────────────────
+╭────────────╮  ╭────────────╮                  ╭────────────╮  ╭────────────╮
+│    0.1     │  │    0.2     │                  │    0.3     │  │    0.5     │
+╰──────┬─────╯  ╰──────┬─────╯                  ╰──────┬─────╯  ╰──────┬─────╯
+───────┼───────────────┼───────────────────────────────┼───────────────┼─────▸
+       ╎               ╎                               ╎               ╎      
+  Flowcharts    State diagrams                     Sequence       Timelines,  
+                                                   diagrams      drawn across 
+                Class diagrams                                  when they fit 
+                                                                and down when 
+                                                                 they do not

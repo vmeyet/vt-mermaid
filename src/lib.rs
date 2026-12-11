@@ -24,7 +24,6 @@ mod settings;
 mod source;
 mod state;
 mod style;
-#[cfg(any(test, fuzzing))]
 mod timeline;
 mod title;
 

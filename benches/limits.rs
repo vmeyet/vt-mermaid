@@ -1,8 +1,8 @@
-//! How long `render` takes on a typical flowchart, sequence, state, class, ER, block and architecture diagram and on
-//! inputs built at each limit: `cargo bench --bench limits`.
+//! How long `render` takes on a typical flowchart, sequence, state, class, ER, block and architecture diagram and
+//! timeline, and on inputs built at each limit: `cargo bench --bench limits`.
 
 use divan::black_box;
-use vt_mermaid::{Canvas, Error, MAX_EDGES, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, Paint};
+use vt_mermaid::{Canvas, Error, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, Paint};
 
 /// The widest canvas vt-canvas draws, so no input here is refused for its width.
 const WIDTH: u16 = 1_000;
@@ -232,6 +232,24 @@ fn architecture_too_wide_at_the_limits() -> Result<Canvas<Paint>, Error> {
 fn architecture_nested_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let groups: String = (1..MAX_NODES - 1).map(|index| format!("  group g{index} in g{}\n", index - 1)).collect();
     render(&format!("architecture-beta\n  group g0\n{groups}  service deep in g{}\n", MAX_NODES - 2))
+}
+
+#[divan::bench]
+fn releases() -> Result<Canvas<Paint>, Error> {
+    render(include_str!("../tests/timeline/releases.mmd"))
+}
+
+/// The event limit as 38 periods side by side, as many as fit across 1000 columns, each over 25 events.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn timeline_across_at_the_limit() -> Result<Canvas<Paint>, Error> {
+    let events = ": an event of a few words that wraps\n".repeat(25);
+    render(&format!("timeline\n{}", (0..38).map(|index| format!("  period {index}\n{events}")).collect::<String>()))
+}
+
+/// The event limit as 500 periods of one event: too wide across, so drawn down.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn timeline_down_at_the_limit() -> Result<Canvas<Paint>, Error> {
+    render(&format!("timeline\n{}", (0..MAX_EVENTS / 2).map(|index| format!("  period {index} : an event\n")).collect::<String>()))
 }
 
 fn grid_of_blocks(target: impl Fn(usize) -> usize) -> String {

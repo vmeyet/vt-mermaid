@@ -1,0 +1,12 @@
+---
+source: src/timeline/mod.rs
+expression: "canvas.lines(GlyphSet::Unicode).collect::<Vec<_>>().join(\"\\n\")"
+---
+<b>Bold</b> **title**
+                     
+╭─────────────╮      
+│ <i>2002</i> │      
+╰──────┬──────╯      
+───────┼──────▸      
+       ╎             
+`code` and _md_

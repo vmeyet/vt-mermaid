@@ -1,0 +1,27 @@
+---
+source: src/timeline/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+                          England's History Timeline                          
+                                                                              
+Stone Age ────────────────────────────  Bronze Age ───────────────────────────
+╭────────────────╮  ╭────────────────╮  ╭────────────────╮  ╭────────────────╮
+│    7600 BC     │  │    6000 BC     │  │    2300 BC     │  │    2200 BC     │
+╰────────┬───────╯  ╰────────┬───────╯  ╰────────┬───────╯  ╰────────┬───────╯
+─────────┼───────────────────┼───────────────────┼───────────────────┼───────▸
+         ╎                   ╎                   ╎                   ╎        
+ Britain's oldest    Sea levels rise    People arrive from    The last major  
+ known house was       and Britain      Europe and settle   building works are
+ built in Orkney,   becomes an island.     in Britain.         completed at   
+     Scotland         The people who    They bring farming     Stonehenge.    
+                      live here are     and metalworking.    People now bury  
+                    hunter-gatherers.                         their dead in   
+                                          New styles of       stone circles.  
+                                         pottery and ways                     
+                                          of burying the     The first metal  
+                                           dead appear.      objects are made 
+                                                             in Britain.Some  
+                                                            other nice things 
+                                                             happen. it is a  
+                                                             good time to be  
+                                                                  alive.
