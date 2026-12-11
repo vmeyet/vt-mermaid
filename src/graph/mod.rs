@@ -12,6 +12,8 @@ mod port;
 mod route;
 pub(crate) mod shape;
 
+use std::rc::Rc;
+
 use vt_canvas::{Canvas, Rect};
 
 use crate::Paint;
@@ -82,12 +84,16 @@ const CELLS_PER_STEP: usize = 2;
 /// Placements an edge may be left without a path in before the ladder stops: past that, the edge is walled in
 /// whatever the placement.
 const UNROUTABLE_TRIES: usize = 2;
+/// Steps the packed placement a folded drawing is weighed against may take, for each step the climb took to the
+/// folded one: a packed placement routes slower, its links going round the blocks.
+const PACKED_STEPS: usize = 2;
 
 /// Draws `written` in the first form that fits the width and whose edges find a path: laid out loose, then tight,
 /// then tight with its labels wrapped narrower, then with its wide ranks folded narrower and narrower, the labels
 /// wide then at their narrowest, then packed without room for the links passing a rank; each time as written, then
-/// turned upright when it flows sideways; stopped once one edge found no path in [`UNROUTABLE_TRIES`] placements, or
-/// the layouts and searches spent the steps `settings` allow.
+/// turned upright when it flows sideways; a folded drawing whose edges cross gives way to a packed one crossing
+/// fewer; stopped once one edge found no path in [`UNROUTABLE_TRIES`] placements, or the layouts and searches spent the
+/// steps `settings` allow.
 pub(crate) fn render(written: &Diagram, settings: Settings) -> Result<Drawing, Error> {
     let max_width = settings.max_width;
     let wide = Wrap::wide(settings.long_words);
@@ -119,39 +125,118 @@ struct Attempt {
     placement: Placement,
 }
 
+/// The diagram as a rung of the ladder lays it out: its labels wrapped, turned upright or not, and how roomy.
+struct Form {
+    wrap: Wrap,
+    diagram: Rc<Diagram>,
+    fit: Fit,
+}
+
+impl Form {
+    fn attempt(&self, place: &Place) -> Attempt {
+        Attempt { wrap: self.wrap, sideways: self.diagram.flows_sideways(), placement: self.placement(place) }
+    }
+
+    fn placement(&self, place: &Place) -> Placement {
+        place(&self.diagram, self.fit)
+    }
+}
+
+/// Each form of `written` the ladder lays out, in its order: each rung's fits, as written then turned upright when it
+/// flows sideways.
+fn forms<'a>(written: &'a Diagram, ladder: &'a [(Wrap, &'a [Fit])]) -> impl Iterator<Item = Form> + 'a {
+    ladder.iter().flat_map(move |&(wrap, fits)| {
+        let wrapped = Rc::new(written.wrapped(wrap));
+        let turned = wrapped.flows_sideways().then(|| Rc::new(wrapped.turned_upright()));
+        let diagrams: Vec<Rc<Diagram>> = std::iter::once(wrapped).chain(turned).collect();
+        fits.iter().flat_map(move |&fit| diagrams.clone().into_iter().map(move |diagram| Form { wrap, diagram, fit }))
+    })
+}
+
 /// Draws `written` placed by `place` at each rung of `ladder` in turn, until one fits and routes; a placement met
-/// again takes its layout's steps and comes to the error it came to before, without being routed again.
+/// again takes its layout's steps and comes to the error it came to before, without being routed again. A folded
+/// drawing whose edges cross is then weighed against a packed one.
 fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, settings: Settings) -> Result<Drawing, Error> {
-    let max_width = settings.max_width;
-    let mut budget = Budget::new(settings.max_steps);
-    let mut unroutable = Vec::new();
-    let mut failed: Vec<(Attempt, Error)> = Vec::new();
-    let mut drawing = Err(Error::TooWide { width: usize::MAX, max_width: usize::from(max_width) });
-    for &(wrap, fits) in ladder {
-        if !may_fit_tighter(&drawing, &unroutable) {
-            break;
-        }
-        let wrapped = written.wrapped(wrap);
-        let turned = wrapped.flows_sideways().then(|| wrapped.turned_upright());
-        for (diagram, fit) in fits.iter().flat_map(|fit| std::iter::once(&wrapped).chain(&turned).map(move |diagram| (diagram, *fit))) {
-            if !may_fit_tighter(&drawing, &unroutable) {
-                break;
-            }
-            let attempt = Attempt { wrap, sideways: diagram.flows_sideways(), placement: place(diagram, fit) };
-            let earlier = failed.iter().find_map(|(tried, error)| (*tried == attempt).then(|| error.clone()));
-            drawing = match earlier {
-                Some(error) => laid_out(&attempt.placement, max_width, &mut budget).and(Err(error)),
-                None => drawn(diagram, attempt.placement.clone(), max_width, &mut budget),
-            };
-            if let Err(error @ Error::Unroutable { .. }) = &drawing {
-                unroutable.push(error.clone());
-            }
-            if let Err(error) = &drawing {
-                failed.push((attempt, error.clone()));
-            }
+    let mut climb =
+        Climb { max_width: settings.max_width, budget: Budget::new(settings.max_steps), unroutable: Vec::new(), failed: Vec::new() };
+    let mut forms = forms(written, ladder);
+    let mut drawing = Err(Error::TooWide { width: usize::MAX, max_width: usize::from(settings.max_width) });
+    while may_fit_tighter(&drawing, &climb.unroutable) {
+        let Some(form) = forms.next() else { break };
+        drawing = climb.draw(&form, place);
+        if matches!(form.fit, Fit::Folded { .. }) && drawing.is_ok() {
+            let packed = forms.filter(|form| matches!(form.fit, Fit::Packed { .. }));
+            return drawing.map(|folded| climb.fewer_crossings(folded, packed, place));
         }
     }
     drawing
+}
+
+/// What the placements of one climb share: the steps left, the edges left without a path, and the placements that
+/// failed with their error.
+struct Climb {
+    max_width: u16,
+    budget: Budget,
+    unroutable: Vec<Error>,
+    failed: Vec<(Attempt, Error)>,
+}
+
+impl Climb {
+    /// Routes and draws `form` placed by `place`, or comes to the error the same placement came to before.
+    fn draw(&mut self, form: &Form, place: &Place) -> Result<Drawing, Error> {
+        let attempt = form.attempt(place);
+        let earlier = self.failed.iter().find_map(|(tried, error)| (*tried == attempt).then(|| error.clone()));
+        let drawing = match earlier {
+            Some(error) => laid_out(&attempt.placement, self.max_width, &mut self.budget).and(Err(error)),
+            None => drawn(&form.diagram, attempt.placement.clone(), self.max_width, &mut self.budget),
+        };
+        if let Err(error @ Error::Unroutable { .. }) = &drawing {
+            self.unroutable.push(error.clone());
+        }
+        if let Err(error) = &drawing {
+            self.failed.push((attempt, error.clone()));
+        }
+        drawing
+    }
+
+    /// `folded`, unless its edges cross and the first of the `packed` forms that fits draws with fewer crossings, or
+    /// as many on fewer rows, within [`PACKED_STEPS`] times the steps the climb took: a fold cuts ranks until the
+    /// drawing fits, often deeper than packing, which keeps them whole and only drops the room for the links passing
+    /// them.
+    fn fewer_crossings(&mut self, folded: Drawing, packed: impl Iterator<Item = Form>, place: &Place) -> Drawing {
+        let folded_weight = Weight::of(&folded);
+        if folded_weight.crossings == 0 {
+            return folded;
+        }
+        self.budget.keep_times_spent(PACKED_STEPS);
+        for form in packed {
+            let placement = form.placement(place);
+            match laid_out(&placement, self.max_width, &mut self.budget) {
+                Ok(()) => {
+                    return match routed(&form.diagram, placement, self.max_width, &mut self.budget) {
+                        Ok(drawing) if Weight::of(&drawing) < folded_weight => drawing,
+                        _ => folded,
+                    };
+                }
+                Err(Error::TooWide { .. }) => {}
+                Err(_) => break,
+            }
+        }
+        folded
+    }
+}
+
+/// What a drawing is weighed by against another, the lightest best: its edge crossings, then its rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Weight {
+    crossings: usize,
+    rows: u16,
+}
+
+impl Weight {
+    fn of(drawing: &Drawing) -> Self {
+        Self { crossings: route::crossings(&drawing.routes), rows: drawing.canvas.height() }
+    }
 }
 
 /// A drawing too wide may come out with the blocks placed another way, and so may one whose blocks leave an edge no
@@ -185,6 +270,11 @@ fn measure_drawn(written: &Diagram, drawing: Result<Drawing, Error>) -> Result<m
 /// Routes and draws `placement`, refused before it takes a step when its blocks are too wide or too large.
 fn drawn(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
     laid_out(&placement, max_width, budget)?;
+    routed(diagram, placement, max_width, budget)
+}
+
+/// Routes and draws `placement`, its layout's steps already taken.
+fn routed(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
     let routed = route::route(diagram, &placement, budget)?;
     let labels = edge_label::place(diagram, &routed.routes, &routed.grid, &placement.labels);
     let end_labels = edge_label::place_ends(diagram, &routed.routes, &routed.grid, &labels);
@@ -383,6 +473,21 @@ mod tests {
 
         assert!(matches!(folded, Err(Error::TooWide { .. })), "{:?}", folded.map(|drawing| rows(&drawing.canvas)));
         assert!(packed.is_ok());
+    }
+
+    #[test]
+    fn a_folded_drawing_whose_edges_cross_gives_way_to_a_packed_one_crossing_fewer() {
+        let drawing = render(include_str!("../../tests/spike/collect-turn.mmd"), 80).unwrap();
+
+        assert_eq!(Weight::of(&drawing), Weight { crossings: 0, rows: 57 });
+    }
+
+    #[test]
+    fn a_folded_drawing_is_kept_when_the_packed_one_crosses_more() {
+        let source =
+            include_str!("../../corpus/flowchart/e2e--diagrams-flowchart-visual-check-7-should-render-a-flowchart-full-of-icons.mmd");
+
+        assert_eq!(Weight::of(&render(source, 100).unwrap()), Weight { crossings: 7, rows: 93 });
     }
 
     #[test]

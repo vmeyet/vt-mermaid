@@ -125,12 +125,15 @@ A drawing too wide, or with an edge left without a path, is tried in this order:
 
 Each is tried as written, then turned upright when it or one of its groups flows sideways: right becomes down, left becomes up.
 The drawing does not say it was turned.
+A folded drawing whose edges cross is weighed against the first packed placement that fits, which is kept when it draws with fewer crossings, or as many on fewer rows.
+A fold cuts ranks until the drawing fits, often deeper than packing needs: packing keeps the ranks whole and only drops the room for the links passing them.
 That is at most thirty-eight placements, each routed only when its blocks fit.
 A placement met again, the same blocks of the same diagram wrapped and turned the same, takes its layout's steps and comes to its earlier error without being routed again: a narrower fold often places the blocks as the one before it did.
 
 - One still too wide is `Error::TooWide`, so the caller can fall back.
 - The ladder stops once the same edge found no path in two placements (`Error::Unroutable`).
 - It also stops once every placement together took `max_steps` steps, 6 million at most (`MAX_STEPS`, `Error::TooComplex`).
+  A folded drawing weighed against a packed one is kept once the steps run out, or once the packed one took twice the steps the ladder took to the folded one.
   A path search takes a step for each cell off its queue; a layout, counted once laid out, a step for every two cells the placement covers, as it takes about as long, and one for every 8 places and links each pass of its ordering sweeps visits.
   A placement too wide or too large is refused before its layout is counted, so it takes none of the steps.
   The searches share their memory (`graph::budget`), a stamp per state telling one search's costs from the last.
