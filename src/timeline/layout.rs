@@ -86,16 +86,24 @@ impl Fit {
     fn events(self, period: &Period, columns: usize) -> Vec<Label> {
         period.events.iter().map(|event| self.wrapped(event, columns)).collect()
     }
+
+    /// Columns `section`'s title asks of each of its columns: all it needs, or, `tight`, at most `share`.
+    fn title_column(self, section: &WrappedSection<'_>, share: usize) -> usize {
+        let column = section.title_column();
+        if self.tight { column.min(share) } else { column }
+    }
 }
 
 /// The periods side by side in columns of one width: the widest text wrapped to an equal share of the width, at most
-/// [`MAX_COLUMN`] and at least [`MIN_COLUMN`]. An empty section takes a column.
+/// [`MAX_COLUMN`] and at least [`MIN_COLUMN`], and wide enough for each section's title over its columns; `tight`, a
+/// title wider than its share is cut instead. An empty section takes a column.
 pub(super) fn across(diagram: &Diagram, fit: Fit, max_width: u16) -> Result<Layout, Error> {
     let slots: usize = diagram.sections.iter().map(slots).sum();
     let share = ((usize::from(max_width) + GAP) / slots.max(1)).saturating_sub(GAP).clamp(MIN_COLUMN, MAX_COLUMN);
     let sections =
         wrapped(diagram, |period| Wrapped { text: fit.wrapped(&period.text, share - BOX_INSET), events: fit.events(period, share) });
-    let column = sections.iter().flat_map(|section| &section.periods).map(Wrapped::width).max().unwrap_or(share);
+    let widest = sections.iter().flat_map(|section| &section.periods).map(Wrapped::width).max().unwrap_or(share);
+    let column = sections.iter().map(|section| fit.title_column(section, share)).fold(widest, usize::max);
     Columns::new(&sections, column, titled(diagram)).placed(sections).within(max_width)
 }
 
@@ -124,6 +132,15 @@ struct WrappedSection<'a> {
     /// Columns it takes across.
     slots: usize,
     periods: Vec<Wrapped>,
+}
+
+impl WrappedSection<'_> {
+    /// Columns each of its columns needs for its title to stand whole across them.
+    fn title_column(&self) -> usize {
+        let Some(title) = self.title else { return 0 };
+        let gaps = (self.slots - 1) * GAP;
+        usize::from(title.width).saturating_sub(gaps).div_ceil(self.slots)
+    }
 }
 
 /// A period's text and its events', wrapped.
@@ -451,10 +468,28 @@ mod tests {
     }
 
     #[test]
-    fn section_titles_are_cut_to_the_columns_they_span() {
-        let layout = across(&diagram("timeline\n  section A section title far wider than its column\n  1 : x"), LOOSE, 80).unwrap();
+    fn a_section_title_widens_the_columns_it_spans_to_stand_whole() {
+        let layout =
+            across(&diagram("timeline\n  section A title over two columns\n  1 : x\n  2 : y\n  section b\n  3 : z"), LOOSE, 80).unwrap();
 
         let title = texts(&layout, Role::Group)[0];
-        assert_eq!((title.label.width, layout.width), (5, 5));
+        assert_eq!((title.label.width, title.width), (24, 24));
+        assert_eq!(layout.boxes.iter().map(|rect| rect.width).collect::<Vec<_>>(), [11, 11, 11]);
+    }
+
+    #[test]
+    fn a_section_title_wider_than_the_width_is_too_wide_across() {
+        let source = "timeline\n  section A section title far wider than forty columns\n  1 : x";
+
+        assert_eq!(across(&diagram(source), LOOSE, 40), Err(Error::TooWide { width: 44, max_width: 40 }));
+    }
+
+    #[test]
+    fn a_tight_fit_cuts_a_section_title_to_its_share_of_the_width() {
+        let tight = Fit { tight: true, ..LOOSE };
+        let layout = across(&diagram("timeline\n  section A section title far wider than forty columns\n  1 : x"), tight, 40).unwrap();
+
+        let title = texts(&layout, Role::Group)[0];
+        assert_eq!((title.label.width, layout.width), (24, 24));
     }
 }
