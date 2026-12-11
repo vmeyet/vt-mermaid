@@ -8,7 +8,7 @@ mod parse;
 use vt_canvas::Canvas;
 
 use crate::Paint;
-use crate::error::Error;
+use crate::error::{Error, first_fitting};
 use crate::settings::Settings;
 use crate::source::Prepared;
 use diagram::Diagram;
@@ -27,15 +27,8 @@ pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Can
         Direction::LeftRight => &[(layout::across, loose), (layout::down, loose), (layout::across, tight), (layout::down, tight)],
         Direction::TopDown => &[(layout::down, loose), (layout::down, tight)],
     };
-    let mut narrowest = usize::MAX;
-    for &(form, fit) in tries {
-        match form(&diagram, fit, settings.max_width) {
-            Ok(layout) => return draw::draw(&layout, diagram.title.as_ref(), settings.max_width),
-            Err(Error::TooWide { width, .. }) => narrowest = narrowest.min(width),
-            Err(error) => return Err(error),
-        }
-    }
-    Err(Error::TooWide { width: narrowest, max_width: usize::from(settings.max_width) })
+    let layout = first_fitting(tries.iter().map(|&(form, fit)| form(&diagram, fit, settings.max_width)), settings.max_width)?;
+    draw::draw(&layout, diagram.title.as_ref(), settings.max_width)
 }
 
 /// How much a timeline holds once read.

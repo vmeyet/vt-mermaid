@@ -252,6 +252,19 @@ impl Error {
 
 impl std::error::Error for Error {}
 
+/// The first of `tries` that is not too wide for `max_width`, or too wide with the narrowest width tried; the tries
+/// after it are never made.
+pub(crate) fn first_fitting<T>(tries: impl IntoIterator<Item = Result<T, Error>>, max_width: u16) -> Result<T, Error> {
+    let mut narrowest = usize::MAX;
+    for tried in tries {
+        match tried {
+            Err(Error::TooWide { width, .. }) => narrowest = narrowest.min(width),
+            done => return done,
+        }
+    }
+    Err(Error::TooWide { width: narrowest, max_width: usize::from(max_width) })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -290,5 +303,22 @@ mod tests {
         ];
 
         assert!(!others.iter().any(Error::is_limit));
+    }
+
+    fn too_wide(width: usize) -> Result<u8, Error> {
+        Err(Error::TooWide { width, max_width: 10 })
+    }
+
+    #[test]
+    fn the_first_try_that_fits_is_kept_and_none_after_it_is_made() {
+        let tries = [too_wide(12), Ok(1), Err(Error::TooComplex)];
+
+        assert_eq!(first_fitting(tries, 10), Ok(1));
+        assert_eq!(first_fitting([too_wide(12), Err(Error::TooComplex), Ok(1)], 10), Err(Error::TooComplex));
+    }
+
+    #[test]
+    fn tries_all_too_wide_are_too_wide_with_the_narrowest_width_tried() {
+        assert_eq!(first_fitting([too_wide(14), too_wide(12), too_wide(13)], 10), too_wide(12));
     }
 }
