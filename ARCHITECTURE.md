@@ -92,6 +92,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
+| `title` | `Title`, a diagram's title over its drawing: centred, a row above it, cut to the width allowed |
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
@@ -682,7 +683,7 @@ Each path is the cheapest on the grid, priced in steps:
 - A junction is the cell its edges meet at, without a label.
 - A group is a frame titled with its icon's name in brackets and its title, held by its parent.
 - An edge is light, an arrow at each end written with one, its title on it as a flowchart edge's label.
-- The diagram's `title` is one line over the drawing (`Diagram::title`), in its middle, a row above it, cut with `⋯` past 60 columns or the width allowed; a diagram with only a title draws it alone.
+- The diagram's `title` is one line over the drawing (`Diagram::title`, drawn by `title::Title`), in its middle, a row above it, cut with `⋯` past 60 columns or the width allowed; a diagram with only a title draws it alone.
   A `{group}` end joins the frame of the group holding its node.
 - An alignment is an invisible link from each member to the next (`Invisible::sides`), `align row` from its right side to the next one's left, `align column` from its bottom to the next one's top.
   So it places the members no edge places, and lines them up as an edge does; as hints, they give at most `MAX_EDGES` links, the rest left out.

@@ -24,6 +24,7 @@ mod settings;
 mod source;
 mod state;
 mod style;
+mod title;
 
 pub use error::{
     Error, MAX_AREA, MAX_CELLS, MAX_CLASSES, MAX_COLUMNS, MAX_DECLARATIONS, MAX_EDGES, MAX_MESSAGES, MAX_NODE_CLASSES, MAX_NODES,
