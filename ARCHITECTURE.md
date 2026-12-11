@@ -127,7 +127,7 @@ That is at most thirty-eight placements, each routed only when its blocks fit.
 - One still too wide is `Error::TooWide`, so the caller can fall back.
 - The ladder stops once the same edge found no path in two placements (`Error::Unroutable`).
 - It also stops once every placement together took `max_steps` steps, 6 million at most (`MAX_STEPS`, `Error::TooComplex`).
-  A path search takes a step for each cell off its queue; a layout, counted once laid out, a step for every two cells the placement covers, as it takes about as long.
+  A path search takes a step for each cell off its queue; a layout, counted once laid out, a step for every two cells the placement covers, as it takes about as long, and one for every 8 places and links each pass of its ordering sweeps visits.
   A placement too wide or too large is refused before its layout is counted, so it takes none of the steps.
   The searches share their memory (`graph::budget`), a stamp per state telling one search's costs from the last.
 
@@ -169,7 +169,7 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_CELLS` | 1000000 | Cells of the canvas |
 | `MAX_PARTICIPANTS` | 50 | Participants of a sequence diagram |
 | `MAX_MESSAGES` | 1000 | Messages of a sequence diagram, notes, activations and the starts, sections and ends of blocks included |
-| `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, and half the cells of each layout, over every placement tried; the most `max_steps` may be |
+| `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, half the cells of each layout and an eighth of the places and links its ordering passes visit, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
 | `MAX_CLASSES` | 200 | Classes a flowchart or a state diagram defines (`classDef`), a name defined again counted once |
 | `MAX_STYLED_IDS` | 200 | Ids one `classDef`, `class`, `style` or `linkStyle` statement lists |
@@ -190,7 +190,7 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 The limits bound the layout before it runs:
 
 - At most 200 blocks on 200 ranks, a layer for each rank and one for the labels after it, and a place on each layer for each of 150 links: 60000 places at most.
-- Ordering sweeps them 24 times at most, placing 16.
+- Ordering sweeps them 24 times at most from each of its two first orders, placing 16.
 - The library has no clock: the step budget bounds the work instead, the same on every machine.
 - The corpus's drawings take at most 684000 steps at 40 to 1000 columns; the inputs built at the limits take 3.8 million at most at 1000 columns, `fuzzed-subgraphs` 5.6 million.
 - An input spending the whole budget is refused after about 0.3 s, as `fuzzed-subgraphs` is at 80 columns.
@@ -427,7 +427,7 @@ A container at a time, the innermost first:
 |---|---|
 | `layout/acyclic` | Turns round the links closing a cycle, the first block the source names staying first |
 | `rank` | Gives each block the earliest rank its links allow, then moves a block with more links leaving than arriving next to the nearest block it leads to |
-| `order` | Sweeps down and up 24 times at most, each vertex at the average place of its neighbours, then swaps neighbours while that uncrosses links; keeps the order with the fewest crossings |
+| `order` | Sweeps down and up 24 times at most, each vertex at the average place of its neighbours, then swaps neighbours while that uncrosses links; keeps the order with the fewest crossings. It starts from a walk down the links, then, while links still cross, from the order written, as the sweeps settle on a different order from each; the walk wins a tie |
 | `coordinate` | Gives each layer the places closest to what its vertices ask (the middle of their neighbours) that keep their order and their distance; 8 sweeps down and up, then up to 8 passes pulling each layer towards both neighbours; keeps the placement with the straightest links and the best centred blocks |
 | `layered` | Runs them and gives every link a dummy on each layer it passes |
 
@@ -779,7 +779,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 - [`corpus/`](corpus/README.md): Mermaid inputs harvested from the mermaid repo at a pinned release, one file per case, grouped by diagram kind.
 - [`oracle/`](oracle/README.md): a Node script that records what the pinned `mermaid` accepts (level A) and its flowchart, sequence, state, class, ER and block dbs (level B), committed as JSON.
 - Snapshot lists, each an insta snapshot per diagram:
-  - `tests/spike/flowcharts.txt`: the 20 flowcharts of the spike, 19 from the corpus and `tests/spike/cached.mmd`; each passes the level C checks of `measure` (every node and label drawn whole, every edge joining both ends, nothing overlapping).
+  - `tests/spike/flowcharts.txt`: the 21 flowcharts of the spike, 19 from the corpus, `tests/spike/cached.mmd` and `tests/spike/decisions.mmd`; each passes the level C checks of `measure` (every node and label drawn whole, every edge joining both ends, nothing overlapping).
   - `tests/sequence/diagrams.txt`: sequence diagrams from the corpus and `tests/sequence/checkout.mmd`, at 100 columns; every corpus diagram mermaid accepts is drawn within 80 columns but two, with eight and ten participants side by side.
   - `tests/state/diagrams.txt`: state diagrams from the corpus and `tests/state/`, at 100 columns; every corpus diagram mermaid accepts is drawn within 80 columns and passes the level C checks, but for labels the layout leaves without room.
   - `tests/class/diagrams.txt`: class diagrams from the corpus and `tests/class/library.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, keeping them too.

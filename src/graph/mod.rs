@@ -187,7 +187,7 @@ fn drawn(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut B
 /// Takes the steps laying out `placement` took out of `budget`: the layout is counted after the fact, as the limits
 /// bound it on their own.
 fn spend_layout(placement: &Placement, budget: &mut Budget) -> Result<(), Error> {
-    budget.spend(usize::from(placement.size.width) * usize::from(placement.size.height) / CELLS_PER_STEP)
+    budget.spend(usize::from(placement.size.width) * usize::from(placement.size.height) / CELLS_PER_STEP + placement.steps)
 }
 
 /// Blocks wider than allowed are refused before their edges are routed: routes only add to the width.
@@ -405,6 +405,16 @@ mod tests {
         let diagram = flowchart::read_source("flowchart LR\n  A").unwrap();
         let placement = layout::place(&diagram, Fit::Tight);
         let steps = usize::from(placement.size.width) * usize::from(placement.size.height) / 2;
+
+        assert!(spend_layout(&placement, &mut Budget::new(steps)).is_ok());
+        assert_eq!(spend_layout(&placement, &mut Budget::new(steps - 1)), Err(Error::TooComplex));
+    }
+
+    #[test]
+    fn laying_a_placement_out_also_takes_the_steps_ordering_its_layers_took() {
+        let diagram = flowchart::read_source("flowchart LR\n  A").unwrap();
+        let placement = Placement { steps: 10, ..layout::place(&diagram, Fit::Tight) };
+        let steps = usize::from(placement.size.width) * usize::from(placement.size.height) / 2 + 10;
 
         assert!(spend_layout(&placement, &mut Budget::new(steps)).is_ok());
         assert_eq!(spend_layout(&placement, &mut Budget::new(steps - 1)), Err(Error::TooComplex));

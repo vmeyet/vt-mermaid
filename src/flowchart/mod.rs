@@ -79,6 +79,15 @@ mod tests {
     }
 
     #[test]
+    fn decisions_leading_back_and_to_a_shared_reply_draw_no_edge_across_another_at_any_usual_width() {
+        let diagram = read_source(include_str!("../../tests/spike/decisions.mmd")).unwrap();
+
+        let crossings: Vec<usize> = [60, 80, 100, 120].map(|width| crate::graph::measured(&diagram, width).unwrap().crossings).to_vec();
+
+        assert_eq!(crossings, [0; 4]);
+    }
+
+    #[test]
     fn emphasis_markup_is_drawn_left_out_as_mermaid_renders_it() {
         let source = "flowchart LR\n  A[\"<b>Storage</b>\"] --> B[\"**Admin** *form*\"]\n  C[\"<i>x</i> <strong>y</strong>\"] -- <b>go</b> --> D[\"`**a *b* c** **x snake_case_word`\"]\n  E[\"<b>one<br>two</b> <b><i>both</i></b>\"]";
 

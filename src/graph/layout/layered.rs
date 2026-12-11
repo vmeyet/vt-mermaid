@@ -68,6 +68,8 @@ pub(super) struct Placed {
     pub(super) blocks: Vec<Position>,
     /// In the links' order, `None` for a link without a label.
     pub(super) labels: Vec<Option<Position>>,
+    /// The steps ordering the layers took, on top of those the cells covered count for.
+    pub(super) steps: usize,
 }
 
 /// Places every block: links closing a cycle turned round, a rank for each block, ranks wider than `columns`
@@ -90,7 +92,8 @@ fn shelved(blocks: &[Span], links: &[Link], gaps: Gaps, fold: Fold) -> Placed {
     let placed: Vec<Placed> = parts.iter().map(|part| in_layers(&part.spans, &part.links, gaps, Some(fold))).collect();
     let extents: Vec<Span> = parts.iter().zip(&placed).map(|(part, placed)| extent(part, placed)).collect();
     let corners = corners(&extents, gaps, fold.columns);
-    gathered(&parts, &placed, &corners, Placed { blocks: vec![Position::default(); blocks.len()], labels: vec![None; links.len()] })
+    let steps = placed.iter().map(|placed| placed.steps).sum();
+    gathered(&parts, &placed, &corners, Placed { blocks: vec![Position::default(); blocks.len()], labels: vec![None; links.len()], steps })
 }
 
 /// A set of blocks joined to each other, with its links, numbered among themselves.
@@ -207,13 +210,17 @@ fn in_layers(blocks: &[Span], links: &[Link], gaps: Gaps, fold: Option<Fold>) ->
     };
     let packed = fold.is_some_and(|fold| !fold.links_take_room);
     let drawing = Drawing::new(blocks, links, &closing, &Ranked { ranks: &folded.ranks, folded: &folded.left, packed });
-    let layers = order::ordered(&drawing.layered);
+    let ordered = order::ordered(&drawing.layered);
     let widths: Vec<Width> =
         drawing.vertices.iter().map(|vertex| Width { breadth: vertex.span.breadth, on_link: vertex.on_link }).collect();
-    let across = coordinate::across(&layers, &widths, &drawing.segments, gaps.apart);
+    let across = coordinate::across(&ordered.layers, &widths, &drawing.segments, gaps.apart);
     let along = drawing.along(gaps);
     let position = |vertex: usize| Position { along: along[drawing.layer_of[vertex]], across: across[vertex] };
-    Placed { blocks: (0..blocks.len()).map(position).collect(), labels: drawing.labels.iter().map(|label| label.map(position)).collect() }
+    Placed {
+        blocks: (0..blocks.len()).map(position).collect(),
+        labels: drawing.labels.iter().map(|label| label.map(position)).collect(),
+        steps: ordered.steps,
+    }
 }
 
 /// The cells each block takes on a row with the gap to the next one: its own or those of the labels of the links

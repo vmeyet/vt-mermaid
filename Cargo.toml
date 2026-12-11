@@ -24,6 +24,7 @@ include = [
   "/ARCHITECTURE.md",
   "/benches/inputs/fuzzed-er.mmd",
   "/tests/spike/cached.mmd",
+  "/tests/spike/decisions.mmd",
   "/corpus/LICENSE-mermaid",
   "/corpus/flowchart/docs--config-theming--L155.mmd",
   "/corpus/flowchart/e2e--platform-dev-diagrams-layout-tests-life-choices.mmd",
