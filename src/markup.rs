@@ -1,4 +1,5 @@
 //! Emphasis written in a label, as HTML tags or Markdown: left out of the text, kept as each character's emphasis.
+//! A `<code>` tag is left out too; mermaid only sets its text in a monospace font, as every cell already is.
 
 use vt_canvas::Emphasis;
 
@@ -7,7 +8,7 @@ use vt_canvas::Emphasis;
 pub(crate) enum Markup {
     /// Nothing: the label shows as written.
     None,
-    /// `<b>` and `<strong>` bold, `<i>` and `<em>` italic, in any case, as an HTML label shows them.
+    /// `<b>` and `<strong>` bold, `<i>` and `<em>` italic, `<code>` plain, in any case, as an HTML label shows them.
     Tags,
     /// `**bold**` and `__bold__`, `*italic*` and `_italic_`, as mermaid's Markdown (marked) reads them.
     Markdown,
@@ -45,6 +46,19 @@ impl Markup {
 enum Style {
     Bold,
     Italic,
+    Code,
+}
+
+impl Style {
+    const ALL: [Self; 3] = [Self::Bold, Self::Italic, Self::Code];
+
+    fn emphasis(self) -> Emphasis {
+        match self {
+            Self::Bold => Emphasis::BOLD,
+            Self::Italic => Emphasis::ITALIC,
+            Self::Code => Emphasis::default(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -68,7 +82,7 @@ struct Run {
     closes: Vec<Style>,
 }
 
-const TAGS: [(&str, Token); 8] = [
+const TAGS: [(&str, Token); 10] = [
     ("<b>", Token::Open(Style::Bold)),
     ("</b>", Token::Close(Style::Bold)),
     ("<strong>", Token::Open(Style::Bold)),
@@ -77,6 +91,8 @@ const TAGS: [(&str, Token); 8] = [
     ("</i>", Token::Close(Style::Italic)),
     ("<em>", Token::Open(Style::Italic)),
     ("</em>", Token::Close(Style::Italic)),
+    ("<code>", Token::Open(Style::Code)),
+    ("</code>", Token::Close(Style::Code)),
 ];
 
 /// The text as characters, the tags `markup` reads and its runs of Markdown delimiters, those apart.
@@ -166,17 +182,13 @@ fn matched(runs: Vec<Run>) -> Vec<Run> {
 }
 
 /// The characters left once the markup is out, each with the emphasis of the tags and runs open around it: how many
-/// bold, then italic, are open.
+/// of each style are open.
 fn marked(tokens: &[Token], runs: &[Run]) -> Marked {
-    let mut open = [0_usize; 2];
+    let mut open = [0_usize; Style::ALL.len()];
     let mut text = String::new();
     let mut emphasis = Vec::new();
-    let now = |open: [usize; 2]| {
-        [Emphasis::BOLD, Emphasis::ITALIC]
-            .into_iter()
-            .zip(open)
-            .filter(|&(_, count)| count > 0)
-            .fold(Emphasis::default(), |all, (one, _)| all | one)
+    let now = |open: [usize; Style::ALL.len()]| {
+        Style::ALL.into_iter().filter(|&style| open[style as usize] > 0).fold(Emphasis::default(), |all, style| all | style.emphasis())
     };
     for token in tokens {
         let (closes, kept, opens): (&[Style], usize, &[Style]) = match token {
@@ -246,6 +258,26 @@ mod tests {
     #[test]
     fn an_unknown_tag_or_a_tag_with_attributes_stays_as_written() {
         assert_eq!(read(Markup::Tags, "<u>a</u><b class=x>b").0, "<u>a</u><b class=x>b");
+    }
+
+    #[test]
+    fn code_tags_in_any_case_are_left_out_and_add_no_emphasis() {
+        assert_eq!(read(Markup::Tags, "a <code>b</code> <CODE>c</Code>"), expected("a b c", "....."));
+    }
+
+    #[test]
+    fn code_inside_bold_keeps_it_bold() {
+        assert_eq!(read(Markup::Tags, "<b><code>x</code>y</b>"), expected("xy", "bb"));
+    }
+
+    #[test]
+    fn a_code_tag_left_open_or_closed_with_none_open_is_left_out() {
+        assert_eq!(read(Markup::Tags, "a</code><code>b"), expected("ab", ".."));
+    }
+
+    #[test]
+    fn a_renderer_reading_no_tags_shows_code_tags_as_written() {
+        assert_eq!(read(Markup::Markdown, "<code>a</code>").0, "<code>a</code>");
     }
 
     #[test]
