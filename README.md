@@ -88,7 +88,7 @@ assert_eq!(
 ```
 
 - `GlyphSet::Ascii` draws the same in ASCII characters only.
-- `Canvas::rows` gives each row as runs of text sharing a `Paint`, for you to colour, and an `Emphasis`: `run.emphasis.is_bold()` and `is_italic()` say where a label's markup asks for bold or italic text.
+- `Canvas::rows` gives each row as runs of text sharing a `Paint`, for you to colour, and an `Emphasis`: `run.emphasis.is_bold()`, `is_italic()`, `is_strikethrough()` and `is_underline()` say where a label's markup asks for bold, italic, struck through or underlined text.
 - `run.role.role` is the `Role` to map to your palette; `run.role.colour` and `run.role.fill`, where set, are the colours a `classDef`, `style` or `linkStyle` gives the cells and the space behind them.
 
 ## In Claude Code

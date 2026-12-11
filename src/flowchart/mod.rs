@@ -113,6 +113,24 @@ mod tests {
     }
 
     #[test]
+    fn emphasis_markup_strikes_through_or_underlines_its_text_in_nodes_and_edge_labels() {
+        let source = "flowchart LR\n  A[\"<s>old</s> <u>new</u>\"] -- <del>no</del> --> B[\"<b><ins>both</ins></b>\"] --> C[\"`~~md~~`\"]";
+
+        let drawing = render(source, 60).unwrap();
+
+        insta::assert_snapshot!(rows(&drawing.canvas).join("\n"));
+        let lined: Vec<(String, bool, bool)> = drawing
+            .canvas
+            .rows(GlyphSet::Unicode)
+            .flatten()
+            .filter(|run| run.emphasis.is_strikethrough() || run.emphasis.is_underline())
+            .map(|run| (run.text, run.emphasis.is_strikethrough(), run.emphasis.is_underline()))
+            .collect();
+        let expected = [("old", true, false), ("new", false, true), ("no", true, false), ("both", false, true)];
+        assert_eq!(lined, expected.map(|(text, struck, underlined)| (text.to_owned(), struck, underlined)));
+    }
+
+    #[test]
     fn code_tags_draw_their_text_in_the_code_role_in_nodes_edge_labels_and_group_titles() {
         let source =
             "flowchart LR\n  subgraph S [\"<code>sg</code> title\"]\n    A[\"run <code>make all</code>\"] -- <code>go</code> --> B\n  end";

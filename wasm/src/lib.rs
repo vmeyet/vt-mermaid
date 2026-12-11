@@ -11,7 +11,7 @@
 //! a colour.
 //! `colour` and `fill` are there, `#rrggbb`, only where the source's styles set the cells' colour and the colour
 //! behind them; the caller draws them instead of the role's.
-//! `bold` and `italic` are there, `true`, only on text a label's markup sets so.
+//! `bold`, `italic`, `strikethrough` and `underline` are there, `true`, only on text a label's markup sets so.
 //! Each is left out where unset, to keep the JSON small.
 //!
 //! A diagram not drawn is the kind of error and its message.
@@ -64,11 +64,17 @@ fn run_json(run: &Run<Paint>) -> Value {
     if let Some(fill) = paint.fill {
         json["fill"] = Value::String(fill.to_string());
     }
-    if run.emphasis.is_bold() {
-        json["bold"] = Value::Bool(true);
-    }
-    if run.emphasis.is_italic() {
-        json["italic"] = Value::Bool(true);
+    let emphasis = run.emphasis;
+    let flags = [
+        ("bold", emphasis.is_bold()),
+        ("italic", emphasis.is_italic()),
+        ("strikethrough", emphasis.is_strikethrough()),
+        ("underline", emphasis.is_underline()),
+    ];
+    for (name, set) in flags {
+        if set {
+            json[name] = Value::Bool(true);
+        }
     }
     json
 }
@@ -169,6 +175,22 @@ mod tests {
         assert_eq!(
             styled,
             [("bold", yes, None), (" ", None, None), ("it", None, yes), (" ", None, None), ("both", yes, yes), (" plain", None, None)]
+        );
+    }
+
+    #[test]
+    fn a_run_says_strikethrough_or_underline_only_where_a_label_sets_it() {
+        let drawing = rendered("flowchart LR\n  A[\"<s>old</s> <u>new</u> plain\"]", 80);
+
+        let runs: Vec<&Value> = drawing["rows"][1].as_array().unwrap().iter().filter(|run| run["role"] == "label").collect();
+        assert_eq!(
+            runs,
+            [
+                &json!({ "text": "old", "role": "label", "strikethrough": true }),
+                &json!({ "text": " ", "role": "label" }),
+                &json!({ "text": "new", "role": "label", "underline": true }),
+                &json!({ "text": " plain", "role": "label" }),
+            ]
         );
     }
 
