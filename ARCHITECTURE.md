@@ -820,6 +820,8 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 - At the opening line it answers a dim placeholder, which holds the source back while the block streams.
 - Closed, it draws the rows `render` returns as `Text` runs, each role a theme key so light and dark themes both work, a bold run at `weight="bold"` and an italic, struck through or underlined one with the `Text` prop of that name, and control characters stripped.
   A run's `colour` replaces its role's and its `fill` is its `backgroundColor`; the host brings `#rrggbb` down to what the terminal shows.
+  A run with a `fill` and no `colour` is in black or white, whichever stands out more on the fill by WCAG's contrast, as a fill is the same in light and dark themes and the theme's text colour may not show on it.
+  A `colour` without a `fill` stands on the terminal's background as written: the hook cannot read whether the theme is light or dark.
   A `code` run is in the label's colour on `userMessageBackground`, the theme's slight shift of the terminal's background behind the person's messages, unless its `fill` is set.
 - The width is the screen's, `e.viewport.columns`, less the two columns of the reply's `⏺`; a new width asks again.
   A screen with no column left answers `next(e)`: the width crosses to WebAssembly as a `u32`, where a negative one wraps round to the widest.

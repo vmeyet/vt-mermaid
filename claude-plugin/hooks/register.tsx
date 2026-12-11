@@ -48,7 +48,7 @@ export const register: Register = on => {
           <Text>
             {row.map(run => (
               <Text
-                color={run.colour ?? COLOURS[run.role]}
+                color={textColour(run)}
                 backgroundColor={run.fill ?? BACKGROUNDS[run.role]}
                 weight={run.bold ? 'bold' : undefined}
                 italic={run.italic}
@@ -89,6 +89,31 @@ function loadRenderer($: EngineInterface): Promise<typeof render> {
   })
 
   return renderer
+}
+
+// A fill the source sets does not change with the theme, so text on it takes black or white, not the theme's text colour.
+function textColour(run: Run): Color | undefined {
+  if (run.colour !== undefined) {
+    return run.colour
+  }
+
+  return run.fill === undefined ? COLOURS[run.role] : textColourOn(run.fill)
+}
+
+// Black and white stand out equally against a colour of relative luminance 0.179, as WCAG measures contrast.
+function textColourOn(fill: string): Color {
+  return luminance(fill) > 0.179 ? '#000000' : '#ffffff'
+}
+
+function luminance(hex: string): number {
+  return 0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5)
+}
+
+// sRGB's channel at `start` of `#rrggbb`, made linear, as WCAG's relative luminance reads it.
+function channel(hex: string, start: number): number {
+  const value = parseInt(hex.slice(start, start + 2), 16) / 255
+
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
 }
 
 // Texts quote the untrusted source: a control character would reach the terminal as an escape.

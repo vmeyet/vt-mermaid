@@ -16,6 +16,7 @@ At the prompt of a Claude Code session in the terminal:
 ## What it does
 
 - A closed `mermaid` block is drawn as a diagram, as wide as the reply leaves room for, in your theme's colours, or in those its `classDef`, `style` and `linkStyle` set.
+- A `stroke-width` of 3 or more draws heavy lines, and text and lines on a `fill` with no colour of their own is drawn in black or white, whichever reads better on it.
 - Text a label's markup sets bold, italic, struck through or underlined (`<b>`, `**md**`, `<s>`, `<u>`…) is drawn so, where mermaid shows it so.
 - Text inside `<code>` in a label is drawn on a soft background, your theme's shade behind your own messages.
 - While the block streams, one dim line stands in for it.
