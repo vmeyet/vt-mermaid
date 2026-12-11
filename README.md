@@ -186,8 +186,8 @@ Mermaid source is untrusted input: every size is bounded before work starts, and
 | `Unroutable` | An edge finds no path whatever the placement |
 | `TooComplex` | Laying out and routing the edges took more steps than `max_steps`, 6 million at most (`MAX_STEPS`): a bound on the work, the same on every machine |
 
-Mermaid's own corpus is drawn in tens of microseconds at the median and under 30 ms at the slowest.
-An input spending the whole budget is refused after about 0.3 s on an Apple M5; 800000 steps take under 80 ms.
+Mermaid's own corpus is drawn in tens of microseconds at the median and about 50 ms at the slowest.
+An input spending the whole budget is refused after about 0.5 s on an Apple M5; 800000 steps take 50 to 160 ms.
 
 ## Safety
 

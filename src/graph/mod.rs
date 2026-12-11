@@ -111,11 +111,21 @@ fn unfolded(wide: Wrap) -> [(Wrap, &'static [Fit]); 3] {
     [(wide, &[Fit::Loose, Fit::Tight]), (wide.narrowed(NARROW), &[Fit::Tight]), (wide.narrowed(NARROWEST), &[Fit::Tight])]
 }
 
-/// Draws `written` placed by `place` at each rung of `ladder` in turn, until one fits and routes.
+/// A placement of the diagram a rung of the ladder lays out, told apart by its wrap and whether it flows sideways.
+#[derive(Debug, PartialEq, Eq)]
+struct Attempt {
+    wrap: Wrap,
+    sideways: bool,
+    placement: Placement,
+}
+
+/// Draws `written` placed by `place` at each rung of `ladder` in turn, until one fits and routes; a placement met
+/// again takes its layout's steps and comes to the error it came to before, without being routed again.
 fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, settings: Settings) -> Result<Drawing, Error> {
     let max_width = settings.max_width;
     let mut budget = Budget::new(settings.max_steps);
     let mut unroutable = Vec::new();
+    let mut failed: Vec<(Attempt, Error)> = Vec::new();
     let mut drawing = Err(Error::TooWide { width: usize::MAX, max_width: usize::from(max_width) });
     for &(wrap, fits) in ladder {
         if !may_fit_tighter(&drawing, &unroutable) {
@@ -127,9 +137,17 @@ fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, settings: 
             if !may_fit_tighter(&drawing, &unroutable) {
                 break;
             }
-            drawing = drawn(diagram, place(diagram, fit), max_width, &mut budget);
+            let attempt = Attempt { wrap, sideways: diagram.flows_sideways(), placement: place(diagram, fit) };
+            let earlier = failed.iter().find_map(|(tried, error)| (*tried == attempt).then(|| error.clone()));
+            drawing = match earlier {
+                Some(error) => laid_out(&attempt.placement, max_width, &mut budget).and(Err(error)),
+                None => drawn(diagram, attempt.placement.clone(), max_width, &mut budget),
+            };
             if let Err(error @ Error::Unroutable { .. }) = &drawing {
                 unroutable.push(error.clone());
+            }
+            if let Err(error) = &drawing {
+                failed.push((attempt, error.clone()));
             }
         }
     }
@@ -166,9 +184,7 @@ fn measure_drawn(written: &Diagram, drawing: Result<Drawing, Error>) -> Result<m
 
 /// Routes and draws `placement`, refused before it takes a step when its blocks are too wide or too large.
 fn drawn(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
-    check_width(&placement, max_width)?;
-    check_area(usize::from(placement.size.width), usize::from(placement.size.height))?;
-    spend_layout(&placement, budget)?;
+    laid_out(&placement, max_width, budget)?;
     let routed = route::route(diagram, &placement, budget)?;
     let labels = edge_label::place(diagram, &routed.routes, &routed.grid, &placement.labels);
     let end_labels = edge_label::place_ends(diagram, &routed.routes, &routed.grid, &labels);
@@ -182,6 +198,13 @@ fn drawn(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut B
         end_labels,
     };
     draw::draw(diagram, parts, max_width)
+}
+
+/// Refuses `placement` when its blocks are too wide or too large, else takes the steps laying it out took.
+fn laid_out(placement: &Placement, max_width: u16, budget: &mut Budget) -> Result<(), Error> {
+    check_width(placement, max_width)?;
+    check_area(usize::from(placement.size.width), usize::from(placement.size.height))?;
+    spend_layout(placement, budget)
 }
 
 /// Takes the steps laying out `placement` took out of `budget`: the layout is counted after the fact, as the limits
@@ -418,6 +441,16 @@ mod tests {
 
         assert!(spend_layout(&placement, &mut Budget::new(steps)).is_ok());
         assert_eq!(spend_layout(&placement, &mut Budget::new(steps - 1)), Err(Error::TooComplex));
+    }
+
+    /// At 100 columns, folded at three and at two eighths of the width, the diagram is placed the same way, too wide
+    /// once routed; packed, it is drawn. Routing the same placement twice took over a million steps.
+    #[test]
+    fn a_placement_met_again_on_the_ladder_is_not_routed_again() {
+        let source =
+            include_str!("../../corpus/flowchart/e2e--platform-dev-diagrams-tmp-v12-0-0-faulty-diags-elk-legacy-preset-regression.mmd");
+
+        assert!(render_with(source, Settings::new(100).max_steps(750_000)).is_ok());
     }
 
     #[test]
