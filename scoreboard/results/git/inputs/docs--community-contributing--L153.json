@@ -19,8 +19,8 @@
       "100": {"status":"rendered","drawn":{"width":70,"rows":5,"area":350,"fits":true,"node_labels":1,"edge_labels":0,"arrows":0,"crossings":1,"bends":0},"score":68}
     },
     "vt-mermaid": {
-      "80": {"status":"refused","reason":"the diagram does not parse: no branch \"develop\"","score":0},
-      "100": {"status":"refused","reason":"the diagram does not parse: no branch \"develop\"","score":0}
+      "80": {"status":"rendered","drawn":{"width":48,"rows":3,"area":144,"fits":true,"node_labels":2,"edge_labels":0,"arrows":0,"crossings":0,"bends":2},"score":100},
+      "100": {"status":"rendered","drawn":{"width":48,"rows":3,"area":144,"fits":true,"node_labels":2,"edge_labels":0,"arrows":0,"crossings":0,"bends":2},"score":100}
     }
   }
 }
