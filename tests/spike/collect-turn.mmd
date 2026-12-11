@@ -1,0 +1,18 @@
+flowchart TD
+  start(["Member sends a message"]) --> collect["<b><code>collect</code></b><br/>the model reads the turn"]
+  collect --> anyTool{"Tool call?"}
+  anyTool -->|"yes"| tools["<b><code>tools</code></b><br/>record values"]
+  tools --> changed{"Record changed?"}
+  changed -->|"complete"| card["<b><code>showSubmissionCard</code></b><br/>card with files"]
+  changed -->|"not complete"| collect
+  changed -->|"no change"| done(["Turn ends"])
+  anyTool -->|"no"| complete{"Record complete?"}
+  complete -->|"no"| reply["<b><code>reply</code></b><br/>model text to Member"]
+  complete -->|"yes"| outdated{"Card files differ<br/>from Request?"}
+  outdated -->|"no"| reply
+  outdated -->|"yes"| recheck["<b><code>checkRecordAgain</code></b><br/>rules checked again"]
+  recheck -->|"rules pass"| refreshed["<b><code>showRefreshedCard</code></b><br/>new card, all files"]
+  recheck -->|"login needed"| connect["Connect card"]
+  recheck -->|"rule broken"| reply
+  classDef added stroke:#2f9e44,stroke-width:4px
+  class recheck,refreshed added

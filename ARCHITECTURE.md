@@ -151,7 +151,7 @@ One still too wide is `Error::TooWide`.
 
 ### Hidden extras
 
-- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node and level C violations, read from where each part went.
+- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
   `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`.
@@ -526,11 +526,12 @@ Each path is the cheapest on the grid, priced in steps:
 ### Edge labels
 
 - Edge labels go across the straight run through the room the layout kept.
-- Else across the longest run that has room, centred, or slid sideways on a vertical run as long as they still cover the line.
+- Else across the longest run that has room, centred, or slid sideways on a vertical run as long as the line stays off the label's first and last cell.
 - Else beside the run; else the same anywhere along a run, the nearest to its middle first.
+- Else across a vertical run with the line under any of the label's cells.
 - A label still without room tries again once every other label is placed, the room kept for others free by then.
   Beside a run, it may now stand past the lines of other edges hugging it, a cell between two of them and a free cell between the last and the label, and beside the cell its arrow is on; else nowhere.
-- A label slid along a horizontal run keeps a line cell on each side, so it never touches a crossing.
+- A label across a horizontal run keeps a line cell on each side, so it never touches a crossing.
 - Texts at an edge's ends (a class relation's cardinalities) stand beside the straight run leaving each end, as near the node as there is room.
   Right of a vertical run, else left; above a horizontal run, else below; a cell clear on each side, after every edge label.
 
@@ -792,7 +793,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 - [`corpus/`](corpus/README.md): Mermaid inputs harvested from the mermaid repo at a pinned release, one file per case, grouped by diagram kind.
 - [`oracle/`](oracle/README.md): a Node script that records what the pinned `mermaid` accepts (level A) and its flowchart, sequence, state, class, ER and block dbs (level B), committed as JSON.
 - Snapshot lists, each an insta snapshot per diagram:
-  - `tests/spike/flowcharts.txt`: the 21 flowcharts of the spike, 19 from the corpus, `tests/spike/cached.mmd` and `tests/spike/decisions.mmd`; each passes the level C checks of `measure` (every node and label drawn whole, every edge joining both ends, nothing overlapping).
+  - `tests/spike/flowcharts.txt`: the 22 flowcharts of the spike, 19 from the corpus, `tests/spike/cached.mmd`, `tests/spike/decisions.mmd` and `tests/spike/collect-turn.mmd`; each passes the level C checks of `measure` (every node and label drawn whole, every edge joining both ends, nothing overlapping).
   - `tests/sequence/diagrams.txt`: sequence diagrams from the corpus and `tests/sequence/checkout.mmd`, at 100 columns; every corpus diagram mermaid accepts is drawn within 80 columns but two, with eight and ten participants side by side.
   - `tests/state/diagrams.txt`: state diagrams from the corpus and `tests/state/`, at 100 columns; every corpus diagram mermaid accepts is drawn within 80 columns and passes the level C checks, but for labels the layout leaves without room.
   - `tests/class/diagrams.txt`: class diagrams from the corpus and `tests/class/library.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, keeping them too.

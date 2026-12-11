@@ -19,3 +19,4 @@ corpus/flowchart/e2e--platform-dev-diagrams-layout-tests-life-choices.mmd
 corpus/flowchart/e2e--platform-dev-diagrams-layout-tests-project-sox2.mmd
 tests/spike/cached.mmd
 tests/spike/decisions.mmd
+tests/spike/collect-turn.mmd
