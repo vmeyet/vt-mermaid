@@ -3,9 +3,10 @@
 
 use super::Invalid;
 use super::db::{Db, Written};
-use super::lexer::{Kind, Token, line_of};
+use super::lexer::{Kind, Token};
 use crate::error::Error;
 use crate::source::is_space;
+use crate::source::lexer::line_of;
 
 /// Reads `tokens` from `text` into `db`.
 pub(super) fn parse(text: &str, tokens: &[Token], db: Db) -> Result<Db, Error> {

@@ -6,6 +6,7 @@
 //! Spaces and comments are skipped; line ends are tokens, as statements end at one.
 
 use super::Invalid;
+use crate::source::lexer::{is_line_end, line_of, until};
 use crate::source::{is_space, is_word};
 
 /// A token kind, named after the grammar's.
@@ -88,10 +89,6 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     }
     tokens.push(Token { kind: Kind::Finished, start: text.len(), end: text.len() });
     Ok(tokens)
-}
-
-pub(super) fn line_of(text: &str, at: usize) -> usize {
-    text[..at].matches('\n').count() + 1
 }
 
 /// The bytes the first matching token type takes at the start of `rest`, and its kind; none for skipped text.
@@ -178,7 +175,7 @@ fn string(rest: &str) -> Option<usize> {
     while let Some((at, char)) = chars.next() {
         match char {
             '\\' => {
-                chars.next().filter(|(_, escaped)| !matches!(escaped, '\n' | '\r' | '\u{2028}' | '\u{2029}'))?;
+                chars.next().filter(|&(_, escaped)| !is_line_end(escaped))?;
             }
             _ if char == quote => return Some(at + 1),
             _ => {}
@@ -201,11 +198,6 @@ fn title(rest: &str) -> Option<usize> {
     }
     let text = until(inside, |char| matches!(char, '[' | ']' | '\r' | '\n'));
     (text > 0 && inside[text..].starts_with(']')).then_some(text + 2)
-}
-
-/// Bytes before the first character matching `stop`, or the whole text.
-fn until(text: &str, stop: impl Fn(char) -> bool) -> usize {
-    text.find(stop).unwrap_or(text.len())
 }
 
 #[cfg(test)]

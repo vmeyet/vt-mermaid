@@ -5,7 +5,9 @@
 //! cardinality and `ones` an entity.
 
 use super::Invalid;
-use crate::source::is_space;
+use crate::source::lexer::ignoring_case::{keyword, keyword_then};
+use crate::source::lexer::{is_line_end, line_of, starts_with_ignoring_case, until};
+use crate::source::{is_space, is_word};
 
 /// A token kind, named after the grammar's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -173,10 +175,6 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     }
     tokens.push(Token { kind: Kind::End, start: text.len(), end: text.len() });
     Ok(tokens)
-}
-
-pub(super) fn line_of(text: &str, at: usize) -> usize {
-    text[..at].matches('\n').count() + 1
 }
 
 fn rule(state: State, rest: &str) -> Option<Matched> {
@@ -407,39 +405,7 @@ fn direction(rest: &str) -> Option<Matched> {
 
 /// `text` written as `word` in any case, then a word boundary if `word` ends with a letter or a digit.
 fn mark(text: &str, word: &str) -> Option<usize> {
-    let ends_in_word = word.chars().next_back().is_some_and(is_word);
-    let boundary = || text[word.len()..].chars().next().is_none_or(|char| !is_word(char));
-    (starts_with_ignoring_case(text, word) && (!ends_in_word || boundary())).then_some(word.len())
-}
-
-fn keyword(text: &str, word: &str) -> Option<usize> {
-    mark(text, word)
-}
-
-/// `word\s*"mark"\s*`, ignoring case.
-fn keyword_then(text: &str, word: &str, mark: char) -> Option<usize> {
-    let after = text.get(word.len()..).filter(|_| starts_with_ignoring_case(text, word))?;
-    let space = until(after, |char| !is_space(char));
-    let after_mark = after[space..].strip_prefix(mark)?;
-    Some(text.len() - after_mark.len() + until(after_mark, |char| !is_space(char)))
-}
-
-fn is_word(char: char) -> bool {
-    char.is_ascii_alphanumeric() || char == '_'
-}
-
-/// A character JavaScript's `.` does not match.
-fn is_line_end(char: char) -> bool {
-    matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}')
-}
-
-fn starts_with_ignoring_case(text: &str, prefix: &str) -> bool {
-    text.as_bytes().get(..prefix.len()).is_some_and(|start| start.eq_ignore_ascii_case(prefix.as_bytes()))
-}
-
-/// Bytes before the first character matching `stop`, or the whole text.
-fn until(text: &str, stop: impl Fn(char) -> bool) -> usize {
-    text.find(stop).unwrap_or(text.len())
+    if word.ends_with(is_word) { keyword(text, word) } else { starts_with_ignoring_case(text, word).then_some(word.len()) }
 }
 
 #[cfg(test)]

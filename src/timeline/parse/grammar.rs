@@ -3,7 +3,8 @@
 
 use super::Invalid;
 use super::db::Statement;
-use super::lexer::{Kind, Token, line_of};
+use super::lexer::{Kind, Token};
+use crate::source::lexer::line_of;
 
 /// The statements of `tokens`, read from `text`; accessibility statements are read and left out.
 pub(super) fn parse(text: &str, tokens: &[Token]) -> Result<Vec<Statement>, Invalid> {

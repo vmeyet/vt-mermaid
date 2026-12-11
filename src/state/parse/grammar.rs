@@ -3,9 +3,10 @@
 
 use super::Invalid;
 use super::db::{Description, Kind as StateKind, Note, Side, State, Statement, Styling};
-use super::lexer::{Kind, Token, line_of};
+use super::lexer::{Kind, Token};
 use crate::error::Error;
 use crate::source::is_space;
+use crate::source::lexer::line_of;
 
 /// A state diagram as the grammar reads it.
 #[derive(Debug)]

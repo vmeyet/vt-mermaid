@@ -5,8 +5,9 @@
 
 use super::Invalid;
 use super::db::{Arrow, Node, Shape, Statement};
-use super::lexer::{Kind, Token, line_of};
+use super::lexer::{Kind, Token};
 use crate::source::is_space;
+use crate::source::lexer::line_of;
 
 /// The statements of `tokens`, read from `text`, flattened in the order mermaid applies them.
 pub(super) fn parse(text: &str, tokens: &[Token]) -> Result<Vec<Statement>, Invalid> {
