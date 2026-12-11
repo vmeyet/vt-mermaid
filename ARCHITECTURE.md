@@ -187,8 +187,8 @@ That is at most three placements, each a few passes over the commits; one still 
 
 **Gantt charts.**
 
-1. Names in a gutter as wide as the widest, 30 columns at most.
-2. The same, 16 columns at most.
+1. Names in a gutter as wide as the widest, cut to half the width or to 30 columns, whichever is more: on a wide terminal a long name stays whole.
+2. The same, cut to half the width or to 16 columns.
 3. Each name on a row of its own over its bar.
 
 Each needs 10 columns of bars at least: that is at most three placements, each one pass over the tasks and the ticks; one still too wide is `Error::TooWide`, with the narrowest width tried.

@@ -24,7 +24,7 @@ The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusa
 
 | Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline | Git graph | Gantt |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 99.1 | 93.8 |
+| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 99.1 | 95.2 |
 | mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 | 82.9 | 56.4 | 35.2 |
 | mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.2 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
@@ -34,7 +34,7 @@ The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusa
 
 | Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline | Git graph | Gantt |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.7 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 99.1 | 93.8 |
+| vt-mermaid 0.5.0 | 95.6 | 99.7 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 99.1 | 95.5 |
 | mermaid-text 0.58.0 | 84.8 | 44.1 | 66.7 | 22.7 | 45.2 | 93.2 | 54.9 | 82.9 | 56.4 | 41.2 |
 | mermaid-ascii 1.6.2 | 76.1 | 52.4 | 0.0 | 0.0 | 82.5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | beautiful-mermaid 1.1.3 | 60.9 | 66.0 | 80.6 | 75.8 | 73.2 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
@@ -564,7 +564,7 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 69 | 6 | 0 | 0 | 69 | 92.0% | – | 92.0% | 93.8 | – | – |
+| vt-mermaid 0.5.0 | 69 | 6 | 0 | 0 | 69 | 94.9% | – | 92.0% | 95.2 | – | – |
 | mermaid-text 0.58.0 | 25 | 50 | 0 | 0 | 25 | 34.6% | – | 33.3% | 35.2 | – | – |
 | mermaid-ascii 1.6.2 | 0 | 75 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | – | – |
 | beautiful-mermaid 1.1.3 | 0 | 75 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | – | – |

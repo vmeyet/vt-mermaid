@@ -19,8 +19,8 @@ const INDENT: u16 = 2;
 /// Where the names go.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Form {
-    /// In a gutter as wide as the widest name, at most `most` columns, left of the bars.
-    Gutter { most: u16 },
+    /// In a gutter left of the bars as wide as the widest name, cut to half the width or to `cut` columns, whichever is more.
+    Gutter { cut: u16 },
     /// Each on a row of its own, over its bar.
     Stacked,
 }
@@ -80,7 +80,7 @@ pub(super) struct Text {
 pub(super) fn place(diagram: &Diagram, form: Form, max_width: u16) -> Result<Layout, Error> {
     let Some(span) = diagram.span else { return Ok(Layout::default()) };
     let gutter = match form {
-        Form::Gutter { most } => Some(gutter(diagram).min(most)),
+        Form::Gutter { cut } => Some(gutter(diagram, cut, max_width)),
         Form::Stacked => None,
     };
     let x = gutter.map_or(0, |gutter| gutter + 1);
@@ -106,8 +106,13 @@ impl Layout {
     }
 }
 
+/// Columns the names take in a gutter: the widest name's, cut to half of `max_width` or to `cut`, whichever is more.
+fn gutter(diagram: &Diagram, cut: u16, max_width: u16) -> u16 {
+    widest_name(diagram).min(cut.max(max_width.saturating_sub(1) / 2))
+}
+
 /// Columns the widest section title or task name takes, a task's indent included.
-fn gutter(diagram: &Diagram) -> u16 {
+fn widest_name(diagram: &Diagram) -> u16 {
     let width = |row: &Row| match row {
         Row::Section(title) => title.width,
         Row::Task(task) => indent(task) + task.name.width,
