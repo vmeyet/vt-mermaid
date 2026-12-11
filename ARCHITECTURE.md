@@ -279,7 +279,7 @@ They share one shape, after the shared preparation:
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
 | Git graph | 258 | 234: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
-| Gantt | 72 of 75, the 3 others dated as only V8's free-form date parser reads | Not checked yet |
+| Gantt | 72 of 75, the 3 others dated as only V8's free-form date parser reads | 72: title, axis format, tick interval, weekday, sections, and tasks (id, name, section, start, end, end drawn, tags) |
 
 ### Flowchart parser
 
@@ -430,6 +430,8 @@ They share one shape, after the shared preparation:
   - excluded days push an end not written `YYYY-MM-DD`;
   - a task named but not dated yet compares as JavaScript compares `undefined`, so `after a b` takes `a`'s end while `b` has none;
   - `after` or `until` naming no task is refused, where mermaid takes today, as is a date neither ISO nor as `dateFormat` writes it, where mermaid falls back to V8's free-form parser, and a task still without dates after the last pass.
+- mermaid works the dates out only once it draws, so `agreement` counts a source mermaid parses as refused when `getTasks` fails on it.
+  The oracle runs in UTC with a clock stopped at 1970-01-01, the date `date_format` fills in, so a date a `dateFormat` leaves out reads alike.
 - Tried against mermaid itself on 20000 inputs mutated from the corpus, each read by a fresh mermaid, it differs only where `after` or `until` names no task, and where mermaid's YAML reader refuses a front matter.
 
 ### Gantt dates
