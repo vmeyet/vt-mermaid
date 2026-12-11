@@ -1,14 +1,16 @@
-# Records demo.gif, calling the real model: run `vhs claude-plugin/demo/demo.tape` from the repository's root.
+# Records demo.gif and demo.mp4, calling the real model: run `vhs claude-plugin/demo/demo.tape` from the repository's root.
 
 Output claude-plugin/demo/demo.gif
+Output claude-plugin/demo/demo.mp4
 
 Set Shell bash
-Set FontSize 16
-Set Width 1150
-Set Height 620
+Set FontSize 14
+Set Width 820
+Set Height 980
 Set Padding 16
+Set Framerate 12
 Set Theme "Builtin Dark"
-Set TypingSpeed 20ms
+Set TypingSpeed 15ms
 
 Hide
 # A parent Claude Code session's variables would mark this one as its child.
@@ -17,8 +19,20 @@ Enter
 Sleep 8s
 Show
 
-Type "Reply with only this mermaid diagram in a mermaid code block, one statement per line, nothing else: flowchart LR; A[Push] --> B{Tests pass?}; B -->|yes| C[Build]; B -->|no| D[Fix]; D --> A; subgraph Release; C --> E[Deploy]; end"
+Type "Reply with only this mermaid diagram in a mermaid code block, one statement per line, nothing else: flowchart LR; A[Push] --> B{Tests pass?}; B -->|yes| C[Deploy]; B -->|no| D[Fix]; D --> A"
 Sleep 500ms
 Enter
-Wait+Screen@60s /╭─ Release/
-Sleep 5s
+Wait+Screen@60s /│ Fix │/
+Sleep 4s
+
+Hide
+Type "/clear"
+Enter
+Sleep 2s
+Show
+
+Type "Reply with the content of claude-plugin/demo/turn.mmd, unchanged, in a mermaid code block, nothing else."
+Sleep 500ms
+Enter
+Wait+Screen@90s /⚑ Done/
+Sleep 6s

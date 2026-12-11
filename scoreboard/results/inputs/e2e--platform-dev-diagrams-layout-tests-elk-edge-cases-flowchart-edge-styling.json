@@ -19,8 +19,8 @@
       "100": {"status":"rendered","drawn":{"width":99,"rows":19,"area":1881,"fits":true,"node_labels":6,"edge_labels":5,"arrows":5,"crossings":0,"bends":8},"score":100}
     },
     "vt-mermaid": {
-      "80": {"status":"rendered","drawn":{"width":33,"rows":33,"area":1089,"fits":true,"node_labels":6,"edge_labels":4,"arrows":5,"crossings":0,"bends":11},"score":95,"exact":{"crossings":0,"bends":7,"edge_cells":73,"beside_nodes":0,"violations":["edge 2 Parse → Validate label found no room"]}},
-      "100": {"status":"rendered","drawn":{"width":33,"rows":33,"area":1089,"fits":true,"node_labels":6,"edge_labels":4,"arrows":5,"crossings":0,"bends":11},"score":95,"exact":{"crossings":0,"bends":7,"edge_cells":73,"beside_nodes":0,"violations":["edge 2 Parse → Validate label found no room"]}}
+      "80": {"status":"rendered","drawn":{"width":35,"rows":33,"area":1155,"fits":true,"node_labels":6,"edge_labels":4,"arrows":5,"crossings":0,"bends":11},"score":95,"exact":{"crossings":0,"bends":7,"edge_cells":73,"beside_nodes":0,"violations":["edge 2 Parse → Validate label found no room"]}},
+      "100": {"status":"rendered","drawn":{"width":35,"rows":33,"area":1155,"fits":true,"node_labels":6,"edge_labels":4,"arrows":5,"crossings":0,"bends":11},"score":95,"exact":{"crossings":0,"bends":7,"edge_cells":73,"beside_nodes":0,"violations":["edge 2 Parse → Validate label found no room"]}}
     }
   }
 }

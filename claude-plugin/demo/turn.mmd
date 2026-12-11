@@ -1,0 +1,13 @@
+flowchart TD
+  collect["<b><code>collect</code></b><br/><i>reads the message</i>"] --> tool{"Tool call?"}
+  tool -->|no| reply["<b><code>reply</code></b><br/><i>answers</i>"]
+  tool -->|yes| record
+  subgraph checks [Checks]
+    record["<b><code>record</code></b><br/>saves values"] --> rules{"Rules pass?"}
+  end
+  rules -->|yes| card["fa:fa-check <b>Card</b><br/>ready to send"]
+  rules -->|no| reply
+  card --> done(["fa:fa-flag Done"])
+  reply --> done
+  classDef added stroke:#2f9e44,stroke-width:4px
+  class record,card added
