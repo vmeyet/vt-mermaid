@@ -98,6 +98,8 @@ The mean is only over inputs whose oracle meaning has a node.
 
 - The inputs without a meaning are those mermaid itself rejects.
 - In ER diagrams a crossing glyph counts only where lines join it on its four sides, as a crow's foot draws its bars as `┼` across a line.
+- In timelines no crossing is counted, for every tool alike: a crossing is two edges crossing, and a timeline has no edges, so a `┼` there is where a period meets the axis.
+  Every timeline drawing gets the 15 crossing points, as every ER drawing gets the 15 arrowhead points.
 - vt-mermaid has no exact measures of a sequence diagram: its rows are read from the text like every other tool's.
 
 ### Markup

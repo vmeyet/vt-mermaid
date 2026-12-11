@@ -156,7 +156,7 @@ fn rules(page: &Page) -> String {
          | Labels | 50 × the share found | Node and edge labels together. A label is found when every word of it appears somewhere in the drawing, markup removed. Full points when mermaid expects no label. |\n\
          | Fits | 20 or 0 | The widest row is at most the columns asked for. |\n\
          | Arrowheads | 15 × (1 − min(\\|drawn − expected\\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. Class diagrams count triangles and diamonds too. ER diagrams count none, so every ER drawing gets these 15 points. |\n\
-         | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In ER diagrams only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. |\n\n\
+         | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In ER diagrams only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. Timelines count none, for every tool: a timeline has no edges to cross, so a `┼` there is where a period meets the axis. |\n\n\
          - A refusal, a crash or a timeout scores 0.\n\
          - The mean is over the inputs where mermaid's meaning has at least one node: {}.\n\
          - It does not judge how easy a drawing is to follow, nor its size: the per-kind summaries count rows, area and bends on the inputs every tool drew.\n\

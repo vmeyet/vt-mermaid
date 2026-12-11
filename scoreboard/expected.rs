@@ -87,10 +87,14 @@ impl Kind {
         matches!(self, Self::Flowchart | Self::State | Self::Class | Self::Er | Self::Block | Self::Architecture)
     }
 
-    /// Whether a crossing glyph counts only when lines join it on its four sides: a crow's foot draws its bars as `┼`
-    /// across a line.
-    pub(crate) fn crossings_joined_all_round(self) -> bool {
-        self == Self::Er
+    /// How its crossings are counted: in an ER diagram a crow's foot draws its bars as `┼` across a line, and a
+    /// timeline has no edges to cross.
+    pub(crate) fn crossings(self) -> Crossings {
+        match self {
+            Self::Flowchart | Self::Sequence | Self::State | Self::Class | Self::Block | Self::Architecture => Crossings::Glyphs,
+            Self::Er => Crossings::JoinedAllRound,
+            Self::Timeline => Crossings::Uncounted,
+        }
     }
 
     /// A drawing's text with its markup gone; in a class diagram `<` and `>` hold a generic's type, so they are spaces,
@@ -101,6 +105,17 @@ impl Kind {
             _ => without_markup(drawing),
         }
     }
+}
+
+/// How a kind's crossings are read from a drawing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Crossings {
+    /// Every `┼`-like glyph but those where a trunk parts or gathers.
+    Glyphs,
+    /// Only a `┼` lines join on its four sides.
+    JoinedAllRound,
+    /// None: the kind has no edges, so a `┼` is where two of its parts meet, not two edges crossing.
+    Uncounted,
 }
 
 /// Arrowheads, then the triangles and diamonds class relations end on, in any tool's glyphs.
