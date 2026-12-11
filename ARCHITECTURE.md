@@ -106,7 +106,7 @@ Timelines and git graphs take the sequence path: their own parse, diagram, layou
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
-| `gantt` | Gantt charts' dates in `time`: `date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips; built for the tests only until gantts are read |
+| `gantt` | Gantt charts' `parse` (and its `agreement` test), and their dates in `time`: `date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips; built for the tests only until they are drawn |
 
 ## Contract
 
@@ -278,6 +278,7 @@ They share one shape, after the shared preparation:
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
 | Git graph | 258 | 234: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
+| Gantt | 75, by its parser alone | Not checked yet: its `db` is not ported |
 
 ### Flowchart parser
 
@@ -407,6 +408,17 @@ They share one shape, after the shared preparation:
   - branches are drawn by `order:`, then as made, `main` first at 0.
 - The main branch takes the name and the order `mainBranchName` and `mainBranchOrder` set in the front matter or a directive, `main` at 0 otherwise.
   The last setting written counts, a key only where a key can stand, so a description mentioning one is not read.
+
+### Gantt parser
+
+- `lexer` follows `gantt.jison`, case-insensitive; every character is read by some rule, so the lexer never fails.
+  A task's name runs to a `:` or a line end and its data from the `:` to a `#`, a `;` or a line end, so statements need no line end between them.
+  A setting's value runs to a `#`, a `;` or a line end, `todayMarker`'s past a `#`; a title and a section run to the line end.
+  A comment starts at `%%`, at a `%` after any character but `}`, a line end included, or at a `%` alone, which takes the line ends after it.
+  `click` reads its ids, then `href "…"` and `call f(…)` in either order.
+- `grammar` takes the header, then statements in the order written; accessibility and `click` statements are read and left out.
+  `topAxis` is refused, as mermaid 12.3.0's grammar calls a db function that does not exist; a date opening a statement, `accDescription` and a `:` with no data are tokens no rule takes.
+- `db` holds only the statements the grammar hands it; what `ganttDb.js` does with them is not ported yet.
 
 ### Gantt dates
 
