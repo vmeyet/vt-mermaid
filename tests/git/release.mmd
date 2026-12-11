@@ -1,0 +1,15 @@
+gitGraph
+  title Release flow
+  commit id: "init"
+  branch develop
+  commit id: "feat"
+  commit id: "bug" type: REVERSE
+  checkout main
+  commit id: "fix" tag: "v1.0"
+  branch hotfix
+  commit id: "patch" type: HIGHLIGHT
+  checkout develop
+  cherry-pick id: "patch"
+  checkout main
+  merge develop id: "release" tag: "v1.1" tag: "stable"
+  merge hotfix

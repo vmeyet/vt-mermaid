@@ -1,0 +1,17 @@
+---
+source: src/git/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+                                  Release flow                                  
+                                                                                
+                                                                    [v1.1]      
+                             [v1.0]                                 [stable]    
+main     ⬤─────┬─────────────⬤───────┬─────────────────────────────┬◉─────────┬◉
+         init  │             fix     │                             │release   │ 
+               │                     │                             │          │ 
+               │                     │        [cherry-pick:patch]  │          │ 
+develop        └⬤──────╳─────────────┼───────┬⬤────────────────────┘          │ 
+                feat   bug           │       ╎                                │ 
+                                     │       ╎                                │ 
+hotfix                               └⬥──────┴────────────────────────────────┘ 
+                                      patch

@@ -1,0 +1,9 @@
+---
+source: src/git/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+⬤  Normal Commit with tag (main) [v1.0.0]
+│                                        
+╳  Reverse Commit with tag [RC_1]        
+│                                        
+⬥  Highlight Commit [8.8.4]

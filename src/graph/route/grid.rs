@@ -4,7 +4,8 @@ use std::ops::Range;
 
 use vt_canvas::{Direction, Point, Rect};
 
-use super::{Route, Straight, to_u16};
+use super::{Route, Straight};
+use crate::cell::cell;
 use crate::graph::diagram::{Diagram, Figure, GroupKind};
 use crate::graph::layout::{Divider, Placement};
 use crate::graph::shape;
@@ -68,7 +69,7 @@ impl Grid {
             placement.labels.iter().zip(&diagram.edges).enumerate().filter_map(|(edge, (rect, ends))| Some((edge, ((*rect)?, ends.from))))
         {
             let horizontal = matches!(diagram.flow_around(end), Direction::Left | Direction::Right);
-            grid.fill(rect, Use::Kept { edge: to_u16(edge), horizontal });
+            grid.fill(rect, Use::Kept { edge: cell(edge), horizontal });
         }
         grid
     }

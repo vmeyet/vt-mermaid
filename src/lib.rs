@@ -9,11 +9,11 @@
 
 mod architecture;
 mod block;
+mod cell;
 mod class;
 mod er;
 mod error;
 mod flowchart;
-#[cfg(any(test, fuzzing))]
 mod git;
 mod graph;
 mod kind;

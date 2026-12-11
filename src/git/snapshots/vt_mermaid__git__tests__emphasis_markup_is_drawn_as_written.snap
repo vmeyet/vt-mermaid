@@ -1,0 +1,9 @@
+---
+source: src/git/mod.rs
+expression: "rows(source, 80).join(\"\\n\")"
+---
+<b>Bold</b> **title**
+                     
+      [`v1`]         
+main  ⬤              
+      <i>a</i>

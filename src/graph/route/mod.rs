@@ -15,6 +15,7 @@ use super::budget::Budget;
 use super::diagram::{Diagram, End};
 use super::layout::Placement;
 use super::port::{self, Join, Joins};
+use crate::cell::cell;
 use crate::error::Error;
 
 /// Times the edges are routed again, the edge left without a path going first.
@@ -138,7 +139,7 @@ fn laid(
         let twin = (0..routes.len()).find(|&other| routes[other].is_some() && twins(diagram, joins, index, other));
         let search = Search {
             grid: &grid,
-            edge: to_u16(index),
+            edge: cell(index),
             from: rect(edge.from),
             to: rect(edge.to),
             exit: joins[index].exit,
@@ -258,10 +259,6 @@ fn distance(from: Rect, to: Rect) -> u32 {
     let centre = |rect: Rect| (u32::from(rect.x) * 2 + u32::from(rect.width), u32::from(rect.y) * 2 + u32::from(rect.height));
     let ((x1, y1), (x2, y2)) = (centre(from), centre(to));
     x1.abs_diff(x2) + y1.abs_diff(y2)
-}
-
-fn to_u16(value: usize) -> u16 {
-    u16::try_from(value).unwrap_or(u16::MAX)
 }
 
 #[cfg(test)]

@@ -9,7 +9,7 @@ mod lexer;
 
 use std::fmt;
 
-pub(super) use db::GitGraph;
+pub(super) use db::{Commit, CommitType, Direction, GitGraph};
 
 use crate::error::{Error, MAX_BRANCHES, MAX_COMMITS, MAX_SOURCE_BYTES};
 use crate::source;
@@ -105,6 +105,7 @@ impl From<Invalid> for Error {
 }
 
 /// The git graph in `source`, refused as mermaid refuses it or once it makes more than `limits` allow.
+#[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<GitGraph, Error> {
     if source.len() > limits.bytes {
         return Err(Error::TooLong { bytes: source.len() });

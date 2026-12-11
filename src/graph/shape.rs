@@ -2,6 +2,7 @@ use vt_canvas::{Canvas, Direction, LineKind, Point, Rect, Shape, Tip};
 
 use super::diagram::{Figure, Ways};
 use super::port;
+use crate::cell::cell;
 use crate::label::Label;
 use crate::style::Style;
 use crate::{Paint, Role};
@@ -67,7 +68,7 @@ fn draw_outlined(canvas: &mut Canvas<Paint>, rect: Rect, shape: Shape, label: &L
     let (left, width) = (rect.x + inset.sides + 1, inner_width(label, compartments));
     let room = rect.width.saturating_sub(2 * (inset.sides + 1)).max(width);
     for (row, line) in (rect.y + inset.top..).zip(label.styled_lines()) {
-        let text_width = to_u16(vt_canvas::text_width(line.text)).min(width);
+        let text_width = cell(vt_canvas::text_width(line.text)).min(width);
         line.write(canvas, Point::new(left + (room - text_width) / 2, row), width, style.text());
     }
     for (rule, compartment) in rules(rect, shape, label, compartments).zip(compartments) {
@@ -134,12 +135,8 @@ const COMPARTMENT_COLUMNS: u16 = 60;
 /// [`COMPARTMENT_COLUMNS`].
 fn inner_width(label: &Label, compartments: &[Label]) -> u16 {
     let lines = compartments.iter().flat_map(|compartment| &compartment.lines);
-    let widest = lines.map(|line| to_u16(vt_canvas::text_width(line)).min(COMPARTMENT_COLUMNS)).max().unwrap_or(0);
+    let widest = lines.map(|line| cell(vt_canvas::text_width(line)).min(COMPARTMENT_COLUMNS)).max().unwrap_or(0);
     label.width.max(widest)
-}
-
-fn to_u16(value: usize) -> u16 {
-    u16::try_from(value).unwrap_or(u16::MAX)
 }
 
 #[cfg(test)]
