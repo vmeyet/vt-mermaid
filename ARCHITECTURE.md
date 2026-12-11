@@ -106,7 +106,7 @@ Timelines and git graphs take the sequence path: their own parse, diagram, layou
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
-| `gantt` | Gantt charts' dates in `time`: `date`, the calendar, and `axis_format`, tick labels; built for the tests only until gantts are read |
+| `gantt` | Gantt charts' dates in `time`: `date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips; built for the tests only until gantts are read |
 
 ## Contract
 
@@ -418,6 +418,11 @@ mermaid's gantt reads dates with dayjs and labels its axis with d3, both in loca
 - `Time::from_iso` reads `YYYY-MM-DD`, then `THH:mm`, `:ss` and a fraction, as `new Date(text)` reads them; any other string `new Date` reads is not read.
 - `axis_format` writes a tick's label as d3's `timeFormat` writes it, with `%Y %y %m %d %e %H %I %M %S %L %p %a %A %b %B %j %s %Q %%` and the pad modifiers `-`, `_` and `0`.
   Another d3 directive is written as the source writes it, and a `%` before a character d3 does not know is left out, as d3 leaves it.
+- `date_format` reads a date as `dayjs(text, dateFormat, true)` reads it and writes one as dayjs's `format` writes it, with the `customParseFormat` and `advancedFormat` tokens.
+  A date reads only when writing it gives the text back, as dayjs's strict mode checks; a date the format leaves out is 1970-01-01, where dayjs takes today's.
+  A `dateFormat` holding a dayjs token not ported (`Q`, `w`, `W`, `z`, `Z`, `k`, `L`, `l`, a lone `Y`) is `Error::Invalid`.
+- `excludes` walks a task's days one at a time, as mermaid's `checkTaskDates` does, each excluded day (`weekends` from the `weekend` day, a weekday named, a date written as `dateFormat` or `YYYY-MM-DD`, unless `includes` keeps it) pushing its end a day later.
+  Each day walked is a step of `max_steps` (`TooComplex`), and an end pushed over 10000 days is `Error::Invalid`, as mermaid throws there.
 
 ## Step 3: lay out and draw a graph
 
