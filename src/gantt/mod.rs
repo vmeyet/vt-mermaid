@@ -1,6 +1,8 @@
 //! Gantt charts: read as mermaid reads them, their dates worked out; not drawn yet, so `render` still calls them
 //! unsupported.
 
+#[cfg(test)]
+mod axis;
 mod parse;
 mod time;
 

@@ -11,6 +11,8 @@ mod schedule;
 use std::fmt;
 
 pub(super) use db::Gantt;
+#[cfg(test)]
+pub(super) use lexer::Weekday;
 
 use crate::error::{Error, MAX_SOURCE_BYTES, MAX_STEPS, MAX_TASKS};
 use crate::source;

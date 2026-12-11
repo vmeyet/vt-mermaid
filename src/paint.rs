@@ -21,7 +21,11 @@ impl From<Role> for Paint {
     }
 }
 
-impl vt_canvas::Role for Paint {}
+impl vt_canvas::Role for Paint {
+    fn texture(self) -> u8 {
+        vt_canvas::Role::texture(self.role)
+    }
+}
 
 /// A colour as its red, green and blue parts; shown as `#rrggbb`.
 #[non_exhaustive]
@@ -81,6 +85,16 @@ pub(crate) fn letter_at(index: usize) -> char {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_state_of_a_bar_fills_with_a_character_of_its_own_in_ascii() {
+        let mut canvas = vt_canvas::Canvas::new(1, 4).unwrap();
+        for (y, role) in (0..).zip([Role::Node, Role::Done, Role::Active, Role::Critical]) {
+            canvas.fill_row(y, 0..8, Paint::from(role));
+        }
+
+        assert_eq!(canvas.lines(vt_canvas::GlyphSet::Ascii).collect::<Vec<_>>(), ["#", "x", "*", "@"]);
+    }
 
     #[test]
     fn a_colour_is_shown_as_six_hex_digits() {

@@ -7,6 +7,10 @@ mod date;
 mod date_format;
 mod excludes;
 
+#[cfg(test)]
+pub(super) use axis_format::label;
+#[cfg(test)]
+pub(super) use date::{DAY, Unit, ceil_multiple};
 pub(super) use date::{Duration, Time};
 pub(super) use date_format::DateFormat;
 pub(super) use excludes::{Excludes, Pushed, Weekend};
