@@ -302,7 +302,7 @@ impl Db {
     }
 
     /// `setLink`: each comma-separated node named before links to the URL; a URL mermaid blanks unlinks it.
-    pub(super) fn set_link(&mut self, ids: &str, written: &str) -> Result<(), Error> {
+    pub(super) fn set_url(&mut self, ids: &str, written: &str) -> Result<(), Error> {
         let url = url::kept(written)?;
         for id in ids.split(',') {
             if let Some(&index) = self.node_index.get(id) {

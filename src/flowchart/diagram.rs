@@ -40,7 +40,7 @@ fn diagram(flowchart: &Flowchart, styles: Styles) -> Diagram {
             figure: Figure::Shape(shape::named(node.shape.as_deref())),
             group: innermost(&subgraphs, &groups, &node.id),
             order,
-            style: styles.drawn(|| flowchart.classes.style(node.classes.iter().map(String::as_str), node.own)),
+            style: styles.drawn(|| flowchart.classes.style(&node.classes, node.own)),
             url: node.url.clone(),
         })
         .collect();

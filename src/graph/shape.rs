@@ -216,7 +216,7 @@ mod tests {
 
     #[test]
     fn a_label_line_wider_than_the_label_is_cut() {
-        let label = Label { lines: vec!["state-diagram-new-arrow-florbs-and-more".to_owned()], width: 30, parts: Vec::new() };
+        let label = Label { lines: vec!["state-diagram-new-arrow-florbs-and-more".to_owned()], width: 30, markings: Vec::new() };
 
         assert_eq!(drawn(Figure::Shape(Shape::Rectangle), &label)[1], "│ state-diagram-new-arrow-florb⋯ │");
     }

@@ -171,7 +171,7 @@ pub(crate) fn measured(written: &Diagram, max_width: u16) -> Result<measure::Mea
 }
 
 /// Draws `placed` as [`render_placed`] does, then measures the drawing.
-#[cfg(any(test, feature = "measure"))]
+#[cfg(feature = "measure")]
 pub(crate) fn measured_placed(placed: &Placed, max_width: u16) -> Result<measure::Measures, Error> {
     measure_drawn(&placed.diagram, render_placed(placed, Settings::new(max_width)))
 }

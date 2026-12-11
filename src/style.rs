@@ -147,9 +147,10 @@ impl Classes {
 
     /// The style of a part given the classes `given` in turn, as mermaid applies them: `classDef default` first, then
     /// each class, then the part's `own` declarations.
-    pub(crate) fn style<'a>(&self, given: impl IntoIterator<Item = &'a str>, own: Declarations) -> Style {
+    pub(crate) fn style(&self, given: impl IntoIterator<Item = impl AsRef<str>>, own: Declarations) -> Style {
         let class = |name: &str| self.0.get(name).copied().unwrap_or_default();
-        let applied = std::iter::once("default").chain(given).map(class).fold(Declarations::default(), Declarations::then);
+        let declared = std::iter::once(class("default")).chain(given.into_iter().map(|name| class(name.as_ref())));
+        let applied = declared.fold(Declarations::default(), Declarations::then);
         applied.then(own).style()
     }
 }

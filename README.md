@@ -189,7 +189,7 @@ Mermaid source is untrusted input: every size is bounded before work starts, and
 | `TooManyColumns` | A block diagram's grid over 250 columns (`MAX_COLUMNS`), or a block spanning more |
 | `TooManyParticipants`, `TooManyMessages` | A sequence diagram over 50 participants (`MAX_PARTICIPANTS`) or 1000 messages (`MAX_MESSAGES`) |
 | `TooManyClasses`, `TooManyStyledIds`, `TooManyDeclarations`, `TooManyNodeClasses` | Styles over 200 classes (`MAX_CLASSES`), 200 ids in one statement (`MAX_STYLED_IDS`), 100 declarations in one style (`MAX_DECLARATIONS`) or 50 classes on one node (`MAX_NODE_CLASSES`) |
-| `UrlTooLong` | A `click` URL over 2048 bytes (`MAX_URL_BYTES`) |
+| `UrlTooLong` | A `click` URL over 2048 bytes as written, entities such as `#35;` counted as typed (`MAX_URL_BYTES`) |
 | `TooLarge` | The routing grid over 250000 cells (`MAX_AREA`) or the canvas over a million (`MAX_CELLS`); `max_cells` says which |
 | `TooWide` | No form of the drawing fits `max_width`; `width` is the narrowest found, for a caller that falls back |
 | `Unroutable` | An edge finds no path whatever the placement |
@@ -204,7 +204,8 @@ An input spending the whole budget is refused after about 0.5 s on an Apple M5; 
 `Invalid::reason`, `Unroutable::from` and `Unroutable::to` quote the source, and so do the labels on the canvas.
 Pass them through your terminal sanitizer, as you would any untrusted text.
 `Unsupported::kind` holds at most 32 ASCII letters, digits and `-`.
-A `Run::url` holds no control character, so it cannot end the escape it is written in, but it is still the source's: a terminal opens it as the person clicks.
+A `Run::url` holds no control character, so it cannot end the escape it is written in, nor a mark turning text right to left, but it is still the source's: a terminal opens it as the person clicks.
+A `file:` URL or one of a custom scheme (`vscode:`) is kept, as mermaid keeps it: check the scheme before opening it if that matters to you.
 
 vt-mermaid itself never prints, reads files or the environment, or looks at the clock.
 

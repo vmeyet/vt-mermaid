@@ -67,8 +67,7 @@ impl Styling {
 
     /// The style of state `id` as mermaid applies them: each class it is given in turn, then its own `style`.
     pub(in crate::state) fn of(&self, id: &str) -> Style {
-        let given = self.given.get(id).into_iter().flatten().map(String::as_str);
-        self.classes.style(given, self.own.get(id).copied().unwrap_or_default())
+        self.classes.style(self.given.get(id).into_iter().flatten(), self.own.get(id).copied().unwrap_or_default())
     }
 }
 

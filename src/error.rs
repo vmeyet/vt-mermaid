@@ -16,7 +16,8 @@ pub const MAX_CELLS: usize = vt_canvas::MAX_CELLS;
 pub const MAX_WIDTH: u16 = vt_canvas::MAX_WIDTH;
 /// Most steps the layout and edge routing of a flowchart, a state, a class, an ER, a block or an architecture diagram
 /// may take, over every layout tried: a step takes one cell, with the way it is entered from, off a path search's
-/// queue, and laying a placement out takes a step for every two cells it covers.
+/// queue, and laying a placement out takes a step for every two cells it covers and one for every 8 places and links
+/// each pass of its ordering sweeps visits.
 /// [`Settings::max_steps`](crate::Settings::max_steps) sets fewer.
 pub const MAX_STEPS: usize = 6_000_000;
 /// Most participants a sequence diagram may have.
@@ -34,7 +35,7 @@ pub const MAX_STYLED_IDS: usize = MAX_NODES;
 pub const MAX_DECLARATIONS: usize = 100;
 /// Most classes one node may be given, by `class` or `:::`, a class given twice counted twice.
 pub const MAX_NODE_CLASSES: usize = 50;
-/// Longest URL a `click` may link a node to, in bytes, once the spaces around it are left out.
+/// Longest URL a `click` may link a node to, in bytes as the source writes it, once the spaces around it are left out.
 pub const MAX_URL_BYTES: usize = vt_canvas::MAX_URL_LENGTH;
 
 // A node links to one URL at most, so a drawing never holds more distinct URLs than a canvas takes.
@@ -119,7 +120,7 @@ pub enum Error {
         /// Classes given when reading stopped, at the first over the limit.
         classes: usize,
     },
-    /// A `click` links a node to a URL longer than [`MAX_URL_BYTES`].
+    /// A `click` links a node to a URL longer than [`MAX_URL_BYTES`] as the source writes it.
     #[non_exhaustive]
     UrlTooLong {
         /// Its length in bytes.

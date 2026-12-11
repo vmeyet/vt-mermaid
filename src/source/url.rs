@@ -25,11 +25,12 @@ impl Url {
 /// `written` with its entities decoded, as a browser reads the link mermaid writes, without spaces around it nor the
 /// characters `sanitize-url` removes, control characters included; or `None` where mermaid draws no link: a blank
 /// URL, or one running a script.
-/// Refused past [`MAX_URL_BYTES`], before any work.
+/// Refused past [`MAX_URL_BYTES`] as the source writes it, before any work.
 pub(crate) fn kept(written: &str) -> Result<Option<Url>, Error> {
     let written = written.trim();
-    if written.len() > MAX_URL_BYTES {
-        return Err(Error::UrlTooLong { bytes: written.len() });
+    let bytes = entity::written_bytes(written);
+    if bytes > MAX_URL_BYTES {
+        return Err(Error::UrlTooLong { bytes });
     }
     let url = without_hidden(&entity::decoded(written));
     let url = url.trim();
@@ -114,10 +115,16 @@ fn numeric_entities_decoded(text: &str) -> String {
     out
 }
 
-/// `text` without the characters `sanitize-url` removes: control characters, which would let a URL end the escape a
-/// terminal writes it in, and the zero-width and byte order marks.
 fn without_hidden(text: &str) -> String {
-    text.chars().filter(|&char| !(char.is_control() || matches!(char, '\u{2000}'..='\u{200D}' | '\u{FEFF}'))).collect()
+    text.chars().filter(|&char| !is_hidden(char)).collect()
+}
+
+/// Whether `char` is one `sanitize-url` removes: a control character, which would let a URL end the escape a terminal
+/// writes it in, or a zero-width or byte order mark; or a line separator or a mark setting which way text runs, which
+/// would let a URL read as another where a terminal shows it.
+fn is_hidden(char: char) -> bool {
+    char.is_control()
+        || matches!(char, '\u{061C}' | '\u{2000}'..='\u{200F}' | '\u{2028}'..='\u{202E}' | '\u{2060}'..='\u{2069}' | '\u{FEFF}')
 }
 
 #[cfg(test)]
@@ -178,6 +185,13 @@ mod tests {
     }
 
     #[test]
+    fn line_separators_and_marks_turning_text_right_to_left_are_left_out() {
+        let spoofed = "https://example.com/\u{202E}gpj.exe\u{202C}\u{2066}a\u{2069}\u{2028}b\u{2029}\u{200F}\u{61C}";
+
+        assert_eq!(kept_url(spoofed), Some("https://example.com/gpj.exeab".to_owned()));
+    }
+
+    #[test]
     fn a_blank_url_is_no_link() {
         assert_eq!([kept_url(""), kept_url("  "), kept_url("\u{7}")], [None, None, None]);
     }
@@ -194,5 +208,13 @@ mod tests {
         let url = format!("https://{}", "a".repeat(MAX_URL_BYTES - 7));
 
         assert_eq!(kept(&url), Err(Error::UrlTooLong { bytes: MAX_URL_BYTES + 1 }));
+    }
+
+    #[test]
+    fn a_url_is_held_to_the_length_limit_as_the_source_writes_its_entities() {
+        let entities = (MAX_URL_BYTES - 8) / "#35;".len();
+
+        assert_eq!(kept_url(&format!("https://{}", "ﬂ°°35¶ß".repeat(entities))), Some(format!("https://{}", "#".repeat(entities))));
+        assert_eq!(kept(&format!("https://{}x", "ﬂ°°35¶ß".repeat(entities))), Err(Error::UrlTooLong { bytes: MAX_URL_BYTES + 1 }));
     }
 }

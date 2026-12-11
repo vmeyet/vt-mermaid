@@ -519,7 +519,7 @@ impl<'a> Parser<'a> {
                 let url = self.expect(Kind::Str)?;
                 self.optional_pair(Kind::Str);
                 self.optional_pair(Kind::LinkTarget);
-                self.db.set_link(ids, url)?;
+                self.db.set_url(ids, url)?;
             }
             _ => {
                 self.joined(&ALPHA_NUM)?;
