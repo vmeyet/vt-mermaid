@@ -107,6 +107,13 @@ mod tests {
     }
 
     #[test]
+    fn collect_turn_too_wide_for_its_ranks_whole_is_packed_rather_than_folded_into_a_tangle_at_80_columns() {
+        let drawing = render(include_str!("../../tests/spike/collect-turn.mmd"), 80).unwrap();
+
+        insta::assert_snapshot!(rows(&drawing.canvas).join("\n"));
+    }
+
+    #[test]
     fn decisions_keeps_a_free_column_between_its_merged_line_and_the_nodes_it_passes_at_100_columns() {
         assert_eq!(measure(include_str!("../../tests/spike/decisions.mmd"), 100).unwrap().beside_nodes, 0);
     }

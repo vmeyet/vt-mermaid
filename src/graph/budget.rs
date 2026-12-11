@@ -19,12 +19,21 @@ pub(super) struct Budget {
     search: u32,
     queue: BinaryHeap<Reverse<(u32, usize)>>,
     steps_left: usize,
+    steps_spent: usize,
 }
 
 impl Budget {
     /// A budget of `steps` states taken off the search queues.
     pub(super) fn new(steps: usize) -> Self {
-        Self { cost: Vec::new(), previous: Vec::new(), stamps: Vec::new(), search: 0, queue: BinaryHeap::new(), steps_left: steps }
+        Self {
+            cost: Vec::new(),
+            previous: Vec::new(),
+            stamps: Vec::new(),
+            search: 0,
+            queue: BinaryHeap::new(),
+            steps_left: steps,
+            steps_spent: 0,
+        }
     }
 
     /// Starts a search over `states` states, each unreached.
@@ -71,13 +80,33 @@ impl Budget {
     /// Takes `steps` out of the steps left; refused once they are spent.
     pub(super) fn spend(&mut self, steps: usize) -> Result<(), Error> {
         self.steps_left = self.steps_left.checked_sub(steps).ok_or(Error::TooComplex)?;
+        self.steps_spent += steps;
         Ok(())
+    }
+
+    /// Leaves at most `times` as many steps as were spent so far.
+    pub(super) fn keep_times_spent(&mut self, times: usize) {
+        self.steps_left = self.steps_left.min(times * self.steps_spent);
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keeping_twice_the_steps_spent_leaves_that_many_and_never_more_than_was_left() {
+        let mut early = Budget::new(10);
+        early.spend(2).unwrap();
+        let mut late = Budget::new(10);
+        late.spend(7).unwrap();
+
+        early.keep_times_spent(2);
+        late.keep_times_spent(2);
+
+        assert_eq!((early.spend(4), early.spend(1)), (Ok(()), Err(Error::TooComplex)));
+        assert_eq!((late.spend(3), late.spend(1)), (Ok(()), Err(Error::TooComplex)));
+    }
 
     #[test]
     fn a_new_search_finds_every_state_unreached() {

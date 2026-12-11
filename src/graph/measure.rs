@@ -8,7 +8,7 @@ use vt_canvas::{Canvas, Direction, GlyphSet, Point, Rect};
 
 use super::Drawing;
 use super::diagram::{self, Diagram, GroupKind, Head};
-use super::route::Route;
+use super::route::{self, Route};
 use crate::Paint;
 
 /// How a drawing is laid out, counted on its own geometry.
@@ -39,7 +39,7 @@ pub struct Measures {
 /// The measures of `drawing`, `diagram` drawn as it was wrapped.
 pub(crate) fn measures(diagram: &Diagram, drawing: &Drawing) -> Measures {
     Measures {
-        crossings: crossings(drawing),
+        crossings: route::crossings(&drawing.routes),
         bends: bends(drawing),
         edge_cells: drawing.routes.iter().flat_map(|route| &route.cells).collect::<HashSet<_>>().len(),
         beside_nodes: beside_nodes(diagram, drawing),
@@ -49,20 +49,6 @@ pub(crate) fn measures(diagram: &Diagram, drawing: &Drawing) -> Measures {
         parallel_runs: parallel_runs(diagram, drawing),
         violations: violations(diagram, drawing),
     }
-}
-
-/// Cells one route runs straight through sideways and another up or down: routes sharing a trunk run the same way.
-fn crossings(drawing: &Drawing) -> usize {
-    let straight = |sideways: bool| -> HashSet<Point> {
-        drawing
-            .routes
-            .iter()
-            .flat_map(Route::straight)
-            .filter(|&(_, runs_sideways)| runs_sideways == sideways)
-            .map(|(cell, _)| cell)
-            .collect()
-    };
-    straight(true).intersection(&straight(false)).count()
 }
 
 /// Turns along every route, one shared by the routes of a trunk counted once.

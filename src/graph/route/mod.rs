@@ -4,6 +4,8 @@ mod grid;
 mod search;
 mod trunk;
 
+use std::collections::HashSet;
+
 use vt_canvas::{Direction, Point, Rect};
 
 pub(super) use self::grid::{Grid, Use};
@@ -53,7 +55,6 @@ impl Route {
     }
 
     /// The cells the path runs straight through, each with whether it runs sideways there.
-    #[cfg(any(test, feature = "measure"))]
     pub(super) fn straight(&self) -> impl Iterator<Item = (Point, bool)> + '_ {
         let after = self.cells.iter().skip(1).chain([&self.end]);
         self.cells
@@ -62,6 +63,14 @@ impl Route {
             .filter(|(cells, after)| step_direction(cells[0], cells[1]) == step_direction(cells[1], **after))
             .map(|(cells, _)| (cells[1], cells[0].y == cells[1].y))
     }
+}
+
+/// Cells one route runs straight through sideways and another up or down: routes sharing a trunk run the same way.
+pub(super) fn crossings(routes: &[Route]) -> usize {
+    let straight = |sideways: bool| -> HashSet<Point> {
+        routes.iter().flat_map(Route::straight).filter(|&(_, runs_sideways)| runs_sideways == sideways).map(|(cell, _)| cell).collect()
+    };
+    straight(true).intersection(&straight(false)).count()
 }
 
 /// Every edge's route, the grid they leave, for the labels, and where each group's title goes on its frame.

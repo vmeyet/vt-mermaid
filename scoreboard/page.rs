@@ -26,7 +26,7 @@ pub(crate) struct WeakSpot {
     pub(crate) source: &'static str,
 }
 
-pub(crate) const WEAK_SPOTS: [WeakSpot; 4] = [
+pub(crate) const WEAK_SPOTS: [WeakSpot; 3] = [
     WeakSpot {
         title: "ER crow's feet are cramped",
         why: "Each end of a relationship takes two rows of marks, and two relationships leaving one entity put their marks side by side.\nA label can sit across its own line.",
@@ -41,11 +41,6 @@ pub(crate) const WEAK_SPOTS: [WeakSpot; 4] = [
         title: "Messages to oneself are small",
         why: "A message from a participant to itself is a loop two columns wide under its label, easy to miss in a busy diagram.",
         source: "sequenceDiagram\n  Alice->>Alice: think\n  Alice->>Bob: hi\n  Bob-->>Bob: ponder over it",
-    },
-    WeakSpot {
-        title: "A big flowchart folded to fit can tangle",
-        why: "A flowchart too wide for the width has its ranks folded, so the drawing grows long.\nLines going back up then cross others, and two arrows can land side by side on one node.",
-        source: include_str!("../tests/spike/collect-turn.mmd"),
     },
 ];
 
