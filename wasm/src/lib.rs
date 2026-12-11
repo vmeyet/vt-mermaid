@@ -12,10 +12,15 @@
 //! `colour` and `fill` are there, `#rrggbb`, only where the source's styles set the cells' colour and the colour
 //! behind them; the caller draws them instead of the role's.
 //! `bold`, `italic`, `strikethrough` and `underline` are there, `true`, only on text a label's markup sets so.
-//! `url` is there only on the cells of a node a `click` links to a URL; the caller may write them as an OSC 8
+//! `url` is there only on the cells of a node a `click` links to a URL: the index of that URL in `urls`, the drawing's
+//! URLs each written once, so a long URL on many cells stays one string; the caller may write them as an OSC 8
 //! hyperlink.
-//! The URL holds no control character, and none of the `javascript:`, `data:` or `vbscript:` URLs mermaid blanks.
-//! Each is left out where unset, to keep the JSON small.
+//! A URL holds no control character, and none of the `javascript:`, `data:` or `vbscript:` URLs mermaid blanks.
+//! Each is left out where unset, and `urls` where the drawing links nothing, to keep the JSON small.
+//!
+//! ```json
+//! { "rows": [[{ "text": "┌───┐", "role": "node", "url": 0 }]], "urls": ["https://example.com"] }
+//! ```
 //!
 //! A diagram not drawn is the kind of error and its message.
 //!
@@ -57,11 +62,24 @@ fn settings(width: u32) -> Settings {
 }
 
 fn drawn(canvas: &Canvas<Paint>) -> Value {
-    let rows: Vec<Vec<Value>> = canvas.rows(GlyphSet::Unicode).map(|row| row.iter().map(run_json).collect()).collect();
-    json!({ "rows": rows })
+    let rows: Vec<Vec<Run<Paint>>> = canvas.rows(GlyphSet::Unicode).collect();
+    let urls = urls(&rows);
+    let rows: Vec<Vec<Value>> = rows.iter().map(|row| row.iter().map(|run| run_json(run, &urls)).collect()).collect();
+    if urls.is_empty() { json!({ "rows": rows }) } else { json!({ "rows": rows, "urls": urls }) }
 }
 
-fn run_json(run: &Run<Paint>) -> Value {
+/// Each URL the runs link to once, in the order first met.
+fn urls(rows: &[Vec<Run<Paint>>]) -> Vec<&str> {
+    let mut urls: Vec<&str> = Vec::new();
+    for url in rows.iter().flatten().filter_map(|run| run.url.as_deref()) {
+        if !urls.contains(&url) {
+            urls.push(url);
+        }
+    }
+    urls
+}
+
+fn run_json(run: &Run<Paint>, urls: &[&str]) -> Value {
     let paint = run.role;
     let mut json = json!({ "text": run.text, "role": role_name(paint.role) });
     if let Some(colour) = paint.colour {
@@ -70,8 +88,8 @@ fn run_json(run: &Run<Paint>) -> Value {
     if let Some(fill) = paint.fill {
         json["fill"] = Value::String(fill.to_string());
     }
-    if let Some(url) = &run.url {
-        json["url"] = Value::String(url.to_string());
+    if let Some(index) = run.url.as_deref().and_then(|url| urls.iter().position(|known| *known == url)) {
+        json["url"] = Value::from(index);
     }
     let emphasis = run.emphasis;
     let flags = [
@@ -228,12 +246,32 @@ mod tests {
     }
 
     #[test]
-    fn a_run_carries_the_url_a_click_links_its_node_to_and_no_other_does() {
-        let drawing = rendered("flowchart LR\n  A --> B\n  click B \"https://b.example\"", 80);
+    fn a_run_carries_the_index_of_the_url_a_click_links_its_node_to_and_no_other_does() {
+        let drawing = rendered("flowchart LR\n  A --> B --> C\n  click C \"https://c.example\"\n  click B \"https://b.example\"", 80);
 
         let label = |text: &str| drawing["rows"][1].as_array().unwrap().iter().find(|run| run["text"] == text).unwrap().clone();
+        assert_eq!(drawing["urls"], json!(["https://b.example", "https://c.example"]));
         assert_eq!(label("A"), json!({ "text": "A", "role": "label" }));
-        assert_eq!(label("B"), json!({ "text": "B", "role": "label", "url": "https://b.example" }));
+        assert_eq!(label("B"), json!({ "text": "B", "role": "label", "url": 0 }));
+        assert_eq!(label("C"), json!({ "text": "C", "role": "label", "url": 1 }));
+    }
+
+    #[test]
+    fn a_drawing_linking_nothing_has_no_urls() {
+        assert_eq!(rendered("flowchart LR\n  A --> B", 80).get("urls"), None);
+    }
+
+    #[test]
+    fn the_longest_url_on_every_node_is_written_once() {
+        let url = format!("https://{}", "a".repeat(MAX_URL_BYTES - 8));
+        let ids: Vec<String> = (0..MAX_NODES).map(|index| format!("n{index}")).collect();
+        let source = format!("flowchart TD\n  {}\n  click {} \"{url}\"", ids.join(" & "), ids.join(","));
+
+        let json = render(&source, MAX_WIDTH.into());
+
+        assert_eq!(json.matches(url.as_str()).count(), 1, "{}", &json[..json.len().min(200)]);
+        let unlinked = render(&format!("flowchart TD\n  {}", ids.join(" & ")), MAX_WIDTH.into());
+        assert!(json.len() < unlinked.len() * 2 + MAX_URL_BYTES, "{} bytes against {}", json.len(), unlinked.len());
     }
 
     #[test]
