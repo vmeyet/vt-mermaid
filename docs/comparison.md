@@ -24,7 +24,7 @@ The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusa
 
 | Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline | Git graph |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 93.2 |
+| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 99.1 |
 | mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 | 82.9 | 56.4 |
 | mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 | 0.0 | 0.0 |
 | beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.2 | 0.0 | 0.0 | 0.0 | 0.0 |
@@ -34,7 +34,7 @@ The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusa
 
 | Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline | Git graph |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.7 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 92.8 |
+| vt-mermaid 0.5.0 | 95.6 | 99.7 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 99.1 |
 | mermaid-text 0.58.0 | 84.8 | 44.1 | 66.7 | 22.7 | 45.2 | 93.2 | 54.9 | 82.9 | 56.4 |
 | mermaid-ascii 1.6.2 | 76.1 | 52.4 | 0.0 | 0.0 | 82.5 | 0.0 | 0.0 | 0.0 | 0.0 |
 | beautiful-mermaid 1.1.3 | 60.9 | 66.0 | 80.6 | 75.8 | 73.2 | 0.0 | 0.0 | 0.0 | 0.0 |
@@ -106,7 +106,7 @@ The last column is what `render` returned; the [README](../README.md#errors-and-
 | Block | 121 | 11 µs | 29 µs | 139 µs | drawn 121 |
 | Architecture | 58 | 17 µs | 325 µs | 3.7 ms | drawn 48, Invalid 8, empty 2 |
 | Timeline | 55 | – | – | – | drawn 55 |
-| Git graph | 258 | – | – | – | drawn 223, Invalid 33, empty 2 |
+| Git graph | 258 | – | – | – | drawn 234, Invalid 24 |
 
 Timelines and git graphs are not timed yet, here or below: their only runs shared a busy machine, so their times would not compare with the other kinds'.
 The next full run on a quiet machine fills them in.
@@ -551,7 +551,7 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 223 | 35 | 0 | 0 | 223 | 92.9% | – | 95.3% | 93.2 | – | – |
+| vt-mermaid 0.5.0 | 234 | 24 | 0 | 0 | 234 | 100.0% | – | 100.0% | 99.1 | – | – |
 | mermaid-text 0.58.0 | 141 | 117 | 0 | 0 | 141 | 56.1% | – | 56.8% | 56.4 | – | – |
 | mermaid-ascii 1.6.2 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | – | – |
 | beautiful-mermaid 1.1.3 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | – | – |

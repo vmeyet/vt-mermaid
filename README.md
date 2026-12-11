@@ -136,7 +136,7 @@ dev         └⬤────────────┘
 | `block`, `block-beta` | Blocks on the grid the source sets, composite blocks as frames |
 | `architecture-beta` | Services, junctions and groups, edges on the sides the source names |
 | `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
-| `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when too wide or with `TB` or `BT` |
+| `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
 
 Other kinds (`pie`, `gantt`, `xychart`…) return `Error::Unsupported`.
 
@@ -176,7 +176,7 @@ The score is our own: [`docs/comparison.md`](https://github.com/vmeyet/vt-mermai
 
 | Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline | Git graph |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 93.2 |
+| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 99.8 | 99.1 |
 | mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 | 82.9 | 56.4 |
 | mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 | 0.0 | 0.0 |
 | beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.2 | 0.0 | 0.0 | 0.0 | 0.0 |

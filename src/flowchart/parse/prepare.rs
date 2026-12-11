@@ -1,6 +1,6 @@
 //! What mermaid's flowchart parser adds to the preparation every diagram kind shares.
 
-use crate::source::{self, is_space, last_line_break};
+use crate::source::{self, last_line_break, yaml};
 
 /// The text the flowchart lexer reads and what the configuration changes in its meaning.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,11 +23,7 @@ pub(super) fn prepare(prepared: &source::Prepared) -> Prepared {
 
 /// `inheritDir: true` in a front matter's YAML or a directive's JSON, the one setting that changes a flowchart's meaning.
 fn inherits_direction(config: &str) -> bool {
-    config.match_indices("inheritDir").any(|(at, word)| {
-        let after = config[at + word.len()..].strip_prefix(['"', '\'']).unwrap_or(&config[at + word.len()..]);
-        let value = after.trim_start_matches(is_space).strip_prefix(':').map(|value| value.trim_start_matches(is_space));
-        value.is_some_and(|value| value.starts_with("true"))
-    })
+    yaml::setting(config, "inheritDir") == Some(yaml::Value::Bool(true))
 }
 
 /// Mermaid's flowchart parser cuts the spaces after a `}` up to the last line end among them to that line end.

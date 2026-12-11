@@ -8,7 +8,7 @@ Times are left out: the only runs shared a busy machine, so the next full run on
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 223 | 35 | 0 | 0 | 223 | 92.9% | – | 95.3% | 93.2 | – | – |
+| vt-mermaid 0.5.0 | 234 | 24 | 0 | 0 | 234 | 100.0% | – | 100.0% | 99.1 | – | – |
 | mermaid-text 0.58.0 | 141 | 117 | 0 | 0 | 141 | 56.1% | – | 56.8% | 56.4 | – | – |
 | mermaid-ascii 1.6.2 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | – | – |
 | beautiful-mermaid 1.1.3 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | – | – |
@@ -18,7 +18,7 @@ On the 128 inputs every tool drawing this kind drew:
 
 | Tool | Rows | Area | Crossings | Bends | Score |
 |---|--:|--:|--:|--:|--:|
-| vt-mermaid | 8.7 | 312.3 | 23 | 303 | 98.0 |
+| vt-mermaid | 9.1 | 310.2 | 23 | 303 | 99.0 |
 | mermaid-text | 10.2 | 288.5 | 0 | 634 | 99.3 |
 | termaid | 14.7 | 746.6 | 336 | 0 | 89.6 |
 
@@ -26,7 +26,7 @@ On the 128 inputs every tool drawing this kind drew:
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 223 | 35 | 0 | 0 | 223 | 92.2% | – | 95.3% | 92.8 | – | – |
+| vt-mermaid 0.5.0 | 234 | 24 | 0 | 0 | 234 | 100.0% | – | 100.0% | 99.1 | – | – |
 | mermaid-text 0.58.0 | 141 | 117 | 0 | 0 | 141 | 56.1% | – | 56.8% | 56.4 | – | – |
 | mermaid-ascii 1.6.2 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | – | – |
 | beautiful-mermaid 1.1.3 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | – | – |
@@ -36,6 +36,6 @@ On the 128 inputs every tool drawing this kind drew:
 
 | Tool | Rows | Area | Crossings | Bends | Score |
 |---|--:|--:|--:|--:|--:|
-| vt-mermaid | 8.5 | 336.4 | 23 | 303 | 97.5 |
+| vt-mermaid | 9.1 | 310.2 | 23 | 303 | 99.0 |
 | mermaid-text | 10.2 | 288.5 | 0 | 634 | 99.3 |
 | termaid | 14.7 | 746.6 | 336 | 0 | 89.8 |

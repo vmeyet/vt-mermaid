@@ -1,8 +1,6 @@
 //! Agreement with mermaid itself on every corpus git graph, from the oracle's committed results: level A (accepts and
 //! refuses the same sources) and level B (the same direction, title, branches in order, and commits with their id,
 //! written message, branch, parents, type and tags).
-//! A source whose front matter sets the main branch's name or order (`mainBranchName`, `mainBranchOrder`) is left out:
-//! that setting is not read yet.
 //!
 //! `cargo test --lib git::parse::agreement -- --nocapture` prints the scores and every disagreement.
 
@@ -13,7 +11,7 @@ use serde_json::Value;
 
 use super::db::{CommitType, Direction, GitGraph};
 use super::{Limits, parse};
-use crate::source::{self, sanitized};
+use crate::source::sanitized;
 
 /// Mermaid has no limit of its own on a git graph.
 const MERMAID: Limits = Limits { bytes: usize::MAX, commits: usize::MAX, branches: usize::MAX };
@@ -21,7 +19,6 @@ const MERMAID: Limits = Limits { bytes: usize::MAX, commits: usize::MAX, branche
 #[derive(Debug)]
 struct Scores {
     cases: usize,
-    main_branch_set: usize,
     level_a: usize,
     compared: usize,
     level_b: usize,
@@ -33,7 +30,7 @@ struct Scores {
 fn the_parser_agrees_with_mermaid_on_the_corpus() {
     let scores = scores();
 
-    println!("level A: {}/{} cases, {} more setting the main branch", scores.level_a, scores.cases, scores.main_branch_set);
+    println!("level A: {}/{} cases", scores.level_a, scores.cases);
     println!("level B: {}/{} cases both accept", scores.level_b, scores.compared);
     assert!(scores.disagreements.is_empty(), "{}", scores.disagreements.join("\n"));
 }
@@ -42,13 +39,9 @@ fn scores() -> Scores {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let verdicts = json(&root.join("oracle/results/parse.json"));
     let meanings = json(&root.join("oracle/results/git.json"));
-    let mut scores = Scores { cases: 0, main_branch_set: 0, level_a: 0, compared: 0, level_b: 0, disagreements: Vec::new() };
+    let mut scores = Scores { cases: 0, level_a: 0, compared: 0, level_b: 0, disagreements: Vec::new() };
     for (path, verdict) in verdicts["cases"].as_object().unwrap().iter().filter(|(path, _)| path.starts_with("git/")) {
         let source = fs::read_to_string(root.join("corpus").join(path)).unwrap();
-        if source::prepare(&source).config.contains("mainBranch") {
-            scores.main_branch_set += 1;
-            continue;
-        }
         let parsed = parse(&source, MERMAID);
         let mermaid_accepts = verdict["accepted"].as_bool().unwrap();
         scores.cases += 1;

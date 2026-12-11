@@ -120,7 +120,7 @@ pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<GitGra
         return Err(Invalid::NoDiagram.into());
     }
     let statements = grammar::parse(text, &lexer::tokens(text)?)?;
-    db::apply(statements, limits)
+    db::apply(statements, db::MainBranch::read(&prepared.config), limits)
 }
 
 #[cfg(test)]

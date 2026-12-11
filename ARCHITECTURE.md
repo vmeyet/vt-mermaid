@@ -93,7 +93,7 @@ Timelines and git graphs take the sequence path: their own parse, diagram, layou
 | `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, `Code` for text inside `<code>`, and `Plain` for empty cells |
 | `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source's styles set for it and behind it |
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
-| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case, and the terminals every Langium grammar imports), `url` (the URL a `click` links a node to) |
+| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks, and a setting the front matter or a directive writes), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case, and the terminals every Langium grammar imports), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
@@ -174,12 +174,13 @@ That is at most four placements, each one pass over the events; one still too wi
 
 **Git graphs.**
 
-1. Across, ids and tags whole, or cut to the most columns that fit, 4 at least.
-2. Down, texts cut to the width left.
+1. Across, every text whole.
+2. Down, texts cut only past the width left of the lanes.
+3. Across, ids and tags cut to the most columns that fit, 4 at least, and branch names to 20.
 
-Across without texts is never tried: it is never narrower than down, which takes at most a lane per commit.
+Down comes before cutting texts across, so a wider terminal never shows less of a text than a narrower one.
 A `TB` or `BT` git graph is only drawn down.
-That is at most two placements, each a few passes over the commits; one still too wide is `Error::TooWide`, with the narrowest width tried.
+That is at most three placements, each a few passes over the commits; one still too wide is `Error::TooWide`, with the narrowest width tried.
 
 ### Hidden extras
 
@@ -275,7 +276,7 @@ They share one shape, after the shared preparation:
 | Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
-| Git graph | 241 | 217: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
+| Git graph | 258 | 234: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
 
 ### Flowchart parser
 
@@ -403,7 +404,8 @@ They share one shape, after the shared preparation:
   - a cherry-pick without tags is tagged `cherry-pick:<id>`, with `|parent:<parent>` for a merge;
   - an id mermaid makes up holds random digits, and the message it makes up for a merge or a cherry-pick repeats names: both are drawn nowhere, so they are none here;
   - branches are drawn by `order:`, then as made, `main` first at 0.
-- Front matter setting `mainBranchName` or `mainBranchOrder` is not read yet: `agreement` leaves out the 17 corpus inputs that set either.
+- The main branch takes the name and the order `mainBranchName` and `mainBranchOrder` set in the front matter or a directive, `main` at 0 otherwise.
+  The last setting written counts, a key only where a key can stand, so a description mentioning one is not read.
 
 ## Step 3: lay out and draw a graph
 
@@ -728,14 +730,15 @@ Period boxes take `Role::Node`, the axis and the lines `Edge`, periods and event
 
 ### Across
 
-- A lane per branch in order, its name in a gutter at most 20 columns wide; a branch without commits has its name and no line.
+- A lane per branch in order, its name in a gutter; a branch without commits has its name and no line.
 - Commits one per slot, left to right in the order made; a slot is as wide as its commit's widest id or tag, plus 3.
-- When the slots are too wide, every text is cut to the most columns that let them fit, 30 at most and 4 at least.
+- When cutting is allowed, every id and tag is cut to the most columns that let the slots fit, 4 at least, and branch names to 20.
 - A commit's tags stand over it, the last nearest, and its id under it; lanes are a row apart.
 
 ### Down
 
-- A lane per branch holding commits, 3 columns apart; commits one per row, 2 rows apart, upwards for `BT`.
+- A lane per branch in order, 3 columns apart; commits one per row, 2 rows apart, upwards for `BT`.
+- A branch without commits has its name in brackets on a row of its own from its lane, before the first commit.
 - Right of the lanes, on its row, each commit's id, its branch's name in brackets on the first commit of the branch, then its tags, cut to the width left.
 - Lanes too wide for the width are too wide.
 
@@ -854,7 +857,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | Block | 121 | 7.4 µs | 21 µs | 45 µs | 77 µs |
 | Architecture | 58 | 20 µs | 0.95 ms | 2.6 ms | 2.7 ms |
 | Timeline | 55 | 15 µs | 35 µs | 53 µs | 77 µs |
-| Git graph | 258 | 7.3 µs | 20 µs | 27 µs | 30 µs |
+| Git graph | 258 | 7.5 µs | 20 µs | 29 µs | 30 µs |
 
 The slowest of each:
 

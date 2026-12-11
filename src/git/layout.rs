@@ -16,11 +16,9 @@ use crate::markup::Markup;
 
 /// Columns a commit's slot takes across beyond its texts: two blank, then the one its links turn in.
 const GAP: usize = 3;
-/// Most columns a commit's id or tag takes across.
-const MAX_TEXT: usize = 30;
 /// Fewest columns ids and tags are cut to across before they are left out.
 const MIN_TEXT: usize = 4;
-/// Widest branch name in the gutter across.
+/// Widest branch name in the gutter across once texts are cut.
 const MAX_NAME: u16 = 20;
 /// Columns between two lanes down.
 const LANE: u16 = 3;
@@ -30,8 +28,8 @@ const ROW: u16 = 2;
 /// A way to place a git graph.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Form {
-    /// Lanes one under the other, commits left to right.
-    Across,
+    /// Lanes one under the other, commits left to right, their texts whole or cut.
+    Across(Texts),
     /// Lanes side by side, a commit per row with its texts right of the lanes, upwards for `BT`.
     Down,
 }
@@ -72,28 +70,58 @@ pub(super) struct Text {
 /// `diagram` placed in `form`, refused when wider than `max_width`.
 pub(super) fn place(diagram: &Diagram, form: Form, max_width: u16) -> Result<Layout, Error> {
     match form {
-        Form::Across => across(diagram, max_width),
+        Form::Across(texts) => across(diagram, max_width, texts),
         Form::Down => down(diagram, max_width),
     }
 }
 
-/// Branch names in a gutter, each left of its lane; a commit's tags over it and its id under it. Each
-/// commit's slot is as wide as its texts, all cut to the most columns that fit between [`MIN_TEXT`] and [`MAX_TEXT`].
-fn across(diagram: &Diagram, max_width: u16) -> Result<Layout, Error> {
-    let gutter = usize::from(diagram.branches.iter().map(|name| name.width.min(MAX_NAME) + 2).max().unwrap_or(0));
+/// How texts are drawn across.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Texts {
+    Whole,
+    /// Ids and tags to the most columns that fit, [`MIN_TEXT`] at least, and branch names to [`MAX_NAME`].
+    Cut,
+}
+
+impl Texts {
+    /// Most columns a branch name takes in the gutter.
+    fn max_name(self) -> u16 {
+        match self {
+            Self::Whole => u16::MAX,
+            Self::Cut => MAX_NAME,
+        }
+    }
+
+    /// Fewest columns ids and tags are cut to when the widest is `widest` columns.
+    fn min_text(self, widest: usize) -> usize {
+        match self {
+            Self::Whole => widest,
+            Self::Cut => widest.min(MIN_TEXT),
+        }
+    }
+}
+
+/// Branch names in a gutter, each left of its lane; a commit's tags over it and its id under it. Each commit's slot is
+/// as wide as its texts, cut as `texts` allows.
+fn across(diagram: &Diagram, max_width: u16, texts: Texts) -> Result<Layout, Error> {
+    let max_name = texts.max_name();
+    let gutter = diagram.branches.iter().map(|name| usize::from(name.width.min(max_name)) + 2).max().unwrap_or(0);
     let widths: Vec<usize> = diagram.commits.iter().map(Commit::texts_width).collect();
-    let widest = widths.iter().max().map_or(0, |&widest| widest.min(MAX_TEXT));
-    let least = widest.min(MIN_TEXT);
-    let cut = (least..=widest).rev().find(|&cut| gutter + span(&widths, cut) <= usize::from(max_width)).unwrap_or(least);
-    fitting(gutter + span(&widths, cut), max_width)?;
+    let widest = widths.iter().max().copied().unwrap_or(0);
+    let min_text = texts.min_text(widest);
+    let cut_to = (min_text..=widest.min(usize::from(max_width)))
+        .rev()
+        .find(|&width| gutter + span(&widths, width) <= usize::from(max_width))
+        .unwrap_or(min_text);
+    fitting(gutter + span(&widths, cut_to), max_width)?;
     let along = widths.iter().scan(0, |along, &width| {
         let at = *along;
-        *along += width.min(cut) + GAP;
+        *along += width.min(cut_to) + GAP;
         Some(cell(at))
     });
     let grid = Grid { axis: Axis::Across, start: cell(gutter), along: along.collect(), lanes: rows(diagram) };
-    let names = diagram.branches.iter().zip(&grid.lanes).map(|(name, &row)| Text::new(name, Point::new(0, row), MAX_NAME, Role::Group));
-    let commits = commit_texts(diagram, &grid, cell(cut));
+    let names = diagram.branches.iter().zip(&grid.lanes).map(|(name, &row)| Text::new(name, Point::new(0, row), max_name, Role::Group));
+    let commits = commit_texts(diagram, &grid, cell(cut_to));
     grid.placed(diagram, names.chain(commits).collect()).within(max_width)
 }
 
@@ -133,16 +161,20 @@ fn rows(diagram: &Diagram) -> Vec<u16> {
         .collect()
 }
 
-/// A lane for each branch holding commits; right of the lanes, each commit's id, its branch's name on its first, then
-/// its tags, cut to the width left.
+/// A lane for each branch; the names of branches without commits first, each on a row of its own from its lane, then
+/// right of the lanes each commit's id, its branch's name on its first, then its tags, cut to the width left.
 fn down(diagram: &Diagram, max_width: u16) -> Result<Layout, Error> {
     let first = first_commits(diagram);
-    let lanes = cell(first.iter().flatten().count());
+    let lanes = cell(diagram.branches.len());
     fitting(usize::from(lanes.saturating_sub(1)) * usize::from(LANE) + 1, max_width)?;
+    let without_commits: Vec<usize> = first.iter().enumerate().filter(|(_, first)| first.is_none()).map(|(branch, _)| branch).collect();
+    let start = if without_commits.is_empty() { 0 } else { cell(without_commits.len()) + 1 };
     let along = (0..diagram.commits.len()).map(|index| cell(index).saturating_mul(ROW));
-    let grid = Grid { axis: Axis::Down, start: 0, along: along.collect(), lanes: columns(&first) };
+    let columns = (0..lanes).map(|lane| lane * LANE);
+    let grid = Grid { axis: Axis::Down, start, along: along.collect(), lanes: columns.collect() };
+    let names = names_without_commits(diagram, &grid, &without_commits, max_width);
     let texts = (0..diagram.commits.len()).flat_map(|index| row_texts(diagram, &grid, &first, index, lanes * LANE, max_width));
-    let layout = grid.placed(diagram, texts.collect());
+    let layout = grid.placed(diagram, names.into_iter().chain(texts).collect());
     let layout = if diagram.direction == Direction::BottomTop { layout.upside_down() } else { layout };
     layout.within(max_width)
 }
@@ -156,16 +188,13 @@ fn first_commits(diagram: &Diagram) -> Vec<Option<usize>> {
     first
 }
 
-/// Each branch's column down, the branches holding commits [`LANE`] apart.
-fn columns(first: &[Option<usize>]) -> Vec<u16> {
-    first
-        .iter()
-        .scan(0, |lanes, first| {
-            let column = *lanes * LANE;
-            *lanes += u16::from(first.is_some());
-            Some(column)
-        })
-        .collect()
+/// The names of `branches`, each on a row of its own from the top, from its lane, cut to the width left.
+fn names_without_commits(diagram: &Diagram, grid: &Grid, branches: &[usize], max_width: u16) -> Vec<Text> {
+    let named = (0..).zip(branches).map(|(row, &branch)| {
+        let at = Point::new(grid.lanes[branch], row);
+        Text::new(&branch_name(&diagram.branches[branch]), at, max_width.saturating_sub(at.x), Role::Group)
+    });
+    named.collect()
 }
 
 /// The texts on commit `index`'s row from `left`: its id, its branch's name on the branch's first commit, then its tags,
@@ -211,7 +240,7 @@ impl Grid {
         let lane = self.lanes[branch];
         match self.axis {
             Axis::Across => Point::new(self.start.saturating_add(along), lane),
-            Axis::Down => Point::new(lane, along),
+            Axis::Down => Point::new(lane, self.start.saturating_add(along)),
         }
     }
 
@@ -307,7 +336,7 @@ mod tests {
     use super::*;
     use crate::source;
 
-    const ACROSS: Form = Form::Across;
+    const ACROSS: Form = Form::Across(Texts::Whole);
 
     fn diagram(source: &str) -> Diagram {
         Diagram::read(&source::prepare(source)).unwrap()
@@ -350,9 +379,18 @@ mod tests {
     }
 
     #[test]
-    fn across_ids_are_cut_to_the_columns_that_fit_down_to_four() {
+    fn across_ids_are_whole_or_refused() {
         let source = "gitGraph\n  commit id: \"a long commit id\"\n  commit id: \"b\"";
         let at = |max_width| place(&diagram(source), ACROSS, max_width).map(|layout| shown(&layout, Role::Label));
+
+        assert_eq!(at(26).unwrap()[0].0, "a long commit id");
+        assert_eq!(at(25), Err(Error::TooWide { width: 26, max_width: 25 }));
+    }
+
+    #[test]
+    fn across_cut_ids_are_cut_to_the_columns_that_fit_down_to_four() {
+        let source = "gitGraph\n  commit id: \"a long commit id\"\n  commit id: \"b\"";
+        let at = |max_width| place(&diagram(source), Form::Across(Texts::Cut), max_width).map(|layout| shown(&layout, Role::Label));
 
         assert_eq!(at(80).unwrap()[0].0, "a long commit id");
         assert_eq!(at(20).unwrap()[0].0, "a long com");
@@ -367,15 +405,18 @@ mod tests {
     }
 
     #[test]
-    fn down_names_a_branch_on_its_first_commit_and_gives_a_lane_only_to_branches_with_commits() {
+    fn down_names_a_branch_on_its_first_commit_and_one_without_commits_on_a_row_of_its_own_from_its_lane() {
         let source = "gitGraph TB:\n  commit id: \"a\"\n  branch empty\n  checkout main\n  branch b\n  commit\n  commit";
 
         let layout = place(&diagram(source), Form::Down, 80).unwrap();
 
         assert_eq!(
             layout.commits.iter().map(|commit| commit.at).collect::<Vec<_>>(),
-            [Point::new(0, 0), Point::new(3, 2), Point::new(3, 4)]
+            [Point::new(0, 2), Point::new(6, 4), Point::new(6, 6)]
         );
-        assert_eq!(shown(&layout, Role::Group), [("(main)".to_owned(), Point::new(8, 0)), ("(b)".to_owned(), Point::new(6, 2))]);
+        assert_eq!(
+            shown(&layout, Role::Group),
+            [("(empty)".to_owned(), Point::new(3, 0)), ("(main)".to_owned(), Point::new(11, 2)), ("(b)".to_owned(), Point::new(9, 4))]
+        );
     }
 }
