@@ -26,6 +26,34 @@ test('a colour the source styles a node with is drawn instead of its role\'s', a
   await ui.unmount()
 })
 
+test('a class with a wide stroke draws its nodes in heavy lines of its colour and leaves the others alone', async $ => {
+  const source = [
+    'flowchart TD',
+    '  a["<b><code>checkRecordAgain</code></b><br/>rules checked again"] -->|"rules pass"| b["showRefreshedCard"]',
+    '  a --> c["Connect card"]',
+    '  classDef added stroke:#2f9e44,stroke-width:4px',
+    '  class a,b added',
+  ].join('\n')
+  const ui = await $.ui.mount(closed(source))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  const green = runs.filter(run => run.props['color'] === '#2f9e44')
+  expect(green.filter(run => run.text.startsWith('┏')).length).toBe(2)
+  expect(green.every(run => /^[━┃┏┓┗┛┯]+$/u.test(run.text))).toBe(true)
+  expect(runs.some(run => run.props['color'] === 'claude' && run.text.startsWith('┌'))).toBe(true)
+  await ui.unmount()
+})
+
+test('text on a fill with no colour of its own is drawn black on a pale fill and white on a dark one', async $ => {
+  const ui = await $.ui.mount(closed('flowchart LR\n  A["pale <code>x</code>"] --> B[dark]\n  style A fill:#ffc9c9\n  style B fill:#1971c2'))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  expect(runs.find(run => run.text === 'pale ')?.props['color']).toBe('#000000')
+  expect(runs.find(run => run.text === 'x')?.props['color']).toBe('#000000')
+  expect(runs.find(run => run.text === 'dark')?.props['color']).toBe('#ffffff')
+  await ui.unmount()
+})
+
 test('a label marked bold or italic is drawn bold or italic', async $ => {
   const ui = await $.ui.mount(closed('flowchart LR\n  A["<b>bold</b> <i>it</i> plain"]'))
 

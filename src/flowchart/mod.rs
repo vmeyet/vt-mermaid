@@ -183,6 +183,13 @@ mod tests {
     }
 
     #[test]
+    fn a_class_style_draws_heavy_borders_in_its_colour_around_code_and_an_edge_label_leaving_them() {
+        let source = "flowchart TD\n  a[\"<b><code>checkRecordAgain</code></b><br/>rules checked again\"] -->|\"rules pass\"| b[\"showRefreshedCard\"]\n  a --> c[\"Connect card\"]\n  classDef added stroke:#2f9e44,stroke-width:4px\n  class a,b added";
+
+        insta::assert_snapshot!(painted(&render(source, 80).unwrap().canvas));
+    }
+
+    #[test]
     fn a_class_style_draws_its_stroke_text_and_fill_on_its_node() {
         let source = "flowchart LR\n  Click --> Dropped:::gone\n  classDef gone fill:#ffc9c9,stroke:#e03131,color:#1a1a1a";
 
