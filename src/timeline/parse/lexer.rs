@@ -6,6 +6,8 @@
 //! A title, a section and an event are their text alone, as the grammar's `substr` leaves it.
 
 use crate::source::is_space;
+use crate::source::lexer::ignoring_case::{keyword, keyword_then};
+use crate::source::lexer::{strip_prefix_ignoring_case, until};
 
 /// A token kind, named after the grammar's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -96,10 +98,6 @@ pub(super) fn tokens(text: &str) -> Vec<Token> {
     tokens
 }
 
-pub(super) fn line_of(text: &str, at: usize) -> usize {
-    text[..at].matches('\n').count() + 1
-}
-
 fn rule(state: State, rest: &str) -> Matched {
     let line = || until(rest, |char| char == '\n');
     match state {
@@ -156,7 +154,7 @@ fn header(rest: &str) -> Option<Matched> {
 /// `word\s` then at least one character of a `kind` token's text, which leaves `word\s` out: `title\s[^\n]+`,
 /// `section\s[^:\n]+` and `:\s(?:[^:\n]|:(?!\s))+`.
 fn text_after(rest: &str, word: &str, kind: Kind) -> Option<Matched> {
-    let after = rest.get(word.len()..).filter(|_| starts_with_ignoring_case(rest, word))?;
+    let after = strip_prefix_ignoring_case(rest, word)?;
     let space = after.chars().next().filter(|&char| is_space(char))?;
     let text_start = word.len() + space.len_utf8();
     let length = text_length(&rest[text_start..], kind);
@@ -180,29 +178,6 @@ fn text_length(text: &str, kind: Kind) -> usize {
         }
         _ => until(text, |char| char == '\n'),
     }
-}
-
-/// `word` and a word boundary, as jison adds one after a rule ending in a word character.
-fn keyword(text: &str, word: &str) -> Option<usize> {
-    let boundary = text.as_bytes().get(word.len()).is_none_or(|&byte| !byte.is_ascii_alphanumeric() && byte != b'_');
-    (starts_with_ignoring_case(text, word) && boundary).then_some(word.len())
-}
-
-/// `word\s*"mark"\s*`.
-fn keyword_then(text: &str, word: &str, mark: char) -> Option<usize> {
-    let after = text.get(word.len()..).filter(|_| starts_with_ignoring_case(text, word))?;
-    let space = until(after, |char| !is_space(char));
-    let after_mark = after[space..].strip_prefix(mark)?;
-    Some(text.len() - after_mark.len() + until(after_mark, |char| !is_space(char)))
-}
-
-fn starts_with_ignoring_case(text: &str, prefix: &str) -> bool {
-    text.as_bytes().get(..prefix.len()).is_some_and(|start| start.eq_ignore_ascii_case(prefix.as_bytes()))
-}
-
-/// Bytes before the first character matching `stop`, or the whole text.
-fn until(text: &str, stop: impl Fn(char) -> bool) -> usize {
-    text.find(stop).unwrap_or(text.len())
 }
 
 #[cfg(test)]

@@ -1,6 +1,7 @@
 //! Mermaid's `ClassMember`: an attribute or a method read from the text of a member, and how it is shown.
 
 use crate::source::is_space;
+use crate::source::lexer::{is_line_end, until};
 
 /// An attribute or a method of a class.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,7 +45,7 @@ impl Member {
     pub(in crate::class) fn method(text: &str) -> Option<Self> {
         let mut start = 0;
         loop {
-            let line_end = start + text[start..].find(is_line_end).unwrap_or(text.len() - start);
+            let line_end = start + until(&text[start..], is_line_end);
             let line = &text[start..line_end];
             let visibility = line.chars().next().filter(|first| VISIBILITIES.contains(first));
             let with_visibility = visibility.and_then(|visibility| Some((Some(visibility), call_in(line, visibility.len_utf8())?)));
@@ -60,11 +61,11 @@ impl Member {
 
     fn from_parts(visibility: Option<char>, text: &str, parts: Parts) -> Self {
         let after = &text[parts.close + 1..];
-        let after_line = &after[..after.find(is_line_end).unwrap_or(after.len())];
+        let after_line = &after[..until(after, is_line_end)];
         let next = after.chars().next().filter(|&char| is_space(char) || matches!(char, '$' | '*'));
         let rest = next.map_or(after_line, |next| {
             let from = next.len_utf8();
-            &after[from..from + after[from..].find(is_line_end).unwrap_or(after.len() - from)]
+            &after[from..from + until(&after[from..], is_line_end)]
         });
         let mut classifier = next.map(String::from).unwrap_or_default().trim_matches(is_space).to_owned();
         let mut returns = rest.trim_matches(is_space).to_owned();
@@ -105,11 +106,6 @@ fn call_in(line: &str, name_start: usize) -> Option<Parts> {
     let close = line.rfind(')')?;
     let open = line[..close].rfind('(').filter(|&open| open > name_start)?;
     Some(Parts { name_start, open, close })
-}
-
-/// A character JavaScript's `.` does not match.
-fn is_line_end(char: char) -> bool {
-    matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }
 
 /// Trimmed, keeping one leading space if it had any, as `parseMember` does.

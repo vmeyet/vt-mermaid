@@ -7,6 +7,8 @@
 //! words) reads an index of the text built once, so a long line is never scanned again for each token on it.
 
 use super::Invalid;
+use crate::source::lexer::ignoring_case::{keyword, keyword_then};
+use crate::source::lexer::{is_line_end, line_of, starts_with_ignoring_case, strip_prefix_ignoring_case, until};
 use crate::source::{is_space, is_word};
 
 /// A token kind, named after the grammar's.
@@ -179,10 +181,6 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     Ok(tokens)
 }
 
-pub(super) fn line_of(text: &str, at: usize) -> usize {
-    text[..at].matches('\n').count() + 1
-}
-
 /// Jison never pops the initial state.
 fn step(states: &mut Vec<Condition>, step: Step) {
     let pop = |states: &mut Vec<Condition>| {
@@ -218,7 +216,7 @@ struct Index<'a> {
 impl<'a> Index<'a> {
     fn of(text: &'a str) -> Self {
         let lower = text.to_ascii_lowercase();
-        let line_ends = text.match_indices(['\n', '\r', '\u{2028}', '\u{2029}']).map(|(at, _)| at).collect();
+        let line_ends = text.match_indices(is_line_end).map(|(at, _)| at).collect();
         let braces = text.match_indices('{').map(|(at, _)| at).collect();
         let marks = MARKS.map(|(mark, _)| lower.match_indices(mark).map(|(at, _)| at).collect());
         let directions = lower
@@ -481,8 +479,8 @@ fn in_state(index: &Index<'_>, position: usize) -> Result<Option<Matched>, Inval
 /// `\s*"as"\s+`, which may run over line ends.
 fn alias(rest: &str) -> Option<usize> {
     let space = until(rest, |char| !is_space(char));
-    let after = rest.get(space..space + 2).filter(|word| word.eq_ignore_ascii_case("as"))?;
-    let gap = until(&rest[space + after.len()..], |char| !is_space(char));
+    let after = strip_prefix_ignoring_case(&rest[space..], "as")?;
+    let gap = until(after, |char| !is_space(char));
     (gap > 0).then_some(space + 2 + gap)
 }
 
@@ -578,7 +576,7 @@ fn end_note(rest: &str) -> Option<usize> {
 /// After `note "`: `\s*"as"\s*` before the note's name, the closing quote, else the note's text.
 fn floating_note(rest: &str) -> Matched {
     let space = until(rest, |char| !is_space(char));
-    if rest.get(space..space + 2).is_some_and(|word| word.eq_ignore_ascii_case("as")) {
+    if starts_with_ignoring_case(&rest[space..], "as") {
         let length = space + 2 + until(&rest[space + 2..], |char| !is_space(char));
         return Matched::token(length, Kind::As, Step::Swap(Condition::FloatingNoteId));
     }
@@ -606,34 +604,11 @@ fn utf16_units(text: &str, units: usize) -> usize {
         .unwrap_or(text.len())
 }
 
-/// `word` and a word boundary, as jison adds one after a rule ending in a word character.
-fn keyword(text: &str, word: &str) -> Option<usize> {
-    let boundary = text.as_bytes().get(word.len()).is_none_or(|&byte| !byte.is_ascii_alphanumeric() && byte != b'_');
-    (starts_with_ignoring_case(text, word) && boundary).then_some(word.len())
-}
-
 /// `"word"\s+`.
 fn spaced_keyword(text: &str, word: &str) -> Option<usize> {
-    let after = text.get(word.len()..).filter(|_| starts_with_ignoring_case(text, word))?;
+    let after = strip_prefix_ignoring_case(text, word)?;
     let space = until(after, |char| !is_space(char));
     (space > 0).then_some(word.len() + space)
-}
-
-/// `word\s*"mark"\s*`.
-fn keyword_then(text: &str, word: &str, mark: char) -> Option<usize> {
-    let after = text.get(word.len()..).filter(|_| starts_with_ignoring_case(text, word))?;
-    let space = until(after, |char| !is_space(char));
-    let after_mark = after[space..].strip_prefix(mark)?;
-    Some(text.len() - after_mark.len() + until(after_mark, |char| !is_space(char)))
-}
-
-fn starts_with_ignoring_case(text: &str, prefix: &str) -> bool {
-    text.as_bytes().get(..prefix.len()).is_some_and(|start| start.eq_ignore_ascii_case(prefix.as_bytes()))
-}
-
-/// Bytes before the first character matching `stop`, or the whole text.
-fn until(text: &str, stop: impl Fn(char) -> bool) -> usize {
-    text.find(stop).unwrap_or(text.len())
 }
 
 #[cfg(test)]

@@ -2,6 +2,7 @@
 //! name.
 
 use super::db::Text;
+use crate::source::lexer::until;
 use crate::source::{is_space, is_word};
 use crate::style;
 
@@ -26,7 +27,7 @@ fn split_colour(text: &str) -> (&str, &str) {
         let close = after.rfind(')')?;
         Some(text.len() - after.len() + close + 1)
     });
-    let end = function.unwrap_or_else(|| text.find(|char: char| !is_word(char)).unwrap_or(text.len()));
+    let end = function.unwrap_or_else(|| until(text, |char| !is_word(char)));
     text.split_at(end)
 }
 

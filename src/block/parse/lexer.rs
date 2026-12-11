@@ -6,6 +6,8 @@
 //! read, as mermaid's parser refuses it once it gets there.
 
 use super::Invalid;
+use crate::source::lexer::exact::keyword;
+use crate::source::lexer::{line_of, until};
 use crate::source::{is_space, is_word};
 
 /// A token kind, named after the grammar's.
@@ -168,10 +170,6 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     }
     tokens.push(Token { kind: Kind::Finished, start: text.len(), end: text.len() });
     Ok(tokens)
-}
-
-pub(super) fn line_of(text: &str, at: usize) -> usize {
-    text[..at].matches('\n').count() + 1
 }
 
 fn unexpected(text: &str, at: usize, length: usize) -> Invalid {
@@ -422,12 +420,6 @@ fn entity_ids(rest: &str) -> Option<usize> {
     Some(length)
 }
 
-/// `word`, then a word boundary.
-fn keyword(text: &str, word: &str) -> Option<usize> {
-    let boundary = text.strip_prefix(word)?.chars().next().is_none_or(|char| !is_word(char));
-    boundary.then_some(word.len())
-}
-
 fn spaces(text: &str) -> usize {
     until(text, |char| !is_space(char))
 }
@@ -439,11 +431,6 @@ fn digits(text: &str) -> usize {
 /// The number ASCII `digits` write, as large as a `usize` holds.
 fn number(digits: &str) -> usize {
     digits.parse().unwrap_or(usize::MAX)
-}
-
-/// Bytes before the first character matching `stop`, or the whole text.
-fn until(text: &str, stop: impl Fn(char) -> bool) -> usize {
-    text.find(stop).unwrap_or(text.len())
 }
 
 #[cfg(test)]

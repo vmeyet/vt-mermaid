@@ -5,7 +5,9 @@
 //! an aggregation only before a character that ends a word.
 
 use super::Invalid;
-use crate::source::{is_space, unicode};
+use crate::source::lexer::exact::{keyword, keyword_then};
+use crate::source::lexer::{is_line_end, line_of, until};
+use crate::source::{is_space, is_word, unicode};
 
 /// A token kind, named after the grammar's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -182,10 +184,6 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     Ok(tokens)
 }
 
-pub(super) fn line_of(text: &str, at: usize) -> usize {
-    text[..at].matches('\n').count() + 1
-}
-
 fn step(states: &mut Vec<State>, step: Step) {
     let pop = |states: &mut Vec<State>| {
         if states.len() > 1 {
@@ -296,7 +294,7 @@ fn initial(rest: &str) -> Option<Matched> {
 /// `.*direction\s+XX[^\n]*`, `TB` first: the line up to a `direction`, from wherever the lexer stands, and to the end
 /// of the line holding the direction's name.
 fn direction(rest: &str) -> Option<Matched> {
-    let line = &rest[..until(rest, |char| matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}'))];
+    let line = &rest[..until(rest, is_line_end)];
     DIRECTIONS.iter().find_map(|&(name, direction)| {
         let found = line.rmatch_indices("direction").find_map(|(at, word)| {
             let after = &rest[at + word.len()..];
@@ -492,28 +490,6 @@ fn newline(rest: &str) -> Option<usize> {
 fn spaces(rest: &str) -> Option<usize> {
     let blank = rest.len() - rest.trim_start_matches(is_space).len();
     (blank > 0).then_some(blank)
-}
-
-fn is_word(char: char) -> bool {
-    char.is_ascii_alphanumeric() || char == '_'
-}
-
-/// `word` and a word boundary, as jison adds one after a rule ending in a word character.
-fn keyword(text: &str, word: &str) -> Option<usize> {
-    text.strip_prefix(word).filter(|after| after.chars().next().is_none_or(|char| !is_word(char))).map(|_| word.len())
-}
-
-/// `word\s*"mark"\s*`.
-fn keyword_then(text: &str, word: &str, mark: char) -> Option<usize> {
-    let after = text.strip_prefix(word)?;
-    let space = until(after, |char| !is_space(char));
-    let after_mark = after[space..].strip_prefix(mark)?;
-    Some(text.len() - after_mark.len() + until(after_mark, |char| !is_space(char)))
-}
-
-/// Bytes before the first character matching `stop`, or the whole text.
-fn until(text: &str, stop: impl Fn(char) -> bool) -> usize {
-    text.find(stop).unwrap_or(text.len())
 }
 
 #[cfg(test)]

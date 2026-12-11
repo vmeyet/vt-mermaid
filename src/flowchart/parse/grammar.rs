@@ -4,10 +4,11 @@
 use std::mem;
 
 use super::db::{Db, Flowchart, Header, Item, LinkData, Position, Text, TextKind};
-use super::lexer::{Kind, Token, line_of};
+use super::lexer::{Kind, Token};
 use super::prepare::Config;
 use super::{Direction, Invalid, Limits, link};
 use crate::error::Error;
+use crate::source::lexer::line_of;
 
 /// Tokens a node id is made of.
 const ID: [Kind; 11] = [

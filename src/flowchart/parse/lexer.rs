@@ -4,6 +4,8 @@
 //! Jison appends `\b` to a rule ending in a word character, so `graph` is a keyword and `graphite` a node.
 
 use super::{Invalid, is_space};
+use crate::source::lexer::exact::{keyword, keyword_then};
+use crate::source::lexer::{is_line_end, line_of, until};
 use crate::source::unicode;
 
 /// A token kind, named after the grammar's.
@@ -165,10 +167,6 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     Ok(tokens)
 }
 
-pub(super) fn line_of(text: &str, at: usize) -> usize {
-    text[..at].matches('\n').count() + 1
-}
-
 #[derive(Debug)]
 struct Lexer {
     position: usize,
@@ -255,7 +253,7 @@ impl Ahead<'_> {
         match self.line {
             Some(line) if line.start <= position && position <= line.end => line.end,
             _ => {
-                let end = position + until(&self.text[position..], |char| matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}'));
+                let end = position + until(&self.text[position..], is_line_end);
                 self.line = Some(Line { start: position, end });
                 end
             }
@@ -380,7 +378,7 @@ fn rule(state: State, rest: &str, ahead: &mut Ahead<'_>) -> Option<Matched> {
             ("classDef", Kind::ClassDef),
             ("class", Kind::Class),
         ];
-        if let Some(&(word, kind)) = keywords.iter().find(|(word, _)| is_keyword(rest, word)) {
+        if let Some(&(word, kind)) = keywords.iter().find(|(word, _)| keyword(rest, word).is_some()) {
             return emit(word.len(), kind, Step::Stay);
         }
         if let Some(space) = rest.strip_prefix("href").and_then(|after| after.chars().next()).filter(|&char| is_space(char)) {
@@ -397,17 +395,17 @@ fn rule(state: State, rest: &str, ahead: &mut Ahead<'_>) -> Option<Matched> {
         return if is_space(first) { skip(first.len_utf8(), Step::Pop) } else { emit(until(rest, is_space), Kind::Click, Step::Stay) };
     }
     if initial {
-        if let Some(word) = ["flowchart-elk", "swimlane-beta", "graph", "flowchart"].iter().find(|word| is_keyword(rest, word)) {
-            return emit(word.len(), Kind::Graph, Step::Header);
+        if let Some(length) = ["flowchart-elk", "swimlane-beta", "graph", "flowchart"].iter().find_map(|word| keyword(rest, word)) {
+            return emit(length, Kind::Graph, Step::Header);
         }
-        if is_keyword(rest, "subgraph") {
-            return emit(8, Kind::Subgraph, Step::Stay);
+        if let Some(length) = keyword(rest, "subgraph") {
+            return emit(length, Kind::Subgraph, Step::Stay);
         }
-        if is_keyword(rest, "end") {
-            return emit(3 + until(&rest[3..], |char| !is_space(char)), Kind::End, Step::Stay);
+        if let Some(length) = keyword(rest, "end") {
+            return emit(length + until(&rest[length..], |char| !is_space(char)), Kind::End, Step::Stay);
         }
-        if let Some(word) = ["_self", "_blank", "_parent", "_top"].iter().find(|word| is_keyword(rest, word)) {
-            return emit(word.len(), Kind::LinkTarget, Step::Stay);
+        if let Some(length) = ["_self", "_blank", "_parent", "_top"].iter().find_map(|word| keyword(rest, word)) {
+            return emit(length, Kind::LinkTarget, Step::Stay);
         }
     }
     if is(S::Dir) {
@@ -416,8 +414,8 @@ fn rule(state: State, rest: &str, ahead: &mut Ahead<'_>) -> Option<Matched> {
             return emit(line_end + 1, Kind::NoDir, Step::Pop);
         }
         let after = &rest[space..];
-        let named = ["LR", "RL", "TB", "BT", "TD", "BR"].iter().find(|word| is_keyword(after, word)).map(|word| word.len());
-        let arrow = after.starts_with(['<', '>', '^']).then_some(1).or_else(|| is_keyword(after, "v").then_some(1));
+        let named = ["LR", "RL", "TB", "BT", "TD", "BR"].iter().find_map(|word| keyword(after, word));
+        let arrow = after.starts_with(['<', '>', '^']).then_some(1).or_else(|| keyword(after, "v"));
         if let Some(length) = named.or(arrow) {
             return emit(space + length, Kind::Dir, Step::Pop);
         }
@@ -526,8 +524,8 @@ fn rule(state: State, rest: &str, ahead: &mut Ahead<'_>) -> Option<Matched> {
         if rest.starts_with("\\|") {
             return emit(2, Kind::Sep, Step::Stay);
         }
-        if is_keyword(rest, "v") {
-            return emit(1, Kind::Down, Step::Stay);
+        if let Some(length) = keyword(rest, "v") {
+            return emit(length, Kind::Down, Step::Stay);
         }
         let length = node_string(rest);
         if length > 0 {
@@ -584,29 +582,6 @@ fn directions(text: &str) -> Vec<Occurrence> {
             (space > 0).then_some(Occurrence { start, direction, end: after + space + name.len() })
         })
         .collect()
-}
-
-/// Bytes before the first character `stop` accepts.
-fn until(text: &str, stop: impl Fn(char) -> bool) -> usize {
-    text.find(stop).unwrap_or(text.len())
-}
-
-/// A JavaScript regex `\w`.
-fn is_word(char: char) -> bool {
-    char.is_ascii_alphanumeric() || char == '_'
-}
-
-/// `word` with no word character after it: jison's `\b` after a rule ending in a letter.
-fn is_keyword(text: &str, word: &str) -> bool {
-    text.strip_prefix(word).is_some_and(|after| !after.starts_with(is_word))
-}
-
-/// `accTitle\s*:\s*` and the like.
-fn keyword_then(text: &str, word: &str, mark: char) -> Option<usize> {
-    let after = text.strip_prefix(word)?;
-    let before_mark = until(after, |char| !is_space(char));
-    let after_mark = after[before_mark..].strip_prefix(mark)?;
-    Some(text.len() - after_mark.len() + until(after_mark, |char| !is_space(char)))
 }
 
 /// `\s*[xo<]?` then `body`'s length, then `\s*`.

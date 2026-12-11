@@ -7,6 +7,8 @@
 use super::Invalid;
 use super::arrow::Arrow;
 use crate::source::is_space;
+use crate::source::lexer::ignoring_case::{keyword, keyword_then};
+use crate::source::lexer::{line_of, starts_with_ignoring_case, strip_prefix_ignoring_case, until};
 
 /// A token kind, named after the grammar's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -177,10 +179,6 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     }
     tokens.push(Token { kind: Kind::Eof, start: text.len(), end: text.len() });
     Ok(tokens)
-}
-
-pub(super) fn line_of(text: &str, at: usize) -> usize {
-    text[..at].matches('\n').count() + 1
 }
 
 fn step(states: &mut Vec<State>, step: Step) {
@@ -448,42 +446,19 @@ fn actor(text: &str) -> Option<usize> {
 
 /// `title\s[^#\n;]+` and `title:\s[^#\n;]+`.
 fn title(text: &str, word: &str) -> Option<usize> {
-    let after = text.get(word.len()..).filter(|_| starts_with_ignoring_case(text, word))?;
+    let after = strip_prefix_ignoring_case(text, word)?;
     let space = after.chars().next().filter(|&char| is_space(char))?;
     let value = until(&after[space.len_utf8()..], |char| matches!(char, '#' | '\n' | ';'));
     (value > 0).then_some(word.len() + space.len_utf8() + value)
 }
 
-/// `word` and a word boundary, as jison adds one after a rule ending in a word character.
-fn keyword(text: &str, word: &str) -> Option<usize> {
-    let boundary = text.as_bytes().get(word.len()).is_none_or(|&byte| !byte.is_ascii_alphanumeric() && byte != b'_');
-    (starts_with_ignoring_case(text, word) && boundary).then_some(word.len())
-}
-
 /// `word(?=[ \t]+[^\/\\\+\(\)<>:\n,;\s\-])`.
 fn before_actor(text: &str, word: &str) -> Option<usize> {
-    let after = text.get(word.len()..).filter(|_| starts_with_ignoring_case(text, word))?;
+    let after = strip_prefix_ignoring_case(text, word)?;
     let blank = until(after, |char| char != ' ' && char != '\t');
     let next = after[blank..].chars().next()?;
     let starts_actor = !matches!(next, '/' | '\\' | '+' | '(' | ')' | '<' | '>' | ':' | ',' | ';' | '-') && !is_space(next);
     (blank > 0 && starts_actor).then_some(word.len())
-}
-
-/// `word\s*"mark"\s*`.
-fn keyword_then(text: &str, word: &str, mark: char) -> Option<usize> {
-    let after = text.get(word.len()..).filter(|_| starts_with_ignoring_case(text, word))?;
-    let space = until(after, |char| !is_space(char));
-    let after_mark = after[space..].strip_prefix(mark)?;
-    Some(text.len() - after_mark.len() + until(after_mark, |char| !is_space(char)))
-}
-
-fn starts_with_ignoring_case(text: &str, prefix: &str) -> bool {
-    text.as_bytes().get(..prefix.len()).is_some_and(|start| start.eq_ignore_ascii_case(prefix.as_bytes()))
-}
-
-/// Bytes before the first character matching `stop`, or the whole text.
-fn until(text: &str, stop: impl Fn(char) -> bool) -> usize {
-    text.find(stop).unwrap_or(text.len())
 }
 
 #[cfg(test)]

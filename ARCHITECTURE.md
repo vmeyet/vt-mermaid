@@ -91,7 +91,7 @@ Timelines take the sequence path: their own parse, diagram, layout and draw.
 | `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, `Code` for text inside `<code>`, and `Plain` for empty cells |
 | `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source's styles set for it and behind it |
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
-| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read), `url` (the URL a `click` links a node to) |
+| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
@@ -238,7 +238,7 @@ They share one shape, after the shared preparation:
 
 | Part | Does |
 |---|---|
-| `lexer` | Applies the rules of the kind's `.jison` grammar in their order, the first that matches winning, each start condition a state on a stack |
+| `lexer` | Applies the rules of the kind's `.jison` grammar in their order, the first that matches winning, each start condition a state on a stack; its keywords come from `source::lexer`, `exact` or `ignoring_case` as the grammar is case-sensitive or not |
 | `grammar` | Reads the tokens top-down, accepting what mermaid's LALR parser accepts, and calls the db in the order its actions do |
 | `db` | Does what the kind's `*Db.ts` does with each statement |
 | `agreement` | A test comparing the parser with the [oracle](oracle/README.md) on every corpus input of the kind |

@@ -5,8 +5,9 @@
 
 use super::Invalid;
 use super::db::{Alignment, Axis, Edge, End, Group, Icon, Node, NodeKind, Statements};
-use super::lexer::{Kind, Side, Token, line_of};
+use super::lexer::{Kind, Side, Token};
 use crate::source::is_space;
+use crate::source::lexer::line_of;
 
 /// The statements of `tokens`, read from `text`.
 pub(super) fn parse(text: &str, tokens: &[Token]) -> Result<Statements, Invalid> {
