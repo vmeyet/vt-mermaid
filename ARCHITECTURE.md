@@ -398,7 +398,7 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
   Every cell already is, so its text is drawn in `Role::Code` instead, as wide as written, for the caller to set apart, with the label's colours and its emphasis.
 - A tag left open goes on to the end of the label and a closing tag with none open is left out, as a browser does; any other tag stays as written.
 - Emphasis and code go on across a `<br>`.
-- `Label::parts` keeps the emphasized and code parts of each line, and `Line::write` writes each of `Label::styled_lines` with the role and emphasis of its parts' marks, so each cell's `Run::emphasis` says it is bold, italic, struck through or underlined and its role is `Code` inside `<code>`.
+- `Label::markings` keeps where markup marks each line, emphasized or code, and `Line::write` writes each of `Label::styled_lines` with the role and emphasis of its markings, so each cell's `Run::emphasis` says it is bold, italic, struck through or underlined and its role is `Code` inside `<code>`.
   A space takes the mark of the space it stands for in the source, the first of a run collapsed to one, as a browser keeps the first: the space between two `<code>` tags stays out of their parts, so they are drawn apart.
   A line cut with `⋯` keeps its marks up to the ellipsis, which is plain and in the label's role.
 - Every kind writes its labels through `Line::write`, so each kind reading tags draws code; a sequence block's title is written as it stands, without markup, as all sequence text is.
@@ -417,7 +417,8 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
   A line past 60 columns, as wide as an edge label gets, is cut with `⋯`.
 - A group is framed with its title, a concurrent region without a frame (dashed lines between regions), or bare, without a frame or room around, only keeping its blocks together (`graph::diagram::GroupKind`).
 - A node a `click` links to a URL (`Node::url`) has every cell of its rectangle linked to it (`Canvas::link`), each `Run` of them carrying it as `url`.
-  `source::url::kept` keeps the URL as mermaid does at its default security level, its entities decoded and through `@braintree/sanitize-url`, into a `Url` nothing else makes: a URL running a script (`javascript:`, `data:`, `vbscript:`, however encoded) is none, and the control characters, zero-width spaces and byte order marks it removes are left out, so the URL cannot end the OSC 8 escape a caller writes it in.
+  `source::url::kept` keeps the URL as mermaid does at its default security level, its entities decoded and through `@braintree/sanitize-url`, into a `Url` nothing else makes: a URL running a script (`javascript:`, `data:`, `vbscript:`, however encoded) is none, and the control characters, zero-width spaces and byte order marks it removes are left out, so the URL cannot end the OSC 8 escape a caller writes it in; so are line separators and the marks turning text right to left, so it cannot read as another URL.
+  Its length is held to `MAX_URL_BYTES` as the source writes it, mermaid's entities such as `#35;` counted as typed.
   A URL still encoded after 8 decoding passes is none, so the check takes a bounded time.
   A node links to one URL at most, so a drawing never holds more than vt-canvas's 1000 (`MAX_URLS`): a constant assertion keeps `MAX_NODES` under it.
   vt-canvas keeps the links in a layer it makes only for the first link, so a drawing without one costs nothing more.

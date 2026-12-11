@@ -23,45 +23,50 @@ pub(crate) struct Label {
     pub(crate) lines: Vec<String>,
     /// Columns of the widest line, at most the label kind's limit.
     pub(crate) width: u16,
-    /// The parts of its lines its markup marks, in order, for drawing them with their emphasis or as code; the rest is plain.
-    pub(crate) parts: Vec<Part>,
+    /// Where its markup marks its lines, in order, for drawing them with their emphasis or as code; the rest is plain.
+    pub(crate) markings: Vec<Marking>,
 }
 
 /// Bytes of one of a label's lines drawn with the same mark.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Part {
+pub(crate) struct Marking {
     pub(crate) line: usize,
     pub(crate) bytes: Range<usize>,
     pub(crate) mark: Mark,
 }
 
-impl Part {
+impl Marking {
     fn moved(&self, bytes: usize) -> Self {
         Self { bytes: self.bytes.start + bytes..self.bytes.end + bytes, ..self.clone() }
     }
+
+    /// The same, ending at byte `end` of its line at the latest; none when it starts there or past it.
+    fn cut(&self, end: usize) -> Option<Self> {
+        (self.bytes.start < end).then(|| Self { bytes: self.bytes.start..self.bytes.end.min(end), ..self.clone() })
+    }
 }
 
-/// One of a label's lines and its marked parts, in order.
+/// One of a label's lines and its markings, in order.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct Line<'a> {
     pub(crate) text: &'a str,
-    parts: &'a [Part],
+    markings: &'a [Marking],
 }
 
 impl Line<'_> {
-    /// Writes the line from `at` as [`Canvas::text_cut`] does, then its marked parts over it with their emphasis or
+    /// Writes the line from `at` as [`Canvas::text_cut`] does, then its markings over it with their emphasis or
     /// as code, up to the ellipsis when the line is cut.
     pub(crate) fn write(self, canvas: &mut Canvas<Paint>, at: Point, max_width: u16, paint: Paint) {
         canvas.text_cut(at, self.text, max_width, paint);
         let room = usize::from(max_width.min(canvas.width().saturating_sub(at.x)));
         let shown = if text_width(self.text) <= room { room } else { room.saturating_sub(1) };
         let (mut column, mut byte) = (0, 0);
-        for part in self.parts {
-            column += text_width(&self.text[byte..part.bytes.start]);
-            byte = part.bytes.start;
+        for marking in self.markings {
+            column += text_width(&self.text[byte..marking.bytes.start]);
+            byte = marking.bytes.start;
             let Some(left) = shown.checked_sub(column).filter(|&left| left > 0) else { break };
             let x = at.x.saturating_add(u16::try_from(column).unwrap_or(u16::MAX));
-            canvas.text(Point::new(x, at.y), within(&self.text[part.bytes.clone()], left), style(part.mark, paint));
+            canvas.text(Point::new(x, at.y), within(&self.text[marking.bytes.clone()], left), style(marking.mark, paint));
         }
     }
 }
@@ -149,7 +154,7 @@ impl Label {
         for label in labels {
             let below = stack.lines.len();
             stack.width = stack.width.max(label.width);
-            stack.parts.extend(label.parts.into_iter().map(|part| Part { line: below + part.line, ..part }));
+            stack.markings.extend(label.markings.into_iter().map(|marking| Marking { line: below + marking.line, ..marking }));
             stack.lines.extend(label.lines);
         }
         stack
@@ -161,22 +166,25 @@ impl Label {
         let cells: Vec<Vec<Line<'_>>> = columns.iter().map(|column| column.styled_lines().collect()).collect();
         let height = cells.iter().map(Vec::len).max().unwrap_or(0);
         let mut lines = Vec::with_capacity(height);
-        let mut parts = Vec::new();
+        let mut markings = Vec::new();
         for line in 0..height {
             let mut text = String::new();
+            let mut line_markings = Vec::new();
             for (index, (column, &width)) in cells.iter().zip(widths).enumerate() {
                 if index > 0 {
                     text.push_str(gap);
                 }
                 let cell = column.get(line).copied().unwrap_or_default();
-                parts.extend(cell.parts.iter().map(|part| Part { line, ..part.moved(text.len()) }));
+                line_markings.extend(cell.markings.iter().map(|marking| Marking { line, ..marking.moved(text.len()) }));
                 text.push_str(cell.text);
                 text.push_str(&" ".repeat(width.saturating_sub(text_width(cell.text))));
             }
-            lines.push(text.trim_end().to_owned());
+            let text = text.trim_end();
+            markings.extend(line_markings.iter().filter_map(|marking| marking.cut(text.len())));
+            lines.push(text.to_owned());
         }
         let widest = lines.iter().map(|line| text_width(line)).max().unwrap_or(0);
-        Self { lines, width: u16::try_from(widest).unwrap_or(u16::MAX), parts }
+        Self { lines, width: u16::try_from(widest).unwrap_or(u16::MAX), markings }
     }
 
     /// The same with a space before and after each line.
@@ -184,16 +192,16 @@ impl Label {
         Self {
             lines: self.lines.iter().map(|line| format!(" {line} ")).collect(),
             width: self.width.saturating_add(2),
-            parts: self.parts.iter().map(|part| part.moved(1)).collect(),
+            markings: self.markings.iter().map(|marking| marking.moved(1)).collect(),
         }
     }
 
-    /// Each line with its marked parts, to write it.
+    /// Each line with its markings, to write it.
     pub(crate) fn styled_lines(&self) -> impl Iterator<Item = Line<'_>> {
         self.lines.iter().enumerate().map(|(index, text)| {
-            let start = self.parts.partition_point(|part| part.line < index);
-            let end = self.parts.partition_point(|part| part.line <= index);
-            Line { text, parts: &self.parts[start..end] }
+            let start = self.markings.partition_point(|marking| marking.line < index);
+            let end = self.markings.partition_point(|marking| marking.line <= index);
+            Line { text, markings: &self.markings[start..end] }
         })
     }
 
@@ -217,13 +225,13 @@ impl Label {
             *taken += line.chars().count();
             Some(start)
         });
-        let parts = lines
+        let markings = lines
             .iter()
             .zip(starts)
             .enumerate()
-            .flat_map(|(line, (text, start))| marked_parts(line, text, marks.get(start..).unwrap_or_default()))
+            .flat_map(|(line, (text, start))| markings_of(line, text, marks.get(start..).unwrap_or_default()))
             .collect();
-        Self { lines, width: u16::try_from(widest).unwrap_or(u16::MAX), parts }
+        Self { lines, width: u16::try_from(widest).unwrap_or(u16::MAX), markings }
     }
 }
 
@@ -241,18 +249,18 @@ fn line_marks(lines: &[String], marked: &Marked) -> Vec<Mark> {
         .collect()
 }
 
-/// The marked parts of `text`, the `line`th line, its characters taking `marks` in turn.
-fn marked_parts(line: usize, text: &str, marks: &[Mark]) -> Vec<Part> {
-    let mut parts: Vec<Part> = Vec::new();
+/// The markings of `text`, the `line`th line, its characters taking `marks` in turn.
+fn markings_of(line: usize, text: &str, marks: &[Mark]) -> Vec<Marking> {
+    let mut markings: Vec<Marking> = Vec::new();
     for ((start, character), &mark) in text.char_indices().zip(marks) {
         let end = start + character.len_utf8();
-        match parts.last_mut() {
+        match markings.last_mut() {
             Some(last) if last.mark == mark => last.bytes.end = end,
-            _ => parts.push(Part { line, bytes: start..end, mark }),
+            _ => markings.push(Marking { line, bytes: start..end, mark }),
         }
     }
-    parts.retain(|part| part.mark != Mark::default());
-    parts
+    markings.retain(|marking| marking.mark != Mark::default());
+    markings
 }
 
 /// The text inside the quotes then a Markdown string's backticks around it, each `<br>` a line end, its markup read.
@@ -355,6 +363,7 @@ mod tests {
     use vt_canvas::{Emphasis, GlyphSet, Run};
 
     use crate::Role;
+    use crate::graph::measure::rows;
     use crate::markup::letter;
 
     use super::*;
@@ -468,34 +477,65 @@ mod tests {
         Mark { code: true, ..Mark::default() }
     }
 
+    /// Each character of `label` but its spaces, with the mark it is drawn with.
+    fn drawn_marks(label: &Label) -> Vec<(char, Mark)> {
+        let mut marks = Vec::new();
+        for line in label.styled_lines() {
+            let mark = |at: usize| {
+                line.markings.iter().find(|marking| marking.bytes.contains(&at)).map_or(Mark::default(), |marking| marking.mark)
+            };
+            marks.extend(line.text.char_indices().filter(|(_, char)| !char.is_whitespace()).map(|(at, char)| (char, mark(at))));
+        }
+        marks
+    }
+
+    #[test]
+    fn every_character_but_spaces_keeps_its_mark_however_the_label_is_cut_into_lines() {
+        let texts = [
+            "a\tb **c\u{a0}d**  e",
+            "<b>漢字かな</b> 漢字 <i>かなカナ</i>",
+            "**a-very-long-word-cut-over-several-lines** and *another_long_word_without_a_break*",
+            "<i>one<br>two</i> three<br/><b>four five</b>",
+            "<code>long code span</code> **bold <code>in code</code>** tail",
+        ];
+        let wraps = [Wrap::wide(LongWords::Break), Wrap::to(6, LongWords::Break).tight(), Wrap::to(6, LongWords::Cut).tight()];
+
+        for (text, wrap) in texts.iter().flat_map(|text| wraps.map(|wrap| (text, wrap))) {
+            let source = unwrapped(text, Markup::TagsAndMarkdown);
+            let written: Vec<(char, Mark)> = source.text.chars().zip(source.marks).filter(|(char, _)| !char.is_whitespace()).collect();
+
+            assert_eq!(drawn_marks(&Label::wrapped_as(text, Markup::TagsAndMarkdown, wrap)), written, "{text:?} wrapped as {wrap:?}");
+        }
+    }
+
     #[test]
     fn markup_is_left_out_and_its_emphasis_kept_on_the_lines_it_wraps_onto() {
         let label = Label::wrapped_as("\"`plain **bold words** <i>it</i>`\"", Markup::TagsAndMarkdown, Wrap::to(10, LongWords::Break));
 
-        let parts = vec![
-            Part { line: 0, bytes: 6..10, mark: BOLD },
-            Part { line: 1, bytes: 0..5, mark: BOLD },
-            Part { line: 1, bytes: 6..8, mark: ITALIC },
+        let markings = vec![
+            Marking { line: 0, bytes: 6..10, mark: BOLD },
+            Marking { line: 1, bytes: 0..5, mark: BOLD },
+            Marking { line: 1, bytes: 6..8, mark: ITALIC },
         ];
-        assert_eq!(label, Label { lines: vec!["plain bold".to_owned(), "words it".to_owned()], width: 10, parts });
+        assert_eq!(label, Label { lines: vec!["plain bold".to_owned(), "words it".to_owned()], width: 10, markings });
     }
 
     #[test]
     fn a_bold_tag_goes_on_across_a_line_break() {
-        let parts = vec![Part { line: 0, bytes: 0..3, mark: BOLD }, Part { line: 1, bytes: 0..3, mark: BOLD }];
+        let markings = vec![Marking { line: 0, bytes: 0..3, mark: BOLD }, Marking { line: 1, bytes: 0..3, mark: BOLD }];
 
         assert_eq!(
             Label::wrapped("<b>one<br>two</b>", Markup::Tags),
-            Label { lines: vec!["one".to_owned(), "two".to_owned()], width: 3, parts }
+            Label { lines: vec!["one".to_owned(), "two".to_owned()], width: 3, markings }
         );
-        assert_eq!(Label::single_line("<b>one<br>two</b>", Markup::Tags).parts, [Part { line: 0, bytes: 0..7, mark: BOLD }]);
+        assert_eq!(Label::single_line("<b>one<br>two</b>", Markup::Tags).markings, [Marking { line: 0, bytes: 0..7, mark: BOLD }]);
     }
 
     #[test]
     fn a_label_without_markup_shows_tags_and_markdown_as_written() {
         assert_eq!(
             Label::wrapped("<b>a</b> **b**", Markup::None),
-            Label { lines: vec!["<b>a</b> **b**".to_owned()], width: 14, parts: Vec::new() }
+            Label { lines: vec!["<b>a</b> **b**".to_owned()], width: 14, markings: Vec::new() }
         );
     }
 
@@ -508,16 +548,16 @@ mod tests {
     fn a_label_as_written_keeps_its_spaces_and_quotes_and_leaves_its_markup_out() {
         let label = Label::as_written(" \"**a**  b\"", Markup::Markdown);
 
-        let parts = vec![Part { line: 0, bytes: 2..3, mark: BOLD }];
-        assert_eq!(label, Label { lines: vec![" \"a  b\"".to_owned()], width: 7, parts });
+        let markings = vec![Marking { line: 0, bytes: 2..3, mark: BOLD }];
+        assert_eq!(label, Label { lines: vec![" \"a  b\"".to_owned()], width: 7, markings });
     }
 
     #[test]
     fn stacked_labels_keep_the_emphasis_of_each_on_its_own_lines() {
         let stacked = Label::stacked([Label::wrapped("a<br>b", Markup::None), Label::wrapped("*long*", Markup::Markdown)]);
 
-        let parts = vec![Part { line: 2, bytes: 0..4, mark: ITALIC }];
-        assert_eq!(stacked, Label { lines: vec!["a".to_owned(), "b".to_owned(), "long".to_owned()], width: 4, parts });
+        let markings = vec![Marking { line: 2, bytes: 0..4, mark: ITALIC }];
+        assert_eq!(stacked, Label { lines: vec!["a".to_owned(), "b".to_owned(), "long".to_owned()], width: 4, markings });
     }
 
     #[test]
@@ -526,49 +566,60 @@ mod tests {
 
         let beside = Label::beside(&columns, &[4, 1], "  ");
 
-        let parts = vec![Part { line: 0, bytes: 0..2, mark: ITALIC }, Part { line: 1, bytes: 6..7, mark: BOLD }];
-        assert_eq!(beside, Label { lines: vec!["ab    c".to_owned(), "      d".to_owned()], width: 7, parts });
+        let markings = vec![Marking { line: 0, bytes: 0..2, mark: ITALIC }, Marking { line: 1, bytes: 6..7, mark: BOLD }];
+        assert_eq!(beside, Label { lines: vec!["ab    c".to_owned(), "      d".to_owned()], width: 7, markings });
+    }
+
+    #[test]
+    fn labels_beside_each_other_cut_their_markings_to_the_spaces_left_out_at_the_end() {
+        let columns = [Label::as_written("<code>a </code>", Markup::Tags), Label::as_written("<code> </code>", Markup::Tags)];
+
+        let beside = Label::beside(&columns, &[2, 1], "");
+
+        let markings = vec![Marking { line: 0, bytes: 0..1, mark: code() }];
+        assert_eq!(beside, Label { lines: vec!["a".to_owned()], width: 1, markings });
     }
 
     #[test]
     fn a_padded_label_moves_its_emphasis_past_the_space_before() {
         let padded = Label::single_line("<b>t</b>", Markup::Tags).padded();
 
-        let parts = vec![Part { line: 0, bytes: 1..2, mark: BOLD }];
-        assert_eq!(padded, Label { lines: vec![" t ".to_owned()], width: 3, parts });
+        let markings = vec![Marking { line: 0, bytes: 1..2, mark: BOLD }];
+        assert_eq!(padded, Label { lines: vec![" t ".to_owned()], width: 3, markings });
     }
 
     #[test]
     fn code_goes_on_across_a_line_break_and_a_wrap_without_its_spaces_between_lines() {
         let label = Label::wrapped_as("a <code>one<br>two three</code> b", Markup::Tags, Wrap::to(9, LongWords::Break));
 
-        let parts = vec![Part { line: 0, bytes: 2..5, mark: code() }, Part { line: 1, bytes: 0..9, mark: code() }];
+        let markings = vec![Marking { line: 0, bytes: 2..5, mark: code() }, Marking { line: 1, bytes: 0..9, mark: code() }];
         let lines = vec!["a one".to_owned(), "two three".to_owned(), "b".to_owned()];
-        assert_eq!(label, Label { lines, width: 9, parts });
+        assert_eq!(label, Label { lines, width: 9, markings });
     }
 
     #[test]
-    fn code_inside_bold_is_one_part_apart_from_the_bold_text_around_it() {
+    fn code_inside_bold_is_one_marking_apart_from_the_bold_text_around_it() {
         let label = Label::single_line("<b>a <code>x</code></b>", Markup::Tags);
 
-        let parts = vec![Part { line: 0, bytes: 0..2, mark: BOLD }, Part { line: 0, bytes: 2..3, mark: Mark { code: true, ..BOLD } }];
-        assert_eq!(label.parts, parts);
+        let markings =
+            vec![Marking { line: 0, bytes: 0..2, mark: BOLD }, Marking { line: 0, bytes: 2..3, mark: Mark { code: true, ..BOLD } }];
+        assert_eq!(label.markings, markings);
     }
 
     #[test]
-    fn a_space_between_two_code_tags_stays_out_of_their_parts() {
-        let parts = vec![Part { line: 0, bytes: 0..1, mark: code() }, Part { line: 0, bytes: 2..3, mark: code() }];
+    fn a_space_between_two_code_tags_stays_out_of_their_markings() {
+        let markings = vec![Marking { line: 0, bytes: 0..1, mark: code() }, Marking { line: 0, bytes: 2..3, mark: code() }];
 
-        assert_eq!(Label::single_line("<code>a</code> <code>b</code> x", Markup::Tags).parts, parts);
-        assert_eq!(Label::wrapped("<code>a</code>   <code>b</code> x", Markup::Tags).parts, parts);
+        assert_eq!(Label::single_line("<code>a</code> <code>b</code> x", Markup::Tags).markings, markings);
+        assert_eq!(Label::wrapped("<code>a</code>   <code>b</code> x", Markup::Tags).markings, markings);
     }
 
     #[test]
     fn spaces_collapsed_into_one_take_the_mark_of_the_first() {
-        assert_eq!(Label::wrapped("<code>a </code> b", Markup::Tags).parts, [Part { line: 0, bytes: 0..2, mark: code() }]);
+        assert_eq!(Label::wrapped("<code>a </code> b", Markup::Tags).markings, [Marking { line: 0, bytes: 0..2, mark: code() }]);
         assert_eq!(
-            Label::wrapped("<code>a</code> <code> b</code>", Markup::Tags).parts,
-            [Part { line: 0, bytes: 0..1, mark: code() }, Part { line: 0, bytes: 2..3, mark: code() }]
+            Label::wrapped("<code>a</code> <code> b</code>", Markup::Tags).markings,
+            [Marking { line: 0, bytes: 0..1, mark: code() }, Marking { line: 0, bytes: 2..3, mark: code() }]
         );
     }
 
@@ -576,24 +627,24 @@ mod tests {
     fn a_label_as_written_keeps_the_mark_of_each_of_its_spaces() {
         let label = Label::as_written("<code>a </code> b", Markup::Tags);
 
-        assert_eq!(label.parts, [Part { line: 0, bytes: 0..2, mark: code() }]);
+        assert_eq!(label.markings, [Marking { line: 0, bytes: 0..2, mark: code() }]);
     }
 
     #[test]
     fn a_padded_label_keeps_its_code_as_wide_as_written_past_the_space_before() {
         let padded = Label::single_line("<code>ab</code>", Markup::Tags).padded();
 
-        let parts = vec![Part { line: 0, bytes: 1..3, mark: code() }];
-        assert_eq!(padded, Label { lines: vec![" ab ".to_owned()], width: 4, parts });
+        let markings = vec![Marking { line: 0, bytes: 1..3, mark: code() }];
+        assert_eq!(padded, Label { lines: vec![" ab ".to_owned()], width: 4, markings });
     }
 
     #[test]
     fn an_html_label_draws_its_icons_inside_its_markup() {
-        let parts = vec![Part { line: 0, bytes: 0..3, mark: BOLD }];
+        let markings = vec![Marking { line: 0, bytes: 0..3, mark: BOLD }];
 
         assert_eq!(
             Label::wrapped("<b>fa:fa-check</b> fab:fa-github Repo", Markup::Tags),
-            Label { lines: vec!["✓ Repo".to_owned()], width: 6, parts }
+            Label { lines: vec!["✓ Repo".to_owned()], width: 6, markings }
         );
     }
 
@@ -628,10 +679,6 @@ mod tests {
         canvas.rows(GlyphSet::Unicode).map(row).collect()
     }
 
-    fn drawn(canvas: &Canvas<Paint>) -> Vec<String> {
-        canvas.lines(GlyphSet::Unicode).collect()
-    }
-
     #[test]
     fn a_line_is_written_with_its_emphasis_on_its_cells() {
         let label = Label::wrapped("<b>one</b> two<br><i>th<b>ree</b></i>", Markup::Tags);
@@ -640,7 +687,7 @@ mod tests {
         label.first_line().unwrap().write(&mut canvas, Point::new(1, 0), 9, Role::Label.into());
         label.styled_lines().nth(1).unwrap().write(&mut canvas, Point::new(1, 1), 9, Role::Label.into());
 
-        assert_eq!(drawn(&canvas), [" one two ", " three   "]);
+        assert_eq!(rows(&canvas), [" one two ", " three   "]);
         assert_eq!(emphasis_drawn(&canvas), [".bbb.....", ".iiBBB..."]);
     }
 
@@ -651,7 +698,7 @@ mod tests {
 
         label.first_line().unwrap().write(&mut canvas, Point::new(0, 0), 6, Role::Label.into());
 
-        assert_eq!(drawn(&canvas), ["bold ⋯"]);
+        assert_eq!(rows(&canvas), ["bold ⋯"]);
         assert_eq!(emphasis_drawn(&canvas), ["bbbbb."]);
     }
 
@@ -662,7 +709,7 @@ mod tests {
 
         label.first_line().unwrap().write(&mut canvas, Point::new(1, 0), 10, Role::Label.into());
 
-        assert_eq!(drawn(&canvas), [" ita⋯"]);
+        assert_eq!(rows(&canvas), [" ita⋯"]);
         assert_eq!(emphasis_drawn(&canvas), [".iii."]);
     }
 
@@ -673,7 +720,7 @@ mod tests {
 
         label.first_line().unwrap().write(&mut canvas, Point::new(0, 0), 6, Role::Label.into());
 
-        assert_eq!(drawn(&canvas), ["a bc d"]);
+        assert_eq!(rows(&canvas), ["a bc d"]);
         assert_eq!(code_drawn(&canvas), ["..cc.."]);
         assert_eq!(emphasis_drawn(&canvas), ["..bb.."]);
     }
@@ -685,7 +732,7 @@ mod tests {
 
         label.first_line().unwrap().write(&mut canvas, Point::new(0, 0), 6, Role::Label.into());
 
-        assert_eq!(drawn(&canvas), ["long ⋯"]);
+        assert_eq!(rows(&canvas), ["long ⋯"]);
         assert_eq!(code_drawn(&canvas), ["ccccc."]);
     }
 

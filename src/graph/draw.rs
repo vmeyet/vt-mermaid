@@ -55,7 +55,7 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     for (node, rect) in diagram.nodes.iter().zip(&parts.nodes) {
         shape::draw(&mut canvas, *rect, node.figure, &node.label, &node.compartments, node.style);
         if let Some(url) = &node.url {
-            canvas.link(*rect, url.as_str()).map_err(|_canvas_error| Error::UrlTooLong { bytes: url.as_str().len() })?;
+            link_url(&mut canvas, *rect, url.as_str())?;
         }
     }
     let shared = shared_cells(&diagram.edges, &parts.routes);
@@ -84,6 +84,15 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
         }
     }
     Ok(Drawing { canvas, nodes: parts.nodes, groups: parts.groups, routes: parts.routes, labels: parts.labels, wrap: diagram.wrap })
+}
+
+/// Links every cell of `rect` to `url`, refused when the URL is too long; a canvas holding too many URLs leaves it
+/// unlinked, which a drawing never meets, as it holds no more URLs than nodes.
+fn link_url(canvas: &mut Canvas<Paint>, rect: Rect, url: &str) -> Result<(), Error> {
+    match canvas.link(rect, url) {
+        Err(vt_canvas::Error::UrlTooLong { length, .. }) => Err(Error::UrlTooLong { bytes: length }),
+        Ok(()) | Err(_) => Ok(()),
+    }
 }
 
 /// A one-line label on the first row of `rect`, cut to its width.
@@ -189,5 +198,33 @@ fn moved(parts: Parts, bounds: Rect, top: u16) -> Parts {
             .collect(),
         labels: parts.labels.into_iter().map(|label| label.map(rect)).collect(),
         end_labels: parts.end_labels.into_iter().map(|ends| EndLabels { start: ends.start.map(rect), end: ends.end.map(rect) }).collect(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_url_the_canvas_finds_too_long_is_refused_with_its_length() {
+        let mut canvas = Canvas::new(1, 1).unwrap();
+        let url = "a".repeat(vt_canvas::MAX_URL_LENGTH + 1);
+
+        assert_eq!(link_url(&mut canvas, Rect::new(0, 0, 1, 1), &url), Err(Error::UrlTooLong { bytes: url.len() }));
+    }
+
+    #[test]
+    fn a_url_past_the_most_a_canvas_holds_is_left_unlinked() {
+        let mut canvas = Canvas::new(1, 1).unwrap();
+        let cell = Rect::new(0, 0, 1, 1);
+        for index in 0..vt_canvas::MAX_URLS {
+            link_url(&mut canvas, cell, &index.to_string()).unwrap();
+        }
+
+        assert_eq!(link_url(&mut canvas, cell, "one more"), Ok(()));
+        assert_eq!(
+            canvas.rows(vt_canvas::GlyphSet::Unicode).flatten().find_map(|run| run.url).as_deref(),
+            Some((vt_canvas::MAX_URLS - 1).to_string().as_str())
+        );
     }
 }

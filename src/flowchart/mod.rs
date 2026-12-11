@@ -80,19 +80,19 @@ mod tests {
 
     #[test]
     fn decisions_leading_back_and_to_a_shared_reply_draw_no_edge_across_another_at_any_usual_width() {
-        let diagram = read_source(include_str!("../../tests/spike/decisions.mmd")).unwrap();
+        let source = include_str!("../../tests/spike/decisions.mmd");
 
-        let crossings: Vec<usize> = [60, 80, 100, 120].map(|width| crate::graph::measured(&diagram, width).unwrap().crossings).to_vec();
+        let crossings = [60, 80, 100, 120].map(|width| measure(source, width).unwrap().crossings);
 
         assert_eq!(crossings, [0; 4]);
     }
 
     #[test]
     fn collect_turn_draws_no_label_on_another_line_or_off_centre_at_any_usual_width() {
-        let diagram = read_source(include_str!("../../tests/spike/collect-turn.mmd")).unwrap();
+        let source = include_str!("../../tests/spike/collect-turn.mmd");
 
         let labels = [60, 80, 100, 120].map(|width| {
-            let measures = crate::graph::measured(&diagram, width).unwrap();
+            let measures = measure(source, width).unwrap();
             (measures.labels_on_lines, measures.labels_off_centre)
         });
 
@@ -150,15 +150,7 @@ mod tests {
         let drawing = render(source, 60).unwrap();
 
         insta::assert_snapshot!(rows(&drawing.canvas).join("\n"));
-        let lined: Vec<(String, bool, bool)> = drawing
-            .canvas
-            .rows(GlyphSet::Unicode)
-            .flatten()
-            .filter(|run| run.emphasis.is_strikethrough() || run.emphasis.is_underline())
-            .map(|run| (run.text, run.emphasis.is_strikethrough(), run.emphasis.is_underline()))
-            .collect();
-        let expected = [("old", true, false), ("new", false, true), ("no", true, false), ("both", false, true)];
-        assert_eq!(lined, expected.map(|(text, struck, underlined)| (text.to_owned(), struck, underlined)));
+        assert_eq!(emphasized(&drawing.canvas), ["~~old~~", "<u>new</u>", "~~no~~", "<u>**both**</u>"]);
     }
 
     #[test]

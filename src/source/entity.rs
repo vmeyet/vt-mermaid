@@ -63,6 +63,13 @@ pub(crate) fn decoded(text: &str) -> String {
     out
 }
 
+/// Bytes of `text` with mermaid's marks turned back into the entities as the source writes them: `ﬂ°°35¶ß` counts
+/// the 4 bytes of `#35;`.
+pub(crate) fn written_bytes(text: &str) -> usize {
+    let saved = |mark: &str, written: &str| text.matches(mark).count() * (mark.len() - written.len());
+    text.len() - saved(ENTITY_START, "#") - saved(&format!("{ENTITY_START}°"), ENTITY_START) - saved(ENTITY_END, ";")
+}
+
 /// The character `&name;` names: a known name, `#` and a decimal code, `#x` and a hexadecimal one.
 fn character(name: &str) -> Option<char> {
     let code = match name.strip_prefix('#') {
@@ -85,5 +92,10 @@ mod tests {
     #[test]
     fn an_unknown_or_unclosed_entity_is_shown_as_written() {
         assert_eq!(decoded("ﬂ°nope¶ß &copy &#xZZ; a & b"), "&nope; &copy &#xZZ; a & b");
+    }
+
+    #[test]
+    fn marked_entities_count_the_bytes_the_source_writes_them_in() {
+        assert_eq!(written_bytes("aﬂ°quot¶ß ﬂ°°35¶ß &amp;"), "a#quot; #35; &amp;".len());
     }
 }
