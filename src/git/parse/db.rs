@@ -5,6 +5,7 @@ use std::collections::HashMap;
 pub(in crate::git) use super::lexer::{CommitType, Direction};
 use super::{Invalid, Limits};
 use crate::error::Error;
+use crate::source::yaml::{self, Value};
 
 /// A git graph as mermaid's db holds it once the source is read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,6 +35,30 @@ pub(in crate::git) struct Commit {
     pub(in crate::git) tags: Vec<String>,
 }
 
+/// The branch a git graph starts on, as the settings `mainBranchName` and `mainBranchOrder` give it: `main` at 0 unless
+/// set.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct MainBranch {
+    name: String,
+    order: u64,
+}
+
+impl MainBranch {
+    /// The main branch the front matter's YAML or the directives' JSON in `config` set.
+    pub(super) fn read(config: &str) -> Self {
+        let name = yaml::setting(config, "mainBranchName").and_then(|name| name.text()).unwrap_or_else(|| "main".to_owned());
+        Self { name, order: yaml::setting(config, "mainBranchOrder").map_or(0, |order| whole_order(&order)) }
+    }
+}
+
+/// `order` rounded up, 0 when negative or not a number: made first, the main branch sorts among the branches' whole
+/// orders as `order` does.
+fn whole_order(order: &Value) -> u64 {
+    let Value::Number(number) = order else { return 0 };
+    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "saturates, as a branch's order does")]
+    number.parse::<f64>().map_or(0, |number| number.ceil() as u64)
+}
+
 /// What a commit, merge or cherry-pick statement writes after its keyword and branch name.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(super) struct Options {
@@ -56,9 +81,9 @@ pub(super) enum Statement {
     CherryPick(Options),
 }
 
-/// The git graph `statements` make, refused once they make more commits or branches than `limits` allow.
-pub(super) fn apply(statements: Vec<Statement>, limits: Limits) -> Result<GitGraph, Error> {
-    let mut db = Db::new(limits);
+/// The git graph `statements` make from `main`, refused once they make more commits or branches than `limits` allow.
+pub(super) fn apply(statements: Vec<Statement>, main: MainBranch, limits: Limits) -> Result<GitGraph, Error> {
+    let mut db = Db::new(main, limits);
     for statement in statements {
         match statement {
             Statement::Direction(direction) => db.direction = direction,
@@ -98,8 +123,8 @@ struct Db {
 }
 
 impl Db {
-    fn new(limits: Limits) -> Self {
-        let main = Branch { name: "main".to_owned(), order: 0, head: None };
+    fn new(main: MainBranch, limits: Limits) -> Self {
+        let main = Branch { name: main.name, order: main.order, head: None };
         Self {
             limits,
             direction: Direction::LeftRight,
@@ -340,6 +365,26 @@ mod tests {
 
         assert_eq!(graph.branches, [text("main"), text("c"), text("b"), text("a")]);
         assert_eq!(graph.commits[0].branch, 1);
+    }
+
+    #[test]
+    fn the_main_branch_takes_the_name_and_the_order_the_settings_give_it() {
+        let graph = read(
+            "---\nconfig:\n  gitGraph:\n    mainBranchName: trunk\n    mainBranchOrder: 1.5\n---\ngitGraph\n  branch a order: 1\n  \
+                          branch b order: 2\n  checkout trunk\n  commit\n",
+        )
+        .unwrap();
+
+        assert_eq!(graph.branches, [text("a"), text("trunk"), text("b")]);
+        assert_eq!(graph.commits[0].branch, 1);
+    }
+
+    #[test]
+    fn a_main_branch_order_not_a_number_or_negative_is_first() {
+        let orders: Vec<u64> =
+            ["-3", "'2'", "1e30"].iter().map(|order| MainBranch::read(&format!("mainBranchOrder: {order}")).order).collect();
+
+        assert_eq!(orders, [0, 0, u64::MAX]);
     }
 
     #[test]

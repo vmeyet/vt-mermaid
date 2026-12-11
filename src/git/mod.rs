@@ -13,12 +13,12 @@ use crate::error::{Error, first_fitting};
 use crate::settings::Settings;
 use crate::source::Prepared;
 use diagram::Diagram;
-use layout::Form;
+use layout::{Form, Texts};
 use parse::Direction;
 
-/// Placements tried for an `LR` git graph: across, then down. Across without texts is never narrower than down, whose
-/// lanes are at most one per commit, so it is not tried.
-const ACROSS: [Form; 2] = [Form::Across, Form::Down];
+/// Placements tried for an `LR` git graph: across with texts whole, then down, which cuts texts only past the width
+/// left of its lanes, then across with texts cut.
+const ACROSS: [Form; 3] = [Form::Across(Texts::Whole), Form::Down, Form::Across(Texts::Cut)];
 
 /// Draws `prepared` in the first form that fits; a `TB` or `BT` git graph is only drawn down.
 pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
@@ -107,6 +107,27 @@ mod tests {
         let source = "gitGraph\n  commit id: \"init\"\n  branch dev\n  commit id: \"feat\"\n  checkout main\n  merge dev";
 
         assert_eq!(rows(source, 9), ["⬤     in⋯", "├──┐     ", "│  ⬤  fe⋯", "├──┘     ", "◉        "]);
+    }
+
+    #[test]
+    fn a_git_graph_whose_texts_would_be_cut_across_is_drawn_down() {
+        let source = "gitGraph\n  commit id: \"init\"\n  branch b\n  commit id: \"feature\"";
+
+        assert_eq!(rows(source, 20)[1], "      init  │       ");
+        assert_eq!(rows(source, 19), ["⬤     init (main)", "└──┐             ", "   ⬤  feature (b)"]);
+    }
+
+    #[test]
+    fn a_git_graph_too_wide_down_and_across_with_texts_whole_is_drawn_across_with_texts_cut() {
+        let branches: String = (1..10).map(|index| format!("  branch b{index}\n")).collect();
+        let source = format!("gitGraph\n{branches}  commit id: \"a commit id of 26 columns.\"");
+
+        assert_eq!(rows(&source, 20)[18..], ["b9    ⬤             ", "      a commit id o⋯"]);
+    }
+
+    #[test]
+    fn a_tb_git_graph_without_commits_names_its_branches() {
+        assert_eq!(rows("gitGraph TB:\n  branch develop", 80), ["(main)      ", "   (develop)"]);
     }
 
     #[test]

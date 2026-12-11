@@ -1,5 +1,5 @@
 //! An `@{ … }` block, a flowchart node's or a sequence participant's: the YAML mermaid reads it as, flat `key: value`
-//! pairs, inline or one per line.
+//! pairs, inline or one per line; and a setting the front matter or a directive writes.
 
 use std::mem;
 
@@ -72,6 +72,24 @@ pub(crate) fn read(block: &str) -> Result<Block, Malformed> {
     let pairs = if block.contains('\n') { block_pairs(block)? } else { flow_pairs(block)? };
     let duplicate = pairs.iter().enumerate().any(|(index, (key, _))| pairs[..index].iter().any(|(earlier, _)| earlier == key));
     if duplicate { Err(Malformed) } else { Ok(Block { pairs }) }
+}
+
+/// The scalar the last `key: value` of a front matter's YAML or a directive's JSON gives `key`: the key quoted or not,
+/// first on its line or after `{` or `,`, so a text mentioning it is not read.
+pub(crate) fn setting(config: &str, key: &str) -> Option<Value> {
+    let key_starts_at = |before: &str| {
+        let before = before.strip_suffix(['"', '\'']).unwrap_or(before).trim_end_matches(|char| is_space(char) && char != '\n');
+        before.is_empty() || before.ends_with(['\n', '{', ','])
+    };
+    let value_after = |after: &str| {
+        let after = after.strip_prefix(['"', '\'']).unwrap_or(after).trim_start_matches(is_space).strip_prefix(':')?;
+        let after = after.trim_start_matches(is_space).split('\n').next().unwrap_or_default();
+        if after.starts_with(['{', '[']) {
+            return None;
+        }
+        scalar(without_comment(after).trim_end_matches(is_space), Mapping::Flow).ok().map(|(value, _)| value)
+    };
+    config.rmatch_indices(key).filter(|&(at, _)| key_starts_at(&config[..at])).find_map(|(at, _)| value_after(&config[at + key.len()..]))
 }
 
 /// `{ key: value, key: "value" }`.
@@ -365,6 +383,18 @@ mod tests {
     fn a_comment_ends_an_inline_block() {
         assert_eq!(read("# \"type\": \"actor\" }").unwrap().pairs, []);
         assert_eq!(read("a: 1 # b: 2").unwrap().pairs, [("a".to_owned(), Value::Number("1".to_owned()))]);
+    }
+
+    #[test]
+    fn a_setting_is_read_from_the_front_matter_or_a_directive_the_last_scalar_counting() {
+        let config =
+            "---\ndescription: sets `name: a`\nconfig:\n  git:\n    name: 'b' # note\n---\n%%{init: {'git': { \"name\": \"c\", n: 2}}}%%";
+
+        assert_eq!(setting(config, "name"), Some(text("c")));
+        assert_eq!(setting(config, "n"), Some(Value::Number("2".to_owned())));
+        assert_eq!(setting(&config[..config.find("%%").unwrap()], "name"), Some(text("b")));
+        assert_eq!(setting(config, "other"), None);
+        assert_eq!(setting("name: b\nname: {a: 1}", "name"), Some(text("b")));
     }
 
     #[test]

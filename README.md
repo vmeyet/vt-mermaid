@@ -136,7 +136,7 @@ dev         └⬤────────────┘
 | `block`, `block-beta` | Blocks on the grid the source sets, composite blocks as frames |
 | `architecture-beta` | Services, junctions and groups, edges on the sides the source names |
 | `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
-| `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when too wide or with `TB` or `BT` |
+| `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
 
 Other kinds (`pie`, `gantt`, `xychart`…) return `Error::Unsupported`.
 
