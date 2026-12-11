@@ -21,7 +21,7 @@ pub(crate) struct Label {
     pub(crate) lines: Vec<String>,
     /// Columns of the widest line, at most the label kind's limit.
     pub(crate) width: u16,
-    /// The parts of its lines its markup marks, in order, for drawing them bold, italic or as code; the rest is plain.
+    /// The parts of its lines its markup marks, in order, for drawing them with their emphasis or as code; the rest is plain.
     pub(crate) parts: Vec<Part>,
 }
 
@@ -47,8 +47,8 @@ pub(crate) struct Line<'a> {
 }
 
 impl Line<'_> {
-    /// Writes the line from `at` as [`Canvas::text_cut`] does, then its marked parts over it, bold, italic or as
-    /// code, up to the ellipsis when the line is cut.
+    /// Writes the line from `at` as [`Canvas::text_cut`] does, then its marked parts over it with their emphasis or
+    /// as code, up to the ellipsis when the line is cut.
     pub(crate) fn write(self, canvas: &mut Canvas<Paint>, at: Point, max_width: u16, paint: Paint) {
         canvas.text_cut(at, self.text, max_width, paint);
         let room = usize::from(max_width.min(canvas.width().saturating_sub(at.x)));

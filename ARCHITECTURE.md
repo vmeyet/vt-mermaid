@@ -357,13 +357,13 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A longer word is broken after the last of `. / - _ : , = &` in the second half of a line, else at 30 columns; with `LongWords::Cut` it keeps one line cut with `⋯`.
 - An edge label or a group title is one line of at most 60 columns, cut with `⋯`.
 - The parser leaves out the quotes and backticks around a label.
-- Emphasis markup is left out and its text drawn bold or italic where mermaid shows it so, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
+- Emphasis markup is left out and its text drawn bold, italic, struck through or underlined where mermaid shows it so, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
 - A Font Awesome icon (`fa:fa-car`) is left out with the spaces after it, as no cell draws the icon mermaid shows.
 - Entities (`#quot;`, `&amp;`) are shown as the character they name.
 
 ### Emphasis markup
 
-What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**bold**`, `__bold__`, `*italic*` and `_italic_` (Markdown) in each label, read from its renderers and checked on their SVG:
+What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<strike>`, `<u>` and `<ins>` (tags) and of `**bold**`, `__bold__`, `*italic*` and `_italic_` (Markdown) in each label, read from its renderers and checked on their SVG:
 
 | Kind | Labels | Tags | Markdown |
 |---|---|---|---|
@@ -379,14 +379,17 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**
 | Architecture | Services, groups, edge titles | As written | Emphasis |
 
 - Tags are emphasis where mermaid writes an HTML label, which its sanitizer (DOMPurify) keeps them in; SVG text shows them as written.
+  `<s>`, `<del>` and `<strike>` strike their text through and `<u>` and `<ins>` underline it, as a browser draws them.
 - Markdown is read by `marked`, through `markdownToHTML` for an HTML label and `markdownToLines` for SVG text.
+- Markdown `~~strikethrough~~` stays as written: `markdownToHTML` writes back the source of the `del` token `marked` reads.
+  `markdownToLines` drops its text instead; vt-mermaid does not follow it, so a label keeps what it says.
 - `markup::Markup` names which of the two a label reads; `Markup::read` leaves them out in one pass, nested or not, and keeps each character's `Mark`: its `Emphasis` and whether it is inside `<code>`, each tag or delimiter run adding the `Mark` of its kind.
 - A delimiter run opens or closes by CommonMark's flanking rules, so a `_` inside a word (`snake_case_word`) stays; an unmatched one stays as written.
 - `<code>` is read where the tags are and left out without emphasis; its text is marked as code, which mermaid sets in a monospace font.
-  Every cell already is, so its text is drawn in `Role::Code` instead, as wide as written, for the caller to set apart, with the label's colours and its bold or italic.
+  Every cell already is, so its text is drawn in `Role::Code` instead, as wide as written, for the caller to set apart, with the label's colours and its emphasis.
 - A tag left open goes on to the end of the label and a closing tag with none open is left out, as a browser does; any other tag stays as written.
 - Emphasis and code go on across a `<br>`.
-- `Label::parts` keeps the bold, italic and code parts of each line, and `Line::write` writes each of `Label::styled_lines` with the role and emphasis of its parts' marks, so each cell's `Run::emphasis` says it is bold or italic and its role is `Code` inside `<code>`.
+- `Label::parts` keeps the emphasized and code parts of each line, and `Line::write` writes each of `Label::styled_lines` with the role and emphasis of its parts' marks, so each cell's `Run::emphasis` says it is bold, italic, struck through or underlined and its role is `Code` inside `<code>`.
   A space takes the mark of the space it stands for in the source, the first of a run collapsed to one, as a browser keeps the first: the space between two `<code>` tags stays out of their parts, so they are drawn apart.
   A line cut with `⋯` keeps its marks up to the ellipsis, which is plain and in the label's role.
 - Every kind writes its labels through `Line::write`, so each kind reading tags draws code; a sequence block's title is written as it stands, without markup, as all sequence text is.
@@ -800,7 +803,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 ### WebAssembly
 
 `wasm/` wraps `render` for the Claude Code plugin, which runs it in a JavaScript engine without WASI or a DOM.
-- Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `colour` and `fill` as `#rrggbb`, `bold` and `italic`, or the kind of error and its message; its module doc gives the shape.
+- Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `colour` and `fill` as `#rrggbb`, `bold`, `italic`, `strikethrough` and `underline`, or the kind of error and its message; its module doc gives the shape.
 - It maps roles to names (`code` for `Role::Code`) and errors to kinds, the plugin maps names to colours.
   A limit is any error `Error::is_limit` says is one, which the library decides with an exhaustive match, so a new limit never lands in `other`.
 - wasm-bindgen writes the export and its glue, so the crate holds no `unsafe`; the plugin hands the compiled module to the glue's `initSync`.
@@ -814,7 +817,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 
 `claude-plugin/` is a Claude Code mod: one `ui.render` hook on the terminal's `CodeBlock`, matched on the `mermaid` language.
 - At the opening line it answers a dim placeholder, which holds the source back while the block streams.
-- Closed, it draws the rows `render` returns as `Text` runs, each role a theme key so light and dark themes both work, a bold run at `weight="bold"` and an italic one `italic`, and control characters stripped.
+- Closed, it draws the rows `render` returns as `Text` runs, each role a theme key so light and dark themes both work, a bold run at `weight="bold"` and an italic, struck through or underlined one with the `Text` prop of that name, and control characters stripped.
   A run's `colour` replaces its role's and its `fill` is its `backgroundColor`; the host brings `#rrggbb` down to what the terminal shows.
   A `code` run is in the label's colour on `userMessageBackground`, the theme's slight shift of the terminal's background behind the person's messages, unless its `fill` is set.
 - The width is the screen's, `e.viewport.columns`, less the two columns of the reply's `⏺`; a new width asks again.

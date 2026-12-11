@@ -2,7 +2,16 @@ import type { Color, EngineInterface, Register, RenderViewport } from 'claude-co
 
 import { initSync, render } from '../vt.js'
 
-type Run = { text: string; role: string; colour?: string; fill?: string; bold?: boolean; italic?: boolean }
+type Run = {
+  text: string
+  role: string
+  colour?: string
+  fill?: string
+  bold?: boolean
+  italic?: boolean
+  strikethrough?: boolean
+  underline?: boolean
+}
 type Drawing = { rows: Run[][] } | { error: string; message: string }
 
 const MERMAID = { component: 'CodeBlock', props: { language: 'mermaid' } } as const
@@ -38,7 +47,14 @@ export const register: Register = on => {
         {rows.map(row => (
           <Text>
             {row.map(run => (
-              <Text color={run.colour ?? COLOURS[run.role]} backgroundColor={run.fill ?? BACKGROUNDS[run.role]} weight={run.bold ? 'bold' : undefined} italic={run.italic}>
+              <Text
+                color={run.colour ?? COLOURS[run.role]}
+                backgroundColor={run.fill ?? BACKGROUNDS[run.role]}
+                weight={run.bold ? 'bold' : undefined}
+                italic={run.italic}
+                strikethrough={run.strikethrough}
+                underline={run.underline}
+              >
                 {withoutControls(run.text)}
               </Text>
             ))}

@@ -5,12 +5,14 @@ use std::ops::BitOr;
 
 use vt_canvas::Emphasis;
 
-/// The emphasis a label's renderer in mermaid shows as bold or italic; what it does not read shows as written.
+/// The emphasis a label's renderer in mermaid shows as bold, italic, struck through or underlined; what it does not read
+/// shows as written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Markup {
     /// Nothing: the label shows as written.
     None,
-    /// `<b>` and `<strong>` bold, `<i>` and `<em>` italic, `<code>` code, in any case, as an HTML label shows them.
+    /// `<b>` and `<strong>` bold, `<i>` and `<em>` italic, `<s>`, `<del>` and `<strike>` struck through, `<u>` and `<ins>`
+    /// underlined, `<code>` code, in any case, as an HTML label shows them.
     Tags,
     /// `**bold**` and `__bold__`, `*italic*` and `_italic_`, as mermaid's Markdown (marked) reads them.
     Markdown,
@@ -25,7 +27,7 @@ pub(crate) struct Marked {
     pub(crate) marks: Vec<Mark>,
 }
 
-/// What a label's markup sets on one of its characters: bold or italic, and whether it is inside `<code>`.
+/// What a label's markup sets on one of its characters: its emphasis, and whether it is inside `<code>`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct Mark {
     pub(crate) emphasis: Emphasis,
@@ -74,13 +76,15 @@ macro_rules! kinds {
     };
 }
 
-kinds!(Bold, Italic, Code);
+kinds!(Bold, Italic, Strikethrough, Underline, Code);
 
 impl MarkKind {
     fn mark(self) -> Mark {
         match self {
-            Self::Bold => Mark { emphasis: Emphasis::BOLD, code: false },
-            Self::Italic => Mark { emphasis: Emphasis::ITALIC, code: false },
+            Self::Bold => Mark { emphasis: Emphasis::BOLD, ..Mark::default() },
+            Self::Italic => Mark { emphasis: Emphasis::ITALIC, ..Mark::default() },
+            Self::Strikethrough => Mark { emphasis: Emphasis::STRIKETHROUGH, ..Mark::default() },
+            Self::Underline => Mark { emphasis: Emphasis::UNDERLINE, ..Mark::default() },
             Self::Code => Mark { code: true, ..Mark::default() },
         }
     }
@@ -107,7 +111,7 @@ struct Run {
     closes: Vec<MarkKind>,
 }
 
-const TAGS: [(&str, Token); 10] = [
+const TAGS: [(&str, Token); 20] = [
     ("<b>", Token::Open(MarkKind::Bold)),
     ("</b>", Token::Close(MarkKind::Bold)),
     ("<strong>", Token::Open(MarkKind::Bold)),
@@ -116,6 +120,16 @@ const TAGS: [(&str, Token); 10] = [
     ("</i>", Token::Close(MarkKind::Italic)),
     ("<em>", Token::Open(MarkKind::Italic)),
     ("</em>", Token::Close(MarkKind::Italic)),
+    ("<s>", Token::Open(MarkKind::Strikethrough)),
+    ("</s>", Token::Close(MarkKind::Strikethrough)),
+    ("<del>", Token::Open(MarkKind::Strikethrough)),
+    ("</del>", Token::Close(MarkKind::Strikethrough)),
+    ("<strike>", Token::Open(MarkKind::Strikethrough)),
+    ("</strike>", Token::Close(MarkKind::Strikethrough)),
+    ("<u>", Token::Open(MarkKind::Underline)),
+    ("</u>", Token::Close(MarkKind::Underline)),
+    ("<ins>", Token::Open(MarkKind::Underline)),
+    ("</ins>", Token::Close(MarkKind::Underline)),
     ("<code>", Token::Open(MarkKind::Code)),
     ("</code>", Token::Close(MarkKind::Code)),
 ];
@@ -261,6 +275,17 @@ mod tests {
         (marked.text, marked.marks.into_iter().map(|mark| letter(mark.emphasis)).collect())
     }
 
+    /// Its characters spelt `s` struck through, `u` underlined, `S` both, `.` neither.
+    fn struck_or_underlined(markup: Markup, text: &str) -> String {
+        let letter = |emphasis: Emphasis| match (emphasis.is_strikethrough(), emphasis.is_underline()) {
+            (false, false) => '.',
+            (true, false) => 's',
+            (false, true) => 'u',
+            (true, true) => 'S',
+        };
+        markup.read(text).marks.into_iter().map(|mark| letter(mark.emphasis)).collect()
+    }
+
     /// Its characters spelt `c` inside code, `.` outside.
     fn code(markup: Markup, text: &str) -> String {
         markup.read(text).marks.into_iter().map(|mark| if mark.code { 'c' } else { '.' }).collect()
@@ -287,7 +312,44 @@ mod tests {
 
     #[test]
     fn an_unknown_tag_or_a_tag_with_attributes_stays_as_written() {
-        assert_eq!(read(Markup::Tags, "<u>a</u><b class=x>b").0, "<u>a</u><b class=x>b");
+        assert_eq!(read(Markup::Tags, "<sup>a</sup><b class=x>b").0, "<sup>a</sup><b class=x>b");
+    }
+
+    #[test]
+    fn strikethrough_tags_in_any_case_are_left_out_and_strike_their_text_through() {
+        let source = "<s>a</s><DEL>b</Del><strike>c</strike>d";
+
+        assert_eq!(read(Markup::Tags, source), expected("abcd", "...."));
+        assert_eq!(struck_or_underlined(Markup::Tags, source), "sss.");
+    }
+
+    #[test]
+    fn underline_tags_in_any_case_are_left_out_and_underline_their_text() {
+        let source = "<u>a</u><INS>b</Ins>c";
+
+        assert_eq!(read(Markup::Tags, source), expected("abc", "..."));
+        assert_eq!(struck_or_underlined(Markup::Tags, source), "uu.");
+    }
+
+    #[test]
+    fn strikethrough_and_underline_nest_with_each_other_and_with_bold() {
+        let source = "<b><s>a<u>b</u></s></b>c";
+
+        assert_eq!(read(Markup::Tags, source), expected("abc", "bb."));
+        assert_eq!(struck_or_underlined(Markup::Tags, source), "sS.");
+    }
+
+    #[test]
+    fn code_inside_strikethrough_keeps_it_struck_through() {
+        let source = "<del><code>x</code>y</del>";
+
+        assert_eq!(struck_or_underlined(Markup::Tags, source), "ss");
+        assert_eq!(code(Markup::Tags, source), "c.");
+    }
+
+    #[test]
+    fn markdown_strikethrough_stays_as_written() {
+        assert_eq!(read(Markup::Markdown, "~~a~~ ~b~").0, "~~a~~ ~b~");
     }
 
     #[test]

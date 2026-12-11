@@ -40,6 +40,22 @@ test('a label marked bold or italic is drawn bold or italic', async $ => {
   await ui.unmount()
 })
 
+test('a label struck through or underlined is drawn struck through or underlined', async $ => {
+  const ui = await $.ui.mount(closed('flowchart LR\n  A["<s>old</s> <u>new</u> plain"]'))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  const struck = runs.find(run => run.text === 'old')
+  const underlined = runs.find(run => run.text === 'new')
+  expect(struck?.props['strikethrough']).toBe(true)
+  expect(struck?.props['underline']).toBeUndefined()
+  expect(underlined?.props['underline']).toBe(true)
+  expect(underlined?.props['strikethrough']).toBeUndefined()
+  const plain = runs.find(run => run.text === ' plain')
+  expect(plain?.props['strikethrough']).toBeUndefined()
+  expect(plain?.props['underline']).toBeUndefined()
+  await ui.unmount()
+})
+
 test('code in a label is drawn in the label\'s colour on a soft background, keeping its bold', async $ => {
   const ui = await $.ui.mount(closed('flowchart LR\n  A["run <b><code>make</code></b>"]'))
 
