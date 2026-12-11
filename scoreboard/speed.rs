@@ -123,6 +123,7 @@ impl Outcome {
                         | Error::TooManyEdges { .. }
                         | Error::TooManyParticipants { .. }
                         | Error::TooManyMessages { .. }
+                        | Error::TooManyEvents { .. }
                         | Error::TooManyClasses { .. }
                         | Error::TooManyStyledIds { .. }
                         | Error::TooManyDeclarations { .. }

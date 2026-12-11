@@ -24,6 +24,8 @@ pub const MAX_STEPS: usize = 6_000_000;
 pub const MAX_PARTICIPANTS: usize = 50;
 /// Most messages a sequence diagram may have, notes, activations and the starts, sections and ends of blocks included.
 pub const MAX_MESSAGES: usize = 1_000;
+/// Most sections, periods and events a timeline may have together.
+pub const MAX_EVENTS: usize = 1_000;
 /// Most columns a block diagram's grid may have, and a block may span: a block one character wide takes 4 columns
 /// with its border and the gap to the next, and [`MAX_WIDTH`] holds 250 of those.
 pub const MAX_COLUMNS: usize = 250;
@@ -89,6 +91,13 @@ pub enum Error {
     TooManyMessages {
         /// Messages read when reading stopped, at the first over the limit: a lower bound of what the source holds.
         messages: usize,
+    },
+    /// The timeline has more than [`MAX_EVENTS`] sections, periods and events.
+    #[non_exhaustive]
+    TooManyEvents {
+        /// Sections, periods and events read when reading stopped, at the first over the limit: a lower bound of what
+        /// the source holds.
+        events: usize,
     },
     /// The block diagram has a grid of more than [`MAX_COLUMNS`] columns, or a block spanning more.
     #[non_exhaustive]
@@ -172,6 +181,9 @@ impl fmt::Display for Error {
             Self::TooManyMessages { messages } => {
                 write!(f, "the sequence diagram has over {MAX_MESSAGES} messages: reading stopped at {messages}")
             }
+            Self::TooManyEvents { events } => {
+                write!(f, "the timeline has over {MAX_EVENTS} sections, periods and events: reading stopped at {events}")
+            }
             Self::TooManyColumns { columns } => {
                 write!(f, "the block diagram asks for {columns} columns, over the {MAX_COLUMNS} column limit")
             }
@@ -202,6 +214,7 @@ impl Error {
             | Self::TooManyEdges { .. }
             | Self::TooManyParticipants { .. }
             | Self::TooManyMessages { .. }
+            | Self::TooManyEvents { .. }
             | Self::TooManyColumns { .. }
             | Self::TooManyClasses { .. }
             | Self::TooManyStyledIds { .. }
@@ -229,6 +242,7 @@ mod tests {
             Error::TooManyEdges { edges: MAX_EDGES + 1 },
             Error::TooManyParticipants { participants: MAX_PARTICIPANTS + 1 },
             Error::TooManyMessages { messages: MAX_MESSAGES + 1 },
+            Error::TooManyEvents { events: MAX_EVENTS + 1 },
             Error::TooManyColumns { columns: MAX_COLUMNS + 1 },
             Error::TooManyClasses { classes: MAX_CLASSES + 1 },
             Error::TooManyStyledIds { ids: MAX_STYLED_IDS + 1 },

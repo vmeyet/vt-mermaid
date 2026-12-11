@@ -1,0 +1,2630 @@
+{
+ "mermaid": "12.3.0",
+ "cases": {
+  "timeline/docs--syntax-timeline--L100.mmd": {
+   "direction": "LR",
+   "title": "England's History Timeline",
+   "sections": [
+    "Stone Age",
+    "Bronze Age"
+   ],
+   "periods": [
+    {
+     "section": "Stone Age",
+     "text": "7600 BC ",
+     "events": [
+      "Britain's oldest known house was built in Orkney, Scotland"
+     ]
+    },
+    {
+     "section": "Stone Age",
+     "text": "6000 BC ",
+     "events": [
+      "Sea levels rise and Britain becomes an island.<br> The people who live here are hunter-gatherers."
+     ]
+    },
+    {
+     "section": "Bronze Age",
+     "text": "2300 BC ",
+     "events": [
+      "People arrive from Europe and settle in Britain. <br>They bring farming and metalworking.",
+      "New styles of pottery and ways of burying the dead appear."
+     ]
+    },
+    {
+     "section": "Bronze Age",
+     "text": "2200 BC ",
+     "events": [
+      "The last major building works are completed at Stonehenge.<br> People now bury their dead in stone circles.",
+      "The first metal objects are made in Britain.Some other nice things happen. it is a good time to be alive."
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L114.mmd": {
+   "direction": "LR",
+   "title": "MermaidChart 2023 Timeline",
+   "sections": [
+    "2023 Q1 <br> Release Personal Tier",
+    "2023 Q2 <br> Release XYZ Tier"
+   ],
+   "periods": [
+    {
+     "section": "2023 Q1 <br> Release Personal Tier",
+     "text": "Bullet 1 ",
+     "events": [
+      "sub-point 1a ",
+      "sub-point 1b",
+      "sub-point 1c"
+     ]
+    },
+    {
+     "section": "2023 Q1 <br> Release Personal Tier",
+     "text": "Bullet 2 ",
+     "events": [
+      "sub-point 2a ",
+      "sub-point 2b"
+     ]
+    },
+    {
+     "section": "2023 Q2 <br> Release XYZ Tier",
+     "text": "Bullet 3 ",
+     "events": [
+      "sub-point <br> 3a ",
+      "sub-point 3b",
+      "sub-point 3c"
+     ]
+    },
+    {
+     "section": "2023 Q2 <br> Release XYZ Tier",
+     "text": "Bullet 4 ",
+     "events": [
+      "sub-point 4a ",
+      "sub-point 4b"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L12.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L131.mmd": {
+   "direction": "TD",
+   "title": "MermaidChart 2023 Timeline",
+   "sections": [
+    "2023 Q1 <br> Release Personal Tier",
+    "2023 Q2 <br> Release XYZ Tier"
+   ],
+   "periods": [
+    {
+     "section": "2023 Q1 <br> Release Personal Tier",
+     "text": "Bullet 1 ",
+     "events": [
+      "sub-point 1a ",
+      "sub-point 1b"
+     ]
+    },
+    {
+     "section": "2023 Q1 <br> Release Personal Tier",
+     "text": "Bullet 2 ",
+     "events": [
+      "sub-point 2a ",
+      "sub-point 2b"
+     ]
+    },
+    {
+     "section": "2023 Q2 <br> Release XYZ Tier",
+     "text": "Bullet 3 ",
+     "events": [
+      "sub-point <br> 3a ",
+      "sub-point 3b"
+     ]
+    },
+    {
+     "section": "2023 Q2 <br> Release XYZ Tier",
+     "text": "Bullet 4 ",
+     "events": [
+      "sub-point 4a ",
+      "sub-point 4b"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L155.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L185.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L215.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L264.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L283.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L302.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L321.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L340.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L52.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    }
+   ]
+  },
+  "timeline/docs--syntax-timeline--L76.mmd": {
+   "direction": "LR",
+   "title": "Timeline of Industrial Revolution",
+   "sections": [
+    "17th-20th century",
+    "21st century"
+   ],
+   "periods": [
+    {
+     "section": "17th-20th century",
+     "text": "Industry 1.0 ",
+     "events": [
+      "Machinery, Water power, Steam <br>power"
+     ]
+    },
+    {
+     "section": "17th-20th century",
+     "text": "Industry 2.0 ",
+     "events": [
+      "Electricity, Internal combustion engine, Mass production"
+     ]
+    },
+    {
+     "section": "17th-20th century",
+     "text": "Industry 3.0 ",
+     "events": [
+      "Electronics, Computers, Automation"
+     ]
+    },
+    {
+     "section": "21st century",
+     "text": "Industry 4.0 ",
+     "events": [
+      "Internet, Robotics, Internet of Things"
+     ]
+    },
+    {
+     "section": "21st century",
+     "text": "Industry 5.0 ",
+     "events": [
+      "Artificial intelligence, Big data, 3D printing"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-10-should-render-a-simple-timeline-in-forest-the.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-11-should-render-timeline-with-many-stacked-even.mmd": {
+   "direction": "LR",
+   "title": "Medical Device Lifecycle",
+   "sections": [
+    "Pre-Development",
+    "Development",
+    "Post-Development"
+   ],
+   "periods": [
+    {
+     "section": "Pre-Development",
+     "text": "Quality Management System ",
+     "events": [
+      "Regulatory Compliance ",
+      "Risk Management"
+     ]
+    },
+    {
+     "section": "Development",
+     "text": "Management Responsibility ",
+     "events": [
+      "Planning Activities ",
+      "Human Resources"
+     ]
+    },
+    {
+     "section": "Development",
+     "text": "Resource Management ",
+     "events": [
+      "Management Reviews ",
+      "Infrastructure"
+     ]
+    },
+    {
+     "section": "Post-Development",
+     "text": "Product Realization Activities ",
+     "events": [
+      "Planning Activities ",
+      "Customer-related Processes"
+     ]
+    },
+    {
+     "section": "Post-Development",
+     "text": "Post-Production Activities ",
+     "events": [
+      "Feedback ",
+      "Complaints ",
+      "Adverse Events",
+      "Research and Development ",
+      "Purchasing Activities",
+      "Production Activities ",
+      "Installation Activities",
+      "Servicing Activities ",
+      "Post-Market Surveillance"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-13-should-render-a-simple-vertical-timeline-with.mmd": {
+   "direction": "TD",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-9-should-render-a-simple-timeline-in-neutral-the.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-dark-theme-neo-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-default-theme-neo-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-forest-theme-neo-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-neo-dark-theme-classic-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-neo-dark-theme-neo-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-neo-theme-classic-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-neo-theme-neo-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-neutral-theme-neo-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-redux-color-theme-classic-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-redux-color-theme-neo-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-redux-dark-color-theme-classic.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-redux-dark-color-theme-neo-loo.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-redux-dark-theme-classic-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-redux-dark-theme-neo-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-redux-theme-classic-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-nightly-check-space-exploration-redux-theme-neo-look.mmd": {
+   "direction": "LR",
+   "title": "Space Exploration Milestones",
+   "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+   ],
+   "periods": [
+    {
+     "section": "Early Era",
+     "text": "1957 ",
+     "events": [
+      "Sputnik 1 launched",
+      "First artificial satellite"
+     ]
+    },
+    {
+     "section": "Early Era",
+     "text": "1961 ",
+     "events": [
+      "Yuri Gagarin in space",
+      "First human in orbit"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1969 ",
+     "events": [
+      "Apollo 11 moon landing",
+      "Neil Armstrong's first steps"
+     ]
+    },
+    {
+     "section": "Moon Era",
+     "text": "1972 ",
+     "events": [
+      "Last Apollo mission"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2012 ",
+     "events": [
+      "Curiosity rover on Mars"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2020 ",
+     "events": [
+      "SpaceX Crew Dragon",
+      "Commercial spaceflight"
+     ]
+    },
+    {
+     "section": "Modern Era",
+     "text": "2021 ",
+     "events": [
+      "James Webb Space Telescope",
+      "Perseverance rover on Mars"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-1-should-render-a-simple-timeline-with-no-specific-se.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l.mmd": {
+   "direction": "LR",
+   "title": "Medical Device Lifecycle",
+   "sections": [
+    "Planning",
+    "Realization",
+    "Post-Production"
+   ],
+   "periods": [
+    {
+     "section": "Planning",
+     "text": "Quality Management System (4)",
+     "events": [
+      "Regulatory Compliance (4.1.1)",
+      "Risk Management (4.1.2)"
+     ]
+    },
+    {
+     "section": "Planning",
+     "text": "Management Resposibility (5)",
+     "events": [
+      "Planning Activities (5.4)",
+      "Management Reviews (5.6)"
+     ]
+    },
+    {
+     "section": "Planning",
+     "text": "Resource Management (6)",
+     "events": [
+      "Human Resources (6.2)",
+      "Infrastructure (6.3)"
+     ]
+    },
+    {
+     "section": "Realization",
+     "text": "Research and Development (7.3)",
+     "events": [
+      "RnD Planning (7.3.2)",
+      "Inputs (7.3.3)",
+      "Outputs (7.3.4)",
+      "Review (7.3.5)",
+      "Verification (7.3.6)",
+      "Validation (7.3.7)"
+     ]
+    },
+    {
+     "section": "Realization",
+     "text": "Purchasing (7.4)",
+     "events": [
+      "Purchasing Process (7.4.1)",
+      "Purchasing Information (7.4.2)"
+     ]
+    },
+    {
+     "section": "Realization",
+     "text": "Production (7.5)",
+     "events": [
+      "Production Activities (7.5.1)",
+      "Production Feedback (8.2.1)"
+     ]
+    },
+    {
+     "section": "Realization",
+     "text": "Installation (7.5.3)",
+     "events": [
+      "Installation Activities (7.5.3)"
+     ]
+    },
+    {
+     "section": "Realization",
+     "text": "Servicing (7.5.4)",
+     "events": [
+      "Servicing Activities (7.5.4)"
+     ]
+    },
+    {
+     "section": "Post-Production",
+     "text": "Post-Market Activities (8)",
+     "events": [
+      "Feedback (8.2.1)",
+      "Complaints (8.2.2)",
+      "Adverse Events (8.2.3)"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-14-should-render-a-vertical-timeline-diagram-with-sec.mmd": {
+   "direction": "TD",
+   "title": "Timeline of Industrial Revolution",
+   "sections": [
+    "17th-20th century",
+    "21st century"
+   ],
+   "periods": [
+    {
+     "section": "17th-20th century",
+     "text": "Industry 1.0 ",
+     "events": [
+      "Machinery, Water power, Steam <br>power"
+     ]
+    },
+    {
+     "section": "17th-20th century",
+     "text": "Industry 2.0 ",
+     "events": [
+      "Electricity, Internal combustion engine, Mass production"
+     ]
+    },
+    {
+     "section": "17th-20th century",
+     "text": "Industry 3.0 ",
+     "events": [
+      "Electronics, Computers, Automation"
+     ]
+    },
+    {
+     "section": "21st century",
+     "text": "Industry 4.0 ",
+     "events": [
+      "Internet, Robotics, Internet of Things"
+     ]
+    },
+    {
+     "section": "21st century",
+     "text": "Industry 5.0 ",
+     "events": [
+      "Artificial intelligence, Big data,3D printing"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-2-should-render-a-timeline-diagram-with-sections.mmd": {
+   "direction": "LR",
+   "title": "Timeline of Industrial Revolution",
+   "sections": [
+    "17th-20th century",
+    "21st century"
+   ],
+   "periods": [
+    {
+     "section": "17th-20th century",
+     "text": "Industry 1.0 ",
+     "events": [
+      "Machinery, Water power, Steam <br>power"
+     ]
+    },
+    {
+     "section": "17th-20th century",
+     "text": "Industry 2.0 ",
+     "events": [
+      "Electricity, Internal combustion engine, Mass production"
+     ]
+    },
+    {
+     "section": "17th-20th century",
+     "text": "Industry 3.0 ",
+     "events": [
+      "Electronics, Computers, Automation"
+     ]
+    },
+    {
+     "section": "21st century",
+     "text": "Industry 4.0 ",
+     "events": [
+      "Internet, Robotics, Internet of Things"
+     ]
+    },
+    {
+     "section": "21st century",
+     "text": "Industry 5.0 ",
+     "events": [
+      "Artificial intelligence, Big data,3D printing"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-3-should-render-a-complex-timeline-with-sections-and-.mmd": {
+   "direction": "LR",
+   "title": "England's History Timeline",
+   "sections": [
+    "Stone Age",
+    "Bronze Age"
+   ],
+   "periods": [
+    {
+     "section": "Stone Age",
+     "text": "7600 BC ",
+     "events": [
+      "Britain's oldest known house was built in Orkney, Scotland"
+     ]
+    },
+    {
+     "section": "Stone Age",
+     "text": "6000 BC ",
+     "events": [
+      "Sea levels rise and Britain becomes an island.<br> The people who live here are hunter-gatherers."
+     ]
+    },
+    {
+     "section": "Bronze Age",
+     "text": "2300 BC ",
+     "events": [
+      "People arrive from Europe and settle in Britain. <br>They bring farming and metalworking.",
+      "New styles of pottery and ways of burying the dead appear."
+     ]
+    },
+    {
+     "section": "Bronze Age",
+     "text": "2200 BC ",
+     "events": [
+      "The last major building works are completed at Stonehenge.<br> People now bury their dead in stone circles.",
+      "The first metal objects are made in Britain.Some other nice things happen. it is a good time to be alive."
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-4-should-render-a-simple-timeline-with-directives-and.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-5-should-render-a-simple-timeline-with-directive-over.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-6-should-render-a-simple-timeline-in-base-theme.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-7-should-render-a-simple-timeline-in-default-theme.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/e2e--diagrams-timeline-pr-check-8-should-render-a-simple-timeline-in-dark-theme.mmd": {
+   "direction": "LR",
+   "title": "History of Social Media Platform",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2002 ",
+     "events": [
+      "LinkedIn"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2004 ",
+     "events": [
+      "Facebook ",
+      "Google"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2005 ",
+     "events": [
+      "YouTube"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2006 ",
+     "events": [
+      "Twitter"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2007 ",
+     "events": [
+      "Tumblr"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2008 ",
+     "events": [
+      "Instagram"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2010 ",
+     "events": [
+      "Pinterest"
+     ]
+    }
+   ]
+  },
+  "timeline/spec--rendering-util-multi-diagram-id-uniqueness--L149.mmd": {
+   "direction": "LR",
+   "title": "History",
+   "sections": [],
+   "periods": [
+    {
+     "section": "",
+     "text": "2020 ",
+     "events": [
+      "COVID-19 Pandemic"
+     ]
+    },
+    {
+     "section": "",
+     "text": "2021 ",
+     "events": [
+      "Vaccines"
+     ]
+    }
+   ]
+  },
+  "timeline/spec--timeline-timeline--L103.mmd": {
+   "direction": "LR",
+   "title": "",
+   "sections": [
+    "abc-123"
+   ],
+   "periods": [
+    {
+     "section": "abc-123",
+     "text": "task1",
+     "events": [
+      "[event1](http://example.com)"
+     ]
+    },
+    {
+     "section": "abc-123",
+     "text": "task2",
+     "events": [
+      "event2",
+      "event3"
+     ]
+    }
+   ]
+  },
+  "timeline/spec--timeline-timeline--L127.mmd": {
+   "direction": "LR",
+   "title": "",
+   "sections": [
+    "abc-123"
+   ],
+   "periods": [
+    {
+     "section": "abc-123",
+     "text": "task1",
+     "events": [
+      "event1"
+     ]
+    },
+    {
+     "section": "abc-123",
+     "text": "task2",
+     "events": [
+      "event2",
+      "event3",
+      "event4",
+      "event5"
+     ]
+    }
+   ]
+  },
+  "timeline/spec--timeline-timeline--L14.mmd": {
+   "direction": "LR",
+   "title": "",
+   "sections": [
+    "abc-123"
+   ],
+   "periods": []
+  },
+  "timeline/spec--timeline-timeline--L152.mmd": {
+   "direction": "LR",
+   "title": ";my;title;",
+   "sections": [
+    ";a;bc-123;"
+   ],
+   "periods": [
+    {
+     "section": ";a;bc-123;",
+     "text": ";ta;sk1;",
+     "events": [
+      ";ev;ent1; ",
+      ";ev;ent2; ",
+      ";ev;ent3;"
+     ]
+    }
+   ]
+  },
+  "timeline/spec--timeline-timeline--L170.mmd": {
+   "direction": "LR",
+   "title": "#my#title#",
+   "sections": [
+    "#a#bc-123#"
+   ],
+   "periods": [
+    {
+     "section": "#a#bc-123#",
+     "text": "task1",
+     "events": [
+      "#ev#ent1# ",
+      "#ev#ent2# ",
+      "#ev#ent3#"
+     ]
+    }
+   ]
+  },
+  "timeline/spec--timeline-timeline--L22.mmd": {
+   "direction": "TD",
+   "title": "",
+   "sections": [
+    "abc-123"
+   ],
+   "periods": []
+  },
+  "timeline/spec--timeline-timeline--L30.mmd": {
+   "direction": "LR",
+   "title": "",
+   "sections": [
+    "abc-123"
+   ],
+   "periods": []
+  },
+  "timeline/spec--timeline-timeline--L46.mmd": {
+   "direction": "LR",
+   "title": "",
+   "sections": [
+    "abc-123"
+   ],
+   "periods": [
+    {
+     "section": "abc-123",
+     "text": "task1",
+     "events": []
+    },
+    {
+     "section": "abc-123",
+     "text": "task2",
+     "events": []
+    }
+   ]
+  },
+  "timeline/spec--timeline-timeline--L58.mmd": {
+   "direction": "LR",
+   "title": "",
+   "sections": [
+    "abc-123",
+    "abc-456"
+   ],
+   "periods": [
+    {
+     "section": "abc-123",
+     "text": "task1",
+     "events": []
+    },
+    {
+     "section": "abc-123",
+     "text": "task2",
+     "events": []
+    },
+    {
+     "section": "abc-456",
+     "text": "task3",
+     "events": []
+    },
+    {
+     "section": "abc-456",
+     "text": "task4",
+     "events": []
+    }
+   ]
+  },
+  "timeline/spec--timeline-timeline--L79.mmd": {
+   "direction": "LR",
+   "title": "",
+   "sections": [
+    "abc-123"
+   ],
+   "periods": [
+    {
+     "section": "abc-123",
+     "text": "task1",
+     "events": [
+      "event1"
+     ]
+    },
+    {
+     "section": "abc-123",
+     "text": "task2",
+     "events": [
+      "event2",
+      "event3"
+     ]
+    }
+   ]
+  }
+ }
+}
