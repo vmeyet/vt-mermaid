@@ -1,5 +1,5 @@
 // Parses every corpus input with mermaid and writes what it accepts (level A) and, for flowchart, sequence, state,
-// class, er, block and architecture, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
+// class, er, block, architecture and timeline, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
 // Usage: node oracle/oracle.mjs <corpus-dir> <results-dir>
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,6 +21,7 @@ const MEANINGS = {
   er: erMeaning,
   block: blockMeaning,
   architecture: architectureMeaning,
+  timeline: timelineMeaning,
 };
 const parse = {};
 const meanings = Object.fromEntries(Object.keys(MEANINGS).map((kind) => [kind, {}]));
@@ -223,6 +224,18 @@ function architectureMeaning(db) {
     junctions: db.getJunctions().map(({ id, in: group }) => ({ id, group: group ?? null })),
     edges: db.getEdges().map((edge) => ({ lhs: end(edge, 'lhs'), rhs: end(edge, 'rhs'), title: edge.title ?? null })),
     alignments: db.getLayoutHints().map(({ direction, members }) => ({ direction, members })),
+  };
+}
+
+// The periods of mermaid's timeline db, each with its section and events, and the sections, title and direction.
+// The db hands back arrays the next diagram empties and fills again, so they are copied; `getTasks` adds the periods to
+// what it returns each time it is called, so it is called once.
+function timelineMeaning(db) {
+  return {
+    direction: db.getDirection(),
+    title: db.getCommonDb().getDiagramTitle(),
+    sections: [...db.getSections()],
+    periods: db.getTasks().map(({ section, task, events }) => ({ section, text: task, events: [...events] })),
   };
 }
 

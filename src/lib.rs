@@ -24,11 +24,13 @@ mod settings;
 mod source;
 mod state;
 mod style;
+#[cfg(any(test, fuzzing))]
+mod timeline;
 mod title;
 
 pub use error::{
-    Error, MAX_AREA, MAX_CELLS, MAX_CLASSES, MAX_COLUMNS, MAX_DECLARATIONS, MAX_EDGES, MAX_MESSAGES, MAX_NODE_CLASSES, MAX_NODES,
-    MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_STYLED_IDS, MAX_URL_BYTES, MAX_WIDTH,
+    Error, MAX_AREA, MAX_CELLS, MAX_CLASSES, MAX_COLUMNS, MAX_DECLARATIONS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODE_CLASSES,
+    MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_STYLED_IDS, MAX_URL_BYTES, MAX_WIDTH,
 };
 use kind::Kind;
 pub use paint::{Paint, Rgb};
@@ -54,6 +56,7 @@ pub use {
     graph::Counts as GraphCounts,
     sequence::{Counts as SequenceCounts, counts as read_sequence},
     state::counts as read_state,
+    timeline::{Counts as TimelineCounts, counts as read_timeline},
 };
 
 /// Draws a flowchart, a state, a class, an ER, a block or an architecture diagram as [`render`] does, then measures

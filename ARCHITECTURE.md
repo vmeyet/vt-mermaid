@@ -98,6 +98,7 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
+| `timeline` | Timelines' `parse` (and its `agreement` test), built for the tests and the fuzzer only until they are drawn |
 
 ## Contract
 
@@ -156,7 +157,7 @@ One still too wide is `Error::TooWide`.
 - The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
-  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`.
+  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`.
   No feature turns them on, so they are no part of the API; `scripts/check` lints them with `cargo clippy --lib -- --cfg fuzzing`.
 
 ## Limits and how work is bounded
@@ -172,6 +173,7 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_CELLS` | 1000000 | Cells of the canvas |
 | `MAX_PARTICIPANTS` | 50 | Participants of a sequence diagram |
 | `MAX_MESSAGES` | 1000 | Messages of a sequence diagram, notes, activations and the starts, sections and ends of blocks included |
+| `MAX_EVENTS` | 1000 | Sections, periods and events of a timeline together |
 | `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, half the cells of each layout and an eighth of the places and links its ordering passes visit, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
 | `MAX_CLASSES` | 200 | Classes a flowchart or a state diagram defines (`classDef`), a name defined again counted once |
@@ -211,6 +213,7 @@ The limits bound the layout before it runs:
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
+  Timelines are one: they are parsed but not drawn yet, so `timeline` stays a header without a kind.
 - Every graph kind's parser reads within one `graph::Limits`, and `graph::measured` measures any of them.
 
 ## Step 2: parse as mermaid does
@@ -240,6 +243,7 @@ They share one shape, after the shared preparation:
 | ER | 315 | 312: entities, attributes, relationships and subgraphs |
 | Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
+| Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
 
 ### Flowchart parser
 
@@ -338,6 +342,19 @@ They share one shape, after the shared preparation:
   - an edge joins two services or junctions: an end naming a group is refused, as mermaid's db fails reading it;
   - a `{group}` end is refused on an edge whose ends are both in one group;
   - an alignment names services or junctions, each once.
+
+### Timeline parser
+
+- `lexer` follows `timeline.jison`, case-insensitive; every character is read by some rule, so the lexer never fails.
+  A period runs to a `#`, a `:` or a line end, its spaces kept; an event runs from `: ` to a line end or a colon followed by a space, so `a:b` stays one event.
+  The space after `title`, `section` or an event's `:` may be a line end, so the text starts on the next line, as mermaid reads it.
+- `grammar` takes the header, then one token per statement, and hands the db the title, sections, periods and events in the order written; accessibility statements are read and left out.
+  An unclosed `accDescr {` is refused at the end of the text: mermaid's lexer gives no `EOF` inside it.
+- `db` does what `timelineDb.js` does:
+  - a period belongs to the last section written before it, none before the first;
+  - an event goes to the last period written, and one before any period is refused, as mermaid's db fails on it;
+  - the last `title` counts.
+- Tried against mermaid itself on 18919 inputs mutated from the corpus, it differs only on the 741 whose front matter mermaid's YAML reader refuses.
 
 ## Step 3: lay out and draw a graph
 
@@ -781,13 +798,13 @@ A call gets 800000 steps (`max_steps`): the corpus's costliest drawing, `elk-leg
 
 ### Fuzzing
 
-`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block` and `corpus/architecture` for those kinds.
+`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture` and `corpus/timeline` for those kinds.
 
 | Target | Feeds | Checks |
 |---|---|---|
 | `render` | Any source to `render` | It never panics and every row fits |
 | `parse` | The flowchart parser alone, through `read_flowchart` | It never panics and keeps the limits |
-| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block` and `read_architecture` | The same |
+| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_timeline` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture` and `read_timeline` | The same |
 
 Run one with `cargo +nightly fuzz run <target>`.
 On stable, build a target with `cargo build --release --target <host>` and the sanitizer-coverage `RUSTFLAGS` cargo-fuzz passes, then run the binary.
@@ -810,6 +827,7 @@ Runs so far:
 | `render`, seeded with block diagrams | 10 min | 0.61 million | None |
 | Architecture parser | 10 min | 19.6 million | None |
 | `render`, seeded with architecture diagrams | 10 min | 3.2 million | None |
+| Timeline parser | 10 min | 11.2 million | None |
 
 Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept are accepted and refused alike, except where mermaid's YAML reader refuses a front matter, or over the node limit; the 1130 both read hold as many nodes and edges.
 

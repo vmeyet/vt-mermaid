@@ -31,6 +31,7 @@ The agreement tests fail on any input where vt-mermaid's parser and mermaid diff
 | [`results/er.json`](results/er.json) | B | Direction, entities (name, id, label, alias, attributes with type, name, keys and comment), relationships (ends, role, cardinality at each end, identifying or not) and subgraphs (id, title, entities, direction) |
 | [`results/block.json`](results/block.json) | B | The root's columns, blocks nested as written (id, label, type, width in columns, columns, block arrow directions, children) and edges (ends, label, arrow type at each end, thickness, pattern) |
 | [`results/architecture.json`](results/architecture.json) | B | Groups (id, icon, title, parent group), services (id, icon, icon text, title, group), junctions (id, group), edges (each end's id, side, arrow and `{group}` modifier, title) and alignments (row or column, members) |
+| [`results/timeline.json`](results/timeline.json) | B | Direction, title, sections in order, and periods (section, text, events in order) |
 
 - Level B holds the diagram db of every accepted input of that kind.
 - State nodes are states, start and end dots, choices, forks, joins, notes and their groups, composites and their concurrent regions (id, shape, label, further descriptions, parent, direction, note position); edges are transitions and note links (ends, label, arrowhead).

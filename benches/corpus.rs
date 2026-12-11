@@ -61,7 +61,8 @@ fn once(source: &str) -> (Duration, &'static str) {
             vt_mermaid::Error::TooManyNodes { .. }
             | vt_mermaid::Error::TooManyEdges { .. }
             | vt_mermaid::Error::TooManyParticipants { .. }
-            | vt_mermaid::Error::TooManyMessages { .. },
+            | vt_mermaid::Error::TooManyMessages { .. }
+            | vt_mermaid::Error::TooManyEvents { .. },
         ) => "over a count limit",
         Err(_) => "refused",
     };
