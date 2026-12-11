@@ -85,13 +85,13 @@ Architecture diagrams take it too, their services placed by `graph::layout` on a
 | `lib` | `render`, `render_with`, and the re-exports |
 | `error` | `Error` and every limit constant |
 | `settings` | `Settings`, `LongWords` and `Styles` |
-| `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, and `Plain` for empty cells |
+| `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, `Code` for text inside `<code>`, and `Plain` for empty cells |
 | `paint` | `Paint`, each cell's `Role` and the `Rgb` colours the source's styles set for it and behind it |
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
 | `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks), `unicode` (letters the lexers read) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis |
-| `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's emphasis |
+| `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
 | `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
@@ -380,13 +380,15 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>` and `<em>` (tags) and of `**
 
 - Tags are emphasis where mermaid writes an HTML label, which its sanitizer (DOMPurify) keeps them in; SVG text shows them as written.
 - Markdown is read by `marked`, through `markdownToHTML` for an HTML label and `markdownToLines` for SVG text.
-- `markup::Markup` names which of the two a label reads; `Markup::read` leaves them out in one pass, nested or not, and keeps each character's `Emphasis`.
+- `markup::Markup` names which of the two a label reads; `Markup::read` leaves them out in one pass, nested or not, and keeps each character's `Mark`: its `Emphasis` and whether it is inside `<code>`.
 - A delimiter run opens or closes by CommonMark's flanking rules, so a `_` inside a word (`snake_case_word`) stays; an unmatched one stays as written.
-- `<code>` is read where the tags are and left out without emphasis: mermaid only sets its text in a monospace font, as every cell already is.
+- `<code>` is read where the tags are and left out without emphasis; its text is marked as code, which mermaid sets in a monospace font.
+  Every cell already is, so its text is drawn in `Role::Code` instead, as wide as written, for the caller to set apart, with the label's colours and its bold or italic.
 - A tag left open goes on to the end of the label and a closing tag with none open is left out, as a browser does; any other tag stays as written.
-- Emphasis goes on across a `<br>`.
-- `Label::emphasized` keeps the bold and italic parts of each line, and `Line::write` writes each of `Label::styled_lines` with vt-canvas's `Emphasis`, so each cell's `Run::emphasis` says it is bold or italic.
-  A line cut with `⋯` keeps its emphasis up to the ellipsis, which is plain.
+- Emphasis and code go on across a `<br>`.
+- `Label::parts` keeps the bold, italic and code parts of each line, and `Line::write` writes each of `Label::styled_lines` with what `Mark::written` makes of its parts, so each cell's `Run::emphasis` says it is bold or italic and its role is `Code` inside `<code>`.
+  A line cut with `⋯` keeps its marks up to the ellipsis, which is plain and in the label's role.
+- Every kind writes its labels through `Line::write`, so each kind reading tags draws code; a sequence block's title is written as it stands, without markup, as all sequence text is.
 - A compartment (a class's members, an entity's attributes, a state's descriptions) is a `Label` too: `Label::stacked` puts lines one under the other and `Label::beside` an entity's attribute cells side by side, each keeping its emphasis.
 
 ### Nodes and groups
@@ -798,7 +800,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 
 `wasm/` wraps `render` for the Claude Code plugin, which runs it in a JavaScript engine without WASI or a DOM.
 - Its one export, `render(source, width)`, returns JSON: the rows of runs with their role and, where set, `colour` and `fill` as `#rrggbb`, `bold` and `italic`, or the kind of error and its message; its module doc gives the shape.
-- It maps roles to names and errors to kinds, the plugin maps names to colours.
+- It maps roles to names (`code` for `Role::Code`) and errors to kinds, the plugin maps names to colours.
   A limit is any error `Error::is_limit` says is one, which the library decides with an exhaustive match, so a new limit never lands in `other`.
 - wasm-bindgen writes the export and its glue, so the crate holds no `unsafe`; the plugin hands the compiled module to the glue's `initSync`.
 - No deadline import: the library has no point to check one, so the limits alone bound a call, which the host cannot interrupt.
@@ -813,6 +815,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 - At the opening line it answers a dim placeholder, which holds the source back while the block streams.
 - Closed, it draws the rows `render` returns as `Text` runs, each role a theme key so light and dark themes both work, a bold run at `weight="bold"` and an italic one `italic`, and control characters stripped.
   A run's `colour` replaces its role's and its `fill` is its `backgroundColor`; the host brings `#rrggbb` down to what the terminal shows.
+  A `code` run is in the label's colour on `userMessageBackground`, the theme's slight shift of the terminal's background behind the person's messages, unless its `fill` is set.
 - The width is the screen's, `e.viewport.columns`, less the two columns of the reply's `⏺`; a new width asks again.
   A screen with no column left answers `next(e)`: the width crosses to WebAssembly as a `u32`, where a negative one wraps round to the widest.
 - Any refusal, a throw or a missing module answers `next(e)`, the engine's plain code block.

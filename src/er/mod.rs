@@ -28,7 +28,7 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
-    use crate::graph::measure::{emphasized, rows, violations};
+    use crate::graph::measure::{emphasized, in_code, rows, violations};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -89,5 +89,12 @@ mod tests {
         }
 
         assert!(found.iter().all(|found| found.contains("unicode") || found.starts_with("spec--er-parser-erDiagram--L530")), "{found:#?}");
+    }
+
+    #[test]
+    fn an_entity_and_an_attribute_comment_draw_their_code_in_the_code_role() {
+        let source = "erDiagram\n  A[\"<code>a</code>\"] {\n    int id PK \"<code>x</code> y\"\n  }";
+
+        assert_eq!(in_code(&render(source, 60).unwrap().canvas), ["`a`", "`x`"]);
     }
 }

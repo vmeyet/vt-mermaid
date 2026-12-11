@@ -29,7 +29,7 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
-    use crate::graph::measure::{emphasized, rows, violations};
+    use crate::graph::measure::{emphasized, in_code, rows, violations};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -114,5 +114,12 @@ mod tests {
                 "    └────────┘ ",
             ]
         );
+    }
+
+    #[test]
+    fn a_class_label_and_a_relation_label_draw_their_code_in_the_code_role() {
+        let source = "classDiagram\n  class A[\"<code>Lab</code>\"]\n  A --> B : <code>rel</code>";
+
+        assert_eq!(in_code(&render(source, 60).unwrap().canvas), ["`Lab`", "`rel`"]);
     }
 }

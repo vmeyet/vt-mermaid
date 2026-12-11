@@ -43,7 +43,7 @@ mod tests {
     use super::*;
     use crate::Paint;
     use crate::error::{MAX_DECLARATIONS, MAX_NODE_CLASSES, MAX_SOURCE_BYTES};
-    use crate::graph::measure::{emphasized, rows, violations};
+    use crate::graph::measure::{emphasized, in_code, rows, violations};
     use crate::paint::painted;
     use crate::settings::{LongWords, Settings, Styles};
     use crate::source::listed;
@@ -101,6 +101,17 @@ mod tests {
 
         insta::assert_snapshot!(rows(&drawing.canvas).join("\n"));
         assert_eq!(emphasized(&drawing.canvas), ["**x**"]);
+    }
+
+    #[test]
+    fn code_tags_draw_their_text_in_the_code_role_in_nodes_edge_labels_and_group_titles() {
+        let source =
+            "flowchart LR\n  subgraph S [\"<code>sg</code> title\"]\n    A[\"run <code>make all</code>\"] -- <code>go</code> --> B\n  end";
+
+        let drawing = render(source, 60).unwrap();
+
+        insta::assert_snapshot!(rows(&drawing.canvas).join("\n"));
+        assert_eq!(in_code(&drawing.canvas), ["`sg`", "`make all`", "`go`"]);
     }
 
     #[test]

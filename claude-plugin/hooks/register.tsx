@@ -12,7 +12,10 @@ const TRANSCRIPT_MARGIN = 2
 
 // Theme keys follow the person's theme, light or dark; a role left out is drawn in the default text colour.
 // A colour the diagram's source sets, `#rrggbb`, is drawn instead: the host brings it down to what the terminal shows.
-const COLOURS: Readonly<Record<string, Color>> = { node: 'claude', edge: 'inactive', label: 'text', group: 'suggestion' }
+const COLOURS: Readonly<Record<string, Color>> = { node: 'claude', edge: 'inactive', label: 'text', group: 'suggestion', code: 'text' }
+
+// Code keeps the label's colour on the theme's own slight shift of the terminal's background, as a user message has.
+const BACKGROUNDS: Readonly<Record<string, Color>> = { code: 'userMessageBackground' }
 
 let renderer: Promise<typeof render> | undefined
 
@@ -33,7 +36,7 @@ export const register: Register = on => {
         {rows.map(row => (
           <Text>
             {row.map(run => (
-              <Text color={run.colour ?? COLOURS[run.role]} backgroundColor={run.fill} weight={run.bold ? 'bold' : undefined} italic={run.italic}>
+              <Text color={run.colour ?? COLOURS[run.role]} backgroundColor={run.fill ?? BACKGROUNDS[run.role]} weight={run.bold ? 'bold' : undefined} italic={run.italic}>
                 {withoutControls(run.text)}
               </Text>
             ))}

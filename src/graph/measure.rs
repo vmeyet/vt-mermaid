@@ -99,6 +99,13 @@ pub(crate) fn emphasized(canvas: &Canvas<Paint>) -> Vec<String> {
     .collect()
 }
 
+/// The runs drawn in the code role, in reading order, spelt between backticks.
+#[cfg(test)]
+pub(crate) fn in_code(canvas: &Canvas<Paint>) -> Vec<String> {
+    let runs = canvas.rows(GlyphSet::Unicode).flatten().filter(|run| run.role.role == crate::Role::Code);
+    runs.map(|run| format!("`{}`", run.text)).collect()
+}
+
 /// The text of `rect`'s first row as drawn.
 fn text_at(rows: &[String], rect: Rect) -> String {
     rows[usize::from(rect.y)].chars().skip(usize::from(rect.x)).take(usize::from(rect.width)).collect()
