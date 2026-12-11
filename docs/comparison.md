@@ -1,8 +1,8 @@
 # How vt-mermaid compares
 
-vt-mermaid and four other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram in mermaid's own test [corpus](../corpus/README.md).
+vt-mermaid and four other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram and every timeline in mermaid's own test [corpus](../corpus/README.md).
 This page is written by the [scoreboard](../scoreboard/README.md) from one run: do not edit it by hand.
-The run was on 2026-12-11, took 6 minutes, on Apple M5 (10 cores) with macOS 27.0.1.
+The run was on 2026-12-11, took 13 minutes, on Apple M5 (10 cores) with macOS 27.0.1.
 
 - [At a glance](#at-a-glance)
 - [It's our own metric: here are its rules](#its-our-own-metric-here-are-its-rules)
@@ -22,23 +22,23 @@ The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusa
 
 ### 80 columns
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 |
-| mermaid-text 0.58.0 | 81.0 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 |
-| mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 |
-| beautiful-mermaid 1.1.3 | 60.7 | 65.3 | 79.7 | 74.9 | 73.2 | 0.0 | 0.0 |
-| termaid 0.14.1 | 94.5 | 85.7 | 83.1 | 83.9 | 85.5 | 97.0 | 82.8 |
+| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid 0.5.0 | 95.6 | 99.0 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 90.6 |
+| mermaid-text 0.58.0 | 80.9 | 40.8 | 62.3 | 21.2 | 47.7 | 93.2 | 52.5 | 82.9 |
+| mermaid-ascii 1.6.2 | 75.1 | 52.3 | 0.0 | 0.0 | 80.5 | 0.0 | 0.0 | 0.0 |
+| beautiful-mermaid 1.1.3 | 60.6 | 65.3 | 79.7 | 74.9 | 73.2 | 0.0 | 0.0 | 0.0 |
+| termaid 0.14.1 | 94.4 | 85.7 | 83.1 | 83.9 | 85.5 | 97.0 | 82.8 | 98.0 |
 
 ### 100 columns
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 95.6 | 99.7 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 |
-| mermaid-text 0.58.0 | 84.8 | 44.1 | 66.7 | 22.7 | 45.2 | 93.2 | 54.9 |
-| mermaid-ascii 1.6.2 | 76.1 | 52.4 | 0.0 | 0.0 | 82.5 | 0.0 | 0.0 |
-| beautiful-mermaid 1.1.3 | 61.0 | 66.0 | 80.6 | 75.8 | 73.2 | 0.0 | 0.0 |
-| termaid 0.14.1 | 95.2 | 87.6 | 83.8 | 83.9 | 86.7 | 98.0 | 82.8 |
+| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid 0.5.0 | 95.6 | 99.7 | 99.1 | 98.6 | 99.6 | 99.6 | 97.0 | 88.9 |
+| mermaid-text 0.58.0 | 84.8 | 44.1 | 66.7 | 22.7 | 45.2 | 93.2 | 54.9 | 82.9 |
+| mermaid-ascii 1.6.2 | 76.1 | 52.4 | 0.0 | 0.0 | 82.5 | 0.0 | 0.0 | 0.0 |
+| beautiful-mermaid 1.1.3 | 60.9 | 66.0 | 80.6 | 75.8 | 73.2 | 0.0 | 0.0 | 0.0 |
+| termaid 0.14.1 | 95.1 | 87.6 | 83.8 | 83.9 | 86.7 | 98.0 | 82.8 | 98.0 |
 
 ## It's our own metric: here are its rules
 
@@ -57,7 +57,7 @@ Each input scores from 0 to 100, rounded to a whole number:
 | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In ER diagrams only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. |
 
 - A refusal, a crash or a timeout scores 0.
-- The mean is over the inputs where mermaid's meaning has at least one node: 905 of 946 flowcharts, 386 of 394 sequence diagrams, 268 of 279 state diagrams, 313 of 372 class diagrams, 310 of 315 ER diagrams, 121 of 121 block diagrams, 39 of 58 architecture diagrams.
+- The mean is over the inputs where mermaid's meaning has at least one node: 905 of 946 flowcharts, 386 of 394 sequence diagrams, 268 of 279 state diagrams, 313 of 372 class diagrams, 310 of 315 ER diagrams, 121 of 121 block diagrams, 39 of 58 architecture diagrams, 55 of 55 timelines.
 - It does not judge how easy a drawing is to follow, nor its size: the per-kind summaries count rows, area and bends on the inputs every tool drew.
 - Words can match elsewhere in the drawing, and a label cut short with `⋯` counts as missing.
 - Glyph counts are proxies; vt-mermaid's exact geometry, in the same summaries, shows how far off they are.
@@ -84,6 +84,7 @@ Two levels are checked against mermaid.js on the corpus:
 | ER | 315 | 312 | 315 | 315 of 315 | 312 |
 | Block | 121 | 121 | 121 | 121 of 121 | 121 |
 | Architecture | 58 | 50 | 58 | 58 of 58 | 50 |
+| Timeline | 55 | 55 | 55 | 55 of 55 | 55 |
 
 ## Speed
 
@@ -96,13 +97,14 @@ The last column is what `render` returned; the [README](../README.md#errors-and-
 
 | Kind | Inputs | Median | p95 | Slowest | Returned |
 |---|--:|--:|--:|--:|--:|
-| Flowchart | 946 | 27 µs | 985 µs | 52.2 ms | drawn 898, Invalid 20, empty 15, TooLong 8, TooManyNodes 3, TooManyEdges 2 |
-| Sequence | 394 | 18 µs | 392 µs | 972 µs | drawn 386, Invalid 8 |
-| State | 279 | 45 µs | 280 µs | 4.7 ms | drawn 269, empty 7, Invalid 3 |
-| Class | 372 | 21 µs | 235 µs | 770 µs | drawn 313, Invalid 57, empty 2 |
-| ER | 315 | 36 µs | 200 µs | 287 µs | drawn 312, Invalid 3 |
-| Block | 121 | 11 µs | 29 µs | 139 µs | drawn 121 |
-| Architecture | 58 | 17 µs | 325 µs | 3.7 ms | drawn 48, Invalid 8, empty 2 |
+| Flowchart | 946 | 50 µs | 1.7 ms | 591.4 ms | drawn 898, Invalid 20, empty 15, TooLong 8, TooManyNodes 3, TooManyEdges 2 |
+| Sequence | 394 | 36 µs | 731 µs | 2.0 ms | drawn 386, Invalid 8 |
+| State | 279 | 98 µs | 619 µs | 9.9 ms | drawn 269, empty 7, Invalid 3 |
+| Class | 372 | 45 µs | 500 µs | 1.8 ms | drawn 313, Invalid 57, empty 2 |
+| ER | 315 | 80 µs | 464 µs | 731 µs | drawn 312, Invalid 3 |
+| Block | 121 | 25 µs | 74 µs | 375 µs | drawn 121 |
+| Architecture | 58 | 38 µs | 776 µs | 10.8 ms | drawn 48, Invalid 8, empty 2 |
+| Timeline | 55 | 44 µs | 119 µs | 274 µs | drawn 55 |
 
 ### Every tool, start-up included
 
@@ -110,13 +112,13 @@ Wall time of one child process per input at 80 columns, as median / p95 / slowes
 The runs share all cores, and start-up counts: Node starts again for every input of beautiful-mermaid, Python for every input of termaid.
 Only the order of magnitude means something here.
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid | 8 / 14 / 48 | 8 / 13 / 21 | 8 / 13 / 24 | 8 / 12 / 16 | 8 / 12 / 17 | 8 / 11 / 13 | 8 / 13 / 21 |
-| mermaid-text | 8 / 17 / 10572 | 8 / 12 / 19 | 9 / 13 / 21 | 8 / 12 / 16 | 8 / 12 / 18 | 8 / 11 / 14 | 8 / 11 / 14 |
-| mermaid-ascii | 17 / 50 / 10301 | 16 / 28 / 53 | 16 / 27 / 50 | 16 / 28 / 43 | 16 / 27 / 64 | 16 / 27 / 37 | 15 / 26 / 35 |
-| beautiful-mermaid | 147 / 221 / 10187 | 157 / 210 / 315 | 172 / 235 / 375 | 154 / 203 / 311 | 161 / 205 / 241 | 156 / 198 / 253 | 155 / 193 / 226 |
-| termaid | 101 / 162 / 10076 | 119 / 159 / 247 | 113 / 155 / 344 | 112 / 141 / 252 | 114 / 140 / 186 | 109 / 137 / 186 | 109 / 132 / 201 |
+| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Timeline |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid | 8 / 14 / 81 | 9 / 13 / 24 | 9 / 11 / 23 | 8 / 11 / 29 | 8 / 10 / 18 | 8 / 11 / 42 | 8 / 16 / 30 | 8 / 10 / 16 |
+| mermaid-text | 8 / 16 / 10155 | 8 / 11 / 40 | 9 / 14 / 21 | 8 / 11 / 18 | 8 / 9 / 19 | 8 / 11 / 18 | 8 / 9 / 11 | 8 / 10 / 15 |
+| mermaid-ascii | 18 / 46 / 10138 | 16 / 22 / 185 | 16 / 22 / 54 | 16 / 21 / 47 | 15 / 18 / 50 | 15 / 20 / 76 | 15 / 17 / 79 | 15 / 20 / 39 |
+| beautiful-mermaid | 610 / 1162 / 10137 | 679 / 1084 / 1586 | 825 / 1085 / 1275 | 236 / 405 / 581 | 258 / 354 / 419 | 252 / 335 / 507 | 213 / 265 / 361 | 186 / 246 / 265 |
+| termaid | 367 / 837 / 10055 | 475 / 826 / 1487 | 502 / 739 / 1852 | 134 / 252 / 452 | 119 / 186 / 312 | 116 / 194 / 422 | 110 / 219 / 234 | 110 / 149 / 174 |
 
 ## Side by side
 
@@ -326,7 +328,7 @@ erDiagram
 
 ## Kinds other tools draw that we don't yet
 
-vt-mermaid draws seven kinds; for every other kind mermaid knows, `render` returns `Unsupported`.
+vt-mermaid draws eight kinds; for every other kind mermaid knows, `render` returns `Unsupported`.
 Every corpus input of those kinds was run through each tool at 80 columns.
 Drawn means the tool exited without error and printed something: the drawing was not checked against mermaid's meaning.
 
@@ -343,14 +345,13 @@ Drawn means the tool exited without error and printed something: the drawing was
 | requirement | 186 | 0 | 147 | 0 | 0 | 0 |
 | sankey | 30 | 0 | 30 | 0 | 0 | 0 |
 | swimlane | 117 | 0 | 0 | 0 | 0 | 3 |
-| timeline | 55 | 0 | 49 | 0 | 0 | 55 |
 | treemap | 52 | 0 | 0 | 0 | 0 | 43 |
 | unknown | 10 | 0 | 0 | 0 | 0 | 8 |
 | xychart | 118 | 0 | 27 | 0 | 68 | 57 |
 
 No tool drew any input of: agentflow, c4, cynefin, eventmodeling, info, ishikawa, radar, railroad, tree-view, usecase, venn, wardley, zenuml.
 
-Among the seven kinds on the board, mermaid-ascii draws no state diagram and no class diagram and no block diagram and no architecture diagram; beautiful-mermaid draws no block diagram and no architecture diagram.
+Among the eight kinds on the board, mermaid-ascii draws no state diagram and no class diagram and no block diagram and no architecture diagram and no timeline; beautiful-mermaid draws no block diagram and no architecture diagram and no timeline.
 
 ## Known weak spots
 
@@ -451,10 +452,10 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | vt-mermaid 0.5.0 | 898 | 48 | 0 | 0 | 898 | 97.2% | 94.6% | 89.6% | 95.6 | 8 | 14 |
-| mermaid-text 0.58.0 | 777 | 158 | 0 | 11 | 771 | 81.6% | 80.7% | 78.5% | 81.0 | 8 | 17 |
-| mermaid-ascii 1.6.2 | 751 | 143 | 45 | 7 | 595 | 79.1% | 78.5% | 74.2% | 75.1 | 17 | 50 |
-| beautiful-mermaid 1.1.3 | 715 | 216 | 3 | 12 | 655 | 55.8% | 62.5% | 47.2% | 60.7 | 147 | 221 |
-| termaid 0.14.1 | 917 | 20 | 0 | 9 | 867 | 97.2% | 96.0% | 89.6% | 94.5 | 101 | 162 |
+| mermaid-text 0.58.0 | 777 | 158 | 0 | 11 | 771 | 81.6% | 80.7% | 78.4% | 80.9 | 8 | 16 |
+| mermaid-ascii 1.6.2 | 751 | 143 | 45 | 7 | 595 | 79.1% | 78.5% | 74.2% | 75.1 | 18 | 46 |
+| beautiful-mermaid 1.1.3 | 714 | 216 | 3 | 13 | 655 | 55.8% | 62.0% | 47.2% | 60.6 | 610 | 1162 |
+| termaid 0.14.1 | 916 | 20 | 0 | 10 | 867 | 97.1% | 95.5% | 89.5% | 94.4 | 367 | 837 |
 
 ### Sequence
 
@@ -462,11 +463,11 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 386 | 8 | 0 | 0 | 386 | 97.3% | 98.3% | 100.0% | 99.0 | 8 | 13 |
-| mermaid-text 0.58.0 | 164 | 230 | 0 | 0 | 164 | 41.2% | 40.9% | 38.9% | 40.8 | 8 | 12 |
-| mermaid-ascii 1.6.2 | 211 | 183 | 0 | 0 | 179 | 54.4% | 55.8% | 46.9% | 52.3 | 16 | 28 |
-| beautiful-mermaid 1.1.3 | 301 | 93 | 0 | 0 | 230 | 69.1% | 68.3% | 44.0% | 65.3 | 157 | 210 |
-| termaid 0.14.1 | 371 | 23 | 0 | 0 | 370 | 83.2% | 79.1% | 77.2% | 85.7 | 119 | 159 |
+| vt-mermaid 0.5.0 | 386 | 8 | 0 | 0 | 386 | 97.3% | 98.3% | 100.0% | 99.0 | 9 | 13 |
+| mermaid-text 0.58.0 | 164 | 230 | 0 | 0 | 164 | 41.2% | 40.9% | 38.9% | 40.8 | 8 | 11 |
+| mermaid-ascii 1.6.2 | 211 | 183 | 0 | 0 | 179 | 54.4% | 55.8% | 46.9% | 52.3 | 16 | 22 |
+| beautiful-mermaid 1.1.3 | 301 | 93 | 0 | 0 | 230 | 69.1% | 68.3% | 44.0% | 65.3 | 679 | 1084 |
+| termaid 0.14.1 | 371 | 23 | 0 | 0 | 370 | 83.2% | 79.1% | 77.2% | 85.7 | 475 | 826 |
 
 ### State
 
@@ -474,11 +475,11 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 269 | 10 | 0 | 0 | 269 | 100.0% | 95.5% | 94.2% | 99.1 | 8 | 13 |
-| mermaid-text 0.58.0 | 177 | 102 | 0 | 0 | 177 | 63.5% | 46.4% | 56.5% | 62.3 | 9 | 13 |
-| mermaid-ascii 1.6.2 | 0 | 279 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 16 | 27 |
-| beautiful-mermaid 1.1.3 | 247 | 32 | 0 | 0 | 217 | 81.4% | 78.2% | 51.8% | 79.7 | 172 | 235 |
-| termaid 0.14.1 | 248 | 31 | 0 | 0 | 216 | 82.0% | 95.9% | 79.7% | 83.1 | 113 | 155 |
+| vt-mermaid 0.5.0 | 269 | 10 | 0 | 0 | 269 | 100.0% | 95.5% | 94.2% | 99.1 | 9 | 11 |
+| mermaid-text 0.58.0 | 177 | 102 | 0 | 0 | 177 | 63.5% | 46.4% | 56.5% | 62.3 | 9 | 14 |
+| mermaid-ascii 1.6.2 | 0 | 279 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 16 | 22 |
+| beautiful-mermaid 1.1.3 | 247 | 32 | 0 | 0 | 217 | 81.4% | 78.2% | 51.8% | 79.7 | 825 | 1085 |
+| termaid 0.14.1 | 248 | 31 | 0 | 0 | 216 | 82.0% | 95.9% | 79.7% | 83.1 | 502 | 739 |
 
 ### Class
 
@@ -486,11 +487,11 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 313 | 59 | 0 | 0 | 313 | 98.6% | 100.0% | 98.7% | 98.6 | 8 | 12 |
-| mermaid-text 0.58.0 | 69 | 303 | 0 | 0 | 69 | 21.7% | 2.8% | 21.6% | 21.2 | 8 | 12 |
-| mermaid-ascii 1.6.2 | 0 | 372 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 16 | 28 |
-| beautiful-mermaid 1.1.3 | 325 | 47 | 0 | 0 | 255 | 73.2% | 43.9% | 70.5% | 74.9 | 154 | 203 |
-| termaid 0.14.1 | 345 | 27 | 0 | 0 | 273 | 81.8% | 97.0% | 80.0% | 83.9 | 112 | 141 |
+| vt-mermaid 0.5.0 | 313 | 59 | 0 | 0 | 313 | 98.6% | 100.0% | 98.7% | 98.6 | 8 | 11 |
+| mermaid-text 0.58.0 | 69 | 303 | 0 | 0 | 69 | 21.7% | 2.8% | 21.6% | 21.2 | 8 | 11 |
+| mermaid-ascii 1.6.2 | 0 | 372 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 16 | 21 |
+| beautiful-mermaid 1.1.3 | 325 | 47 | 0 | 0 | 255 | 73.2% | 43.9% | 70.5% | 74.9 | 236 | 405 |
+| termaid 0.14.1 | 345 | 27 | 0 | 0 | 273 | 81.8% | 97.0% | 80.0% | 83.9 | 134 | 252 |
 
 ### ER
 
@@ -498,11 +499,11 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 312 | 3 | 0 | 0 | 312 | 100.0% | 99.6% | 100.0% | 99.6 | 8 | 12 |
-| mermaid-text 0.58.0 | 155 | 160 | 0 | 0 | 155 | 45.5% | 49.8% | 49.7% | 47.7 | 8 | 12 |
-| mermaid-ascii 1.6.2 | 268 | 47 | 0 | 0 | 220 | 85.8% | 86.9% | 85.3% | 80.5 | 16 | 27 |
-| beautiful-mermaid 1.1.3 | 249 | 66 | 0 | 0 | 249 | 69.9% | 62.9% | 79.8% | 73.2 | 161 | 205 |
-| termaid 0.14.1 | 283 | 32 | 0 | 0 | 258 | 86.5% | 85.3% | 90.7% | 85.5 | 114 | 140 |
+| vt-mermaid 0.5.0 | 312 | 3 | 0 | 0 | 312 | 100.0% | 99.6% | 100.0% | 99.6 | 8 | 10 |
+| mermaid-text 0.58.0 | 155 | 160 | 0 | 0 | 155 | 45.5% | 49.8% | 49.7% | 47.7 | 8 | 9 |
+| mermaid-ascii 1.6.2 | 268 | 47 | 0 | 0 | 220 | 85.8% | 86.9% | 85.3% | 80.5 | 15 | 18 |
+| beautiful-mermaid 1.1.3 | 249 | 66 | 0 | 0 | 249 | 69.9% | 62.9% | 79.8% | 73.2 | 258 | 354 |
+| termaid 0.14.1 | 283 | 32 | 0 | 0 | 258 | 86.5% | 85.3% | 90.7% | 85.5 | 119 | 186 |
 
 ### Block
 
@@ -512,9 +513,9 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | vt-mermaid 0.5.0 | 121 | 0 | 0 | 0 | 121 | 99.7% | 100.0% | 100.0% | 99.6 | 8 | 11 |
 | mermaid-text 0.58.0 | 117 | 4 | 0 | 0 | 117 | 89.8% | 100.0% | 95.9% | 93.2 | 8 | 11 |
-| mermaid-ascii 1.6.2 | 0 | 121 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 16 | 27 |
-| beautiful-mermaid 1.1.3 | 0 | 121 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 156 | 198 |
-| termaid 0.14.1 | 121 | 0 | 0 | 0 | 112 | 98.8% | 66.7% | 96.7% | 97.0 | 109 | 137 |
+| mermaid-ascii 1.6.2 | 0 | 121 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 15 | 20 |
+| beautiful-mermaid 1.1.3 | 0 | 121 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 252 | 335 |
+| termaid 0.14.1 | 121 | 0 | 0 | 0 | 112 | 98.8% | 66.7% | 96.7% | 97.0 | 116 | 194 |
 
 ### Architecture
 
@@ -522,11 +523,23 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.5.0 | 48 | 10 | 0 | 0 | 48 | 100.0% | 100.0% | 96.0% | 97.0 | 8 | 13 |
-| mermaid-text 0.58.0 | 23 | 35 | 0 | 0 | 23 | 56.4% | 0.0% | 30.0% | 52.5 | 8 | 11 |
-| mermaid-ascii 1.6.2 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 15 | 26 |
-| beautiful-mermaid 1.1.3 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 155 | 193 |
-| termaid 0.14.1 | 44 | 14 | 0 | 0 | 40 | 91.5% | 0.0% | 58.0% | 82.8 | 109 | 132 |
+| vt-mermaid 0.5.0 | 48 | 10 | 0 | 0 | 48 | 100.0% | 100.0% | 96.0% | 97.0 | 8 | 16 |
+| mermaid-text 0.58.0 | 23 | 35 | 0 | 0 | 23 | 56.4% | 0.0% | 30.0% | 52.5 | 8 | 9 |
+| mermaid-ascii 1.6.2 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 15 | 17 |
+| beautiful-mermaid 1.1.3 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 213 | 265 |
+| termaid 0.14.1 | 44 | 14 | 0 | 0 | 40 | 91.5% | 0.0% | 58.0% | 82.8 | 110 | 219 |
+
+### Timeline
+
+55 inputs, 55 with a meaning from mermaid; [full summary](../scoreboard/results/timeline/summary.md).
+
+| Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid 0.5.0 | 55 | 0 | 0 | 0 | 55 | 99.1% | 100.0% | 100.0% | 90.6 | 8 | 10 |
+| mermaid-text 0.58.0 | 49 | 6 | 0 | 0 | 49 | 86.7% | 71.4% | 89.1% | 82.9 | 8 | 10 |
+| mermaid-ascii 1.6.2 | 0 | 55 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 15 | 20 |
+| beautiful-mermaid 1.1.3 | 0 | 55 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 186 | 246 |
+| termaid 0.14.1 | 55 | 0 | 0 | 0 | 53 | 100.0% | 93.3% | 100.0% | 98.0 | 110 | 149 |
 
 ## Tools and machine
 
@@ -558,5 +571,5 @@ cargo run --release --example scoreboard -- --markdown docs/comparison.md
 - `install.sh` is the only step that uses the network.
   It installs the pinned versions outside the repository, in `~/.cache/vt-scoreboard`, and checks the sha256 of mermaid-ascii and termaid.
 - A tool that is not installed is skipped and keeps its last committed results.
-- The run also rewrites `scoreboard/results/`, and took 6 minutes here.
+- The run also rewrites `scoreboard/results/`, and took 13 minutes here.
 - Scores do not change between runs on the same code, except for a few flowcharts that mermaid-text 0.58.0 draws differently each time; times and the machine do.

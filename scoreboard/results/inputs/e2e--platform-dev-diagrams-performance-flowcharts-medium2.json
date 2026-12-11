@@ -15,8 +15,8 @@
       "100": {"status":"timed_out","reason":"","score":0}
     },
     "termaid": {
-      "80": {"status":"timed_out","reason":"Warning: diagram is 2888 cols wide but target is 80. Try: less -S, or use 'graph TD' for vertical layout.","score":0},
-      "100": {"status":"timed_out","reason":"Warning: diagram is 2888 cols wide but target is 100. Try: less -S, or use 'graph TD' for vertical layout.","score":0}
+      "80": {"status":"timed_out","reason":"","score":0},
+      "100": {"status":"timed_out","reason":"","score":0}
     },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram has over 150 edges: reading stopped at 151","score":0},

@@ -1,0 +1,26 @@
+{
+  "input": "timeline/e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l.mmd",
+  "expected": {"node_labels":12,"edge_labels":21,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"timeline\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"timeline\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'timeline'. Supported types: 'graph' or 'flowchar","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'timeline'. Supported types: 'graph' or 'flowchar","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":68,"rows":16,"area":1088,"fits":true,"node_labels":12,"edge_labels":10,"arrows":0,"crossings":0,"bends":0},"score":83},
+      "100": {"status":"rendered","drawn":{"width":68,"rows":16,"area":1088,"fits":true,"node_labels":12,"edge_labels":10,"arrows":0,"crossings":0,"bends":0},"score":83}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":65,"rows":49,"area":3185,"fits":true,"node_labels":12,"edge_labels":21,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":65,"rows":49,"area":3185,"fits":true,"node_labels":12,"edge_labels":21,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":56,"rows":33,"area":1848,"fits":true,"node_labels":12,"edge_labels":21,"arrows":0,"crossings":4,"bends":0},"score":88},
+      "100": {"status":"rendered","drawn":{"width":56,"rows":33,"area":1848,"fits":true,"node_labels":12,"edge_labels":21,"arrows":0,"crossings":4,"bends":0},"score":88}
+    }
+  }
+}

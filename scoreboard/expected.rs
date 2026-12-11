@@ -19,11 +19,12 @@ pub(crate) enum Kind {
     Er,
     Block,
     Architecture,
+    Timeline,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 7] =
-        [Self::Flowchart, Self::Sequence, Self::State, Self::Class, Self::Er, Self::Block, Self::Architecture];
+    pub(crate) const ALL: [Self; 8] =
+        [Self::Flowchart, Self::Sequence, Self::State, Self::Class, Self::Er, Self::Block, Self::Architecture, Self::Timeline];
 
     /// Its folder under `corpus/` and its oracle file's name.
     pub(crate) fn name(self) -> &'static str {
@@ -35,6 +36,7 @@ impl Kind {
             Self::Er => "er",
             Self::Block => "block",
             Self::Architecture => "architecture",
+            Self::Timeline => "timeline",
         }
     }
 
@@ -48,6 +50,7 @@ impl Kind {
             Self::Er => "ER diagram",
             Self::Block => "block diagram",
             Self::Architecture => "architecture diagram",
+            Self::Timeline => "timeline",
         }
     }
 
@@ -65,16 +68,17 @@ impl Kind {
             Self::Er => "er",
             Self::Block => "block",
             Self::Architecture => "architecture",
+            Self::Timeline => "timeline",
         }
     }
 
     /// The glyphs counted as heads: arrowheads, and for a class diagram its triangles and diamonds too; none for an ER
-    /// diagram, as every tool draws a crow's foot its own way.
+    /// diagram, as every tool draws a crow's foot its own way, nor for a timeline, which has no edge.
     pub(crate) fn heads(self) -> &'static str {
         match self {
             Self::Flowchart | Self::Sequence | Self::State | Self::Block | Self::Architecture => ARROWS,
             Self::Class => CLASS_HEADS,
-            Self::Er => "",
+            Self::Er | Self::Timeline => "",
         }
     }
 
@@ -293,6 +297,19 @@ struct ArchitectureEnd {
     into: bool,
 }
 
+#[derive(Debug, Deserialize)]
+struct Timeline {
+    sections: Vec<String>,
+    periods: Vec<Period>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Period {
+    section: String,
+    text: String,
+    events: Vec<String>,
+}
+
 /// Every diagram of `kind` the oracle accepted, by its path under `corpus/`.
 pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expected>, Box<dyn Error>> {
     let json = fs::read_to_string(results)?;
@@ -321,6 +338,11 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
             .cases
             .into_iter()
             .map(|(path, case)| (path, Expected::of_architecture(&case)))
+            .collect(),
+        Kind::Timeline => serde_json::from_str::<Results<Timeline>>(&json)?
+            .cases
+            .into_iter()
+            .map(|(path, case)| (path, Expected::of_timeline(&case)))
             .collect(),
     })
 }
@@ -420,6 +442,19 @@ impl Expected {
             node_labels: services.chain(groups).map(words).filter(|words| !words.is_empty()).collect(),
             edge_labels: case.edges.iter().filter_map(|edge| edge.title.as_deref()).map(words).filter(|words| !words.is_empty()).collect(),
             arrows: case.edges.iter().map(|edge| usize::from(edge.lhs.into) + usize::from(edge.rhs.into)).sum(),
+        }
+    }
+
+    /// Each section's title and each period are node labels, each event an edge label; no head is counted. Once there
+    /// are sections, mermaid draws none of the periods written before the first.
+    fn of_timeline(case: &Timeline) -> Self {
+        let periods = case.periods.iter().filter(|period| case.sections.is_empty() || !period.section.is_empty());
+        let texts = case.sections.iter().chain(periods.clone().map(|period| &period.text));
+        let events = periods.flat_map(|period| &period.events);
+        Self {
+            node_labels: texts.map(String::as_str).map(words).filter(|words| !words.is_empty()).collect(),
+            edge_labels: events.map(String::as_str).map(words).filter(|words| !words.is_empty()).collect(),
+            arrows: 0,
         }
     }
 
@@ -581,6 +616,27 @@ mod tests {
 
         assert_eq!(expected.node_labels, [vec!["Main", "DB"], vec!["api"], vec!["Cloud"]]);
         assert_eq!((expected.edge_labels, expected.arrows), (vec![vec!["reads".to_owned()]], 2));
+    }
+
+    #[test]
+    fn a_timeline_shows_its_sections_and_periods_its_events_and_no_period_before_the_first_section() {
+        let json = r#"{"sections": ["Early"], "periods": [
+            {"section": "", "text": "1999 ", "events": ["unseen"]},
+            {"section": "Early", "text": "2002 ", "events": ["LinkedIn", "<b>Google</b> Search"]}
+        ]}"#;
+
+        let expected = Expected::of_timeline(&serde_json::from_str(json).unwrap());
+
+        assert_eq!(expected.node_labels, [vec!["Early"], vec!["2002"]]);
+        assert_eq!(expected.edge_labels, [vec!["LinkedIn"], vec!["Google", "Search"]]);
+        assert_eq!(expected.arrows, 0);
+    }
+
+    #[test]
+    fn a_timeline_without_sections_shows_every_period() {
+        let json = r#"{"sections": [], "periods": [{"section": "", "text": "2002 ", "events": []}]}"#;
+
+        assert_eq!(Expected::of_timeline(&serde_json::from_str(json).unwrap()).node_labels, [vec!["2002"]]);
     }
 
     #[test]

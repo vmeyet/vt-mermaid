@@ -1,0 +1,26 @@
+{
+  "input": "timeline/e2e--diagrams-timeline-pr-check-5-should-render-a-simple-timeline-with-directive-over.mmd",
+  "expected": {"node_labels":7,"edge_labels":8,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"'cScale0': '#ff0000',\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"'cScale0': '#ff0000',\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type ''cScale0': '#ff0000','. Supported types: 'graph'","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type ''cScale0': '#ff0000','. Supported types: 'graph'","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"unsupported diagram type: ''cscale0':'","score":0},
+      "100": {"status":"refused","reason":"unsupported diagram type: ''cscale0':'","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":32,"rows":22,"area":704,"fits":true,"node_labels":7,"edge_labels":8,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":32,"rows":22,"area":704,"fits":true,"node_labels":7,"edge_labels":8,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":75,"rows":10,"area":750,"fits":true,"node_labels":7,"edge_labels":8,"arrows":0,"crossings":7,"bends":0},"score":87},
+      "100": {"status":"rendered","drawn":{"width":75,"rows":10,"area":750,"fits":true,"node_labels":7,"edge_labels":8,"arrows":0,"crossings":7,"bends":0},"score":87}
+    }
+  }
+}
