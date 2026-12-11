@@ -72,8 +72,9 @@ pub(crate) fn painted(canvas: &vt_canvas::Canvas<Paint>) -> String {
     rows.join("\n")
 }
 
+/// The letter naming the colour, or the URL, at `index` among those met.
 #[cfg(test)]
-fn letter_at(index: usize) -> char {
+pub(crate) fn letter_at(index: usize) -> char {
     char::from(b'a' + u8::try_from(index).unwrap())
 }
 

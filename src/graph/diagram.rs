@@ -5,6 +5,7 @@ use vt_canvas::{Direction, LineKind, Shape, Symbol, Tip};
 
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
+use crate::source::url::Url;
 use crate::style::Style;
 
 /// A graph as a diagram kind reads it, its text already cut into lines.
@@ -51,6 +52,8 @@ pub(crate) struct Node {
     pub(crate) order: usize,
     /// What the source's styles ask for its border, its text and inside it.
     pub(crate) style: Style,
+    /// The URL every cell of it links to.
+    pub(crate) url: Option<Url>,
 }
 
 /// What a node is drawn as.

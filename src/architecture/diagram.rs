@@ -95,6 +95,7 @@ fn node(node: &parse::Node, group: Option<usize>, order: usize) -> Node {
         group,
         order,
         style: Style::default(),
+        url: None,
     }
 }
 

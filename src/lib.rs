@@ -27,7 +27,7 @@ mod style;
 
 pub use error::{
     Error, MAX_AREA, MAX_CELLS, MAX_CLASSES, MAX_COLUMNS, MAX_DECLARATIONS, MAX_EDGES, MAX_MESSAGES, MAX_NODE_CLASSES, MAX_NODES,
-    MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_STYLED_IDS, MAX_WIDTH,
+    MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_STYLED_IDS, MAX_URL_BYTES, MAX_WIDTH,
 };
 use kind::Kind;
 pub use paint::{Paint, Rgb};
@@ -69,6 +69,18 @@ pub fn measure(source: &str, max_width: u16) -> Result<Measures, Error> {
 }
 
 /// Draws the diagram in `source` no wider than `max_width` columns, and never more than [`MAX_WIDTH`].
+///
+/// A node a `click` links to a URL has it as the [`Run::url`] of every cell of its rectangle, so the caller may write
+/// it as an OSC 8 hyperlink.
+/// The URL is untrusted but holds no control character, so it cannot end the escape it is written in; a URL mermaid
+/// blanks as running a script (`javascript:`, `data:`, `vbscript:`) links nothing.
+///
+/// ```
+/// let canvas = vt_mermaid::render("flowchart LR\n  A\n  click A \"https://example.com\"", 80)?;
+/// let linked = canvas.rows(vt_mermaid::GlyphSet::Unicode).flatten().filter(|run| run.url.as_deref() == Some("https://example.com"));
+/// assert_eq!(linked.map(|run| run.text).collect::<String>(), "┌───┐│ A │└───┘");
+/// # Ok::<(), vt_mermaid::Error>(())
+/// ```
 pub fn render(source: &str, max_width: u16) -> Result<Canvas<Paint>, Error> {
     render_with(source, Settings::new(max_width))
 }

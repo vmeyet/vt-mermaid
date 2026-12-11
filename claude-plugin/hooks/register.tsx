@@ -11,6 +11,7 @@ type Run = {
   italic?: boolean
   strikethrough?: boolean
   underline?: boolean
+  url?: string
 }
 type Drawing = { rows: Run[][] } | { error: string; message: string }
 
@@ -32,7 +33,7 @@ let renderer: Promise<typeof render> | undefined
 
 export const register: Register = on => {
   on('ui.render', MERMAID, async ($, e, next) => {
-    const { Box, Text } = $.ui.resolve(e)
+    const { Box, Link, Text } = $.ui.resolve(e)
     if (!e.props.isClosed) {
       return <Text dimColor>mermaid diagram…</Text>
     }
@@ -46,18 +47,22 @@ export const register: Register = on => {
       <Box flexDirection="column">
         {rows.map(row => (
           <Text>
-            {row.map(run => (
-              <Text
-                color={textColour(run)}
-                backgroundColor={run.fill ?? BACKGROUNDS[run.role]}
-                weight={run.bold ? 'bold' : undefined}
-                italic={run.italic}
-                strikethrough={run.strikethrough}
-                underline={run.underline}
-              >
-                {withoutControls(run.text)}
-              </Text>
-            ))}
+            {row.map(run => {
+              const text = (
+                <Text
+                  color={textColour(run)}
+                  backgroundColor={run.fill ?? BACKGROUNDS[run.role]}
+                  weight={run.bold ? 'bold' : undefined}
+                  italic={run.italic}
+                  strikethrough={run.strikethrough}
+                  underline={run.underline}
+                >
+                  {withoutControls(run.text)}
+                </Text>
+              )
+
+              return run.url === undefined ? text : <Link href={run.url}>{text}</Link>
+            })}
           </Text>
         ))}
       </Box>

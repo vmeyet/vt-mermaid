@@ -128,6 +128,7 @@ fn node(block: &Block, group: Option<usize>, order: usize) -> Node {
         group,
         order,
         style: Style::default(),
+        url: None,
     }
 }
 

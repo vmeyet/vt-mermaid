@@ -129,13 +129,13 @@ impl<'a> Parser<'a> {
     }
 
     /// The token at hand; the last one is always `Eof`, so reading never runs past it.
-    fn advance(&mut self) -> &str {
+    fn advance(&mut self) -> &'a str {
         let token = self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Eof, start: self.text.len(), end: self.text.len() });
         self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
         &self.text[token.start..token.end]
     }
 
-    fn expect(&mut self, kind: Kind) -> Result<&str, Error> {
+    fn expect(&mut self, kind: Kind) -> Result<&'a str, Error> {
         if self.peek() == kind { Ok(self.advance()) } else { Err(self.unexpected()) }
     }
 
@@ -424,9 +424,9 @@ impl<'a> Parser<'a> {
     /// `style`, `classDef`, `class`, `linkStyle` and `click` statements.
     fn styling(&mut self) -> Result<(), Error> {
         let keyword = self.peek();
-        self.advance();
+        let written = self.advance();
         if keyword == Kind::Click {
-            return self.click();
+            return self.click(written);
         }
         self.expect(Kind::Space)?;
         if keyword == Kind::LinkStyle {
@@ -501,8 +501,9 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
-    /// `click id`, then a callback, a link or a function name, each with an optional tooltip and target.
-    fn click(&mut self) -> Result<(), Error> {
+    /// `click ids`, then a callback, a link or a function name, each with an optional tooltip and target: only a link
+    /// counts, as mermaid runs no callback at its default security level.
+    fn click(&mut self, ids: &str) -> Result<(), Error> {
         match self.peek() {
             Kind::CallbackName => {
                 self.advance();
@@ -515,9 +516,10 @@ impl<'a> Parser<'a> {
                 if self.peek() == Kind::Href {
                     self.advance();
                 }
-                self.expect(Kind::Str)?;
+                let url = self.expect(Kind::Str)?;
                 self.optional_pair(Kind::Str);
                 self.optional_pair(Kind::LinkTarget);
+                self.db.set_link(ids, url)?;
             }
             _ => {
                 self.joined(&ALPHA_NUM)?;
@@ -613,6 +615,52 @@ mod tests {
         let source = "graph TD\n  A --> B\n  classDef hot fill:#f00,stroke-width:2px\n  class A hot\n  style B fill:#0f0\n  linkStyle 0 stroke:red\n  click A callback \"tip\"\n";
 
         assert_eq!(read(source).nodes.len(), 2);
+    }
+
+    fn links(flowchart: &Flowchart) -> Vec<(&str, Option<&str>)> {
+        flowchart.nodes.iter().map(|node| (node.id.as_str(), node.url.as_ref().map(crate::source::url::Url::as_str))).collect()
+    }
+
+    #[test]
+    fn a_click_links_each_node_it_lists_to_its_url_in_every_link_form() {
+        let source = "graph TD\n  A & B & C & D & E\n  click A \"https://a.example\"\n  click B href \"https://b.example\" \"tip\"\n  click C \"https://c.example\" _blank\n  click D,E href \"https://d.example\" \"tip\" _self\n";
+
+        let expected = [
+            ("A", Some("https://a.example")),
+            ("B", Some("https://b.example")),
+            ("C", Some("https://c.example")),
+            ("D", Some("https://d.example")),
+            ("E", Some("https://d.example")),
+        ];
+        assert_eq!(links(&read(source)), expected);
+    }
+
+    #[test]
+    fn a_click_running_a_callback_links_nothing() {
+        let source = "graph TD\n  A & B & C\n  click A callback\n  click B call back(1, \"x\") \"tip\"\n  click C back \"tip\"\n";
+
+        assert_eq!(links(&read(source)), [("A", None), ("B", None), ("C", None)]);
+    }
+
+    #[test]
+    fn a_click_before_its_node_or_naming_none_links_nothing() {
+        let source = "graph TD\n  click A \"https://a.example\"\n  A\n  click Z \"https://z.example\"\n";
+
+        assert_eq!(links(&read(source)), [("A", None)]);
+    }
+
+    #[test]
+    fn a_later_click_replaces_the_link_and_one_mermaid_blanks_removes_it() {
+        let source = "graph TD\n  A & B\n  click A \"https://a.example\"\n  click A \"https://new.example\"\n  click B \"https://b.example\"\n  click B \"javascript:alert(1)\"\n";
+
+        assert_eq!(links(&read(source)), [("A", Some("https://new.example")), ("B", None)]);
+    }
+
+    #[test]
+    fn a_click_url_reads_its_entities() {
+        let source = "graph TD\n  A\n  click A \"https://a.example/?x=1&amp;y=2#35;z\"\n";
+
+        assert_eq!(links(&read(source)), [("A", Some("https://a.example/?x=1&y=2#z"))]);
     }
 
     #[test]

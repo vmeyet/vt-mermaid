@@ -4,6 +4,7 @@
 pub(crate) mod entity;
 mod prepare;
 pub(crate) mod unicode;
+pub(crate) mod url;
 pub(crate) mod yaml;
 
 pub(crate) use prepare::{Prepared, is_word, last_line_break, prepare};

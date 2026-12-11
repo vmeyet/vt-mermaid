@@ -19,6 +19,7 @@ At the prompt of a Claude Code session in the terminal:
 - A `stroke-width` of 3 or more draws heavy lines, and text and lines on a `fill` with no colour of their own is drawn in black or white, whichever reads better on it.
 - Text a label's markup sets bold, italic, struck through or underlined (`<b>`, `**md**`, `<s>`, `<u>`…) is drawn so, where mermaid shows it so.
 - Text inside `<code>` in a label is drawn on a soft background, your theme's shade behind your own messages.
+- A node a `click` links to a URL is drawn as a hyperlink to it (OSC 8).
 - While the block streams, one dim line stands in for it.
 - A diagram vt-mermaid does not draw shows as the source: a kind not drawn yet, a source that does not parse, a drawing too wide for the screen, or one over a limit.
 - A width change draws the diagram again at the new width.

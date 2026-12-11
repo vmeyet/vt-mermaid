@@ -54,6 +54,9 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     }
     for (node, rect) in diagram.nodes.iter().zip(&parts.nodes) {
         shape::draw(&mut canvas, *rect, node.figure, &node.label, &node.compartments, node.style);
+        if let Some(url) = &node.url {
+            canvas.link(*rect, url.as_str()).map_err(|_canvas_error| Error::UrlTooLong { bytes: url.as_str().len() })?;
+        }
     }
     let shared = shared_cells(&diagram.edges, &parts.routes);
     for (edge, route) in diagram.edges.iter().zip(&parts.routes) {

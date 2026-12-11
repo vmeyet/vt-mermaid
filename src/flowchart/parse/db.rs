@@ -9,6 +9,7 @@ use super::{Direction, Invalid, Limits, is_space};
 use crate::error::Error;
 use crate::markup::Markup;
 use crate::source::entity;
+use crate::source::url::{self, Url};
 use crate::source::yaml::{self, Block, Value};
 use crate::style::{self, Classes, Declarations};
 
@@ -35,6 +36,8 @@ pub(in crate::flowchart) struct Node {
     /// Its `style` statements, the later over the earlier.
     pub(in crate::flowchart) own: Declarations,
     pub(in crate::flowchart) classes: Vec<String>,
+    /// The URL its last `click` links it to, if mermaid keeps it.
+    pub(in crate::flowchart) url: Option<Url>,
 }
 
 /// A label as written, entities still marked, and how mermaid reads it.
@@ -229,7 +232,7 @@ impl Db {
         }
         self.check_nodes(1)?;
         let text = Text { value: id.to_owned(), kind: TextKind::Text };
-        self.nodes.push(Node { id: id.to_owned(), text, shape: None, own: Declarations::default(), classes: Vec::new() });
+        self.nodes.push(Node { id: id.to_owned(), text, shape: None, own: Declarations::default(), classes: Vec::new(), url: None });
         self.node_index.insert(id.to_owned(), self.nodes.len() - 1);
         Ok(self.nodes.len() - 1)
     }
@@ -316,6 +319,17 @@ impl Db {
                 let classes = &mut self.nodes[index].classes;
                 style::check_node_classes(classes.len() + 1)?;
                 classes.push(class.to_owned());
+            }
+        }
+        Ok(())
+    }
+
+    /// `setLink`: each comma-separated node named before links to the URL; a URL mermaid blanks unlinks it.
+    pub(super) fn set_link(&mut self, ids: &str, written: &str) -> Result<(), Error> {
+        let url = url::kept(written)?;
+        for id in ids.split(',') {
+            if let Some(&index) = self.node_index.get(id) {
+                self.nodes[index].url.clone_from(&url);
             }
         }
         Ok(())

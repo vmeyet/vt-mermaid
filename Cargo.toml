@@ -18,6 +18,7 @@ include = [
   "/src/**/snapshots/*code_tags_*.snap",
   "/src/**/snapshots/*_style*.snap",
   "/src/**/snapshots/*_fill_*.snap",
+  "/src/**/snapshots/*_click_*.snap",
   "/src/graph/snapshots/*.snap",
   "/README.md",
   "/LICENSE",

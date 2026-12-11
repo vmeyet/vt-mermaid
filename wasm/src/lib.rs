@@ -12,6 +12,9 @@
 //! `colour` and `fill` are there, `#rrggbb`, only where the source's styles set the cells' colour and the colour
 //! behind them; the caller draws them instead of the role's.
 //! `bold`, `italic`, `strikethrough` and `underline` are there, `true`, only on text a label's markup sets so.
+//! `url` is there only on the cells of a node a `click` links to a URL; the caller may write them as an OSC 8
+//! hyperlink.
+//! The URL holds no control character, and none of the `javascript:`, `data:` or `vbscript:` URLs mermaid blanks.
 //! Each is left out where unset, to keep the JSON small.
 //!
 //! A diagram not drawn is the kind of error and its message.
@@ -24,8 +27,8 @@
 //! - `unsupported`: a Mermaid kind not drawn as text yet;
 //! - `invalid`: the source does not parse;
 //! - `too-wide`: the drawing does not fit the width;
-//! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages or block columns, or the
-//!   work to lay it out and route it, kept to 800000 steps here, 0.15 to 0.35 s;
+//! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages, block columns or a
+//!   link's URL, or the work to lay it out and route it, kept to 800000 steps here, 0.15 to 0.35 s;
 //! - `unroutable`: two nodes have no path between them;
 //! - `other`: a refusal newer than this list.
 //!
@@ -66,6 +69,9 @@ fn run_json(run: &Run<Paint>) -> Value {
     }
     if let Some(fill) = paint.fill {
         json["fill"] = Value::String(fill.to_string());
+    }
+    if let Some(url) = &run.url {
+        json["url"] = Value::String(url.to_string());
     }
     let emphasis = run.emphasis;
     let flags = [
@@ -114,7 +120,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use super::*;
-    use vt_mermaid::{MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES, MAX_WIDTH};
+    use vt_mermaid::{MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES, MAX_URL_BYTES, MAX_WIDTH};
 
     /// Widths the corpus is drawn at, from narrow to wide, with those where it takes the most steps: 45 and 100.
     const CORPUS_WIDTHS: [u32; 7] = [40, 45, 60, 80, 100, 120, 160];
@@ -219,6 +225,22 @@ mod tests {
         assert_eq!(label("A"), json!({ "text": "A", "role": "label" }));
         assert_eq!(label("B"), json!({ "text": "B", "role": "label", "colour": "#1a1a1a", "fill": "#ffc9c9" }));
         assert!(drawing["rows"][0].as_array().unwrap().iter().any(|run| run["colour"] == "#e03131" && run["role"] == "node"));
+    }
+
+    #[test]
+    fn a_run_carries_the_url_a_click_links_its_node_to_and_no_other_does() {
+        let drawing = rendered("flowchart LR\n  A --> B\n  click B \"https://b.example\"", 80);
+
+        let label = |text: &str| drawing["rows"][1].as_array().unwrap().iter().find(|run| run["text"] == text).unwrap().clone();
+        assert_eq!(label("A"), json!({ "text": "A", "role": "label" }));
+        assert_eq!(label("B"), json!({ "text": "B", "role": "label", "url": "https://b.example" }));
+    }
+
+    #[test]
+    fn a_link_over_the_url_limit_is_a_limit() {
+        let source = format!("flowchart LR\n  A\n  click A \"https://{}\"", "a".repeat(MAX_URL_BYTES));
+
+        assert_eq!(rendered(&source, 80)["error"], "limit");
     }
 
     #[test]
