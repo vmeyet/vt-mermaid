@@ -1,0 +1,26 @@
+{
+  "input": "gantt/e2e--diagrams-gantt-pr-check-should-render-a-gantt-diagram-with-a-vert-tag.mmd",
+  "expected": {"node_labels":6,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"gantt\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"gantt\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gantt'. Supported types: 'graph' or 'flowchart' ","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gantt'. Supported types: 'graph' or 'flowchart' ","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: gantt: only YYYY-MM-DD dateFormat is supported, got \"ss\"","score":0},
+      "100": {"status":"refused","reason":"parse error: gantt: only YYYY-MM-DD dateFormat is supported, got \"ss\"","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":80,"rows":10,"area":800,"fits":true,"node_labels":6,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":80,"rows":10,"area":800,"fits":true,"node_labels":6,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":80,"rows":10,"area":800,"fits":true,"node_labels":6,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":100,"rows":10,"area":1000,"fits":true,"node_labels":6,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100}
+    }
+  }
+}

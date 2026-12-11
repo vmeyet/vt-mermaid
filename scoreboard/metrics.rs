@@ -166,6 +166,14 @@ mod tests {
     }
 
     #[test]
+    fn a_gantt_marker_meeting_its_axis_is_no_crossing() {
+        let text = "Design ████   │\n───────────────┼──┬\n             2024-01";
+
+        assert_eq!(Drawn::of(text, 80, Some(&expected(&["Design"], 0)), Kind::Gantt).crossings, 0);
+        assert_eq!(Drawn::of(text, 80, Some(&expected(&["Design"], 0)), Kind::Flowchart).crossings, 1);
+    }
+
+    #[test]
     fn a_label_is_found_whatever_markup_the_drawing_keeps() {
         let expected = expected(&["Markdown:", "bolder", "two"], 0);
 

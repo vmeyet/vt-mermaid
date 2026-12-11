@@ -1,6 +1,6 @@
 # Scoreboard
 
-vt-mermaid's flowcharts, sequence, state, class, ER, block and architecture diagrams, timelines and git graphs measured against the other text renderers of Mermaid, on every diagram of those kinds in the [corpus](../corpus/README.md).
+vt-mermaid's flowcharts, sequence, state, class, ER, block and architecture diagrams, timelines, git graphs and gantt charts measured against the other text renderers of Mermaid, on every diagram of those kinds in the [corpus](../corpus/README.md).
 A PR that changes the drawing reruns it and commits the results, so the diff says whether it got better or worse, and against whom.
 The latest full run is written up in [`docs/comparison.md`](../docs/comparison.md).
 
@@ -20,13 +20,13 @@ cargo run --release --example scoreboard -- --markdown docs/comparison.md  # eve
 
 | Option | Does |
 |---|---|
-| `--kind <kind>` | Measures `sequence`, `state`, `class`, `er`, `block`, `architecture`, `timeline` or `git` diagrams instead of flowcharts; results go to `results/<kind>/`, the gallery to `target/scoreboard/gallery-<kind>.html` |
+| `--kind <kind>` | Measures `sequence`, `state`, `class`, `er`, `block`, `architecture`, `timeline`, `git` or `gantt` diagrams instead of flowcharts; results go to `results/<kind>/`, the gallery to `target/scoreboard/gallery-<kind>.html` |
 | `--tools <a,b>` | Runs only those tools; the others keep their last results, read back from `results/inputs/` |
 | `--sample <n>` | Runs one input in n, for a quick look; the summary says it is a sample |
 | `--gallery <file.html>` | Writes the gallery there, by default `target/scoreboard/gallery.html` |
 | `--markdown <file.md>` | Runs every kind, then the kinds only other tools draw, times vt-mermaid alone, and writes the comparison page; takes no `--kind`, `--sample` or `--gallery` |
 
-- State diagrams take about 30 seconds; sequence, class and ER diagrams about 20 seconds each, block and architecture diagrams, timelines and git graphs about 10.
+- State diagrams take about 30 seconds; sequence, class and ER diagrams about 20 seconds each, block and architecture diagrams, timelines, git graphs and gantt charts about 10.
 - It never runs from `cargo test` and never touches the network; only `install.sh` downloads.
 
 ## Tools
@@ -96,11 +96,13 @@ The mean is only over inputs whose oracle meaning has a node.
 | Architecture | [`architecture.json`](../oracle/results/architecture.json), 50 of 58 | Each service's title, else its id, and each group's title; a junction shows none | Edge titles | One per end with an arrow |
 | Timeline | [`timeline.json`](../oracle/results/timeline.json), 55 of 55 | Each section's title and each period; once there are sections, a period written before the first shows none, as mermaid draws none | Events | None counted, as a timeline has no edge, so every drawing has its arrows right |
 | Git graph | [`git.json`](../oracle/results/git.json), 234 of 258 | Each branch's name, each commit id the source writes, and each tag; an id mermaid makes up is random, so it shows none | None, as a link has no label | None counted, as mermaid draws a link without a head, so every drawing has its arrows right |
+| Gantt | [`gantt.json`](../oracle/results/gantt.json), 75 of 75 | Each section's title and each task's name | None, as a task has no link | None counted, as a gantt chart has no edge, so every drawing has its arrows right |
 
 - The inputs without a meaning are those mermaid itself rejects.
 - In ER diagrams a crossing glyph counts only where lines join it on its four sides, as a crow's foot draws its bars as `┼` across a line.
 - In timelines no crossing is counted, for every tool alike: a crossing is two edges crossing, and a timeline has no edges, so a `┼` there is where a period meets the axis.
   Every timeline drawing gets the 15 crossing points, as every ER drawing gets the 15 arrowhead points.
+- Gantt charts count no crossing either, for the same reason: a task has no edge, so a `┼` could only be where two parts of the chart meet.
 - In git graphs every `┼` counts, as in flowcharts: a link from one lane to another that runs over a lane between them crosses it.
 - vt-mermaid has no exact measures of a sequence diagram: its rows are read from the text like every other tool's.
 
@@ -144,7 +146,7 @@ Set beside the glyph counts in the same table, they show how far the proxies are
 | File | Holds |
 |---|---|
 | [`results/summary.md`](results/summary.md) | The flowchart tables |
-| [`sequence`](results/sequence/summary.md), [`state`](results/state/summary.md), [`class`](results/class/summary.md), [`er`](results/er/summary.md), [`block`](results/block/summary.md), [`architecture`](results/architecture/summary.md), [`timeline`](results/timeline/summary.md), [`git`](results/git/summary.md) summaries | The same for each kind |
+| [`sequence`](results/sequence/summary.md), [`state`](results/state/summary.md), [`class`](results/class/summary.md), [`er`](results/er/summary.md), [`block`](results/block/summary.md), [`architecture`](results/architecture/summary.md), [`timeline`](results/timeline/summary.md), [`git`](results/git/summary.md), [`gantt`](results/gantt/summary.md) summaries | The same for each kind |
 | `results/inputs/`, `results/<kind>/inputs/` | One JSON file per input: the oracle's counts and each tool's metrics per width, one line each |
 | [`docs/comparison.md`](../docs/comparison.md) | Every kind on one page, with speed, agreement with mermaid and drawings side by side |
 
