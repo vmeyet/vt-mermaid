@@ -1,7 +1,7 @@
 # Records demo.gif and demo.mp4, calling the real model: run `vhs claude-plugin/demo/demo.tape` from the repository's root.
-# Then crop off the prompt box and status line, which can show account usage and background agents:
-#   ffmpeg -i demo.gif -vf "crop=820:812:0:0,split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" cropped.gif
-#   ffmpeg -i demo.mp4 -vf crop=820:812:0:0 -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart cropped.mp4
+# Then crop off the prompt box and status line, which can show account usage and background agents, and hide the plan name in the header:
+#   ffmpeg -i demo.gif -vf "crop=820:812:0:0,drawbox=x=212:y=50:w=145:h=22:color=black:t=fill:enable='lt(t,14.5)',split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" cropped.gif
+#   ffmpeg -i demo.mp4 -vf "crop=820:812:0:0,drawbox=x=212:y=50:w=145:h=22:color=black:t=fill:enable='lt(t,14.5)'" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart cropped.mp4
 
 Output claude-plugin/demo/demo.gif
 Output claude-plugin/demo/demo.mp4
