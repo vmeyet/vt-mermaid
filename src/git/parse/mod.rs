@@ -13,6 +13,7 @@ pub(super) use db::{Commit, CommitType, Direction, GitGraph};
 
 use crate::error::{Error, MAX_BRANCHES, MAX_COMMITS, MAX_SOURCE_BYTES};
 use crate::source;
+use crate::source::lexer::langium::Unexpected;
 
 /// Longest source, and most commits and branches made before the git graph is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -95,6 +96,12 @@ impl fmt::Display for Invalid {
             Self::MergeWithoutParent { id } => write!(f, "the merge {id:?} is cherry-picked without naming a parent"),
             Self::AlreadyOnBranch { id } => write!(f, "the commit {id:?} is already on the branch checked out"),
         }
+    }
+}
+
+impl From<Unexpected> for Invalid {
+    fn from(Unexpected { line, found }: Unexpected) -> Self {
+        Self::Unexpected { line, found }
     }
 }
 

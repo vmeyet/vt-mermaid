@@ -6,7 +6,7 @@
 //! Spaces, comments, directives and YAML blocks are skipped; line ends are tokens, as statements end at one.
 
 use super::Invalid;
-use crate::source::lexer::langium::{blanks, caption, comment, string};
+use crate::source::lexer::langium::{self, TokenKind, blanks, caption, comment, string};
 use crate::source::lexer::{line_of, until};
 use crate::source::{is_space, is_word};
 
@@ -67,12 +67,12 @@ pub(in crate::git) enum CommitType {
     CherryPick,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Token {
-    pub(super) kind: Kind,
-    pub(super) start: usize,
-    pub(super) end: usize,
+impl TokenKind for Kind {
+    const NEWLINE: Self = Self::Newline;
+    const FINISHED: Self = Self::Finished;
 }
+
+pub(super) type Token = langium::Token<Kind>;
 
 /// The keywords, longest first, as Langium orders them; `gitGraph` is matched apart.
 const KEYWORDS: [(&str, Kind); 20] = [
