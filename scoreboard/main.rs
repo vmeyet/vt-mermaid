@@ -1,6 +1,6 @@
 //! vt-mermaid's drawings measured against other text renderers: `cargo run --release --example scoreboard`.
 //!
-//! Options: `--kind sequence`, `state`, `class` or `er` measures that kind instead of flowcharts, `--sample <n>` runs one input in n,
+//! Options: `--kind <name>`, a kind on the board such as `sequence`, measures that kind instead of flowcharts, `--sample <n>` runs one input in n,
 //! `--tools <a,b>` runs only those tools and keeps the others' last results, `--gallery <file.html>` writes the gallery
 //! there instead of `target/scoreboard/gallery.html` (`gallery-sequence.html` for sequence diagrams),
 //! `--markdown <file.md>` measures every kind and writes the comparison page there.
@@ -183,20 +183,7 @@ impl Options {
 
 fn default_gallery(kind: Kind) -> PathBuf {
     let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("target"), PathBuf::from);
-    let name = match kind {
-        Kind::Flowchart => "gallery.html".to_owned(),
-        Kind::Sequence
-        | Kind::State
-        | Kind::Class
-        | Kind::Er
-        | Kind::Block
-        | Kind::Architecture
-        | Kind::Timeline
-        | Kind::Git
-        | Kind::Gantt => {
-            format!("gallery-{}.html", kind.name())
-        }
-    };
+    let name = if kind == Kind::Flowchart { "gallery.html".to_owned() } else { format!("gallery-{}.html", kind.name()) };
     target.join("scoreboard").join(name)
 }
 

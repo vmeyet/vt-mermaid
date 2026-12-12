@@ -46,7 +46,7 @@ fn inputs(corpus: &Path) -> io::Result<Vec<Input>> {
     for folder in fs::read_dir(corpus)? {
         let folder = folder?.path();
         let kind = folder.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
-        if !folder.is_dir() || Kind::ALL.iter().any(|on_board| on_board.name() == kind) {
+        if !folder.is_dir() || Kind::named(&kind).is_some() {
             continue;
         }
         for file in fs::read_dir(&folder)? {

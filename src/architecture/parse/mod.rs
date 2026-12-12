@@ -15,6 +15,7 @@ pub(super) use lexer::Side;
 use crate::error::Error;
 pub(super) use crate::graph::Limits;
 use crate::source;
+use crate::source::lexer::langium::Unexpected;
 
 /// Why mermaid would refuse an architecture diagram; lines are counted as mermaid counts them, once the front matter,
 /// directives and comment lines are left out.
@@ -70,6 +71,12 @@ impl fmt::Display for Invalid {
             Self::SameGroup { id } => write!(f, "the edge end {id:?} crosses no group frame"),
             Self::Repeated { id } => write!(f, "an alignment names {id:?} twice"),
         }
+    }
+}
+
+impl From<Unexpected> for Invalid {
+    fn from(Unexpected { line, found }: Unexpected) -> Self {
+        Self::Unexpected { line, found }
     }
 }
 

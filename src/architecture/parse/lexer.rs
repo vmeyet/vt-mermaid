@@ -7,7 +7,7 @@
 
 use super::Invalid;
 use crate::source::is_word;
-use crate::source::lexer::langium::{blanks, caption, comment, string};
+use crate::source::lexer::langium::{self, TokenKind, blanks, caption, comment, string};
 use crate::source::lexer::{line_of, until};
 
 /// A token kind, named after the grammar's.
@@ -56,12 +56,12 @@ pub(in crate::architecture) enum Side {
     Bottom,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Token {
-    pub(super) kind: Kind,
-    pub(super) start: usize,
-    pub(super) end: usize,
+impl TokenKind for Kind {
+    const NEWLINE: Self = Self::Newline;
+    const FINISHED: Self = Self::Finished;
 }
+
+pub(super) type Token = langium::Token<Kind>;
 
 /// The keywords, longest first, as Langium orders them.
 const KEYWORDS: [(&str, Kind); 11] = [

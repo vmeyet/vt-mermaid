@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 use crate::WIDTHS;
-use crate::expected::Kind;
+use crate::expected::{CLASS_HEADS, Crossings, Kind};
 use crate::machine::Machine;
 use crate::others::Others;
 use crate::results::{self, Board, mean_score};
@@ -88,7 +88,7 @@ fn intro(page: &Page) -> String {
     let machine = &page.machine;
     format!(
         "# How vt-mermaid compares\n\n\
-         vt-mermaid and four other tools that draw Mermaid as text, run on every flowchart, sequence, state, class, ER, block and architecture diagram, every timeline, every git graph and every gantt chart in mermaid's own test [corpus](../corpus/README.md).\n\
+         vt-mermaid and four other tools that draw Mermaid as text, run on {} in mermaid's own test [corpus](../corpus/README.md).\n\
          This page is written by the [scoreboard](../scoreboard/README.md) from one run: do not edit it by hand.\n\
          The run was on {}, took {} minutes, on {} ({} cores) with {}.\n\n\
          - [At a glance](#at-a-glance)\n\
@@ -101,7 +101,12 @@ fn intro(page: &Page) -> String {
          - [Details per kind](#details-per-kind)\n\
          - [Tools and machine](#tools-and-machine)\n\
          - [Reproduce](#reproduce)\n",
-        machine.date, page.minutes, machine.cpu, machine.cores, machine.os
+        every_kind(),
+        machine.date,
+        page.minutes,
+        machine.cpu,
+        machine.cores,
+        machine.os
     )
 }
 
@@ -123,7 +128,7 @@ fn at_a_glance(page: &Page) -> String {
 }
 
 fn score_table(page: &Page, width: u16) -> String {
-    let mut table = header("Tool", page.boards.iter().map(|board| title(board.kind)));
+    let mut table = header("Tool", page.boards.iter().map(|board| board.kind.heading().to_owned()));
     for tool in Tool::ALL {
         let scores =
             page.boards.iter().map(|board| mean_score(&board.results, tool, width).map_or_else(dash, |score| format!("{score:.1}")));
@@ -155,8 +160,8 @@ fn rules(page: &Page) -> String {
          |---|---|---|\n\
          | Labels | 50 × the share found | Node and edge labels together. A label is found when every word of it appears somewhere in the drawing, markup removed. Full points when mermaid expects no label. |\n\
          | Fits | 20 or 0 | The widest row is at most the columns asked for. |\n\
-         | Arrowheads | 15 × (1 − min(\\|drawn − expected\\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. Class diagrams count triangles and diamonds too. ER diagrams, timelines, git graphs and gantt charts count none, so every drawing of them gets these 15 points. |\n\
-         | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In ER diagrams only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. Timelines and gantt charts count none, for every tool: they have no edges to cross, so a `┼` there is where two of their parts meet. |\n\n\
+         | Arrowheads | 15 × (1 − min(\\|drawn − expected\\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. {} count triangles and diamonds too. {} count none, so every drawing of them gets these 15 points. |\n\
+         | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In {} only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. {} count none, for every tool: they have no edges to cross, so a `┼` there is where two of their parts meet. |\n\n\
          - A refusal, a crash or a timeout scores 0.\n\
          - The mean is over the inputs where mermaid's meaning has at least one node: {}.\n\
          - It does not judge how easy a drawing is to follow, nor its size: the per-kind summaries count rows, area and bends on the inputs every tool drew.\n\
@@ -165,6 +170,10 @@ fn rules(page: &Page) -> String {
          - mermaid-text, mermaid-ascii and beautiful-mermaid get the source without its front matter (`---` … `---`), which they refuse; termaid gets it whole, as vt-mermaid does.\n\
          - The full rules are in the [scoreboard's metrics](../scoreboard/README.md#metrics).\n",
         page.mermaid,
+        kinds_where(|kind| kind.heads() == CLASS_HEADS),
+        kinds_where(|kind| kind.heads().is_empty()),
+        kinds_where(|kind| kind.crossings() == Crossings::JoinedAllRound),
+        kinds_where(|kind| kind.crossings() == Crossings::Uncounted),
         scored.join(", ")
     )
 }
@@ -194,7 +203,7 @@ fn agreement(page: &Page) -> String {
             format!("{} of {}", speed.same_verdict, speed.read_whole),
             meanings.to_string(),
         ];
-        text.push_str(&row(&title(speed.kind), cells));
+        text.push_str(&row(speed.kind.heading(), cells));
     }
     text
 }
@@ -210,7 +219,7 @@ fn speed(page: &Page) -> String {
     text.push_str(&header("Kind", ["Inputs", "Median", "p95", "Slowest", "Returned"].map(str::to_owned)));
     for speed in &page.speeds {
         let cells = [speed.inputs.to_string(), duration(speed.median), duration(speed.p95), duration(speed.slowest), outcomes(speed)];
-        text.push_str(&row(&title(speed.kind), cells));
+        text.push_str(&row(speed.kind.heading(), cells));
     }
     text.push_str(&format!(
         "\n### Every tool, start-up included\n\n\
@@ -219,7 +228,7 @@ fn speed(page: &Page) -> String {
          Only the order of magnitude means something here.\n\n",
         WIDTHS[0]
     ));
-    text.push_str(&header("Tool", page.boards.iter().map(|board| title(board.kind))));
+    text.push_str(&header("Tool", page.boards.iter().map(|board| board.kind.heading().to_owned())));
     for tool in Tool::ALL {
         let cells =
             page.boards.iter().map(|board| board.times.get(&(tool, WIDTHS[0])).map_or_else(|| "not run".to_owned(), |times| spread(times)));
@@ -250,9 +259,10 @@ fn side_by_side(page: &Page) -> String {
 
 fn others(page: &Page) -> String {
     let tools = &page.installed;
+    let kinds = in_words(Kind::ALL.len());
     let mut text = format!(
         "## Kinds other tools draw that we don't yet\n\n\
-         vt-mermaid draws ten kinds; for every other kind mermaid knows, `render` returns `Unsupported`.\n\
+         vt-mermaid draws {kinds} kinds; for every other kind mermaid knows, `render` returns `Unsupported`.\n\
          Every corpus input of those kinds was run through each tool at {} columns.\n\
          Drawn means the tool exited without error and printed something: the drawing was not checked against mermaid's meaning.\n\n",
         WIDTHS[0]
@@ -276,7 +286,7 @@ fn others(page: &Page) -> String {
         })
         .collect();
     if !gaps.is_empty() {
-        text.push_str(&format!("\nAmong the ten kinds on the board, {}.\n", gaps.join("; ")));
+        text.push_str(&format!("\nAmong the {kinds} kinds on the board, {}.\n", gaps.join("; ")));
     }
     text
 }
@@ -311,7 +321,7 @@ fn details(page: &Page) -> String {
         };
         text.push_str(&format!(
             "\n### {}\n\n{} inputs, {meanings} with a meaning from mermaid; [full summary]({summary}).\n\n{}",
-            title(board.kind),
+            board.kind.heading(),
             board.results.len(),
             results::tools_table(&board.results, WIDTHS[0], &board.times)
         ));
@@ -393,20 +403,40 @@ fn duration(duration: Duration) -> String {
     if micros < 1000 { format!("{micros} µs") } else { format!("{:.1} ms", duration.as_secs_f64() * 1000.0) }
 }
 
-fn title(kind: Kind) -> String {
-    match kind {
-        Kind::Flowchart => "Flowchart",
-        Kind::Sequence => "Sequence",
-        Kind::State => "State",
-        Kind::Class => "Class",
-        Kind::Er => "ER",
-        Kind::Block => "Block",
-        Kind::Architecture => "Architecture",
-        Kind::Timeline => "Timeline",
-        Kind::Git => "Git graph",
-        Kind::Gantt => "Gantt",
+/// Every kind on the board, those drawn as a diagram named together: "every flowchart, every sequence, state … diagram, every timeline…".
+fn every_kind() -> String {
+    let diagrams: Vec<String> = Kind::ALL.iter().filter_map(|kind| kind.noun().strip_suffix(" diagram")).map(str::to_owned).collect();
+    let diagrams = format!("every {} diagram", listed(&diagrams));
+    let mut every: Vec<String> = Vec::new();
+    for kind in Kind::ALL {
+        let phrase = if kind.noun().ends_with(" diagram") { diagrams.clone() } else { format!("every {}", kind.noun()) };
+        if !every.contains(&phrase) {
+            every.push(phrase);
+        }
     }
-    .to_owned()
+    listed(&every)
+}
+
+/// The kinds on the board `chosen` keeps, in the plural, opening a sentence: "Timelines and gantt charts".
+fn kinds_where(chosen: impl Fn(Kind) -> bool) -> String {
+    let nouns: Vec<String> = Kind::ALL.into_iter().filter(|&kind| chosen(kind)).map(|kind| format!("{}s", kind.noun())).collect();
+    let list = listed(&nouns);
+    let mut chars = list.chars();
+    chars.next().map_or_else(String::new, |first| first.to_uppercase().chain(chars).collect())
+}
+
+/// "a, b and c".
+fn listed(items: &[String]) -> String {
+    match items.split_last() {
+        Some((last, [])) => last.clone(),
+        Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
+        None => String::new(),
+    }
+}
+
+fn in_words(count: usize) -> String {
+    const WORDS: [&str; 13] = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+    WORDS.get(count).map_or_else(|| count.to_string(), |&word| word.to_owned())
 }
 
 fn header(first: &str, columns: impl IntoIterator<Item = String>) -> String {
@@ -420,4 +450,29 @@ fn row(first: &str, cells: impl IntoIterator<Item = String>) -> String {
 
 fn dash() -> String {
     "–".to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_opening_sentence_names_every_kind_with_the_diagrams_together() {
+        assert_eq!(
+            every_kind(),
+            "every flowchart, every sequence, state, class, ER, block and architecture diagram, every timeline, every git graph and every gantt chart"
+        );
+    }
+
+    #[test]
+    fn kinds_are_named_in_the_plural_opening_a_sentence() {
+        assert_eq!(kinds_where(|kind| kind.heads().is_empty()), "ER diagrams, timelines, git graphs and gantt charts");
+        assert_eq!(kinds_where(|kind| kind == Kind::Timeline), "Timelines");
+        assert_eq!(kinds_where(|_| false), "");
+    }
+
+    #[test]
+    fn a_count_is_written_in_words_up_to_twelve() {
+        assert_eq!([in_words(10), in_words(12), in_words(13)], ["ten", "twelve", "13"]);
+    }
 }

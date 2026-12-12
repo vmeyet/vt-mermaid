@@ -74,20 +74,25 @@ impl Kind {
         Self::ALL.into_iter().find(|kind| kind.name() == name)
     }
 
+    /// Its column and section title on the comparison page.
+    pub(crate) fn heading(self) -> &'static str {
+        match self {
+            Self::Flowchart => "Flowchart",
+            Self::Sequence => "Sequence",
+            Self::State => "State",
+            Self::Class => "Class",
+            Self::Er => "ER",
+            Self::Block => "Block",
+            Self::Architecture => "Architecture",
+            Self::Timeline => "Timeline",
+            Self::Git => "Git graph",
+            Self::Gantt => "Gantt",
+        }
+    }
+
     /// Its folder under `scoreboard/results/`: flowcharts were there first, at the top.
     pub(crate) fn results(self) -> &'static str {
-        match self {
-            Self::Flowchart => "",
-            Self::Sequence => "sequence",
-            Self::State => "state",
-            Self::Class => "class",
-            Self::Er => "er",
-            Self::Block => "block",
-            Self::Architecture => "architecture",
-            Self::Timeline => "timeline",
-            Self::Git => "git",
-            Self::Gantt => "gantt",
-        }
+        if self == Self::Flowchart { "" } else { self.name() }
     }
 
     /// The glyphs counted as heads: arrowheads, and for a class diagram its triangles and diamonds too; none for an ER
@@ -140,7 +145,7 @@ pub(crate) enum Crossings {
 }
 
 /// Arrowheads, then the triangles and diamonds class relations end on, in any tool's glyphs.
-const CLASS_HEADS: &str = "►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓▵▹▿◃⬥⬦◆◇♦♢◊";
+pub(crate) const CLASS_HEADS: &str = "►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓▵▹▿◃⬥⬦◆◇♦♢◊";
 
 /// The labels a drawing of one input must show, each as the words it is made of, and how many arrowheads it has.
 ///

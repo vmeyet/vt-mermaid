@@ -6,8 +6,7 @@
 use super::Invalid;
 use super::db::{Options, Statement};
 use super::lexer::{CommitType, Kind, Token};
-use crate::source::lexer::langium::{title_text, unquoted};
-use crate::source::lexer::line_of;
+use crate::source::lexer::langium::{Cursor, title_text, unquoted};
 
 /// The options each statement takes, a bare string being a commit's message.
 const COMMIT_OPTIONS: [Kind; 5] = [Kind::Id, Kind::Message, Kind::Str, Kind::Tag, Kind::Type];
@@ -16,67 +15,35 @@ const CHERRY_PICK_OPTIONS: [Kind; 3] = [Kind::Id, Kind::Tag, Kind::Parent];
 
 /// The statements of `tokens`, read from `text`, in the order written; accessibility statements are read and left out.
 pub(super) fn parse(text: &str, tokens: &[Token]) -> Result<Vec<Statement>, Invalid> {
-    let mut parser = Parser { text, tokens, at: 0, statements: Vec::new() };
+    let mut parser = Parser { cursor: Cursor::new(text, tokens), statements: Vec::new() };
     parser.diagram()?;
     Ok(parser.statements)
 }
 
 #[derive(Debug)]
 struct Parser<'a> {
-    text: &'a str,
-    tokens: &'a [Token],
-    at: usize,
+    cursor: Cursor<'a, Kind>,
     statements: Vec<Statement>,
 }
 
-impl<'a> Parser<'a> {
-    fn peek(&self) -> Kind {
-        self.token().kind
-    }
-
-    /// The token at hand; the last one is always `Finished`, so reading never runs past it.
-    fn advance(&mut self) -> &'a str {
-        let token = self.token();
-        self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
-        &self.text[token.start..token.end]
-    }
-
-    fn token(&self) -> Token {
-        self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Finished, start: self.text.len(), end: self.text.len() })
-    }
-
-    fn expect(&mut self, kind: Kind) -> Result<&'a str, Invalid> {
-        if self.peek() == kind { Ok(self.advance()) } else { Err(self.unexpected()) }
-    }
-
-    /// The token at hand when it is `kind`.
-    fn optional(&mut self, kind: Kind) -> Option<&'a str> {
-        (self.peek() == kind).then(|| self.advance())
-    }
-
+impl Parser<'_> {
     fn unexpected(&self) -> Invalid {
-        let token = self.token();
-        let found = match token.kind {
-            Kind::Finished => "end of text".to_owned(),
-            Kind::Newline => "line end".to_owned(),
-            _ => format!("{:?}", &self.text[token.start..token.end]),
-        };
-        Invalid::Unexpected { line: line_of(self.text, token.start), found }
+        self.cursor.unexpected().into()
     }
 
     /// `NEWLINE* ('gitGraph' | 'gitGraph' ':' | 'gitGraph:' | 'gitGraph' Direction ':') (NEWLINE |
     /// TitleAndAccessibilities | Statement)*`, each statement up to its `EOL`.
     fn diagram(&mut self) -> Result<(), Invalid> {
-        self.skip_newlines();
+        self.cursor.skip_newlines();
         self.header()?;
         loop {
-            let statement = match self.peek() {
+            let statement = match self.cursor.peek() {
                 Kind::Finished => return Ok(()),
                 Kind::Newline => {
-                    self.advance();
+                    self.cursor.advance();
                     continue;
                 }
-                Kind::Caption => title_text(self.advance()).map(Statement::Title),
+                Kind::Caption => title_text(self.cursor.advance()).map(Statement::Title),
                 Kind::Commit => Some(self.commit()?),
                 Kind::Branch => Some(self.branch()?),
                 Kind::Merge => Some(self.merge()?),
@@ -84,94 +51,81 @@ impl<'a> Parser<'a> {
                 Kind::CherryPick => Some(self.cherry_pick()?),
                 _ => return Err(self.unexpected()),
             };
-            self.end_of_line()?;
+            self.cursor.end_of_line()?;
             self.statements.extend(statement);
         }
     }
 
     fn header(&mut self) -> Result<(), Invalid> {
-        if self.optional(Kind::HeaderColon).is_some() {
+        if self.cursor.optional(Kind::HeaderColon).is_some() {
             return Ok(());
         }
-        self.expect(Kind::Header)?;
-        if let Kind::Direction(direction) = self.peek() {
-            self.advance();
-            self.expect(Kind::Colon)?;
+        self.cursor.expect(Kind::Header)?;
+        if let Kind::Direction(direction) = self.cursor.peek() {
+            self.cursor.advance();
+            self.cursor.expect(Kind::Colon)?;
             self.statements.push(Statement::Direction(direction));
         } else {
-            self.optional(Kind::Colon);
+            self.cursor.optional(Kind::Colon);
         }
         Ok(())
-    }
-
-    /// `EOL`: line ends, or the end of the text.
-    fn end_of_line(&mut self) -> Result<(), Invalid> {
-        if self.peek() != Kind::Finished {
-            self.expect(Kind::Newline)?;
-            self.skip_newlines();
-        }
-        Ok(())
-    }
-
-    fn skip_newlines(&mut self) {
-        while self.optional(Kind::Newline).is_some() {}
     }
 
     /// `'commit' (CommitOption)*`.
     fn commit(&mut self) -> Result<Statement, Invalid> {
-        self.advance();
+        self.cursor.advance();
         Ok(Statement::Commit(self.options(&COMMIT_OPTIONS)?))
     }
 
     /// `'branch' BranchName ('order:' INT)?`.
     fn branch(&mut self) -> Result<Statement, Invalid> {
-        self.advance();
+        self.cursor.advance();
         Ok(Statement::Branch { name: self.branch_name()?, order: self.order()? })
     }
 
     /// `'merge' BranchName (MergeOption)*`.
     fn merge(&mut self) -> Result<Statement, Invalid> {
-        self.advance();
+        self.cursor.advance();
         Ok(Statement::Merge { branch: self.branch_name()?, options: self.options(&MERGE_OPTIONS)? })
     }
 
     /// `('checkout' | 'switch') BranchName`.
     fn checkout(&mut self) -> Result<Statement, Invalid> {
-        self.advance();
+        self.cursor.advance();
         Ok(Statement::Checkout(self.branch_name()?))
     }
 
     /// `'cherry-pick' (CherryPickOption)*`.
     fn cherry_pick(&mut self) -> Result<Statement, Invalid> {
-        self.advance();
+        self.cursor.advance();
         Ok(Statement::CherryPick(self.options(&CHERRY_PICK_OPTIONS)?))
     }
 
     /// `REFERENCE | STRING`.
     fn branch_name(&mut self) -> Result<String, Invalid> {
-        match self.peek() {
-            Kind::Reference => Ok(self.advance().to_owned()),
-            Kind::Str => Ok(unquoted(self.advance())),
+        match self.cursor.peek() {
+            Kind::Reference => Ok(self.cursor.advance().to_owned()),
+            Kind::Str => Ok(unquoted(self.cursor.advance())),
             _ => Err(self.unexpected()),
         }
     }
 
     /// `('order:' INT)?`, 0 when absent and saturating past [`u64::MAX`].
     fn order(&mut self) -> Result<u64, Invalid> {
-        if self.optional(Kind::Order).is_none() {
+        if self.cursor.optional(Kind::Order).is_none() {
             return Ok(0);
         }
-        Ok(self.expect(Kind::Int)?.parse().unwrap_or(u64::MAX))
+        Ok(self.cursor.expect(Kind::Int)?.parse().unwrap_or(u64::MAX))
     }
 
     /// Any of the `allowed` options, a value given twice keeping the last and tags adding up; an empty id or parent is
     /// none, as mermaid reads it.
     fn options(&mut self, allowed: &[Kind]) -> Result<Options, Invalid> {
         let mut options = Options::default();
-        while allowed.contains(&self.peek()) {
-            match self.peek() {
+        while allowed.contains(&self.cursor.peek()) {
+            match self.cursor.peek() {
                 Kind::Type => options.commit_type = Some(self.commit_type()?),
-                Kind::Str => options.message = Some(unquoted(self.advance())),
+                Kind::Str => options.message = Some(unquoted(self.cursor.advance())),
                 Kind::Message => options.message = Some(self.option_value()?),
                 Kind::Tag => options.tags.push(self.option_value()?),
                 Kind::Id => options.id = Some(self.option_value()?).filter(|id| !id.is_empty()),
@@ -184,15 +138,15 @@ impl<'a> Parser<'a> {
 
     /// The option keyword at hand, then its `STRING`.
     fn option_value(&mut self) -> Result<String, Invalid> {
-        self.advance();
-        Ok(unquoted(self.expect(Kind::Str)?))
+        self.cursor.advance();
+        Ok(unquoted(self.cursor.expect(Kind::Str)?))
     }
 
     /// `'type:' ('NORMAL' | 'REVERSE' | 'HIGHLIGHT')`.
     fn commit_type(&mut self) -> Result<CommitType, Invalid> {
-        self.advance();
-        let Kind::CommitType(commit_type) = self.peek() else { return Err(self.unexpected()) };
-        self.advance();
+        self.cursor.advance();
+        let Kind::CommitType(commit_type) = self.cursor.peek() else { return Err(self.unexpected()) };
+        self.cursor.advance();
         Ok(commit_type)
     }
 }

@@ -7,74 +7,41 @@ use super::Invalid;
 use super::db::{Alignment, Axis, Edge, End, Group, Icon, Node, NodeKind, Statements};
 use super::lexer::{Kind, Side, Token};
 use crate::source::is_space;
-use crate::source::lexer::langium::{title_text, unquoted};
-use crate::source::lexer::line_of;
+use crate::source::lexer::langium::{Cursor, title_text, unquoted};
 
 /// The statements of `tokens`, read from `text`.
 pub(super) fn parse(text: &str, tokens: &[Token]) -> Result<Statements, Invalid> {
-    let mut parser = Parser { text, tokens, at: 0, statements: Statements::default() };
+    let mut parser = Parser { cursor: Cursor::new(text, tokens), statements: Statements::default() };
     parser.diagram()?;
     Ok(parser.statements)
 }
 
 #[derive(Debug)]
 struct Parser<'a> {
-    text: &'a str,
-    tokens: &'a [Token],
-    at: usize,
+    cursor: Cursor<'a, Kind>,
     statements: Statements,
 }
 
-impl<'a> Parser<'a> {
-    fn peek(&self) -> Kind {
-        self.token().kind
-    }
-
-    /// The token at hand; the last one is always `Finished`, so reading never runs past it.
-    fn advance(&mut self) -> &'a str {
-        let token = self.token();
-        self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
-        &self.text[token.start..token.end]
-    }
-
-    fn token(&self) -> Token {
-        self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Finished, start: self.text.len(), end: self.text.len() })
-    }
-
-    fn expect(&mut self, kind: Kind) -> Result<&'a str, Invalid> {
-        if self.peek() == kind { Ok(self.advance()) } else { Err(self.unexpected()) }
-    }
-
-    /// The token at hand when it is `kind`.
-    fn optional(&mut self, kind: Kind) -> Option<&'a str> {
-        (self.peek() == kind).then(|| self.advance())
-    }
-
+impl Parser<'_> {
     fn unexpected(&self) -> Invalid {
-        let token = self.token();
-        let found = match token.kind {
-            Kind::Finished => "end of text".to_owned(),
-            Kind::Newline => "line end".to_owned(),
-            _ => format!("{:?}", &self.text[token.start..token.end]),
-        };
-        Invalid::Unexpected { line: line_of(self.text, token.start), found }
+        self.cursor.unexpected().into()
     }
 
     /// `NEWLINE* 'architecture-beta' (NEWLINE | TitleAndAccessibilities | Statement)*`.
     fn diagram(&mut self) -> Result<(), Invalid> {
-        self.skip_newlines();
-        self.expect(Kind::Header)?;
+        self.cursor.skip_newlines();
+        self.cursor.expect(Kind::Header)?;
         loop {
-            match self.peek() {
+            match self.cursor.peek() {
                 Kind::Finished => return Ok(()),
                 Kind::Newline => {
-                    self.advance();
+                    self.cursor.advance();
                 }
                 Kind::Caption => {
-                    if let Some(title) = title_text(self.advance()) {
+                    if let Some(title) = title_text(self.cursor.advance()) {
                         self.statements.title = Some(title);
                     }
-                    self.end_of_line()?;
+                    self.cursor.end_of_line()?;
                 }
                 Kind::Group => self.group()?,
                 Kind::Service => self.service()?,
@@ -86,79 +53,66 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// `EOL`: line ends, or the end of the text.
-    fn end_of_line(&mut self) -> Result<(), Invalid> {
-        if self.peek() != Kind::Finished {
-            self.expect(Kind::Newline)?;
-            self.skip_newlines();
-        }
-        Ok(())
-    }
-
-    fn skip_newlines(&mut self) {
-        while self.optional(Kind::Newline).is_some() {}
-    }
-
     /// `'group' ID ARCH_ICON? ARCH_TITLE? ('in' ID)? EOL`.
     fn group(&mut self) -> Result<(), Invalid> {
-        self.advance();
-        let id = self.expect(Kind::Id)?.to_owned();
-        let icon = self.optional(Kind::Icon).map(icon_name);
-        let title = self.optional(Kind::Title).map(title);
+        self.cursor.advance();
+        let id = self.cursor.expect(Kind::Id)?.to_owned();
+        let icon = self.cursor.optional(Kind::Icon).map(icon_name);
+        let title = self.cursor.optional(Kind::Title).map(title);
         let parent = self.parent()?;
-        self.end_of_line()?;
+        self.cursor.end_of_line()?;
         self.statements.groups.push(Group { id, icon, title, parent });
         Ok(())
     }
 
     /// `'service' ID (STRING | ARCH_ICON)? ARCH_TITLE? ('in' ID)? EOL`.
     fn service(&mut self) -> Result<(), Invalid> {
-        self.advance();
-        let id = self.expect(Kind::Id)?.to_owned();
-        let icon = match self.peek() {
-            Kind::Str => Some(Icon::Text(unquoted(self.advance()))),
-            Kind::Icon => Some(Icon::Named(icon_name(self.advance()))),
+        self.cursor.advance();
+        let id = self.cursor.expect(Kind::Id)?.to_owned();
+        let icon = match self.cursor.peek() {
+            Kind::Str => Some(Icon::Text(unquoted(self.cursor.advance()))),
+            Kind::Icon => Some(Icon::Named(icon_name(self.cursor.advance()))),
             _ => None,
         };
-        let title = self.optional(Kind::Title).map(title);
+        let title = self.cursor.optional(Kind::Title).map(title);
         let group = self.parent()?;
-        self.end_of_line()?;
+        self.cursor.end_of_line()?;
         self.statements.services.push(Node { id, kind: NodeKind::Service { icon, title }, group });
         Ok(())
     }
 
     /// `'junction' ID ('in' ID)? EOL`.
     fn junction(&mut self) -> Result<(), Invalid> {
-        self.advance();
-        let id = self.expect(Kind::Id)?.to_owned();
+        self.cursor.advance();
+        let id = self.cursor.expect(Kind::Id)?.to_owned();
         let group = self.parent()?;
-        self.end_of_line()?;
+        self.cursor.end_of_line()?;
         self.statements.junctions.push(Node { id, kind: NodeKind::Junction, group });
         Ok(())
     }
 
     /// `('in' ID)?`.
     fn parent(&mut self) -> Result<Option<String>, Invalid> {
-        if self.optional(Kind::In).is_none() {
+        if self.cursor.optional(Kind::In).is_none() {
             return Ok(None);
         }
-        Ok(Some(self.expect(Kind::Id)?.to_owned()))
+        Ok(Some(self.cursor.expect(Kind::Id)?.to_owned()))
     }
 
     /// `'align' ('row' | 'column') ID ID+ EOL`.
     fn alignment(&mut self) -> Result<(), Invalid> {
-        self.advance();
-        let axis = match self.peek() {
+        self.cursor.advance();
+        let axis = match self.cursor.peek() {
             Kind::Row => Axis::Row,
             Kind::Column => Axis::Column,
             _ => return Err(self.unexpected()),
         };
-        self.advance();
-        let mut members = vec![self.expect(Kind::Id)?.to_owned(), self.expect(Kind::Id)?.to_owned()];
-        while let Some(member) = self.optional(Kind::Id) {
+        self.cursor.advance();
+        let mut members = vec![self.cursor.expect(Kind::Id)?.to_owned(), self.cursor.expect(Kind::Id)?.to_owned()];
+        while let Some(member) = self.cursor.optional(Kind::Id) {
             members.push(member.to_owned());
         }
-        self.end_of_line()?;
+        self.cursor.end_of_line()?;
         self.statements.alignments.push(Alignment { axis, members });
         Ok(())
     }
@@ -166,33 +120,33 @@ impl<'a> Parser<'a> {
     /// `ID ARROW_GROUP? ':' ARROW_DIRECTION ARROW_INTO? ('--' | '-' ARCH_TITLE '-') ARROW_INTO? ARROW_DIRECTION ':' ID
     /// ARROW_GROUP? EOL`.
     fn edge(&mut self) -> Result<(), Invalid> {
-        let id = self.expect(Kind::Id)?.to_owned();
-        let at_group = self.optional(Kind::GroupEdge).is_some();
-        self.expect(Kind::Colon)?;
+        let id = self.cursor.expect(Kind::Id)?.to_owned();
+        let at_group = self.cursor.optional(Kind::GroupEdge).is_some();
+        self.cursor.expect(Kind::Colon)?;
         let side = self.side()?;
-        let arrow = self.optional(Kind::Into).is_some();
+        let arrow = self.cursor.optional(Kind::Into).is_some();
         let from = End { id, side, arrow, at_group };
-        let title = if self.optional(Kind::Line).is_some() {
+        let title = if self.cursor.optional(Kind::Line).is_some() {
             None
         } else {
-            self.expect(Kind::Dash)?;
-            let text = title(self.expect(Kind::Title)?);
-            self.expect(Kind::Dash)?;
+            self.cursor.expect(Kind::Dash)?;
+            let text = title(self.cursor.expect(Kind::Title)?);
+            self.cursor.expect(Kind::Dash)?;
             Some(text)
         };
-        let arrow = self.optional(Kind::Into).is_some();
+        let arrow = self.cursor.optional(Kind::Into).is_some();
         let side = self.side()?;
-        self.expect(Kind::Colon)?;
-        let id = self.expect(Kind::Id)?.to_owned();
-        let at_group = self.optional(Kind::GroupEdge).is_some();
-        self.end_of_line()?;
+        self.cursor.expect(Kind::Colon)?;
+        let id = self.cursor.expect(Kind::Id)?.to_owned();
+        let at_group = self.cursor.optional(Kind::GroupEdge).is_some();
+        self.cursor.end_of_line()?;
         self.statements.edges.push(Edge { from, to: End { id, side, arrow, at_group }, title });
         Ok(())
     }
 
     fn side(&mut self) -> Result<Side, Invalid> {
-        let Kind::Side(side) = self.peek() else { return Err(self.unexpected()) };
-        self.advance();
+        let Kind::Side(side) = self.cursor.peek() else { return Err(self.unexpected()) };
+        self.cursor.advance();
         Ok(side)
     }
 }
