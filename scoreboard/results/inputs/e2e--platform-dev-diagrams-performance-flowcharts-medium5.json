@@ -11,12 +11,12 @@
       "100": {"status":"timed_out","reason":"","score":0}
     },
     "mermaid-text": {
-      "80": {"status":"timed_out","reason":"","score":0},
-      "100": {"status":"timed_out","reason":"","score":0}
+      "80": {"status":"refused","reason":"rendered diagram is 2454 columns wide, exceeding the strict budget of 80","score":0},
+      "100": {"status":"refused","reason":"rendered diagram is 2535 columns wide, exceeding the strict budget of 100","score":0}
     },
     "termaid": {
-      "80": {"status":"timed_out","reason":"","score":0},
-      "100": {"status":"timed_out","reason":"","score":0}
+      "80": {"status":"rendered","drawn":{"width":2605,"rows":542,"area":1411910,"fits":false,"node_labels":111,"edge_labels":3,"arrows":170,"crossings":479,"bends":267},"score":46},
+      "100": {"status":"rendered","drawn":{"width":2605,"rows":542,"area":1411910,"fits":false,"node_labels":111,"edge_labels":3,"arrows":170,"crossings":479,"bends":267},"score":46}
     },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram has over 150 edges: reading stopped at 151","score":0},

@@ -15,8 +15,8 @@
       "100": {"status":"timed_out","reason":"","score":0}
     },
     "termaid": {
-      "80": {"status":"timed_out","reason":"","score":0},
-      "100": {"status":"timed_out","reason":"","score":0}
+      "80": {"status":"rendered","drawn":{"width":2888,"rows":853,"area":2463464,"fits":false,"node_labels":186,"edge_labels":81,"arrows":256,"crossings":74,"bends":997},"score":55},
+      "100": {"status":"rendered","drawn":{"width":2888,"rows":853,"area":2463464,"fits":false,"node_labels":186,"edge_labels":81,"arrows":256,"crossings":74,"bends":997},"score":55}
     },
     "vt-mermaid": {
       "80": {"status":"refused","reason":"the diagram has over 150 edges: reading stopped at 151","score":0},
