@@ -4,6 +4,7 @@
 //! Jison appends `\b` to a rule ending in a word character, so `graph` is a keyword and `graphite` a node.
 
 use super::{Invalid, is_space};
+use crate::source::cursor::{self, TokenKind};
 use crate::source::lexer::exact::{keyword, keyword_then};
 use crate::source::lexer::{is_line_end, line_of, until};
 use crate::source::unicode;
@@ -101,12 +102,19 @@ pub(in crate::flowchart) enum Direction {
 const DIRECTIONS: [(&str, Direction); 5] =
     [("TB", Direction::TB), ("BT", Direction::BT), ("RL", Direction::RL), ("LR", Direction::LR), ("TD", Direction::TD)];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Token {
-    pub(super) kind: Kind,
-    pub(super) start: usize,
-    pub(super) end: usize,
+impl TokenKind for Kind {
+    const FINISHED: Self = Self::Eof;
+
+    fn found(self, text: &str) -> String {
+        match self {
+            Self::Eof => "the end".to_owned(),
+            Self::Newline => "a line end".to_owned(),
+            _ => format!("`{text}`"),
+        }
+    }
 }
+
+pub(super) type Token = cursor::Token<Kind>;
 
 /// A start condition of the lexer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

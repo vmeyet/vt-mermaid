@@ -16,6 +16,7 @@ pub(super) use member::Member;
 
 use crate::error::Error;
 use crate::source;
+use crate::source::cursor::Unexpected;
 
 pub(super) use crate::graph::Limits;
 
@@ -44,6 +45,12 @@ impl fmt::Display for Invalid {
             Self::NoClass { id } => write!(f, "there is no class {id}"),
             Self::Method { text } => write!(f, "the method {text} has no parameters"),
         }
+    }
+}
+
+impl From<Unexpected> for Invalid {
+    fn from(Unexpected { line, found }: Unexpected) -> Self {
+        Self::Unexpected { line, found }
     }
 }
 

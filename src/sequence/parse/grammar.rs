@@ -5,73 +5,50 @@ use super::Invalid;
 use super::arrow::Arrow;
 use super::db::{Placement, Statement, Text};
 use super::lexer::{Block, Kind, Token};
+use crate::source::cursor::Cursor;
 use crate::source::is_space;
-use crate::source::lexer::line_of;
 
 /// The statements of `tokens`, read from `text`, flattened in the order mermaid applies them.
 pub(super) fn parse(text: &str, tokens: &[Token]) -> Result<Vec<Statement>, Invalid> {
-    let mut parser = Parser { text, tokens, at: 0, statements: Vec::new() };
+    let mut parser = Parser { cursor: Cursor::new(text, tokens), statements: Vec::new() };
     parser.diagram()?;
     Ok(parser.statements)
 }
 
 #[derive(Debug)]
 struct Parser<'a> {
-    text: &'a str,
-    tokens: &'a [Token],
-    at: usize,
+    cursor: Cursor<'a, Kind>,
     statements: Vec<Statement>,
 }
 
 impl Parser<'_> {
-    fn peek(&self) -> Kind {
-        self.peek_at(0)
-    }
-
-    fn peek_at(&self, ahead: usize) -> Kind {
-        self.tokens.get(self.at + ahead).map_or(Kind::Eof, |token| token.kind)
-    }
-
-    /// The token at hand; the last one is always `Eof`, so reading never runs past it.
-    fn advance(&mut self) -> &str {
-        let token = self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Eof, start: self.text.len(), end: self.text.len() });
-        self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
-        &self.text[token.start..token.end]
-    }
-
-    fn expect(&mut self, kind: Kind) -> Result<&str, Invalid> {
-        if self.peek() == kind { Ok(self.advance()) } else { Err(self.unexpected()) }
-    }
-
     fn unexpected(&self) -> Invalid {
-        let token = self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Eof, start: self.text.len(), end: self.text.len() });
-        let found = if token.kind == Kind::Eof { "end of text".to_owned() } else { format!("{:?}", &self.text[token.start..token.end]) };
-        Invalid::Unexpected { line: line_of(self.text, token.start), found }
+        self.cursor.unexpected().into()
     }
 
     /// `start: NEWLINE* SD document`: the blocks a document opens are a stack, so nesting never deepens the call stack.
     fn diagram(&mut self) -> Result<(), Invalid> {
-        while self.peek() == Kind::Newline {
-            self.advance();
+        while self.cursor.peek() == Kind::Newline {
+            self.cursor.advance();
         }
-        self.expect(Kind::Header)?;
+        self.cursor.expect(Kind::Header)?;
         let mut open: Vec<Block> = Vec::new();
         loop {
             let innermost = open.last().copied();
-            match (self.peek(), innermost) {
+            match (self.cursor.peek(), innermost) {
                 (Kind::Eof, None) => return Ok(()),
                 (Kind::End, Some(block)) => {
-                    self.advance();
+                    self.cursor.advance();
                     open.pop();
                     self.statements.push(Statement::Close { block });
                 }
                 (Kind::Else, Some(Block::Alt)) | (Kind::And, Some(Block::Par | Block::ParOver)) | (Kind::Option, Some(Block::Critical)) => {
-                    self.advance();
+                    self.cursor.advance();
                     let text = self.rest_of_line()?;
                     self.statements.push(Statement::Section { block: innermost.unwrap_or(Block::Alt), text });
                 }
                 (Kind::Block(block), _) => {
-                    self.advance();
+                    self.cursor.advance();
                     let text = self.rest_of_line()?;
                     self.statements.push(Statement::Open { block, text });
                     open.push(block);
@@ -83,20 +60,20 @@ impl Parser<'_> {
 
     /// A line of a document that neither opens nor closes a block.
     fn line(&mut self) -> Result<(), Invalid> {
-        match self.peek() {
+        match self.cursor.peek() {
             Kind::Newline | Kind::Invalid | Kind::Title | Kind::AccDescrMultilineValue => {
-                self.advance();
+                self.cursor.advance();
                 Ok(())
             }
             Kind::Participant | Kind::ParticipantActor | Kind::Destroy => {
                 self.participant().map(|statement| self.statements.push(statement))
             }
             Kind::Create => {
-                self.advance();
+                self.cursor.advance();
                 self.participant().map(|statement| self.statements.push(statement.created()))
             }
             Kind::Box => self.group(),
-            Kind::Link if matches!(self.peek_at(1), Kind::Actor | Kind::Link) => self.actor_link(),
+            Kind::Link if matches!(self.cursor.peek_at(1), Kind::Actor | Kind::Link) => self.actor_link(),
             Kind::Actor | Kind::Link => self.signal(),
             Kind::Autonumber => self.autonumber(),
             Kind::Activate | Kind::Deactivate => self.activation(),
@@ -109,47 +86,48 @@ impl Parser<'_> {
     }
 
     fn advance_then(&mut self, kind: Kind) -> Result<(), Invalid> {
-        self.advance();
-        self.expect(kind).map(|_| ())
+        self.cursor.advance();
+        self.cursor.expect(kind)?;
+        Ok(())
     }
 
     /// `participant`, `actor` or `destroy`.
     fn participant(&mut self) -> Result<Statement, Invalid> {
-        let keyword = self.peek();
-        self.advance();
-        let id = self.expect(Kind::Actor)?.to_owned();
+        let keyword = self.cursor.peek();
+        self.cursor.advance();
+        let id = self.cursor.expect(Kind::Actor)?.to_owned();
         if keyword == Kind::Destroy {
-            self.expect(Kind::Newline)?;
+            self.cursor.expect(Kind::Newline)?;
             return Ok(Statement::Destroy { id });
         }
-        let config = if self.peek() == Kind::ConfigStart {
-            self.advance();
-            let content = self.expect(Kind::ConfigContent)?.trim_matches(is_space).to_owned();
-            self.expect(Kind::ConfigEnd)?;
+        let config = if self.cursor.peek() == Kind::ConfigStart {
+            self.cursor.advance();
+            let content = self.cursor.expect(Kind::ConfigContent)?.trim_matches(is_space).to_owned();
+            self.cursor.expect(Kind::ConfigEnd)?;
             Some(content)
         } else {
             None
         };
-        let description = if self.peek() == Kind::As {
-            self.advance();
+        let description = if self.cursor.peek() == Kind::As {
+            self.cursor.advance();
             Some(self.rest_of_line()?)
         } else {
             None
         };
-        self.expect(Kind::Newline)?;
+        self.cursor.expect(Kind::Newline)?;
         let figure = Some(if keyword == Kind::ParticipantActor { "actor" } else { "participant" });
         Ok(Statement::Participant { id, figure, description, config, created: false })
     }
 
     /// `box restOfLine box_section end`, a box holding only participants.
     fn group(&mut self) -> Result<(), Invalid> {
-        self.advance();
-        let text = self.expect(Kind::RestOfLine)?.to_owned();
+        self.cursor.advance();
+        let text = self.cursor.expect(Kind::RestOfLine)?.to_owned();
         self.statements.push(Statement::GroupStart { text });
         loop {
-            match self.peek() {
+            match self.cursor.peek() {
                 Kind::Newline => {
-                    self.advance();
+                    self.cursor.advance();
                 }
                 Kind::Participant | Kind::ParticipantActor | Kind::Destroy => {
                     let statement = self.participant()?;
@@ -159,17 +137,17 @@ impl Parser<'_> {
                 _ => return Err(self.unexpected()),
             }
         }
-        self.advance();
+        self.cursor.advance();
         self.statements.push(Statement::GroupEnd);
         Ok(())
     }
 
     /// `links`, `link`, `properties` or `details`, an actor and a text: only the actor counts.
     fn actor_link(&mut self) -> Result<(), Invalid> {
-        self.advance();
+        self.cursor.advance();
         let id = self.actor()?;
         self.text()?;
-        self.expect(Kind::Newline)?;
+        self.cursor.expect(Kind::Newline)?;
         self.statements.push(Statement::named(id));
         Ok(())
     }
@@ -177,18 +155,18 @@ impl Parser<'_> {
     /// A message, `+` activating its receiver, `-` deactivating its sender, `()` on either side a central connection.
     fn signal(&mut self) -> Result<(), Invalid> {
         let from = self.actor()?;
-        let reverse = self.peek() == Kind::Central;
+        let reverse = self.cursor.peek() == Kind::Central;
         if reverse {
-            self.advance();
+            self.cursor.advance();
         }
         let arrow = self.arrow()?;
-        let mark = self.peek();
+        let mark = self.cursor.peek();
         if matches!(mark, Kind::Plus | Kind::Minus | Kind::Central) && !(reverse && mark != Kind::Central) {
-            self.advance();
+            self.cursor.advance();
         }
         let to = self.actor()?;
         let text = self.text()?;
-        self.expect(Kind::Newline)?;
+        self.cursor.expect(Kind::Newline)?;
         let activate = matches!(mark, Kind::Plus | Kind::Central);
         self.statements.extend([Statement::named(from.clone()), Statement::named(to.clone())]);
         self.statements.push(Statement::Message { from: from.clone(), to: to.clone(), text, arrow, activate });
@@ -206,9 +184,9 @@ impl Parser<'_> {
     }
 
     fn arrow(&mut self) -> Result<Arrow, Invalid> {
-        match self.peek() {
+        match self.cursor.peek() {
             Kind::Arrow(arrow) => {
-                self.advance();
+                self.cursor.advance();
                 Ok(arrow)
             }
             _ => Err(self.unexpected()),
@@ -217,52 +195,52 @@ impl Parser<'_> {
 
     /// `autonumber`, then a start and a step, a start, `off` or nothing.
     fn autonumber(&mut self) -> Result<(), Invalid> {
-        self.advance();
-        let statement = match self.peek() {
+        self.cursor.advance();
+        let statement = match self.cursor.peek() {
             Kind::Num => {
-                let start = number(self.advance());
-                let step = if self.peek() == Kind::Num { number(self.advance()) } else { 1.0 };
+                let start = number(self.cursor.advance());
+                let step = if self.cursor.peek() == Kind::Num { number(self.cursor.advance()) } else { 1.0 };
                 Statement::Autonumber { start: Some(start), step: Some(step), visible: true }
             }
             Kind::Off => {
-                self.advance();
+                self.cursor.advance();
                 Statement::Autonumber { start: None, step: None, visible: false }
             }
             _ => Statement::Autonumber { start: None, step: None, visible: true },
         };
-        self.expect(Kind::Newline)?;
+        self.cursor.expect(Kind::Newline)?;
         self.statements.push(statement);
         Ok(())
     }
 
     fn activation(&mut self) -> Result<(), Invalid> {
-        let start = self.peek() == Kind::Activate;
-        self.advance();
-        let id = self.expect(Kind::Actor)?.to_owned();
-        self.expect(Kind::Newline)?;
+        let start = self.cursor.peek() == Kind::Activate;
+        self.cursor.advance();
+        let id = self.cursor.expect(Kind::Actor)?.to_owned();
+        self.cursor.expect(Kind::Newline)?;
         self.statements.push(Statement::Activation { id, start });
         Ok(())
     }
 
     /// `note left of A`, `note right of A`, `note over A` or `note over A, B`.
     fn note(&mut self) -> Result<(), Invalid> {
-        self.advance();
-        let placement = match self.peek() {
+        self.cursor.advance();
+        let placement = match self.cursor.peek() {
             Kind::LeftOf => Placement::LeftOf,
             Kind::RightOf => Placement::RightOf,
             Kind::Over => Placement::Over,
             _ => return Err(self.unexpected()),
         };
-        self.advance();
+        self.cursor.advance();
         let from = self.actor()?;
-        let to = if placement == Placement::Over && self.peek() == Kind::Comma {
-            self.advance();
+        let to = if placement == Placement::Over && self.cursor.peek() == Kind::Comma {
+            self.cursor.advance();
             self.actor()?
         } else {
             from.clone()
         };
         let text = self.text()?;
-        self.expect(Kind::Newline)?;
+        self.cursor.expect(Kind::Newline)?;
         self.statements.push(Statement::named(from.clone()));
         if to != from {
             self.statements.push(Statement::named(to.clone()));
@@ -273,21 +251,21 @@ impl Parser<'_> {
 
     /// `actor: ACTOR | 'link'`.
     fn actor(&mut self) -> Result<String, Invalid> {
-        match self.peek() {
-            Kind::Actor | Kind::Link => Ok(self.advance().to_owned()),
+        match self.cursor.peek() {
+            Kind::Actor | Kind::Link => Ok(self.cursor.advance().to_owned()),
             _ => Err(self.unexpected()),
         }
     }
 
     /// `text2`: the text after a `:`.
     fn text(&mut self) -> Result<Text, Invalid> {
-        let written = self.expect(Kind::Text)?;
+        let written = self.cursor.expect(Kind::Text)?;
         let without_colon = written.trim_matches(is_space).get(1..).unwrap_or_default();
         Ok(Text::parsed(without_colon))
     }
 
     fn rest_of_line(&mut self) -> Result<Text, Invalid> {
-        self.expect(Kind::RestOfLine).map(Text::parsed)
+        Ok(Text::parsed(self.cursor.expect(Kind::RestOfLine)?))
     }
 }
 

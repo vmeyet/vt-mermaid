@@ -43,8 +43,8 @@ impl From<Unexpected> for Error {
     }
 }
 
-/// The tokens of `text`, read one at a time from the first.
-#[derive(Debug)]
+/// The tokens of `text`, read one at a time from the first; a copy marks a place to read from again.
+#[derive(Debug, Clone, Copy)]
 pub(crate) struct Cursor<'a, K> {
     text: &'a str,
     tokens: &'a [Token<K>],
@@ -68,8 +68,13 @@ impl<'a, K: TokenKind> Cursor<'a, K> {
     /// The token at hand; the last one is always `FINISHED`, so reading never runs past it.
     pub(crate) fn advance(&mut self) -> &'a str {
         let token = self.token();
-        self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
+        self.advance_by(1);
         &self.text[token.start..token.end]
+    }
+
+    /// Reads past the next `count` tokens, never past the last.
+    pub(crate) fn advance_by(&mut self, count: usize) {
+        self.at = (self.at + count).min(self.tokens.len().saturating_sub(1));
     }
 
     fn token(&self) -> Token<K> {
@@ -83,6 +88,13 @@ impl<'a, K: TokenKind> Cursor<'a, K> {
     /// The token at hand when it is `kind`.
     pub(crate) fn optional(&mut self, kind: K) -> Option<&'a str> {
         (self.peek() == kind).then(|| self.advance())
+    }
+
+    /// The text read since `mark`, from the token at hand there to the end of the last token read.
+    pub(crate) fn since(&self, mark: Self) -> &'a str {
+        let start = mark.token().start;
+        let end = self.tokens.get(self.at.saturating_sub(1)).map_or(start, |token| token.end);
+        &self.text[start..end]
     }
 
     pub(crate) fn unexpected(&self) -> Unexpected {
@@ -138,6 +150,18 @@ mod tests {
 
         assert_eq!(cursor.peek(), Kind::Finished);
         assert_eq!(cursor.unexpected(), Unexpected { line: 3, found: "end of text".to_owned() });
+    }
+
+    #[test]
+    fn the_text_since_a_mark_spans_the_tokens_read_after_it() {
+        let mut cursor = Cursor::new(TEXT, &TOKENS);
+        cursor.advance();
+        let mark = cursor;
+        cursor.advance();
+        cursor.advance();
+        cursor.advance();
+
+        assert_eq!(cursor.since(mark), "\n\nb");
     }
 
     #[test]

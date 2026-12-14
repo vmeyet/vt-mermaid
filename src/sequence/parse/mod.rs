@@ -17,6 +17,7 @@ pub(super) use lexer::Block;
 
 use crate::error::{Error, MAX_MESSAGES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES};
 use crate::source;
+use crate::source::cursor::Unexpected;
 
 /// Longest source, most participants and most items read before the diagram is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -69,6 +70,12 @@ impl fmt::Display for Invalid {
             Self::NotDestroyed { id } => write!(f, "no message comes from or goes to {id} right after it is destroyed"),
             Self::Inactive { id } => write!(f, "{id} is deactivated but not active"),
         }
+    }
+}
+
+impl From<Unexpected> for Invalid {
+    fn from(Unexpected { line, found }: Unexpected) -> Self {
+        Self::Unexpected { line, found }
     }
 }
 
