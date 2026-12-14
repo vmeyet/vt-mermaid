@@ -8,7 +8,7 @@ use super::lexer::{Kind, Token};
 use super::prepare::Config;
 use super::{Direction, Invalid, Limits, link};
 use crate::error::Error;
-use crate::source::lexer::line_of;
+use crate::source::cursor::Cursor;
 
 /// Tokens a node id is made of.
 const ID: [Kind; 11] = [
@@ -93,7 +93,7 @@ const BRACKETS: [Bracket; 13] = [
 
 /// Reads `tokens` of `text` into the db.
 pub(super) fn parse(text: &str, tokens: &[Token], limits: Limits, config: Config) -> Result<Flowchart, Error> {
-    let mut parser = Parser { text, tokens, at: 0, db: Db::new(limits, config), opened: 0 };
+    let mut parser = Parser { cursor: Cursor::new(text, tokens), db: Db::new(limits, config), opened: 0 };
     parser.header()?;
     parser.document()?;
     Ok(parser.db.into_flowchart())
@@ -101,9 +101,7 @@ pub(super) fn parse(text: &str, tokens: &[Token], limits: Limits, config: Config
 
 #[derive(Debug)]
 struct Parser<'a> {
-    text: &'a str,
-    tokens: &'a [Token],
-    at: usize,
+    cursor: Cursor<'a, Kind>,
     db: Db,
     opened: usize,
 }
@@ -116,80 +114,56 @@ struct Open {
 }
 
 impl<'a> Parser<'a> {
-    fn peek(&self) -> Kind {
-        self.peek_at(0)
-    }
-
     /// Whether the tokens at hand are `kinds`.
     fn ahead(&self, kinds: &[Kind]) -> bool {
-        kinds.iter().enumerate().all(|(ahead, &kind)| self.peek_at(ahead) == kind)
-    }
-
-    fn peek_at(&self, ahead: usize) -> Kind {
-        self.tokens.get(self.at + ahead).map_or(Kind::Eof, |token| token.kind)
-    }
-
-    /// The token at hand; the last one is always `Eof`, so reading never runs past it.
-    fn advance(&mut self) -> &'a str {
-        let token = self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Eof, start: self.text.len(), end: self.text.len() });
-        self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
-        &self.text[token.start..token.end]
-    }
-
-    fn expect(&mut self, kind: Kind) -> Result<&'a str, Error> {
-        if self.peek() == kind { Ok(self.advance()) } else { Err(self.unexpected()) }
+        kinds.iter().enumerate().all(|(ahead, &kind)| self.cursor.peek_at(ahead) == kind)
     }
 
     fn unexpected(&self) -> Error {
-        let token = self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Eof, start: self.text.len(), end: self.text.len() });
-        let found = match token.kind {
-            Kind::Eof => "the end".to_owned(),
-            Kind::Newline => "a line end".to_owned(),
-            _ => format!("`{}`", &self.text[token.start..token.end]),
-        };
-        Invalid::Unexpected { line: line_of(self.text, token.start), found }.into()
+        self.cursor.unexpected().into()
     }
 
     /// The text of the tokens of `kinds` at hand, at least one.
     fn joined(&mut self, kinds: &[Kind]) -> Result<String, Error> {
-        if !kinds.contains(&self.peek()) {
+        if !kinds.contains(&self.cursor.peek()) {
             return Err(self.unexpected());
         }
         let mut joined = String::new();
-        while kinds.contains(&self.peek()) {
-            joined.push_str(self.advance());
+        while kinds.contains(&self.cursor.peek()) {
+            joined.push_str(self.cursor.advance());
         }
         Ok(joined)
     }
 
     fn spaces(&mut self) -> bool {
-        let spaced = self.peek() == Kind::Space;
-        while self.peek() == Kind::Space {
-            self.advance();
+        let spaced = self.cursor.peek() == Kind::Space;
+        while self.cursor.peek() == Kind::Space {
+            self.cursor.advance();
         }
         spaced
     }
 
     /// `graphConfig`: the header and its direction, or a line end without one.
     fn header(&mut self) -> Result<(), Error> {
-        while matches!(self.peek(), Kind::Space | Kind::Newline) {
-            self.advance();
+        while matches!(self.cursor.peek(), Kind::Space | Kind::Newline) {
+            self.cursor.advance();
         }
-        self.expect(Kind::Graph)?;
-        if self.peek() == Kind::NoDir {
-            self.advance();
+        self.cursor.expect(Kind::Graph)?;
+        if self.cursor.peek() == Kind::NoDir {
+            self.cursor.advance();
             return Ok(());
         }
-        let direction = header_direction(self.expect(Kind::Dir)?);
+        let direction = header_direction(self.cursor.expect(Kind::Dir)?);
         self.db.set_direction(direction);
-        match self.peek() {
+        match self.cursor.peek() {
             Kind::Semi | Kind::Newline => {
-                self.advance();
+                self.cursor.advance();
                 Ok(())
             }
             Kind::Space => {
                 self.spaces();
-                self.expect(Kind::Newline).map(|_| ())
+                self.cursor.expect(Kind::Newline)?;
+                Ok(())
             }
             _ => Err(self.unexpected()),
         }
@@ -200,10 +174,10 @@ impl<'a> Parser<'a> {
         let mut open: Vec<Open> = Vec::new();
         let mut items: Vec<Item> = Vec::new();
         loop {
-            match self.peek() {
+            match self.cursor.peek() {
                 Kind::Eof if open.is_empty() => return Ok(()),
                 Kind::End if !open.is_empty() => {
-                    self.advance();
+                    self.cursor.advance();
                     let Some(subgraph) = open.pop() else { continue };
                     let id = self.db.add_subgraph(subgraph.header, mem::replace(&mut items, subgraph.outer))?;
                     items.push(Item::Name(id));
@@ -214,20 +188,20 @@ impl<'a> Parser<'a> {
                     open.push(Open { header, outer: mem::take(&mut items) });
                 }
                 Kind::Newline | Kind::Space | Kind::Semi => {
-                    let name = self.advance().to_owned();
+                    let name = self.cursor.advance().to_owned();
                     items.push(Item::Name(name));
                 }
                 Kind::AccTitle | Kind::AccDescr => {
-                    self.advance();
+                    self.cursor.advance();
                     let value = self.joined(&[Kind::AccTitleValue, Kind::AccDescrValue])?;
                     items.push(Item::Name(value.trim_matches(super::is_space).to_owned()));
                 }
                 Kind::AccDescrMultilineValue => {
-                    let value = self.advance().trim_matches(super::is_space).to_owned();
+                    let value = self.cursor.advance().trim_matches(super::is_space).to_owned();
                     items.push(Item::Name(value));
                 }
                 Kind::Direction(direction) => {
-                    self.advance();
+                    self.cursor.advance();
                     items.push(Item::Direction(direction));
                 }
                 Kind::Style | Kind::LinkStyle | Kind::ClassDef | Kind::Class | Kind::Click => {
@@ -245,9 +219,9 @@ impl<'a> Parser<'a> {
 
     /// A line end or `;` ends a statement, and so does the end of the text, left for the document to read.
     fn separator(&mut self) -> Result<(), Error> {
-        match self.peek() {
+        match self.cursor.peek() {
             Kind::Newline | Kind::Semi => {
-                self.advance();
+                self.cursor.advance();
                 Ok(())
             }
             Kind::Eof => Ok(()),
@@ -258,23 +232,23 @@ impl<'a> Parser<'a> {
     /// `subgraph id`, `subgraph id[title]` or `subgraph "title"`, then a separator; mermaid fails on a bare
     /// `subgraph` once it reaches its `end`.
     fn subgraph_header(&mut self) -> Result<Header, Error> {
-        self.advance();
+        self.cursor.advance();
         let opened = self.opened;
         self.opened += 1;
-        if self.peek() != Kind::Space {
+        if self.cursor.peek() != Kind::Space {
             self.separator()?;
             return Err(Invalid::UntitledSubgraph.into());
         }
-        self.advance();
-        let id = match self.peek() {
-            Kind::Str => Text { value: self.advance().to_owned(), kind: TextKind::Text },
-            Kind::MdStr => Text { value: self.advance().to_owned(), kind: TextKind::Markdown },
+        self.cursor.advance();
+        let id = match self.cursor.peek() {
+            Kind::Str => Text { value: self.cursor.advance().to_owned(), kind: TextKind::Text },
+            Kind::MdStr => Text { value: self.cursor.advance().to_owned(), kind: TextKind::Markdown },
             _ => Text { value: self.joined(&HEADER)?, kind: TextKind::Text },
         };
-        let title = if self.peek() == Kind::Sqs {
-            self.advance();
+        let title = if self.cursor.peek() == Kind::Sqs {
+            self.cursor.advance();
             let title = self.text()?;
-            self.expect(Kind::Sqe)?;
+            self.cursor.expect(Kind::Sqe)?;
             Some(title)
         } else {
             None
@@ -289,7 +263,7 @@ impl<'a> Parser<'a> {
         self.trailing_shape_data(&group)?;
         self.spaces();
         let mut nodes = group.clone();
-        while LINKS.contains(&self.peek()) {
+        while LINKS.contains(&self.cursor.peek()) {
             let link = self.link()?;
             let next = self.node()?;
             self.trailing_shape_data(&next)?;
@@ -305,13 +279,13 @@ impl<'a> Parser<'a> {
     fn node(&mut self) -> Result<Vec<String>, Error> {
         let mut nodes = vec![self.styled_vertex()?];
         loop {
-            let before = self.at;
+            let mark = self.cursor;
             let block = self.shape_data();
-            if !(self.spaces() && self.peek() == Kind::Amp) {
-                self.at = before;
+            if !(self.spaces() && self.cursor.peek() == Kind::Amp) {
+                self.cursor = mark;
                 return Ok(nodes);
             }
-            self.advance();
+            self.cursor.advance();
             if !self.spaces() {
                 return Err(self.unexpected());
             }
@@ -334,14 +308,14 @@ impl<'a> Parser<'a> {
     fn shape_data(&mut self) -> Option<String> {
         let mut block: Option<String> = None;
         loop {
-            match self.peek() {
+            match self.cursor.peek() {
                 Kind::ShapeData => {
-                    let part = self.advance();
+                    let part = self.cursor.advance();
                     let part = if part == "@{" { "" } else { part }.to_owned();
                     block.get_or_insert_default().push_str(&part);
                 }
                 Kind::ShapeDataString => {
-                    let part = self.advance().to_owned();
+                    let part = self.cursor.advance().to_owned();
                     block.get_or_insert_default().push_str(&with_line_breaks(&part));
                 }
                 _ => return block,
@@ -352,8 +326,8 @@ impl<'a> Parser<'a> {
     /// `styledVertex`: a vertex and the class after `:::`.
     fn styled_vertex(&mut self) -> Result<String, Error> {
         let id = self.vertex()?;
-        if self.peek() == Kind::StyleSeparator {
-            self.advance();
+        if self.cursor.peek() == Kind::StyleSeparator {
+            self.cursor.advance();
             let class = self.joined(&ID)?;
             self.db.set_class(&id, &class)?;
         }
@@ -363,14 +337,14 @@ impl<'a> Parser<'a> {
     /// `vertex`: an id and the label in the brackets of its shape.
     fn vertex(&mut self) -> Result<String, Error> {
         let id = self.joined(&ID)?;
-        if self.peek() == Kind::VertexWithPropsStart {
-            self.advance();
-            self.expect(Kind::NodeString)?;
-            self.expect(Kind::Colon)?;
-            self.expect(Kind::NodeString)?;
-            self.expect(Kind::Pipe)?;
+        if self.cursor.peek() == Kind::VertexWithPropsStart {
+            self.cursor.advance();
+            self.cursor.expect(Kind::NodeString)?;
+            self.cursor.expect(Kind::Colon)?;
+            self.cursor.expect(Kind::NodeString)?;
+            self.cursor.expect(Kind::Pipe)?;
             let text = self.text()?;
-            self.expect(Kind::Sqe)?;
+            self.cursor.expect(Kind::Sqe)?;
             self.db.add_vertex(&id, Some(text), Some("rect"), None)?;
             return Ok(id);
         }
@@ -378,42 +352,42 @@ impl<'a> Parser<'a> {
             self.db.add_vertex(&id, None, None, None)?;
             return Ok(id);
         };
-        self.at += bracket.opening.len();
+        self.cursor.advance_by(bracket.opening.len());
         let text = self.text()?;
         let &(closing, name) = bracket.closings.iter().find(|(closing, _)| self.ahead(closing)).ok_or_else(|| self.unexpected())?;
-        self.at += closing.len();
+        self.cursor.advance_by(closing.len());
         self.db.add_vertex(&id, Some(text), Some(name), None)?;
         Ok(id)
     }
 
     /// `text`: one quoted or Markdown string, or plain text.
     fn text(&mut self) -> Result<Text, Error> {
-        match self.peek() {
-            Kind::Str => Ok(Text { value: self.advance().to_owned(), kind: TextKind::String }),
-            Kind::MdStr => Ok(Text { value: self.advance().to_owned(), kind: TextKind::Markdown }),
+        match self.cursor.peek() {
+            Kind::Str => Ok(Text { value: self.cursor.advance().to_owned(), kind: TextKind::String }),
+            Kind::MdStr => Ok(Text { value: self.cursor.advance().to_owned(), kind: TextKind::Markdown }),
             _ => Ok(Text { value: self.joined(&TEXT)?, kind: TextKind::Text }),
         }
     }
 
     /// `link`: an optional id, then the link with its text in pipes after it or in its middle.
     fn link(&mut self) -> Result<LinkData, Error> {
-        let id = if self.peek() == Kind::LinkId { Some(self.advance().replacen('@', "", 1)) } else { None };
-        if self.peek() == Kind::StartLink {
-            let start = self.advance().to_owned();
-            let text = match self.peek() {
-                Kind::Str => Text { value: self.advance().to_owned(), kind: TextKind::String },
-                Kind::MdStr => Text { value: self.advance().to_owned(), kind: TextKind::Markdown },
+        let id = if self.cursor.peek() == Kind::LinkId { Some(self.cursor.advance().replacen('@', "", 1)) } else { None };
+        if self.cursor.peek() == Kind::StartLink {
+            let start = self.cursor.advance().to_owned();
+            let text = match self.cursor.peek() {
+                Kind::Str => Text { value: self.cursor.advance().to_owned(), kind: TextKind::String },
+                Kind::MdStr => Text { value: self.cursor.advance().to_owned(), kind: TextKind::Markdown },
                 _ => Text { value: self.joined(&[Kind::EdgeText, Kind::UnicodeText])?, kind: TextKind::Text },
             };
-            let end = self.expect(Kind::Link)?;
+            let end = self.cursor.expect(Kind::Link)?;
             return Ok(LinkData { link: link::read(end, Some(&start)), text: Some(text), id });
         }
-        let end = self.expect(Kind::Link)?;
+        let end = self.cursor.expect(Kind::Link)?;
         let link = link::read(end, None);
-        let text = if self.peek() == Kind::Pipe {
-            self.advance();
+        let text = if self.cursor.peek() == Kind::Pipe {
+            self.cursor.advance();
             let text = self.text()?;
-            self.expect(Kind::Pipe)?;
+            self.cursor.expect(Kind::Pipe)?;
             self.spaces();
             Some(text)
         } else {
@@ -424,17 +398,17 @@ impl<'a> Parser<'a> {
 
     /// `style`, `classDef`, `class`, `linkStyle` and `click` statements.
     fn styling(&mut self) -> Result<(), Error> {
-        let keyword = self.peek();
-        let written = self.advance();
+        let keyword = self.cursor.peek();
+        let written = self.cursor.advance();
         if keyword == Kind::Click {
             return self.click(written);
         }
-        self.expect(Kind::Space)?;
+        self.cursor.expect(Kind::Space)?;
         if keyword == Kind::LinkStyle {
             return self.link_style();
         }
         let id = self.joined(&ID)?;
-        self.expect(Kind::Space)?;
+        self.cursor.expect(Kind::Space)?;
         match keyword {
             Kind::Style => {
                 let styles = self.styles()?;
@@ -453,27 +427,27 @@ impl<'a> Parser<'a> {
 
     /// `linkStyle default|0,1 [interpolate curve] styles`.
     fn link_style(&mut self) -> Result<(), Error> {
-        let positions = if self.peek() == Kind::Default {
-            self.advance();
+        let positions = if self.cursor.peek() == Kind::Default {
+            self.cursor.advance();
             vec![Position::Default]
         } else {
-            let mut positions = vec![Position::Index(self.expect(Kind::Num)?.to_owned())];
-            while self.peek() == Kind::Comma {
-                self.advance();
-                positions.push(Position::Index(self.expect(Kind::Num)?.to_owned()));
+            let mut positions = vec![Position::Index(self.cursor.expect(Kind::Num)?.to_owned())];
+            while self.cursor.peek() == Kind::Comma {
+                self.cursor.advance();
+                positions.push(Position::Index(self.cursor.expect(Kind::Num)?.to_owned()));
             }
             positions
         };
-        self.expect(Kind::Space)?;
-        if self.peek() == Kind::Interpolate {
-            self.advance();
-            self.expect(Kind::Space)?;
+        self.cursor.expect(Kind::Space)?;
+        if self.cursor.peek() == Kind::Interpolate {
+            self.cursor.advance();
+            self.cursor.expect(Kind::Space)?;
             self.joined(&ALPHA_NUM)?;
             self.db.interpolate_links(&positions)?;
-            if self.peek() != Kind::Space {
+            if self.cursor.peek() != Kind::Space {
                 return Ok(());
             }
-            self.advance();
+            self.cursor.advance();
         }
         let styles = self.styles()?;
         self.db.style_links(&positions, styles)
@@ -481,23 +455,22 @@ impl<'a> Parser<'a> {
 
     /// `stylesOpt`: styles separated by commas, as the text they are written in.
     fn styles(&mut self) -> Result<&'a str, Error> {
-        let start = self.tokens.get(self.at).map_or(self.text.len(), |token| token.start);
+        let mark = self.cursor;
         self.skip(&STYLE)?;
-        while self.peek() == Kind::Comma {
-            self.advance();
+        while self.cursor.peek() == Kind::Comma {
+            self.cursor.advance();
             self.skip(&STYLE)?;
         }
-        let end = self.tokens.get(self.at.saturating_sub(1)).map_or(start, |token| token.end);
-        Ok(&self.text[start..end])
+        Ok(self.cursor.since(mark))
     }
 
     /// Reads past the tokens of `kinds` at hand, at least one, as [`Self::joined`] does without keeping their text.
     fn skip(&mut self, kinds: &[Kind]) -> Result<(), Error> {
-        if !kinds.contains(&self.peek()) {
+        if !kinds.contains(&self.cursor.peek()) {
             return Err(self.unexpected());
         }
-        while kinds.contains(&self.peek()) {
-            self.advance();
+        while kinds.contains(&self.cursor.peek()) {
+            self.cursor.advance();
         }
         Ok(())
     }
@@ -505,19 +478,19 @@ impl<'a> Parser<'a> {
     /// `click ids`, then a callback, a link or a function name, each with an optional tooltip and target: only a link
     /// counts, as mermaid runs no callback at its default security level.
     fn click(&mut self, ids: &str) -> Result<(), Error> {
-        match self.peek() {
+        match self.cursor.peek() {
             Kind::CallbackName => {
-                self.advance();
-                if self.peek() == Kind::CallbackArgs {
-                    self.advance();
+                self.cursor.advance();
+                if self.cursor.peek() == Kind::CallbackArgs {
+                    self.cursor.advance();
                 }
                 self.optional_pair(Kind::Str);
             }
             Kind::Href | Kind::Str => {
-                if self.peek() == Kind::Href {
-                    self.advance();
+                if self.cursor.peek() == Kind::Href {
+                    self.cursor.advance();
                 }
-                let url = self.expect(Kind::Str)?;
+                let url = self.cursor.expect(Kind::Str)?;
                 self.optional_pair(Kind::Str);
                 self.optional_pair(Kind::LinkTarget);
                 self.db.set_url(ids, url)?;
@@ -532,8 +505,8 @@ impl<'a> Parser<'a> {
 
     /// A space and a token of `kind`, read only when both are there.
     fn optional_pair(&mut self, kind: Kind) {
-        if self.peek() == Kind::Space && self.peek_at(1) == kind {
-            self.at += 2;
+        if self.cursor.peek() == Kind::Space && self.cursor.peek_at(1) == kind {
+            self.cursor.advance_by(2);
         }
     }
 }

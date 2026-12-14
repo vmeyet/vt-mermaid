@@ -5,6 +5,7 @@
 //! an aggregation only before a character that ends a word.
 
 use super::Invalid;
+use crate::source::cursor::{self, TokenKind};
 use crate::source::lexer::exact::{keyword, keyword_then};
 use crate::source::lexer::{is_line_end, line_of, until};
 use crate::source::{is_space, is_word, unicode};
@@ -89,12 +90,18 @@ pub(in crate::class) enum Direction {
     LR,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Token {
-    pub(super) kind: Kind,
-    pub(super) start: usize,
-    pub(super) end: usize,
+impl TokenKind for Kind {
+    const FINISHED: Self = Self::End;
+
+    fn found(self, text: &str) -> String {
+        match self {
+            Self::End | Self::Eof => "end of text".to_owned(),
+            _ => format!("{text:?}"),
+        }
+    }
 }
+
+pub(super) type Token = cursor::Token<Kind>;
 
 /// A start condition of the lexer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

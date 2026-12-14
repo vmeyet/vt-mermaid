@@ -6,6 +6,7 @@
 
 use super::Invalid;
 use super::arrow::Arrow;
+use crate::source::cursor::{self, TokenKind};
 use crate::source::is_space;
 use crate::source::lexer::ignoring_case::{keyword, keyword_then};
 use crate::source::lexer::{line_of, starts_with_ignoring_case, strip_prefix_ignoring_case, until};
@@ -73,12 +74,11 @@ pub(in crate::sequence) enum Block {
     Break,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Token {
-    pub(super) kind: Kind,
-    pub(super) start: usize,
-    pub(super) end: usize,
+impl TokenKind for Kind {
+    const FINISHED: Self = Self::Eof;
 }
+
+pub(super) type Token = cursor::Token<Kind>;
 
 /// A start condition of the lexer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
