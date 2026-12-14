@@ -647,7 +647,9 @@ A diagram whose edges name the side of each end they leave and join (`Edge::side
 - Edges with a hollow head at a side (inheritance) share one cell, one trunk and one head there whatever the room, as UML draws them; an edge leaving that trunk leaves it past the head.
 - Edges arriving at a side next to each other, from different blocks and drawing alike, share one cell and one trunk whatever the room, so they draw one arrow instead of two side by side.
   Edges from one block keep a cell each, so their labels stay on their own lines.
+- Edges leaving a side next to each other, to different blocks and drawing alike, share one cell and one trunk when the side has no room to keep a free cell between them, so they leave as one line and part below it.
 - An edge going down or up through the room kept for its label joins both blocks under that room, as near its middle as each side has a free cell, so labels side by side each stand on their edge.
+  An edge leaving there keeps a free cell from the other edges leaving the side; one it moves past that goes the other way moves to its other side, so the two do not cross.
 
 ### Route
 
