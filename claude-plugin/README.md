@@ -9,9 +9,11 @@ A Claude Code mod that draws the ` ```mermaid ` blocks of Claude's replies as co
 At the prompt of a Claude Code session in the terminal:
 
 ```text
-/plugin marketplace add vmeyet/vt-mermaid
-/plugin install vt-mermaid@vt-mermaid
+/plugin marketplace add vmeyet/claude-plugins
+/plugin install vt-mermaid@vmeyet
 ```
+
+The older `/plugin marketplace add vmeyet/vt-mermaid` still works.
 
 ## What you see
 
