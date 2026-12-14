@@ -29,7 +29,7 @@ pub(super) enum Invalid {
     /// No rule of the lexer reads the text at that line.
     Unrecognized { line: usize },
     /// The grammar allows no such token there.
-    Unexpected { line: usize, found: String },
+    Unexpected(Unexpected),
     /// An annotation, or a namespace once read, names a class that is not there.
     NoClass { id: String },
     /// A method's text has no `(` after its name.
@@ -41,7 +41,7 @@ impl fmt::Display for Invalid {
         match self {
             Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
-            Self::Unexpected { line, found } => write!(f, "unexpected {found} on line {line}"),
+            Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::NoClass { id } => write!(f, "there is no class {id}"),
             Self::Method { text } => write!(f, "the method {text} has no parameters"),
         }
@@ -49,8 +49,8 @@ impl fmt::Display for Invalid {
 }
 
 impl From<Unexpected> for Invalid {
-    fn from(Unexpected { line, found }: Unexpected) -> Self {
-        Self::Unexpected { line, found }
+    fn from(unexpected: Unexpected) -> Self {
+        Self::Unexpected(unexpected)
     }
 }
 

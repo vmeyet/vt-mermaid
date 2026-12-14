@@ -42,7 +42,7 @@ pub(super) enum Invalid {
     /// No rule of the lexer reads the text at that line.
     Unrecognized { line: usize },
     /// The grammar allows no such token there.
-    Unexpected { line: usize, found: String },
+    Unexpected(Unexpected),
     /// A participant's `@{ … }` block is not the YAML mermaid reads.
     Config { id: String },
     /// A participant is put in a second box.
@@ -62,7 +62,7 @@ impl fmt::Display for Invalid {
         match self {
             Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
-            Self::Unexpected { line, found } => write!(f, "unexpected {found} on line {line}"),
+            Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::Config { id } => write!(f, "the @{{ }} block of {id} is not valid YAML"),
             Self::TwoBoxes { id } => write!(f, "{id} is in two boxes"),
             Self::Recreated { id } => write!(f, "{id} is created but already there"),
@@ -74,8 +74,8 @@ impl fmt::Display for Invalid {
 }
 
 impl From<Unexpected> for Invalid {
-    fn from(Unexpected { line, found }: Unexpected) -> Self {
-        Self::Unexpected { line, found }
+    fn from(unexpected: Unexpected) -> Self {
+        Self::Unexpected(unexpected)
     }
 }
 

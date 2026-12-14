@@ -163,6 +163,7 @@ mod tests {
     use super::super::db::Head;
     use super::super::lexer::tokens;
     use super::*;
+    use crate::source::cursor::Unexpected;
 
     fn statements(text: &str) -> Result<Vec<Statement>, Invalid> {
         parse(text, &tokens(text)?)
@@ -194,8 +195,8 @@ mod tests {
 
     #[test]
     fn a_link_after_a_link_and_a_width_after_a_link_are_refused() {
-        assert!(matches!(statements("block\n  a --> b --> c\n"), Err(Invalid::Unexpected { line: 2, .. })));
-        assert!(matches!(statements("block\n  a --> b:2\n"), Err(Invalid::Unexpected { line: 2, .. })));
+        assert!(matches!(statements("block\n  a --> b --> c\n"), Err(Invalid::Unexpected(Unexpected { line: 2, .. }))));
+        assert!(matches!(statements("block\n  a --> b:2\n"), Err(Invalid::Unexpected(Unexpected { line: 2, .. }))));
     }
 
     #[test]

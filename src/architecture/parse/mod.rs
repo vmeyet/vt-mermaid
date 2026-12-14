@@ -28,10 +28,7 @@ pub(super) enum Invalid {
         line: usize,
     },
     /// The grammar allows no such token there.
-    Unexpected {
-        line: usize,
-        found: String,
-    },
+    Unexpected(Unexpected),
     /// A group, a service or a junction takes an id declared before.
     Taken {
         id: String,
@@ -63,7 +60,7 @@ impl fmt::Display for Invalid {
         match self {
             Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
-            Self::Unexpected { line, found } => write!(f, "unexpected {found} on line {line}"),
+            Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::Taken { id } => write!(f, "the id {id:?} is already in use"),
             Self::InItself { id } => write!(f, "{id:?} cannot be placed within itself"),
             Self::NoGroup { id, parent } => write!(f, "no group {parent:?} declared to hold {id:?}"),
@@ -75,8 +72,8 @@ impl fmt::Display for Invalid {
 }
 
 impl From<Unexpected> for Invalid {
-    fn from(Unexpected { line, found }: Unexpected) -> Self {
-        Self::Unexpected { line, found }
+    fn from(unexpected: Unexpected) -> Self {
+        Self::Unexpected(unexpected)
     }
 }
 

@@ -27,7 +27,7 @@ pub(super) enum Invalid {
     /// No rule of the lexer reads the text at that line.
     Unrecognized { line: usize },
     /// The grammar allows no such token there.
-    Unexpected { line: usize, found: String },
+    Unexpected(Unexpected),
     /// `state` names a composite state with more than one word.
     StateName { name: String },
     /// A composite state has a description besides its label.
@@ -39,7 +39,7 @@ impl fmt::Display for Invalid {
         match self {
             Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
-            Self::Unexpected { line, found } => write!(f, "unexpected {found} on line {line}"),
+            Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::StateName { name } => write!(f, "a state name must be a single word, found {name:?}"),
             Self::GroupDescription { id } => write!(f, "the composite state {id} may only have a label"),
         }
@@ -47,8 +47,8 @@ impl fmt::Display for Invalid {
 }
 
 impl From<Unexpected> for Invalid {
-    fn from(Unexpected { line, found }: Unexpected) -> Self {
-        Self::Unexpected { line, found }
+    fn from(unexpected: Unexpected) -> Self {
+        Self::Unexpected(unexpected)
     }
 }
 

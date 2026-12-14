@@ -14,6 +14,7 @@ pub(super) use lexer::Direction;
 
 use crate::error::{Error, MAX_EVENTS, MAX_SOURCE_BYTES};
 use crate::source;
+use crate::source::cursor::Unexpected;
 
 /// Longest source, and most sections, periods and events read before the timeline is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,7 +36,7 @@ pub(super) enum Invalid {
     /// The source does not open with `timeline`.
     NoDiagram,
     /// The grammar allows no such token there.
-    Unexpected { line: usize, found: String },
+    Unexpected(Unexpected),
     /// An event comes before any period, where mermaid's db fails.
     NoPeriod { event: String },
 }
@@ -44,7 +45,7 @@ impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NoDiagram => write!(f, "no diagram type matches the text"),
-            Self::Unexpected { line, found } => write!(f, "unexpected {found} on line {line}"),
+            Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::NoPeriod { event } => write!(f, "an event comes before any period: {event}"),
         }
     }

@@ -6,7 +6,7 @@
 //! read, as mermaid's parser refuses it once it gets there.
 
 use super::Invalid;
-use crate::source::cursor::{self, TokenKind};
+use crate::source::cursor::{self, TokenKind, Unexpected};
 use crate::source::lexer::exact::keyword;
 use crate::source::lexer::{line_of, until};
 use crate::source::{is_space, is_word};
@@ -180,7 +180,7 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
 }
 
 fn unexpected(text: &str, at: usize, length: usize) -> Invalid {
-    Invalid::Unexpected { line: line_of(text, at), found: format!("{:?}", &text[at..at + length]) }
+    Invalid::Unexpected(Unexpected { line: line_of(text, at), found: format!("{:?}", &text[at..at + length]) })
 }
 
 fn rule(state: State, rest: &str) -> Rule {
@@ -525,7 +525,7 @@ mod tests {
     #[test]
     fn tokens_the_grammar_never_takes_are_refused() {
         for text in ["accTitle: a", "linkStyle 0", "a[\"`md`\"]", "accDescr { a }", "classDef DEFAULT fill:#f00"] {
-            assert!(matches!(tokens(text), Err(Invalid::Unexpected { .. })), "{text}");
+            assert!(matches!(tokens(text), Err(Invalid::Unexpected(_))), "{text}");
         }
         assert_eq!(texts("accDescr { }\na")[0], (K::NodeId, "a"));
     }

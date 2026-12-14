@@ -5,6 +5,7 @@ use std::iter::Peekable;
 use super::Invalid;
 use super::db::Statement;
 use super::lexer::{Kind, Token};
+use crate::source::cursor::Unexpected;
 use crate::source::lexer::line_of;
 
 /// The statements of `tokens`, read from `text`; accessibility and `click` statements are read and left out.
@@ -77,7 +78,7 @@ fn unexpected(text: &str, token: Token) -> Invalid {
     } else {
         format!("{:?}", &text[token.start..token.end])
     };
-    Invalid::Unexpected { line: line_of(text, token.start), found }
+    Invalid::Unexpected(Unexpected { line: line_of(text, token.start), found })
 }
 
 #[cfg(test)]
@@ -127,13 +128,13 @@ mod tests {
 
     #[test]
     fn a_click_without_href_or_call_is_refused() {
-        assert_eq!(statements("gantt\n  click a\n"), Err(Invalid::Unexpected { line: 3, found: "end of text".to_owned() }));
+        assert_eq!(statements("gantt\n  click a\n"), Err(Invalid::Unexpected(Unexpected { line: 3, found: "end of text".to_owned() })));
     }
 
     #[test]
     fn a_tasks_name_needs_its_data() {
-        assert_eq!(statements("gantt\n  a\n  b : 1d\n"), Err(Invalid::Unexpected { line: 2, found: "\"\\n\"".to_owned() }));
-        assert_eq!(statements("gantt\n  a :\n"), Err(Invalid::Unexpected { line: 2, found: "\":\"".to_owned() }));
+        assert_eq!(statements("gantt\n  a\n  b : 1d\n"), Err(Invalid::Unexpected(Unexpected { line: 2, found: "\"\\n\"".to_owned() })));
+        assert_eq!(statements("gantt\n  a :\n"), Err(Invalid::Unexpected(Unexpected { line: 2, found: "\":\"".to_owned() })));
     }
 
     #[test]
@@ -143,12 +144,15 @@ mod tests {
 
     #[test]
     fn a_header_is_needed_first_and_only_there() {
-        assert_eq!(statements("a : 1d\n"), Err(Invalid::Unexpected { line: 1, found: "\"a \"".to_owned() }));
-        assert_eq!(statements("gantt\n  gantt\n"), Err(Invalid::Unexpected { line: 2, found: "\"gantt\"".to_owned() }));
+        assert_eq!(statements("a : 1d\n"), Err(Invalid::Unexpected(Unexpected { line: 1, found: "\"a \"".to_owned() })));
+        assert_eq!(statements("gantt\n  gantt\n"), Err(Invalid::Unexpected(Unexpected { line: 2, found: "\"gantt\"".to_owned() })));
     }
 
     #[test]
     fn an_unclosed_multiline_description_is_refused_at_the_end_of_the_text() {
-        assert_eq!(statements("gantt\n  accDescr { open\n"), Err(Invalid::Unexpected { line: 3, found: "end of text".to_owned() }));
+        assert_eq!(
+            statements("gantt\n  accDescr { open\n"),
+            Err(Invalid::Unexpected(Unexpected { line: 3, found: "end of text".to_owned() }))
+        );
     }
 }
