@@ -59,78 +59,27 @@ pub(crate) mod ignoring_case {
 }
 
 /// The terminals of mermaid's `common.langium`, which every Langium grammar imports, their value converters, and the
-/// cursor each grammar reads its tokens with.
+/// line ends each Langium grammar's cursor finishes statements on.
 pub(crate) mod langium {
-    use super::{is_line_end, line_of, until};
+    use super::{is_line_end, until};
+    use crate::source::cursor::{Cursor, TokenKind, Unexpected};
     use crate::source::is_space;
 
-    /// The token kinds a [`Cursor`] stops at: the line end statements finish on, and the end of the tokens.
-    pub(crate) trait TokenKind: Copy + PartialEq {
+    /// A Langium token kind: statements finish on its `NEWLINE`, which an error names as a line end.
+    pub(crate) trait LineKind: TokenKind {
         const NEWLINE: Self;
-        const FINISHED: Self;
     }
 
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub(crate) struct Token<K> {
-        pub(crate) kind: K,
-        pub(crate) start: usize,
-        pub(crate) end: usize,
+    /// How an error names an unexpected Langium token of `kind`, written `text`.
+    pub(crate) fn found<K: LineKind>(kind: K, text: &str) -> String {
+        match kind {
+            kind if kind == K::FINISHED => "end of text".to_owned(),
+            kind if kind == K::NEWLINE => "line end".to_owned(),
+            _ => format!("{text:?}"),
+        }
     }
 
-    /// A token the grammar allows nowhere it is read, and the line it is on.
-    #[derive(Debug, Clone, PartialEq, Eq)]
-    pub(crate) struct Unexpected {
-        pub(crate) line: usize,
-        pub(crate) found: String,
-    }
-
-    /// The tokens of `text`, read one at a time from the first.
-    #[derive(Debug)]
-    pub(crate) struct Cursor<'a, K> {
-        text: &'a str,
-        tokens: &'a [Token<K>],
-        at: usize,
-    }
-
-    impl<'a, K: TokenKind> Cursor<'a, K> {
-        pub(crate) fn new(text: &'a str, tokens: &'a [Token<K>]) -> Self {
-            Self { text, tokens, at: 0 }
-        }
-
-        pub(crate) fn peek(&self) -> K {
-            self.token().kind
-        }
-
-        /// The token at hand; the last one is always `FINISHED`, so reading never runs past it.
-        pub(crate) fn advance(&mut self) -> &'a str {
-            let token = self.token();
-            self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
-            &self.text[token.start..token.end]
-        }
-
-        fn token(&self) -> Token<K> {
-            self.tokens.get(self.at).copied().unwrap_or(Token { kind: K::FINISHED, start: self.text.len(), end: self.text.len() })
-        }
-
-        pub(crate) fn expect(&mut self, kind: K) -> Result<&'a str, Unexpected> {
-            if self.peek() == kind { Ok(self.advance()) } else { Err(self.unexpected()) }
-        }
-
-        /// The token at hand when it is `kind`.
-        pub(crate) fn optional(&mut self, kind: K) -> Option<&'a str> {
-            (self.peek() == kind).then(|| self.advance())
-        }
-
-        pub(crate) fn unexpected(&self) -> Unexpected {
-            let token = self.token();
-            let found = match token.kind {
-                kind if kind == K::FINISHED => "end of text".to_owned(),
-                kind if kind == K::NEWLINE => "line end".to_owned(),
-                _ => format!("{:?}", &self.text[token.start..token.end]),
-            };
-            Unexpected { line: line_of(self.text, token.start), found }
-        }
-
+    impl<K: LineKind> Cursor<'_, K> {
         /// `EOL`: line ends, or the end of the text.
         pub(crate) fn end_of_line(&mut self) -> Result<(), Unexpected> {
             if self.peek() != K::FINISHED {
@@ -254,6 +203,7 @@ fn spaced_mark(text: &str, after: &str, mark: char) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::source::cursor::{Cursor, Token, TokenKind, Unexpected};
 
     #[test]
     fn until_stops_before_the_first_match_or_runs_to_the_end() {
@@ -306,58 +256,56 @@ mod tests {
         Finished,
     }
 
-    impl langium::TokenKind for Kind {
-        const NEWLINE: Self = Self::Newline;
+    impl TokenKind for Kind {
         const FINISHED: Self = Self::Finished;
+
+        fn found(self, text: &str) -> String {
+            langium::found(self, text)
+        }
+    }
+
+    impl langium::LineKind for Kind {
+        const NEWLINE: Self = Self::Newline;
     }
 
     const TEXT: &str = "a\n\nb";
-    const TOKENS: [langium::Token<Kind>; 5] = [
-        langium::Token { kind: Kind::Word, start: 0, end: 1 },
-        langium::Token { kind: Kind::Newline, start: 1, end: 2 },
-        langium::Token { kind: Kind::Newline, start: 2, end: 3 },
-        langium::Token { kind: Kind::Word, start: 3, end: 4 },
-        langium::Token { kind: Kind::Finished, start: 4, end: 4 },
+    const TOKENS: [Token<Kind>; 5] = [
+        Token { kind: Kind::Word, start: 0, end: 1 },
+        Token { kind: Kind::Newline, start: 1, end: 2 },
+        Token { kind: Kind::Newline, start: 2, end: 3 },
+        Token { kind: Kind::Word, start: 3, end: 4 },
+        Token { kind: Kind::Finished, start: 4, end: 4 },
     ];
 
     #[test]
-    fn a_cursor_reads_the_text_of_each_token_and_stays_on_the_last() {
-        let mut cursor = langium::Cursor::new(TEXT, &TOKENS);
+    fn a_langium_line_ends_at_its_line_ends_or_at_the_end_of_the_text() {
+        let mut cursor = Cursor::new(TEXT, &TOKENS);
 
         assert_eq!(cursor.expect(Kind::Word), Ok("a"));
         cursor.end_of_line().unwrap();
         assert_eq!(cursor.optional(Kind::Word), Some("b"));
-        assert_eq!((cursor.advance(), cursor.advance(), cursor.peek()), ("", "", Kind::Finished));
         assert_eq!(cursor.end_of_line(), Ok(()));
     }
 
     #[test]
-    fn a_cursor_without_tokens_is_at_the_end_of_the_text() {
-        let cursor = langium::Cursor::<Kind>::new(TEXT, &[]);
+    fn a_langium_line_end_is_refused_by_name() {
+        let mut cursor = Cursor::new(TEXT, &TOKENS[1..]);
 
-        assert_eq!(cursor.peek(), Kind::Finished);
-        assert_eq!(cursor.unexpected(), langium::Unexpected { line: 3, found: "end of text".to_owned() });
+        assert_eq!(cursor.expect(Kind::Word), Err(Unexpected { line: 1, found: "line end".to_owned() }));
     }
 
     #[test]
-    fn an_unexpected_token_is_named_by_its_quoted_text() {
-        let mut cursor = langium::Cursor::new(TEXT, &TOKENS);
+    fn a_langium_end_of_text_is_refused_by_name() {
+        let mut cursor = Cursor::new(TEXT, &TOKENS[4..]);
 
-        assert_eq!(cursor.expect(Kind::Newline), Err(langium::Unexpected { line: 1, found: "\"a\"".to_owned() }));
+        assert_eq!(cursor.expect(Kind::Word), Err(Unexpected { line: 3, found: "end of text".to_owned() }));
     }
 
     #[test]
-    fn an_unexpected_line_end_is_named_as_such() {
-        let mut cursor = langium::Cursor::new(TEXT, &TOKENS[1..]);
+    fn a_langium_token_is_refused_by_its_quoted_text() {
+        let mut cursor = Cursor::new(TEXT, &TOKENS);
 
-        assert_eq!(cursor.expect(Kind::Word), Err(langium::Unexpected { line: 1, found: "line end".to_owned() }));
-    }
-
-    #[test]
-    fn an_unexpected_end_is_named_with_the_last_line() {
-        let mut cursor = langium::Cursor::new(TEXT, &TOKENS[4..]);
-
-        assert_eq!(cursor.expect(Kind::Word), Err(langium::Unexpected { line: 3, found: "end of text".to_owned() }));
+        assert_eq!(cursor.expect(Kind::Newline), Err(Unexpected { line: 1, found: "\"a\"".to_owned() }));
     }
 
     #[test]

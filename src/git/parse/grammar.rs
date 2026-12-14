@@ -6,7 +6,8 @@
 use super::Invalid;
 use super::db::{Options, Statement};
 use super::lexer::{CommitType, Kind, Token};
-use crate::source::lexer::langium::{Cursor, title_text, unquoted};
+use crate::source::cursor::Cursor;
+use crate::source::lexer::langium::{title_text, unquoted};
 
 /// The options each statement takes, a bare string being a commit's message.
 const COMMIT_OPTIONS: [Kind; 5] = [Kind::Id, Kind::Message, Kind::Str, Kind::Tag, Kind::Type];

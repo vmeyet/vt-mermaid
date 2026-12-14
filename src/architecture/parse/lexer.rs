@@ -6,8 +6,9 @@
 //! Spaces and comments are skipped; line ends are tokens, as statements end at one.
 
 use super::Invalid;
+use crate::source::cursor::{self, TokenKind};
 use crate::source::is_word;
-use crate::source::lexer::langium::{self, TokenKind, blanks, caption, comment, string};
+use crate::source::lexer::langium::{self, LineKind, blanks, caption, comment, string};
 use crate::source::lexer::{line_of, until};
 
 /// A token kind, named after the grammar's.
@@ -57,11 +58,18 @@ pub(in crate::architecture) enum Side {
 }
 
 impl TokenKind for Kind {
-    const NEWLINE: Self = Self::Newline;
     const FINISHED: Self = Self::Finished;
+
+    fn found(self, text: &str) -> String {
+        langium::found(self, text)
+    }
 }
 
-pub(super) type Token = langium::Token<Kind>;
+impl LineKind for Kind {
+    const NEWLINE: Self = Self::Newline;
+}
+
+pub(super) type Token = cursor::Token<Kind>;
 
 /// The keywords, longest first, as Langium orders them.
 const KEYWORDS: [(&str, Kind); 11] = [

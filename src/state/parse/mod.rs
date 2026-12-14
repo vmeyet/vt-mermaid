@@ -14,6 +14,7 @@ pub(super) use lexer::Direction;
 
 use crate::error::Error;
 use crate::source;
+use crate::source::cursor::Unexpected;
 
 pub(super) use crate::graph::Limits;
 
@@ -42,6 +43,12 @@ impl fmt::Display for Invalid {
             Self::StateName { name } => write!(f, "a state name must be a single word, found {name:?}"),
             Self::GroupDescription { id } => write!(f, "the composite state {id} may only have a label"),
         }
+    }
+}
+
+impl From<Unexpected> for Invalid {
+    fn from(Unexpected { line, found }: Unexpected) -> Self {
+        Self::Unexpected { line, found }
     }
 }
 

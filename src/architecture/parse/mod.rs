@@ -15,7 +15,7 @@ pub(super) use lexer::Side;
 use crate::error::Error;
 pub(super) use crate::graph::Limits;
 use crate::source;
-use crate::source::lexer::langium::Unexpected;
+use crate::source::cursor::Unexpected;
 
 /// Why mermaid would refuse an architecture diagram; lines are counted as mermaid counts them, once the front matter,
 /// directives and comment lines are left out.

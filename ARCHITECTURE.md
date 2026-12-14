@@ -273,7 +273,8 @@ They share one shape, after the shared preparation:
 
 - Architecture diagrams and git graphs are read by a Langium grammar instead: its lexer has no start conditions, and its parser reads ahead (LL), as `grammar` does.
   The terminals every Langium grammar imports from `common.langium` (strings, `title` and accessibility captions, blanks and comments) and their value converters are in `source::lexer::langium`.
-  So is the cursor each Langium `grammar` reads its tokens with: it peeks, takes and expects tokens, ends a statement at its line end, and names the token it did not expect.
+  So are the line ends a Langium `grammar` finishes each statement on, which an error names as such.
+- The ER, state and block grammars and the Langium ones read their tokens with the cursor in `source::cursor`: it peeks, takes and expects tokens, and names the token it did not expect as each kind's `TokenKind` says.
 - Every pattern runs in one pass over the text: no regex, no backtracking on the source.
 - Nesting (blocks, composite states) is a stack, so it never deepens the call stack.
 

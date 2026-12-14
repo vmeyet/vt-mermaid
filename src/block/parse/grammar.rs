@@ -6,64 +6,38 @@
 use super::Invalid;
 use super::db::{Arrow, Node, Shape, Statement};
 use super::lexer::{Kind, Token};
+use crate::source::cursor::Cursor;
 use crate::source::is_space;
-use crate::source::lexer::line_of;
 
 /// The statements of `tokens`, read from `text`, flattened in the order mermaid applies them.
 pub(super) fn parse(text: &str, tokens: &[Token]) -> Result<Vec<Statement>, Invalid> {
-    let mut parser = Parser { text, tokens, at: 0, statements: Vec::new() };
+    let mut parser = Parser { cursor: Cursor::new(text, tokens), statements: Vec::new() };
     parser.diagram()?;
     Ok(parser.statements)
 }
 
 #[derive(Debug)]
 struct Parser<'a> {
-    text: &'a str,
-    tokens: &'a [Token],
-    at: usize,
+    cursor: Cursor<'a, Kind>,
     statements: Vec<Statement>,
 }
 
 impl<'a> Parser<'a> {
-    fn peek(&self) -> Kind {
-        self.tokens.get(self.at).map_or(Kind::Finished, |token| token.kind)
-    }
-
-    /// The token at hand; the last one is always `Finished`, so reading never runs past it.
-    fn advance(&mut self) -> &'a str {
-        let token = self.token();
-        self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
-        &self.text[token.start..token.end]
-    }
-
-    fn token(&self) -> Token {
-        self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Finished, start: self.text.len(), end: self.text.len() })
-    }
-
-    fn expect(&mut self, kind: Kind) -> Result<&'a str, Invalid> {
-        if self.peek() == kind { Ok(self.advance()) } else { Err(self.unexpected()) }
-    }
-
     fn unexpected(&self) -> Invalid {
-        let token = self.token();
-        let found = match token.kind {
-            Kind::Eof | Kind::Finished => "end of text".to_owned(),
-            _ => format!("{:?}", &self.text[token.start..token.end]),
-        };
-        Invalid::Unexpected { line: line_of(self.text, token.start), found }
+        self.cursor.unexpected().into()
     }
 
     /// `BLOCK_DIAGRAM_KEY document EOF`: the composites a document opens are a stack, so nesting never deepens the call
     /// stack.
     fn diagram(&mut self) -> Result<(), Invalid> {
-        self.expect(Kind::BlockDiagramKey)?;
+        self.cursor.expect(Kind::BlockDiagramKey)?;
         // Whether each document open, the diagram's own first, holds a statement yet: none may be empty.
         let mut filled = vec![false];
         loop {
-            match self.peek() {
+            match self.cursor.peek() {
                 Kind::Eof if filled == [true] => break,
                 Kind::End if filled.len() > 1 && filled.last() == Some(&true) => {
-                    self.advance();
+                    self.cursor.advance();
                     filled.pop();
                     self.statements.push(Statement::Close);
                 }
@@ -78,45 +52,45 @@ impl<'a> Parser<'a> {
                 }
             }
         }
-        self.expect(Kind::Eof)?;
-        self.expect(Kind::Finished)?;
+        self.cursor.expect(Kind::Eof)?;
+        self.cursor.expect(Kind::Finished)?;
         Ok(())
     }
 
     fn statement(&mut self) -> Result<(), Invalid> {
-        let statement = match self.peek() {
+        let statement = match self.cursor.peek() {
             Kind::BlockDiagramKey => {
-                self.advance();
+                self.cursor.advance();
                 Statement::Open(None)
             }
             Kind::IdBlock => {
-                self.advance();
+                self.cursor.advance();
                 Statement::Open(Some(self.sized_node()?))
             }
             Kind::Columns(columns) => {
-                self.advance();
+                self.cursor.advance();
                 Statement::Columns(columns)
             }
             Kind::SpaceBlock(columns) => {
-                self.advance();
+                self.cursor.advance();
                 Statement::Space(columns)
             }
             Kind::ClassDef => {
-                self.advance();
-                self.expect(Kind::ClassDefId)?;
-                self.expect(Kind::StyleData)?;
+                self.cursor.advance();
+                self.cursor.expect(Kind::ClassDefId)?;
+                self.cursor.expect(Kind::StyleData)?;
                 return Ok(());
             }
             Kind::Class => {
-                self.advance();
-                let ids = self.expect(Kind::EntityIds)?.to_owned();
-                self.expect(Kind::StyleData)?;
+                self.cursor.advance();
+                let ids = self.cursor.expect(Kind::EntityIds)?.to_owned();
+                self.cursor.expect(Kind::StyleData)?;
                 Statement::Class(ids)
             }
             Kind::Style => {
-                self.advance();
-                let ids = self.expect(Kind::EntityIds)?.to_owned();
-                let styled = !self.expect(Kind::StyleData)?.trim_matches(is_space).is_empty();
+                self.cursor.advance();
+                let ids = self.cursor.expect(Kind::EntityIds)?.to_owned();
+                let styled = !self.cursor.expect(Kind::StyleData)?.trim_matches(is_space).is_empty();
                 Statement::Style { ids, styled }
             }
             Kind::NodeId => self.node_statement()?,
@@ -129,7 +103,7 @@ impl<'a> Parser<'a> {
     /// `node SIZE?`, or `node SIZE? link node`: the first block of a link loses its width.
     fn node_statement(&mut self) -> Result<Statement, Invalid> {
         let from = self.sized_node()?;
-        if !matches!(self.peek(), Kind::Link | Kind::StartLink) {
+        if !matches!(self.cursor.peek(), Kind::Link | Kind::StartLink) {
             return Ok(Statement::Block(from));
         }
         let (label, line) = self.link()?;
@@ -139,33 +113,33 @@ impl<'a> Parser<'a> {
 
     fn sized_node(&mut self) -> Result<Node, Invalid> {
         let node = self.node()?;
-        let Kind::Size(width) = self.peek() else { return Ok(node) };
-        self.advance();
+        let Kind::Size(width) = self.cursor.peek() else { return Ok(node) };
+        self.cursor.advance();
         Ok(Node { width, ..node })
     }
 
     /// `NODE_ID`, then a shape around a string, or a block arrow's string and directions.
     fn node(&mut self) -> Result<Node, Invalid> {
-        let node = Node::named(self.expect(Kind::NodeId)?);
-        match self.peek() {
+        let node = Node::named(self.cursor.expect(Kind::NodeId)?);
+        match self.cursor.peek() {
             Kind::NodeDStart => {
-                let opening = self.advance();
-                let label = self.expect(Kind::Str)?.to_owned();
-                let closing = self.expect(Kind::NodeDEnd)?;
+                let opening = self.cursor.advance();
+                let label = self.cursor.expect(Kind::Str)?.to_owned();
+                let closing = self.cursor.expect(Kind::NodeDEnd)?;
                 Ok(Node { label: Some(label), shape: Shape::of(opening, closing), ..node })
             }
             Kind::BlockArrowStart => {
-                self.advance();
-                let label = self.expect(Kind::Str)?.to_owned();
+                self.cursor.advance();
+                let label = self.cursor.expect(Kind::Str)?.to_owned();
                 let mut directions = Vec::new();
-                while let Kind::Dir(direction) = self.peek() {
-                    self.advance();
+                while let Kind::Dir(direction) = self.cursor.peek() {
+                    self.cursor.advance();
                     directions.push(direction);
                 }
                 if directions.is_empty() {
                     return Err(self.unexpected());
                 }
-                self.expect(Kind::BlockArrowEnd)?;
+                self.cursor.expect(Kind::BlockArrowEnd)?;
                 Ok(Node { label: Some(label), shape: Shape::BlockArrow, directions, ..node })
             }
             _ => Ok(node),
@@ -174,13 +148,13 @@ impl<'a> Parser<'a> {
 
     /// `LINK`, or `START_LINK LINK_LABEL STR LINK`: the label, and the text the line's heads and stroke are read from.
     fn link(&mut self) -> Result<(String, &'a str), Invalid> {
-        if self.peek() == Kind::Link {
-            return Ok((String::new(), self.advance()));
+        if self.cursor.peek() == Kind::Link {
+            return Ok((String::new(), self.cursor.advance()));
         }
-        self.expect(Kind::StartLink)?;
-        self.expect(Kind::LinkLabel)?;
-        let label = self.expect(Kind::Str)?.to_owned();
-        Ok((label, self.expect(Kind::Link)?))
+        self.cursor.expect(Kind::StartLink)?;
+        self.cursor.expect(Kind::LinkLabel)?;
+        let label = self.cursor.expect(Kind::Str)?.to_owned();
+        Ok((label, self.cursor.expect(Kind::Link)?))
     }
 }
 

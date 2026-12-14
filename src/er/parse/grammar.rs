@@ -5,61 +5,35 @@ use super::Invalid;
 use super::db::{Attribute, Db, Ends, Held};
 use super::lexer::{Kind, Token};
 use crate::error::Error;
+use crate::source::cursor::Cursor;
 use crate::source::is_space;
-use crate::source::lexer::line_of;
 
 /// Reads `tokens` from `text` into `db`.
 pub(super) fn parse(text: &str, tokens: &[Token], db: Db) -> Result<Db, Error> {
-    let mut parser = Parser { text, tokens, at: 0, db, depth: 0 };
+    let mut parser = Parser { cursor: Cursor::new(text, tokens), db, depth: 0 };
     parser.diagram()?;
     Ok(parser.db)
 }
 
 #[derive(Debug)]
 struct Parser<'a> {
-    text: &'a str,
-    tokens: &'a [Token],
-    at: usize,
+    cursor: Cursor<'a, Kind>,
     db: Db,
     /// Subgraphs open around the statement being read.
     depth: usize,
 }
 
-impl<'a> Parser<'a> {
-    fn peek(&self) -> Kind {
-        self.tokens.get(self.at).map_or(Kind::End, |token| token.kind)
-    }
-
-    /// The token at hand; the last one is always `End`, so reading never runs past it.
-    fn advance(&mut self) -> &'a str {
-        let token = self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::End, start: self.text.len(), end: self.text.len() });
-        self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
-        &self.text[token.start..token.end]
-    }
-
-    fn expect(&mut self, kind: Kind) -> Result<&'a str, Invalid> {
-        if self.peek() == kind { Ok(self.advance()) } else { Err(self.unexpected()) }
-    }
-
-    fn take(&mut self, kind: Kind) -> Option<&'a str> {
-        (self.peek() == kind).then(|| self.advance())
-    }
-
+impl Parser<'_> {
     fn unexpected(&self) -> Invalid {
-        let token = self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::End, start: self.text.len(), end: self.text.len() });
-        let found = match token.kind {
-            Kind::End | Kind::Eof => "end of text".to_owned(),
-            _ => format!("{:?}", &self.text[token.start..token.end]),
-        };
-        Invalid::Unexpected { line: line_of(self.text, token.start), found }
+        self.cursor.unexpected().into()
     }
 
     /// `ER_DIAGRAM document EOF`.
     fn diagram(&mut self) -> Result<(), Error> {
-        self.expect(Kind::ErDiagram)?;
+        self.cursor.expect(Kind::ErDiagram)?;
         self.document()?;
-        self.expect(Kind::Eof)?;
-        self.expect(Kind::End)?;
+        self.cursor.expect(Kind::Eof)?;
+        self.cursor.expect(Kind::End)?;
         Ok(())
     }
 
@@ -68,9 +42,9 @@ impl<'a> Parser<'a> {
     fn document(&mut self) -> Result<Vec<Held>, Error> {
         let mut held = Vec::new();
         loop {
-            match self.peek() {
+            match self.cursor.peek() {
                 Kind::Newline => {
-                    self.advance();
+                    self.cursor.advance();
                 }
                 Kind::Eof if self.depth == 0 => return Ok(held),
                 Kind::SubgraphEnd if self.depth > 0 => return Ok(held),
@@ -81,9 +55,9 @@ impl<'a> Parser<'a> {
 
     fn statement(&mut self) -> Result<Vec<Held>, Error> {
         let name = |text: &str| vec![Held::Name(text.to_owned())];
-        match self.peek() {
+        match self.cursor.peek() {
             Kind::Direction(direction) => {
-                self.advance();
+                self.cursor.advance();
                 if self.depth == 0 {
                     self.db.set_direction(direction);
                     return Ok(Vec::new());
@@ -91,23 +65,23 @@ impl<'a> Parser<'a> {
                 Ok(vec![Held::Direction(direction)])
             }
             Kind::AccTitle => {
-                self.advance();
-                Ok(name(self.expect(Kind::AccTitleValue)?.trim_matches(is_space)))
+                self.cursor.advance();
+                Ok(name(self.cursor.expect(Kind::AccTitleValue)?.trim_matches(is_space)))
             }
             Kind::AccDescr => {
-                self.advance();
-                Ok(name(self.expect(Kind::AccDescrValue)?.trim_matches(is_space)))
+                self.cursor.advance();
+                Ok(name(self.cursor.expect(Kind::AccDescrValue)?.trim_matches(is_space)))
             }
-            Kind::AccDescrMultilineValue => Ok(name(self.advance().trim_matches(is_space))),
+            Kind::AccDescrMultilineValue => Ok(name(self.cursor.advance().trim_matches(is_space))),
             Kind::ClassDef | Kind::Style => {
-                let keyword = self.advance();
+                let keyword = self.cursor.advance();
                 self.id_list()?;
                 self.styles()?;
                 self.separator()?;
                 Ok(name(keyword))
             }
             Kind::Class => {
-                let keyword = self.advance();
+                let keyword = self.cursor.advance();
                 self.id_list()?;
                 self.id_list()?;
                 Ok(name(keyword))
@@ -119,15 +93,15 @@ impl<'a> Parser<'a> {
 
     /// `subgraphHeader document END`.
     fn subgraph(&mut self) -> Result<String, Error> {
-        self.advance();
+        self.cursor.advance();
         let id = self.entity_name()?;
-        let title = if self.take(Kind::Sqs).is_some() {
+        let title = if self.cursor.optional(Kind::Sqs).is_some() {
             let mut title = self.entity_name()?;
-            while starts_entity_name(self.peek()) {
+            while starts_entity_name(self.cursor.peek()) {
                 title.push(' ');
                 title.push_str(&self.entity_name()?);
             }
-            self.expect(Kind::Sqe)?;
+            self.cursor.expect(Kind::Sqe)?;
             title
         } else {
             id.clone()
@@ -135,7 +109,7 @@ impl<'a> Parser<'a> {
         self.separator()?;
         self.depth += 1;
         let held = self.document()?;
-        self.expect(Kind::SubgraphEnd)?;
+        self.cursor.expect(Kind::SubgraphEnd)?;
         self.depth -= 1;
         self.db.add_subgraph(&id, &held, &title)
     }
@@ -144,9 +118,9 @@ impl<'a> Parser<'a> {
     /// relationship to another.
     fn entity_statement(&mut self) -> Result<Vec<Held>, Error> {
         let name = self.entity_name()?;
-        if self.take(Kind::Sqs).is_some() {
+        if self.cursor.optional(Kind::Sqs).is_some() {
             let alias = self.entity_name()?;
-            self.expect(Kind::Sqe)?;
+            self.cursor.expect(Kind::Sqe)?;
             self.style_class()?;
             let attributes = self.block()?;
             self.db.add_entity(&name, &alias)?;
@@ -156,7 +130,7 @@ impl<'a> Parser<'a> {
             return Ok(vec![Held::Name(name)]);
         }
         self.style_class()?;
-        if matches!(self.peek(), Kind::Cardinality(_)) {
+        if matches!(self.cursor.peek(), Kind::Cardinality(_)) {
             return self.relationship(name);
         }
         let attributes = self.block()?;
@@ -170,19 +144,19 @@ impl<'a> Parser<'a> {
     /// `relSpec entityName (STYLE_SEPARATOR idList)? COLON role`.
     fn relationship(&mut self, from: String) -> Result<Vec<Held>, Error> {
         let before = self.cardinality()?;
-        let identifying = match self.peek() {
+        let identifying = match self.cursor.peek() {
             Kind::Identifying => true,
             Kind::NonIdentifying => false,
             _ => return Err(self.unexpected().into()),
         };
-        self.advance();
+        self.cursor.advance();
         let after = self.cardinality()?;
         let to = self.entity_name()?;
         self.style_class()?;
-        self.expect(Kind::Colon)?;
-        let role = match self.peek() {
-            Kind::Word | Kind::EntityName => self.advance().replace('"', ""),
-            Kind::UnicodeText => self.advance().to_owned(),
+        self.cursor.expect(Kind::Colon)?;
+        let role = match self.cursor.peek() {
+            Kind::Word | Kind::EntityName => self.cursor.advance().replace('"', ""),
+            Kind::UnicodeText => self.cursor.advance().to_owned(),
             _ => return Err(self.unexpected().into()),
         };
         self.db.add_entity(&from, "")?;
@@ -192,9 +166,9 @@ impl<'a> Parser<'a> {
     }
 
     fn cardinality(&mut self) -> Result<super::lexer::Cardinality, Invalid> {
-        match self.peek() {
+        match self.cursor.peek() {
             Kind::Cardinality(cardinality) => {
-                self.advance();
+                self.cursor.advance();
                 Ok(cardinality)
             }
             _ => Err(self.unexpected()),
@@ -203,7 +177,7 @@ impl<'a> Parser<'a> {
 
     /// `STYLE_SEPARATOR idList`, when there.
     fn style_class(&mut self) -> Result<(), Invalid> {
-        if self.take(Kind::StyleSeparator).is_some() {
+        if self.cursor.optional(Kind::StyleSeparator).is_some() {
             self.id_list()?;
         }
         Ok(())
@@ -211,11 +185,11 @@ impl<'a> Parser<'a> {
 
     /// `BLOCK_START attributes? BLOCK_STOP`, when there.
     fn block(&mut self) -> Result<Option<Vec<Attribute>>, Invalid> {
-        if self.take(Kind::BlockStart).is_none() {
+        if self.cursor.optional(Kind::BlockStart).is_none() {
             return Ok(None);
         }
         let mut attributes = Vec::new();
-        while self.take(Kind::BlockStop).is_none() {
+        while self.cursor.optional(Kind::BlockStop).is_none() {
             attributes.push(self.attribute()?);
         }
         Ok(Some(attributes))
@@ -223,27 +197,27 @@ impl<'a> Parser<'a> {
 
     /// `attributeType attributeName attributeKeyTypeList? attributeComment?`.
     fn attribute(&mut self) -> Result<Attribute, Invalid> {
-        let mut kind = self.expect(Kind::AttributeWord)?.to_owned();
-        if self.take(Kind::Char('?')).is_some() {
+        let mut kind = self.cursor.expect(Kind::AttributeWord)?.to_owned();
+        if self.cursor.optional(Kind::Char('?')).is_some() {
             kind.push('?');
         }
-        let name = self.expect(Kind::AttributeWord)?.to_owned();
+        let name = self.cursor.expect(Kind::AttributeWord)?.to_owned();
         let mut keys = Vec::new();
-        if let Some(key) = self.take(Kind::AttributeKey) {
+        if let Some(key) = self.cursor.optional(Kind::AttributeKey) {
             keys.push(key.to_owned());
-            while self.take(Kind::Char(',')).is_some() {
-                keys.push(self.expect(Kind::AttributeKey)?.to_owned());
+            while self.cursor.optional(Kind::Char(',')).is_some() {
+                keys.push(self.cursor.expect(Kind::AttributeKey)?.to_owned());
             }
         }
-        let comment = self.take(Kind::Comment).map(|comment| comment.replace('"', "")).unwrap_or_default();
+        let comment = self.cursor.optional(Kind::Comment).map(|comment| comment.replace('"', "")).unwrap_or_default();
         Ok(Attribute { kind, name, keys, comment })
     }
 
     /// `entityName`: a name in quotes, a word or a number.
     fn entity_name(&mut self) -> Result<String, Invalid> {
-        match self.peek() {
-            Kind::EntityName => Ok(self.advance().replace('"', "")),
-            kind if starts_entity_name(kind) => Ok(self.advance().to_owned()),
+        match self.cursor.peek() {
+            Kind::EntityName => Ok(self.cursor.advance().replace('"', "")),
+            kind if starts_entity_name(kind) => Ok(self.cursor.advance().to_owned()),
             _ => Err(self.unexpected()),
         }
     }
@@ -251,11 +225,11 @@ impl<'a> Parser<'a> {
     /// `idList`: names apart by commas.
     fn id_list(&mut self) -> Result<(), Invalid> {
         loop {
-            if !matches!(self.peek(), Kind::UnicodeText | Kind::StyleText) {
+            if !matches!(self.cursor.peek(), Kind::UnicodeText | Kind::StyleText) {
                 return Err(self.unexpected());
             }
-            self.advance();
-            if self.take(Kind::Comma).is_none() {
+            self.cursor.advance();
+            if self.cursor.optional(Kind::Comma).is_none() {
                 return Ok(());
             }
         }
@@ -265,13 +239,13 @@ impl<'a> Parser<'a> {
     fn styles(&mut self) -> Result<(), Invalid> {
         let is_piece = |kind: Kind| matches!(kind, Kind::StyleText | Kind::Num | Kind::Colon | Kind::Brkt);
         loop {
-            if !is_piece(self.peek()) {
+            if !is_piece(self.cursor.peek()) {
                 return Err(self.unexpected());
             }
-            while is_piece(self.peek()) {
-                self.advance();
+            while is_piece(self.cursor.peek()) {
+                self.cursor.advance();
             }
-            if self.take(Kind::Comma).is_none() {
+            if self.cursor.optional(Kind::Comma).is_none() {
                 return Ok(());
             }
         }
@@ -279,8 +253,8 @@ impl<'a> Parser<'a> {
 
     /// `SEMI`, `NEWLINE` or `EOF`.
     fn separator(&mut self) -> Result<(), Invalid> {
-        if matches!(self.peek(), Kind::Semi | Kind::Newline | Kind::Eof) {
-            self.advance();
+        if matches!(self.cursor.peek(), Kind::Semi | Kind::Newline | Kind::Eof) {
+            self.cursor.advance();
             Ok(())
         } else {
             Err(self.unexpected())
