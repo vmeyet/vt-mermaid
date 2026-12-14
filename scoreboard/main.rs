@@ -156,7 +156,7 @@ fn drawn(tool: Tool, source: &str) -> io::Result<Option<Run>> {
 
 impl Options {
     fn parse(args: &[String]) -> Result<Self, Box<dyn Error>> {
-        let mut options = Self { kind: Kind::Flowchart, sample: None, tools: Tool::ALL.to_vec(), gallery: None, markdown: None };
+        let mut options = Self { kind: Kind::DEFAULT, sample: None, tools: Tool::ALL.to_vec(), gallery: None, markdown: None };
         let mut args = args.iter();
         while let Some(flag) = args.next() {
             let value = args.next().ok_or_else(|| format!("{flag} needs a value"))?;
@@ -174,7 +174,7 @@ impl Options {
                 _ => return Err(format!("unknown option {flag}").into()),
             }
         }
-        if options.markdown.is_some() && (options.sample.is_some() || options.gallery.is_some() || options.kind != Kind::Flowchart) {
+        if options.markdown.is_some() && (options.sample.is_some() || options.gallery.is_some() || !options.kind.is_default()) {
             return Err("--markdown measures every input of every kind: drop --sample, --kind and --gallery".into());
         }
         Ok(options)
@@ -183,7 +183,7 @@ impl Options {
 
 fn default_gallery(kind: Kind) -> PathBuf {
     let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("target"), PathBuf::from);
-    let name = if kind == Kind::Flowchart { "gallery.html".to_owned() } else { format!("gallery-{}.html", kind.name()) };
+    let name = if kind.is_default() { "gallery.html".to_owned() } else { format!("gallery-{}.html", kind.name()) };
     target.join("scoreboard").join(name)
 }
 

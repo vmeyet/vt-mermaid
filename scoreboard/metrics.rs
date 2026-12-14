@@ -58,7 +58,7 @@ impl Metrics {
 
 impl Drawn {
     fn of(text: &str, max_width: u16, expected: Option<&Expected>, kind: Kind) -> Self {
-        let heads = kind.heads();
+        let heads = kind.heads().glyphs();
         let rows = trimmed_rows(text);
         let grid: Vec<Vec<char>> = rows.iter().map(|row| row.chars().collect()).collect();
         let width = rows.iter().map(|row| vt_canvas::text_width(row)).max().unwrap_or(0);

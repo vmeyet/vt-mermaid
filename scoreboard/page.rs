@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 use crate::WIDTHS;
-use crate::expected::{CLASS_HEADS, Crossings, Kind};
+use crate::expected::{Crossings, Heads, Kind};
 use crate::machine::Machine;
 use crate::others::Others;
 use crate::results::{self, Board, mean_score};
@@ -170,8 +170,8 @@ fn rules(page: &Page) -> String {
          - mermaid-text, mermaid-ascii and beautiful-mermaid get the source without its front matter (`---` … `---`), which they refuse; termaid gets it whole, as vt-mermaid does.\n\
          - The full rules are in the [scoreboard's metrics](../scoreboard/README.md#metrics).\n",
         page.mermaid,
-        kinds_where(|kind| kind.heads() == CLASS_HEADS),
-        kinds_where(|kind| kind.heads().is_empty()),
+        kinds_where(|kind| kind.heads() == Heads::Class),
+        kinds_where(|kind| kind.heads() == Heads::Uncounted),
         kinds_where(|kind| kind.crossings() == Crossings::JoinedAllRound),
         kinds_where(|kind| kind.crossings() == Crossings::Uncounted),
         scored.join(", ")
@@ -466,7 +466,7 @@ mod tests {
 
     #[test]
     fn kinds_are_named_in_the_plural_opening_a_sentence() {
-        assert_eq!(kinds_where(|kind| kind.heads().is_empty()), "ER diagrams, timelines, git graphs and gantt charts");
+        assert_eq!(kinds_where(|kind| kind.heads() == Heads::Uncounted), "ER diagrams, timelines, git graphs and gantt charts");
         assert_eq!(kinds_where(|kind| kind == Kind::Timeline), "Timelines");
         assert_eq!(kinds_where(|_| false), "");
     }
