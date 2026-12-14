@@ -9,9 +9,11 @@ A Claude Code mod that draws the ` ```mermaid ` blocks of Claude's replies as co
 At the prompt of a Claude Code session in the terminal:
 
 ```text
-/plugin marketplace add vmeyet/vt-mermaid
-/plugin install vt-mermaid@vt-mermaid
+/plugin marketplace add vmeyet/claude-plugins
+/plugin install vt-mermaid@vmeyet
 ```
+
+The older `/plugin marketplace add vmeyet/vt-mermaid` still works.
 
 ## What you see
 
@@ -37,7 +39,7 @@ Other terminals write each URL after its text, which breaks the drawing.
 
 The mod shows the Mermaid source, as Claude Code does without it, when:
 
-- the kind of diagram is not drawn yet (`pie`, `gantt`…);
+- the kind of diagram is not drawn yet (`pie`, `xychart`, `journey`…);
 - the source does not parse;
 - the drawing does not fit the screen, or is over a size limit;
 - the diagram takes too long to draw: over 0.15 to 0.35 s, as the reply waits for it;

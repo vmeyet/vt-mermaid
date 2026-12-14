@@ -192,9 +192,11 @@ The [Claude Code mod](https://github.com/vmeyet/vt-mermaid/blob/main/claude-plug
 At the prompt of a Claude Code session:
 
 ```text
-/plugin marketplace add vmeyet/vt-mermaid
-/plugin install vt-mermaid@vt-mermaid
+/plugin marketplace add vmeyet/claude-plugins
+/plugin install vt-mermaid@vmeyet
 ```
+
+The older `/plugin marketplace add vmeyet/vt-mermaid` still works.
 
 ## Settings
 

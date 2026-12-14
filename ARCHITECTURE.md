@@ -1088,7 +1088,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 - `benches/`: `limits` times a typical diagram of each kind and inputs built at each limit with divan; `corpus` times every corpus diagram of the kinds drawn and prints the spread of each.
   Both run with `cargo bench` only.
 - [`wasm/`](wasm/src/lib.rs): the library built for WebAssembly, for the Claude Code plugin; a workspace member left out of the package, see [WebAssembly](#webassembly).
-- [`claude-plugin/`](claude-plugin/README.md): the Claude Code mod drawing the `mermaid` blocks of Claude's replies, listed by `.claude-plugin/marketplace.json`; see [The Claude Code mod](#the-claude-code-mod).
+- [`claude-plugin/`](claude-plugin/README.md): the Claude Code mod drawing the `mermaid` blocks of Claude's replies, listed by the `vmeyet/claude-plugins` marketplace and by `.claude-plugin/marketplace.json`; see [The Claude Code mod](#the-claude-code-mod).
 - `fuzz/`: a cargo-fuzz crate, its own workspace, out of the library's build; `scripts/check` only checks its `Cargo.lock` is current; see [Fuzzing](#fuzzing).
 - `examples/agreement.rs`: compares mermaid-rs-renderer's parser with the oracle per kind; a dev-only program, so the library's API never sees the dependency.
 - `examples/compare.rs`: prints each spike flowchart drawn by mermaid-text, then by vt-mermaid; mermaid-text is a dev-dependency only.
