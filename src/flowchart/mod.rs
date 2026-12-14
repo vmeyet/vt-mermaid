@@ -114,6 +114,23 @@ mod tests {
     }
 
     #[test]
+    fn showcase_matches_its_snapshot_at_110_columns() {
+        insta::assert_snapshot!(rows(&render(include_str!("../../tests/spike/showcase.mmd"), 110).unwrap().canvas).join("\n"));
+    }
+
+    #[test]
+    fn showcase_matches_its_snapshot_at_80_columns() {
+        insta::assert_snapshot!(rows(&render(include_str!("../../tests/spike/showcase.mmd"), 80).unwrap().canvas).join("\n"));
+    }
+
+    #[test]
+    fn showcase_keeps_a_free_cell_between_the_edges_leaving_a_side_at_100_columns_and_wider() {
+        let crowded = [100, 110, 120].map(|width| measure(include_str!("../../tests/spike/showcase.mmd"), width).unwrap().crowded_exits);
+
+        assert_eq!(crowded, [0; 3]);
+    }
+
+    #[test]
     fn decisions_keeps_a_free_column_between_its_merged_line_and_the_nodes_it_passes_at_100_columns() {
         assert_eq!(measure(include_str!("../../tests/spike/decisions.mmd"), 100).unwrap().beside_nodes, 0);
     }

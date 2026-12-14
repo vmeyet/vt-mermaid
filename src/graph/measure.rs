@@ -29,6 +29,9 @@ pub struct Measures {
     pub labels_off_centre: usize,
     /// Pairs of arrows into one side of a node standing at most two cells apart, instead of meeting on one cell.
     pub crowded_arrows: usize,
+    /// Pairs of edges leaving one side of a node from cells right next to each other, instead of from one cell or
+    /// with a free cell between them.
+    pub crowded_exits: usize,
     /// Cells where an edge runs right beside another edge into the same block, the same way, instead of on one line
     /// with it.
     pub parallel_runs: usize,
@@ -46,6 +49,7 @@ pub(crate) fn measures(diagram: &Diagram, drawing: &Drawing) -> Measures {
         labels_on_lines: labels_on_lines(drawing),
         labels_off_centre: labels_off_centre(drawing),
         crowded_arrows: crowded_arrows(diagram, drawing),
+        crowded_exits: crowded_exits(diagram, drawing),
         parallel_runs: parallel_runs(diagram, drawing),
         violations: violations(diagram, drawing),
     }
@@ -114,16 +118,36 @@ fn labels_off_centre(drawing: &Drawing) -> usize {
 /// Pairs of heads going into one node the same way from cells at most two apart, not on the same cell: they read
 /// as one edge drawn twice.
 fn crowded_arrows(diagram: &Diagram, drawing: &Drawing) -> usize {
-    let mut arrows: Vec<Arrow> = Vec::new();
-    for (edge, route) in diagram.edges.iter().zip(&drawing.routes).filter(|(edge, _)| edge.end != Head::None) {
-        let arrow = route.cells.last().map(|&cell| Arrow { target: edge.to, heading: route.arrival(), cell });
-        arrows.extend(arrow.filter(|arrow| !arrows.contains(arrow)));
+    let with_head = diagram.edges.iter().zip(&drawing.routes).filter(|(edge, _)| edge.end != Head::None);
+    let arrows =
+        with_head.filter_map(|(edge, route)| Some(SideCell { block: edge.to, heading: route.arrival(), cell: *route.cells.last()? }));
+    crowded(arrows, 2)
+}
+
+/// Pairs of edges leaving one node the same way from cells right next to each other, not from the same cell: they
+/// read as one thick line.
+fn crowded_exits(diagram: &Diagram, drawing: &Drawing) -> usize {
+    let exits = diagram
+        .edges
+        .iter()
+        .zip(&drawing.routes)
+        .filter_map(|(edge, route)| Some(SideCell { block: edge.from, heading: route.departure(), cell: *route.cells.first()? }));
+    crowded(exits, 1)
+}
+
+/// Pairs of `cells` on one side of one block at most `within` cells apart; those on one cell count once.
+fn crowded(cells: impl Iterator<Item = SideCell>, within: u16) -> usize {
+    let mut distinct: Vec<SideCell> = Vec::new();
+    for cell in cells {
+        if !distinct.contains(&cell) {
+            distinct.push(cell);
+        }
     }
-    let crowded = |first: &Arrow, second: &Arrow| {
-        (first.target, first.heading) == (second.target, second.heading)
-            && first.cell.x.abs_diff(second.cell.x) + first.cell.y.abs_diff(second.cell.y) <= 2
+    let close = |first: &SideCell, second: &SideCell| {
+        (first.block, first.heading) == (second.block, second.heading)
+            && first.cell.x.abs_diff(second.cell.x) + first.cell.y.abs_diff(second.cell.y) <= within
     };
-    arrows.iter().enumerate().map(|(index, first)| arrows[index + 1..].iter().filter(|second| crowded(first, second)).count()).sum()
+    distinct.iter().enumerate().map(|(index, first)| distinct[index + 1..].iter().filter(|second| close(first, second)).count()).sum()
 }
 
 /// Cells an edge runs straight through with another edge into the same block running straight the same way right
@@ -147,9 +171,10 @@ fn across((cell, sideways): (Point, bool)) -> impl Iterator<Item = Point> {
     offsets.into_iter().filter_map(move |(x, y)| Some(Point::new(cell.x.checked_add_signed(x)?, cell.y.checked_add_signed(y)?)))
 }
 
+/// The cell an edge leaves or joins a block through, and the way it goes there.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Arrow {
-    target: diagram::End,
+struct SideCell {
+    block: diagram::End,
     heading: Direction,
     cell: Point,
 }
@@ -285,7 +310,7 @@ pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
 mod tests {
     use vt_canvas::{Point, Rect};
 
-    use super::{crowded_arrows, labels_off_centre, labels_on_lines, parallel_runs};
+    use super::{crowded_arrows, crowded_exits, labels_off_centre, labels_on_lines, parallel_runs};
     use crate::flowchart::{measure, read_source, render};
 
     #[test]
@@ -321,6 +346,21 @@ mod tests {
         drawing.routes[1] = drawing.routes[0].clone();
 
         assert_eq!((apart, crowded_arrows(&diagram, &drawing)), (1, 0));
+    }
+
+    #[test]
+    fn exits_from_one_side_right_next_to_each_other_are_crowded_and_exits_two_apart_or_on_one_cell_are_not() {
+        let source = "flowchart TB\n  A[Start here] --> B\n  A -.-> C";
+        let diagram = read_source(source).unwrap();
+        let mut drawing = render(source, 80).unwrap();
+        let next_to_the_first = |cell: &Point| Point::new(cell.x + 1, cell.y);
+
+        let apart = crowded_exits(&diagram, &drawing);
+        drawing.routes[1].cells = drawing.routes[0].cells.iter().map(next_to_the_first).collect();
+        let next_to = crowded_exits(&diagram, &drawing);
+        drawing.routes[1] = drawing.routes[0].clone();
+
+        assert_eq!((apart, next_to, crowded_exits(&diagram, &drawing)), (0, 1, 0));
     }
 
     #[test]

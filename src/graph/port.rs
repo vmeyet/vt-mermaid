@@ -3,6 +3,7 @@
 //! the middle.
 
 use std::collections::BTreeMap;
+use std::ops::Range;
 
 use vt_canvas::{Direction, Point, Rect};
 
@@ -104,33 +105,87 @@ fn looped(rect: Rect, side: Direction) -> Joins {
 
 /// The joins with those of an edge going down or up through the room kept for its label moved under that room, as
 /// near its middle as the side has a free cell: labels side by side then each stand on their edge.
+/// An exit keeps a free cell from the other exits of its side; one it moves past while that one goes the other way
+/// moves to its other side, so the two lines do not cross.
 fn in_line_with_labels(joins: Vec<Joins>, diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
     let rect = |end: End| match end {
         End::Node(index) => placement.nodes[index],
         End::Group(index) => placement.groups[index],
     };
-    let mut taken: Vec<Point> = joins.iter().flat_map(|joins| [joins.exit.cell, joins.entry.cell]).collect();
+    let ends = |(edge, joins): (usize, &Joins)| {
+        [EndCell { edge, leaves: true, cell: joins.exit.cell }, EndCell { edge, leaves: false, cell: joins.entry.cell }]
+    };
+    let mut taken: Vec<EndCell> = joins.iter().enumerate().flat_map(ends).collect();
     let mut moved = joins;
     for (index, edge) in diagram.edges.iter().enumerate() {
         let Some(room) = placement.labels[index] else { continue };
-        let middle = room.x + room.width.saturating_sub(1) / 2;
         for (block, leaves) in [(rect(edge.from), true), (rect(edge.to), false)] {
             let join = if leaves { moved[index].exit } else { moved[index].entry };
             if join.trunk.is_some() || matches!(join.heading, Direction::Left | Direction::Right) {
                 continue;
             }
+            let end = EndCell { edge: index, leaves, cell: join.cell };
             let side = block.x + 1..(block.x + block.width).saturating_sub(1);
-            let mut under: Vec<u16> = (room.x..room.x + room.width).filter(|x| side.contains(x)).collect();
-            under.sort_by_key(|x| x.abs_diff(middle));
-            let free = |x: &u16| *x == join.cell.x || !taken.contains(&Point::new(*x, join.cell.y));
-            if let Some(x) = under.into_iter().find(free) {
-                let cell = Point::new(x, join.cell.y);
-                taken.push(cell);
-                if leaves { moved[index].exit.cell = cell } else { moved[index].entry.cell = cell }
+            let others: Vec<EndCell> = taken.iter().filter(|other| other.on(side.clone(), end)).copied().collect();
+            for placed in under_label(end, room, side, &others, diagram, placement) {
+                taken.retain(|other| (other.edge, other.leaves) != (placed.edge, placed.leaves));
+                taken.push(placed);
+                if placed.leaves { moved[placed.edge].exit.cell = placed.cell } else { moved[placed.edge].entry.cell = placed.cell }
             }
         }
     }
     moved
+}
+
+/// `end` moved under `room` along `side`, with the exits it moves past while they go the other way moved to its other
+/// side; none when the side has no free cell there.
+fn under_label(end: EndCell, room: Rect, side: Range<u16>, others: &[EndCell], diagram: &Diagram, placement: &Placement) -> Vec<EndCell> {
+    let rect = |end: End| match end {
+        End::Node(index) => placement.nodes[index],
+        End::Group(index) => placement.groups[index],
+    };
+    let middle = centre(room).x;
+    let under = |label: Rect| (label.x..label.x + label.width).filter(|x| side.contains(x));
+    let towards = |other: &EndCell| {
+        let far = if other.leaves { diagram.edges[other.edge].to } else { diagram.edges[other.edge].from };
+        let room = placement.labels[other.edge].filter(|label| under(*label).next().is_some());
+        room.map_or_else(|| centre(rect(far)).x, |room| centre(room).x)
+    };
+    let would_cross = |other: &EndCell, x: u16| {
+        let passed = (end.cell.x.min(x)..=end.cell.x.max(x)).contains(&other.cell.x);
+        end.leaves && other.leaves && passed && (other.cell.x > x) != (towards(other) > middle)
+    };
+    let too_close = |other: &EndCell, x: u16| {
+        other.cell.x == x || (end.leaves && other.leaves && other.cell.x.abs_diff(x) <= 1 && !would_cross(other, x))
+    };
+    let mut wanted: Vec<u16> = under(room).collect();
+    wanted.sort_by_key(|x| x.abs_diff(middle));
+    let Some(x) = wanted.into_iter().find(|&x| !others.iter().any(|other| too_close(other, x))) else { return Vec::new() };
+    let at = |x: u16| Point::new(x, end.cell.y);
+    let free = |x: &u16, moving: &EndCell| {
+        side.contains(x) && !others.iter().any(|other| other.edge != moving.edge && other.cell.x.abs_diff(*x) <= 1)
+    };
+    let other_side = |other: &EndCell| {
+        let x = if other.cell.x > x { x.checked_sub(2) } else { x.checked_add(2) };
+        x.filter(|x| free(x, other)).map(|x| EndCell { cell: at(x), ..*other })
+    };
+    let pushed = others.iter().filter(|other| would_cross(other, x)).filter_map(other_side);
+    std::iter::once(EndCell { cell: at(x), ..end }).chain(pushed).collect()
+}
+
+/// The cell one end of an edge holds on a side.
+#[derive(Debug, Clone, Copy)]
+struct EndCell {
+    edge: usize,
+    leaves: bool,
+    cell: Point,
+}
+
+impl EndCell {
+    /// Whether this is another end than `end` on the same side, `side` its cells along.
+    fn on(self, side: Range<u16>, end: Self) -> bool {
+        (self.edge, self.leaves) != (end.edge, end.leaves) && self.cell.y == end.cell.y && side.contains(&self.cell.x)
+    }
 }
 
 /// A side of a block.
@@ -162,27 +217,29 @@ struct Unit {
 /// Each end a unit while the side has a cell for each and the layout does not ask them to share; else the ends that draw alike, all leaving
 /// or all arriving with one kind of line and head, share a unit, so they share a trunk; an edge with a head at its start shares none.
 /// Ends whose head gathers (a hollow head) share a unit whatever the room.
-/// Ends arriving alike side by side from different blocks share a unit whatever the room too, so their arrows are one.
+/// Ends arriving alike side by side from different blocks share a unit whatever the room too, so their arrows are one; so do ends
+/// leaving alike side by side to different blocks on a side without room to keep a free cell between them.
 fn units(diagram: &Diagram, waiting: &[Waiting], side: Side, shares_ways: bool) -> Vec<Unit> {
     let alone = |end: &Waiting| Unit { ends: vec![*end], towards: end.towards };
     let towards: Vec<u16> = waiting.iter().map(|end| end.towards).collect();
     let here = |end: &Waiting| if end.leaves { diagram.edges[end.edge].start } else { diagram.edges[end.edge].end };
-    let source = |end: &Waiting| diagram.edges[end.edge].from;
+    let far = |end: &Waiting| if end.leaves { diagram.edges[end.edge].to } else { diagram.edges[end.edge].from };
     let shares = shares_ways || spread(side, &towards).is_none();
+    let tight = shares || spread_by(side, &towards, 2).is_none();
     let alike = |end: &Waiting| {
         let edge = &diagram.edges[end.edge];
         if here(end).gathers() {
             return Some((true, end.leaves, edge.kind, here(end)));
         }
-        ((shares || !end.leaves) && edge.start == Head::None).then_some((false, end.leaves, edge.kind, edge.end))
+        ((tight || !end.leaves) && edge.start == Head::None).then_some((false, end.leaves, edge.kind, edge.end))
     };
     let mut units: Vec<Unit> = Vec::new();
     for end in waiting {
         let like = alike(end);
         let same = |unit: &&mut Unit| like.is_some() && alike(&unit.ends[0]) == like;
-        let from_elsewhere = |unit: &&mut Unit| unit.ends.iter().all(|other| source(other) != source(end));
+        let elsewhere = |unit: &&mut Unit| unit.ends.iter().all(|other| far(other) != far(end));
         let unit =
-            if shares || here(end).gathers() { units.iter_mut().find(same) } else { units.last_mut().filter(same).filter(from_elsewhere) };
+            if shares || here(end).gathers() { units.iter_mut().find(same) } else { units.last_mut().filter(same).filter(elsewhere) };
         match unit {
             Some(unit) => unit.ends.push(*end),
             None => units.push(alone(end)),
@@ -269,11 +326,16 @@ struct Spread {
 /// The places of the units when the side has room for each: two cells apart first, the unit going straight on the
 /// middle first.
 fn spread(side: Side, towards: &[u16]) -> Option<Vec<i32>> {
+    spread_by(side, towards, 2).or_else(|| spread_by(side, towards, 1))
+}
+
+/// The places of the units `step` cells apart when the side has room for them, the unit going straight on the middle
+/// first.
+fn spread_by(side: Side, towards: &[u16], step: i32) -> Option<Vec<i32>> {
     let (middle, first, last) = side.room();
-    let spreads = [(2, true), (2, false), (1, true), (1, false)].map(|(step, straight)| Spread { step, straight });
-    spreads
+    [true, false]
         .into_iter()
-        .map(|spread| spread_from(middle, towards, spread))
+        .map(|straight| spread_from(middle, towards, Spread { step, straight }))
         .find(|places| places.first().is_some_and(|&place| first <= place) && places.last().is_some_and(|&place| place <= last))
 }
 
@@ -367,6 +429,30 @@ mod tests {
 
         assert_ne!(joins[0].entry.cell, joins[1].entry.cell);
         assert!(joins.iter().all(|joins| joins.entry.trunk.is_none()));
+    }
+
+    #[test]
+    fn edges_leaving_alike_on_a_side_without_room_for_a_free_cell_between_them_share_a_cell() {
+        let joins = joins_of("flowchart TB\n  A --> B & C & D", Fit::Loose);
+
+        assert!(joins.iter().all(|other| other.exit == joins[0].exit));
+        assert!(joins[0].exit.trunk.is_some());
+    }
+
+    #[test]
+    fn an_edge_leaving_drawn_differently_keeps_its_own_cell_beside_those_sharing_one() {
+        let joins = joins_of("flowchart TB\n  A --> B & C\n  A -.-> D", Fit::Loose);
+
+        assert_eq!(joins[0].exit, joins[1].exit);
+        assert!(joins[2].exit.cell != joins[0].exit.cell && joins[2].exit.trunk.is_none());
+    }
+
+    #[test]
+    fn an_exit_moved_under_its_label_sends_one_it_passes_going_the_other_way_to_its_far_side() {
+        let joins = joins_of(include_str!("../../tests/spike/showcase.mmd"), Fit::Loose);
+
+        let [rules_pass, login_needed, rule_broken] = [12, 13, 14].map(|edge| joins[edge].exit.cell.x);
+        assert!(rule_broken + 2 <= rules_pass && rules_pass + 2 <= login_needed, "{joins:?}");
     }
 
     #[test]

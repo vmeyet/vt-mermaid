@@ -29,10 +29,10 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
      │ │    Long State Name     │ ││        
      │ ├────────────────────────┤ ││        
      │ │ Just a test            │ ││        
-     │ └───────────┬────────────┘ ││ Aborted
-     │             │              ││        
-     │        Enough Data         ││        
-     │             ▾              ││        
+     │ └──────────┬─────────────┘ ││ Aborted
+     │            │               ││        
+     │       Enough Data          ││        
+     │            ▾               ││        
      │      ┌─────────────┐       ││        
      │      │ ProcessData │       ││        
      │      └─────────────┘       ││        

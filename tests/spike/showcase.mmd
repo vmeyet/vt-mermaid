@@ -1,0 +1,29 @@
+flowchart TD
+  start(["fa:fa-user <b>Member</b> sends a message"]) --> collect["<b><code>collect</code></b><br/><i>the model reads the turn</i>"]
+  collect --> anyTool{"Tool call?"}
+  anyTool -->|"yes"| tools["<b><code>tools</code></b><br/>record <u>values</u>"]
+  anyTool -->|"no"| complete{"Record complete?"}
+  subgraph checks ["fa:fa-check Checks"]
+    tools --> changed{"Record changed?"}
+    complete -->|"yes"| outdated{"Card files differ<br/>from Request?"}
+  end
+  changed -->|"not complete"| collect
+  changed -->|"complete"| card["<b><code>showSubmissionCard</code></b><br/>card with files"]
+  changed -->|"no change"| done(["fa:fa-flag Turn ends"])
+  complete -->|"no"| reply["<b><code>reply</code></b><br/>model text to Member"]
+  outdated -->|"no"| reply
+  outdated -->|"yes"| recheck["<b><code>checkRecordAgain</code></b><br/>rules checked again"]
+  recheck -->|"rules pass"| refreshed["<b><code>showRefreshedCard</code></b><br/>new card, all files"]
+  recheck -->|"login needed"| connect["fa:fa-lock Connect card"]
+  recheck -->|"rule broken"| reply
+  card --> reply
+  done --> reply
+  old["<s>legacy flow</s> <del>v1</del>"] -.-> reply
+  click connect href "https://example.com/connect"
+  classDef added stroke:#2f9e44,stroke-width:4px
+  classDef warn fill:#ffe8a3,color:#5c3c00
+  classDef gone stroke:#868e96,color:#868e96,stroke-dasharray:3
+  class recheck,refreshed added
+  class connect warn
+  class old gone
+  linkStyle 8 stroke:#e03131
