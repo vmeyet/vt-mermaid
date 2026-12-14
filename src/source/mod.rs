@@ -1,6 +1,8 @@
 //! What every diagram kind shares before its own parser: mermaid's preparation of the text, its entities, the YAML of
-//! `@{ … }` blocks, what every lexer shares, and the word a source opens with.
+//! `@{ … }` blocks, what every lexer shares, the cursor every grammar reads its tokens with, and the word a source opens
+//! with.
 
+pub(crate) mod cursor;
 pub(crate) mod entity;
 pub(crate) mod lexer;
 mod prepare;

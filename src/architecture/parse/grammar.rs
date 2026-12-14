@@ -6,8 +6,9 @@
 use super::Invalid;
 use super::db::{Alignment, Axis, Edge, End, Group, Icon, Node, NodeKind, Statements};
 use super::lexer::{Kind, Side, Token};
+use crate::source::cursor::Cursor;
 use crate::source::is_space;
-use crate::source::lexer::langium::{Cursor, title_text, unquoted};
+use crate::source::lexer::langium::{title_text, unquoted};
 
 /// The statements of `tokens`, read from `text`.
 pub(super) fn parse(text: &str, tokens: &[Token]) -> Result<Statements, Invalid> {

@@ -14,6 +14,7 @@ pub(super) use lexer::{Cardinality, Direction};
 
 use crate::error::Error;
 use crate::source;
+use crate::source::cursor::Unexpected;
 
 pub(super) use crate::graph::Limits;
 
@@ -36,6 +37,12 @@ impl fmt::Display for Invalid {
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
             Self::Unexpected { line, found } => write!(f, "unexpected {found} on line {line}"),
         }
+    }
+}
+
+impl From<Unexpected> for Invalid {
+    fn from(Unexpected { line, found }: Unexpected) -> Self {
+        Self::Unexpected { line, found }
     }
 }
 

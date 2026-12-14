@@ -7,6 +7,7 @@
 //! words) reads an index of the text built once, so a long line is never scanned again for each token on it.
 
 use super::Invalid;
+use crate::source::cursor::{self, TokenKind};
 use crate::source::lexer::ignoring_case::{keyword, keyword_then};
 use crate::source::lexer::{is_line_end, line_of, starts_with_ignoring_case, strip_prefix_ignoring_case, until};
 use crate::source::{is_space, is_word};
@@ -83,12 +84,11 @@ const MARKS: [(&str, Kind); 6] = [
 ];
 
 /// A token and where its text is: the text the grammar reads, which a rule may trim from its match.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Token {
-    pub(super) kind: Kind,
-    pub(super) start: usize,
-    pub(super) end: usize,
+impl TokenKind for Kind {
+    const FINISHED: Self = Self::Eof;
 }
+
+pub(super) type Token = cursor::Token<Kind>;
 
 /// A start condition of the lexer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

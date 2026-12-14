@@ -13,7 +13,7 @@ pub(super) use db::{Commit, CommitType, Direction, GitGraph};
 
 use crate::error::{Error, MAX_BRANCHES, MAX_COMMITS, MAX_SOURCE_BYTES};
 use crate::source;
-use crate::source::lexer::langium::Unexpected;
+use crate::source::cursor::Unexpected;
 
 /// Longest source, and most commits and branches made before the git graph is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -5,8 +5,8 @@ use super::Invalid;
 use super::db::{Description, Kind as StateKind, Note, Side, State, Statement, Styling};
 use super::lexer::{Kind, Token};
 use crate::error::Error;
+use crate::source::cursor::Cursor;
 use crate::source::is_space;
-use crate::source::lexer::line_of;
 
 /// A state diagram as the grammar reads it.
 #[derive(Debug)]
@@ -18,16 +18,14 @@ pub(super) struct Parsed {
 /// The root document of `tokens`, read from `text`, and the classes and styles it gives its states; refused once more
 /// than `nodes` composite states open, each opening counted as a node, so nesting stays bounded.
 pub(super) fn parse(text: &str, tokens: &[Token], nodes: usize) -> Result<Parsed, Error> {
-    let mut parser = Parser { text, tokens, at: 0, dividers: 0, styling: Styling::default() };
+    let mut parser = Parser { cursor: Cursor::new(text, tokens), dividers: 0, styling: Styling::default() };
     let root = parser.diagram(nodes)?;
     Ok(Parsed { root, styling: parser.styling })
 }
 
 #[derive(Debug)]
 struct Parser<'a> {
-    text: &'a str,
-    tokens: &'a [Token],
-    at: usize,
+    cursor: Cursor<'a, Kind>,
     /// Dividers read so far, which name each one as mermaid's `getDividerId` does.
     dividers: usize,
     styling: Styling,
@@ -49,42 +47,25 @@ enum Read {
 }
 
 impl Parser<'_> {
-    fn peek(&self) -> Kind {
-        self.tokens.get(self.at).map_or(Kind::Eof, |token| token.kind)
-    }
-
-    /// The token at hand's text; the last token is always `Eof`, so reading never runs past it.
-    fn advance(&mut self) -> &str {
-        let token = self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Eof, start: self.text.len(), end: self.text.len() });
-        self.at = (self.at + 1).min(self.tokens.len().saturating_sub(1));
-        &self.text[token.start..token.end]
-    }
-
-    fn expect(&mut self, kind: Kind) -> Result<&str, Invalid> {
-        if self.peek() == kind { Ok(self.advance()) } else { Err(self.unexpected()) }
-    }
-
     fn unexpected(&self) -> Invalid {
-        let token = self.tokens.get(self.at).copied().unwrap_or(Token { kind: Kind::Eof, start: self.text.len(), end: self.text.len() });
-        let found = if token.kind == Kind::Eof { "end of text".to_owned() } else { format!("{:?}", &self.text[token.start..token.end]) };
-        Invalid::Unexpected { line: line_of(self.text, token.start), found }
+        self.cursor.unexpected().into()
     }
 
     /// `start: NL* SD document`: the composite states open at a point are a stack, so nesting never deepens the call
     /// stack.
     fn diagram(&mut self, nodes: usize) -> Result<Vec<Statement>, Error> {
-        while self.peek() == Kind::Newline {
-            self.advance();
+        while self.cursor.peek() == Kind::Newline {
+            self.cursor.advance();
         }
-        self.expect(Kind::Header)?;
+        self.cursor.expect(Kind::Header)?;
         let mut root = Vec::new();
         let mut open: Vec<Open> = Vec::new();
         let mut opened = 0;
         loop {
-            match (self.peek(), open.pop()) {
+            match (self.cursor.peek(), open.pop()) {
                 (Kind::Eof, None) => return Ok(root),
                 (Kind::StructStop, Some(Open { state, body })) => {
-                    self.advance();
+                    self.cursor.advance();
                     let statement = Statement::State(State { doc: Some(body), ..state });
                     open.last_mut().map_or(&mut root, |parent| &mut parent.body).push(statement);
                 }
@@ -108,9 +89,9 @@ impl Parser<'_> {
 
     /// One `line` of a document: a statement, or a line end, which adds nothing.
     fn statement(&mut self) -> Result<Read, Error> {
-        let statement = match self.peek() {
+        let statement = match self.cursor.peek() {
             Kind::Newline => {
-                self.advance();
+                self.cursor.advance();
                 return Ok(Read::Nothing);
             }
             Kind::ClassDef => {
@@ -134,31 +115,31 @@ impl Parser<'_> {
             Kind::AccTitle => self.tokens_then(&[Kind::AccTitleValue])?,
             Kind::AccDescr => self.tokens_then(&[Kind::AccDescrValue])?,
             Kind::CompositState => {
-                let id = self.advance().to_owned();
-                if self.peek() != Kind::StructStart {
+                let id = self.cursor.advance().to_owned();
+                if self.cursor.peek() != Kind::StructStart {
                     return Ok(Read::Statement(Statement::Other));
                 }
-                self.advance();
+                self.cursor.advance();
                 return Ok(Read::Opens(State::named(id)));
             }
             Kind::StateDescr => return Ok(self.described_state()?),
             Kind::Fork | Kind::Join | Kind::Choice => {
-                let kind = match self.peek() {
+                let kind = match self.cursor.peek() {
                     Kind::Fork => StateKind::Fork,
                     Kind::Join => StateKind::Join,
                     _ => StateKind::Choice,
                 };
-                let id = self.advance().trim_matches(is_space).to_owned();
+                let id = self.cursor.advance().trim_matches(is_space).to_owned();
                 Statement::State(State { kind: Some(kind), ..State::named(id) })
             }
             Kind::Concurrent => {
-                self.advance();
+                self.cursor.advance();
                 self.dividers += 1;
                 Statement::State(State { kind: Some(StateKind::Divider), ..State::named(format!("divider-id-{}", self.dividers)) })
             }
             Kind::Note => self.note()?,
             Kind::Direction(direction) => {
-                self.advance();
+                self.cursor.advance();
                 Statement::Direction(direction)
             }
             Kind::Click => self.click()?,
@@ -169,32 +150,32 @@ impl Parser<'_> {
 
     /// A statement mermaid's db does nothing with: its first token, then `kinds` in order.
     fn tokens_then(&mut self, kinds: &[Kind]) -> Result<Statement, Invalid> {
-        self.advance();
+        self.cursor.advance();
         for &kind in kinds {
-            self.expect(kind)?;
+            self.cursor.expect(kind)?;
         }
         Ok(Statement::Other)
     }
 
     /// The texts of `kinds`, read in order after the statement's first token.
     fn named_then(&mut self, kinds: [Kind; 2]) -> Result<[String; 2], Invalid> {
-        self.advance();
-        let first = self.expect(kinds[0])?.to_owned();
-        Ok([first, self.expect(kinds[1])?.to_owned()])
+        self.cursor.advance();
+        let first = self.cursor.expect(kinds[0])?.to_owned();
+        Ok([first, self.cursor.expect(kinds[1])?.to_owned()])
     }
 
     /// `idStatement`, then a description or `-->`, another `idStatement` and its description.
     fn state_or_relation(&mut self) -> Result<Statement, Error> {
         let from = self.id_statement()?;
-        match self.peek() {
+        match self.cursor.peek() {
             Kind::Descr => {
-                let description = trim_colon(self.advance());
+                let description = trim_colon(self.cursor.advance());
                 Ok(Statement::State(State { description: Description::text(description), ..from }))
             }
             Kind::Arrow => {
-                self.advance();
+                self.cursor.advance();
                 let to = self.id_statement()?;
-                let description = if self.peek() == Kind::Descr { trim_colon(self.advance()) } else { String::new() };
+                let description = if self.cursor.peek() == Kind::Descr { trim_colon(self.cursor.advance()) } else { String::new() };
                 Ok(Statement::Relation { from, to, description })
             }
             _ => Ok(Statement::State(from)),
@@ -203,13 +184,13 @@ impl Parser<'_> {
 
     /// `ID`, `[*]`, either followed by `:::` and a class name.
     fn id_statement(&mut self) -> Result<State, Error> {
-        if !matches!(self.peek(), Kind::Id | Kind::EdgeState) {
+        if !matches!(self.cursor.peek(), Kind::Id | Kind::EdgeState) {
             return Err(self.unexpected().into());
         }
-        let id = self.advance().trim_matches(is_space).to_owned();
-        if self.peek() == Kind::StyleSeparator {
-            self.advance();
-            let class = self.expect(Kind::Id)?.to_owned();
+        let id = self.cursor.advance().trim_matches(is_space).to_owned();
+        if self.cursor.peek() == Kind::StyleSeparator {
+            self.cursor.advance();
+            let class = self.cursor.expect(Kind::Id)?.to_owned();
             self.styling.give(&id, &class)?;
         }
         Ok(State::named(id))
@@ -218,11 +199,11 @@ impl Parser<'_> {
     /// `state "description" as id`, with a body or not; a body-less one's id splits at its first `:`, the part after
     /// it a second description.
     fn described_state(&mut self) -> Result<Read, Invalid> {
-        let description = self.advance().to_owned();
-        self.expect(Kind::As)?;
-        let id = self.expect(Kind::Id)?.to_owned();
-        if self.peek() == Kind::StructStart {
-            self.advance();
+        let description = self.cursor.advance().to_owned();
+        self.cursor.expect(Kind::As)?;
+        let id = self.cursor.expect(Kind::Id)?.to_owned();
+        if self.cursor.peek() == Kind::StructStart {
+            self.cursor.advance();
             return Ok(Read::Opens(State { description: Description::text(description), ..State::named(id) }));
         }
         let trimmed = description.trim_matches(is_space).to_owned();
@@ -238,34 +219,34 @@ impl Parser<'_> {
 
     /// `note left of id: text`, `note right of id … end note`, or a floating note, which mermaid drops.
     fn note(&mut self) -> Result<Statement, Invalid> {
-        self.advance();
-        let side = match self.peek() {
+        self.cursor.advance();
+        let side = match self.cursor.peek() {
             Kind::LeftOf => Side::Left,
             Kind::RightOf => Side::Right,
             _ => {
-                self.expect(Kind::NoteText)?;
-                self.expect(Kind::As)?;
-                self.expect(Kind::Id)?;
+                self.cursor.expect(Kind::NoteText)?;
+                self.cursor.expect(Kind::As)?;
+                self.cursor.expect(Kind::Id)?;
                 return Ok(Statement::Other);
             }
         };
-        self.advance();
-        let id = self.expect(Kind::Id)?.trim_matches(is_space).to_owned();
-        let text = self.expect(Kind::NoteText)?.trim_matches(is_space).to_owned();
+        self.cursor.advance();
+        let id = self.cursor.expect(Kind::Id)?.trim_matches(is_space).to_owned();
+        let text = self.cursor.expect(Kind::NoteText)?.trim_matches(is_space).to_owned();
         Ok(Statement::State(State { kind: None, note: Some(Note { side, text }), ..State::named(id) }))
     }
 
     /// `click id "url" "tooltip"` or `click id href "url"`, then a line end.
     fn click(&mut self) -> Result<Statement, Error> {
-        self.advance();
+        self.cursor.advance();
         self.id_statement()?;
-        if self.peek() == Kind::Href {
-            self.advance();
+        if self.cursor.peek() == Kind::Href {
+            self.cursor.advance();
         } else {
-            self.expect(Kind::String)?;
+            self.cursor.expect(Kind::String)?;
         }
-        self.expect(Kind::String)?;
-        self.expect(Kind::Newline)?;
+        self.cursor.expect(Kind::String)?;
+        self.cursor.expect(Kind::Newline)?;
         Ok(Statement::Other)
     }
 }

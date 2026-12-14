@@ -14,6 +14,7 @@ pub(super) use lexer::Direction;
 
 use crate::error::{Error, MAX_COLUMNS, MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
 use crate::source;
+use crate::source::cursor::Unexpected;
 
 /// How much a block diagram may hold.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,6 +54,12 @@ impl fmt::Display for Invalid {
             Self::Unexpected { line, found } => write!(f, "unexpected {found} on line {line}"),
             Self::Unstyled { id } => write!(f, "no block {id:?} to style"),
         }
+    }
+}
+
+impl From<Unexpected> for Invalid {
+    fn from(Unexpected { line, found }: Unexpected) -> Self {
+        Self::Unexpected { line, found }
     }
 }
 

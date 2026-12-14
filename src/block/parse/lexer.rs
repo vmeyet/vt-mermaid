@@ -6,6 +6,7 @@
 //! read, as mermaid's parser refuses it once it gets there.
 
 use super::Invalid;
+use crate::source::cursor::{self, TokenKind};
 use crate::source::lexer::exact::keyword;
 use crate::source::lexer::{line_of, until};
 use crate::source::{is_space, is_word};
@@ -59,12 +60,18 @@ pub(in crate::block) enum Direction {
     Down,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Token {
-    pub(super) kind: Kind,
-    pub(super) start: usize,
-    pub(super) end: usize,
+impl TokenKind for Kind {
+    const FINISHED: Self = Self::Finished;
+
+    fn found(self, text: &str) -> String {
+        match self {
+            Self::Eof | Self::Finished => "end of text".to_owned(),
+            _ => format!("{text:?}"),
+        }
+    }
 }
+
+pub(super) type Token = cursor::Token<Kind>;
 
 /// A start condition of the lexer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
