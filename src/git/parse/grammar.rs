@@ -156,6 +156,7 @@ impl Parser<'_> {
 mod tests {
     use super::super::lexer::{Direction, tokens};
     use super::*;
+    use crate::source::cursor::Unexpected;
 
     fn statements(text: &str) -> Result<Vec<Statement>, Invalid> {
         parse(text, &tokens(text)?)
@@ -167,7 +168,7 @@ mod tests {
             assert_eq!(statements(text), Ok(Vec::new()), "{text:?}");
         }
         assert_eq!(statements("gitGraph BT:\n"), Ok(vec![Statement::Direction(Direction::BottomTop)]));
-        assert_eq!(statements("gitGraph LR\n"), Err(Invalid::Unexpected { line: 1, found: "line end".to_owned() }));
+        assert_eq!(statements("gitGraph LR\n"), Err(Invalid::Unexpected(Unexpected { line: 1, found: "line end".to_owned() })));
     }
 
     #[test]
@@ -210,14 +211,23 @@ mod tests {
             statements("gitGraph\n  branch a order: 99999999999999999999\n"),
             Ok(vec![Statement::Branch { name: "a".to_owned(), order: u64::MAX }])
         );
-        assert_eq!(statements("gitGraph\n  branch a order: xyz\n"), Err(Invalid::Unexpected { line: 2, found: "\"xyz\"".to_owned() }));
+        assert_eq!(
+            statements("gitGraph\n  branch a order: xyz\n"),
+            Err(Invalid::Unexpected(Unexpected { line: 2, found: "\"xyz\"".to_owned() }))
+        );
     }
 
     #[test]
     fn the_first_statement_may_share_the_header_line_and_each_ends_a_line() {
         assert_eq!(statements("gitGraph commit"), Ok(vec![Statement::Commit(Options::default())]));
-        assert_eq!(statements("gitGraph\n  commit commit\n"), Err(Invalid::Unexpected { line: 2, found: "\"commit\"".to_owned() }));
-        assert_eq!(statements("gitGraph\n  merge type: NORMAL\n"), Err(Invalid::Unexpected { line: 2, found: "\"type:\"".to_owned() }));
+        assert_eq!(
+            statements("gitGraph\n  commit commit\n"),
+            Err(Invalid::Unexpected(Unexpected { line: 2, found: "\"commit\"".to_owned() }))
+        );
+        assert_eq!(
+            statements("gitGraph\n  merge type: NORMAL\n"),
+            Err(Invalid::Unexpected(Unexpected { line: 2, found: "\"type:\"".to_owned() }))
+        );
     }
 
     #[test]

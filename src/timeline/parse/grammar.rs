@@ -4,6 +4,7 @@
 use super::Invalid;
 use super::db::Statement;
 use super::lexer::{Kind, Token};
+use crate::source::cursor::Unexpected;
 use crate::source::lexer::line_of;
 
 /// The statements of `tokens`, read from `text`; accessibility statements are read and left out.
@@ -31,7 +32,7 @@ pub(super) fn parse(text: &str, tokens: &[Token]) -> Result<Vec<Statement>, Inva
 
 fn unexpected(text: &str, token: Token) -> Invalid {
     let found = if token.kind == Kind::Finished { "end of text".to_owned() } else { format!("{:?}", &text[token.start..token.end]) };
-    Invalid::Unexpected { line: line_of(text, token.start), found }
+    Invalid::Unexpected(Unexpected { line: line_of(text, token.start), found })
 }
 
 #[cfg(test)]
@@ -68,17 +69,23 @@ mod tests {
 
     #[test]
     fn a_header_is_needed_first_and_only_there() {
-        assert_eq!(statements("timelines\n  2002\n"), Err(Invalid::Unexpected { line: 1, found: "\"timelines\"".to_owned() }));
-        assert_eq!(statements("timeline\n  timeline 2002\n"), Err(Invalid::Unexpected { line: 2, found: "\"timeline\"".to_owned() }));
+        assert_eq!(statements("timelines\n  2002\n"), Err(Invalid::Unexpected(Unexpected { line: 1, found: "\"timelines\"".to_owned() })));
+        assert_eq!(
+            statements("timeline\n  timeline 2002\n"),
+            Err(Invalid::Unexpected(Unexpected { line: 2, found: "\"timeline\"".to_owned() }))
+        );
     }
 
     #[test]
     fn a_colon_with_no_event_after_it_is_refused() {
-        assert_eq!(statements("timeline\n  2002 :\n"), Err(Invalid::Unexpected { line: 2, found: "\":\"".to_owned() }));
+        assert_eq!(statements("timeline\n  2002 :\n"), Err(Invalid::Unexpected(Unexpected { line: 2, found: "\":\"".to_owned() })));
     }
 
     #[test]
     fn an_unclosed_multiline_description_is_refused_at_the_end_of_the_text() {
-        assert_eq!(statements("timeline\n  accDescr { open\n"), Err(Invalid::Unexpected { line: 3, found: "end of text".to_owned() }));
+        assert_eq!(
+            statements("timeline\n  accDescr { open\n"),
+            Err(Invalid::Unexpected(Unexpected { line: 3, found: "end of text".to_owned() }))
+        );
     }
 }

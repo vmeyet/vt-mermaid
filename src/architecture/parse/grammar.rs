@@ -255,7 +255,7 @@ mod tests {
             "architecture-beta\n  service a in\n",
             "architecture-beta\n  a:L - R:b\n",
         ] {
-            assert!(matches!(statements(text), Err(Invalid::Unexpected { .. })), "{text:?}");
+            assert!(matches!(statements(text), Err(Invalid::Unexpected(_))), "{text:?}");
         }
     }
 }

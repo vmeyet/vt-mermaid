@@ -15,6 +15,7 @@ pub(super) use lexer::Weekday;
 
 use crate::error::{Error, MAX_SOURCE_BYTES, MAX_STEPS, MAX_TASKS};
 use crate::source;
+use crate::source::cursor::Unexpected;
 
 /// Longest source, most tasks read, and most days excluded days may take to walk before the gantt chart is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,7 +37,7 @@ pub(super) enum Invalid {
     /// The source does not open with `gantt`.
     NoDiagram,
     /// The grammar allows no such token there.
-    Unexpected { line: usize, found: String },
+    Unexpected(Unexpected),
     /// mermaid 12.3.0's grammar calls a function its db does not have.
     TopAxis { line: usize },
     /// A task's data holds tags alone.
@@ -57,7 +58,7 @@ impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NoDiagram => write!(f, "no diagram type matches the text"),
-            Self::Unexpected { line, found } => write!(f, "unexpected {found} on line {line}"),
+            Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::TopAxis { line } => write!(f, "mermaid fails on topAxis, on line {line}"),
             Self::OnlyTags { task } => write!(f, "the task {task:?} holds tags alone"),
             Self::TooManyFields { task, fields } => write!(f, "the task {task:?} holds {fields} fields after its tags, over 3"),

@@ -278,6 +278,7 @@ fn number(written: &str) -> f64 {
 mod tests {
     use super::super::lexer::tokens;
     use super::*;
+    use crate::source::cursor::Unexpected;
 
     fn statements(text: &str) -> Result<Vec<Statement>, Invalid> {
         parse(text, &tokens(text)?)
@@ -349,7 +350,7 @@ mod tests {
 
     #[test]
     fn a_message_needs_a_text() {
-        assert!(matches!(statements("sequenceDiagram\nA->>B\n"), Err(Invalid::Unexpected { line: 2, .. })));
+        assert!(matches!(statements("sequenceDiagram\nA->>B\n"), Err(Invalid::Unexpected(Unexpected { line: 2, .. }))));
     }
 
     #[test]
