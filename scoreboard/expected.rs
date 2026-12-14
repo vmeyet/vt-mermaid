@@ -70,6 +70,9 @@ impl Kind {
         }
     }
 
+    /// The kind measured without `--kind`; flowcharts were there first, so their files keep the names without a kind.
+    pub(crate) const DEFAULT: Self = Self::Flowchart;
+
     pub(crate) fn named(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|kind| kind.name() == name)
     }
@@ -90,19 +93,20 @@ impl Kind {
         }
     }
 
-    /// Its folder under `scoreboard/results/`: flowcharts were there first, at the top.
-    pub(crate) fn results(self) -> &'static str {
-        if self == Self::Flowchart { "" } else { self.name() }
+    pub(crate) fn is_default(self) -> bool {
+        self == Self::DEFAULT
     }
 
-    /// The glyphs counted as heads: arrowheads, and for a class diagram its triangles and diamonds too; none for an ER
-    /// diagram (every tool draws a crow's foot its own way), a timeline or a gantt chart (no edge) or a git graph (no head
-    /// in mermaid's drawing).
-    pub(crate) fn heads(self) -> &'static str {
+    /// Its folder under `scoreboard/results/`: the default kind's is `results/` itself.
+    pub(crate) fn results(self) -> &'static str {
+        if self.is_default() { "" } else { self.name() }
+    }
+
+    pub(crate) fn heads(self) -> Heads {
         match self {
-            Self::Flowchart | Self::Sequence | Self::State | Self::Block | Self::Architecture => ARROWS,
-            Self::Class => CLASS_HEADS,
-            Self::Er | Self::Timeline | Self::Git | Self::Gantt => "",
+            Self::Flowchart | Self::Sequence | Self::State | Self::Block | Self::Architecture => Heads::Arrows,
+            Self::Class => Heads::Class,
+            Self::Er | Self::Timeline | Self::Git | Self::Gantt => Heads::Uncounted,
         }
     }
 
@@ -144,8 +148,26 @@ pub(crate) enum Crossings {
     Uncounted,
 }
 
-/// Arrowheads, then the triangles and diamonds class relations end on, in any tool's glyphs.
-pub(crate) const CLASS_HEADS: &str = "►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓▵▹▿◃⬥⬦◆◇♦♢◊";
+/// Which glyphs end a line on a head, in any tool's drawing of a kind.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Heads {
+    Arrows,
+    /// Arrowheads, then the triangles and diamonds class relations end on.
+    Class,
+    /// None: every tool draws an ER diagram's crow's foot its own way, a timeline or a gantt chart has no edge, and
+    /// mermaid draws a git graph's links without a head.
+    Uncounted,
+}
+
+impl Heads {
+    pub(crate) fn glyphs(self) -> &'static str {
+        match self {
+            Self::Arrows => ARROWS,
+            Self::Class => "►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓▵▹▿◃⬥⬦◆◇♦♢◊",
+            Self::Uncounted => "",
+        }
+    }
+}
 
 /// The labels a drawing of one input must show, each as the words it is made of, and how many arrowheads it has.
 ///
@@ -633,6 +655,36 @@ fn tag_length(text: &str) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const README: &str = include_str!("README.md");
+
+    fn kinds_but_default() -> impl Iterator<Item = Kind> {
+        Kind::ALL.into_iter().filter(|kind| !kind.is_default())
+    }
+
+    #[test]
+    fn the_readme_has_a_row_per_kind_in_what_each_kind_counts() {
+        for kind in Kind::ALL {
+            let row = format!("| {} | [`{}.json`]", kind.heading(), kind.name());
+            assert!(README.contains(&row), "no row starting {row}");
+        }
+    }
+
+    #[test]
+    fn the_readme_lists_every_kind_but_the_default_under_the_kind_option() {
+        let option = README.lines().find(|line| line.starts_with("| `--kind <kind>`")).unwrap();
+        for kind in kinds_but_default() {
+            assert!(option.contains(&format!("`{}`", kind.name())), "--kind lists no {}", kind.name());
+        }
+    }
+
+    #[test]
+    fn the_readme_links_the_summary_of_every_kind_but_the_default() {
+        for kind in kinds_but_default() {
+            let link = format!("[`{}`](results/{}/summary.md)", kind.name(), kind.results());
+            assert!(README.contains(&link), "no link {link}");
+        }
+    }
 
     #[test]
     fn a_label_loses_its_markup_and_keeps_its_words() {
