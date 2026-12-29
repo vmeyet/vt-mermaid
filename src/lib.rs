@@ -21,6 +21,8 @@ mod kind;
 mod label;
 mod markup;
 mod paint;
+#[cfg(test)]
+mod requirement;
 mod role;
 mod sequence;
 mod settings;
