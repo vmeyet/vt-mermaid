@@ -1,0 +1,26 @@
+{
+  "input": "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-class-s-6.mmd",
+  "expected": {"node_labels":5,"edge_labels":1,"arrows":1},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"requirementDiagram\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"requirementDiagram\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'requirementDiagram'. Supported types: 'graph' or","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'requirementDiagram'. Supported types: 'graph' or","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":80,"rows":18,"area":1440,"fits":true,"node_labels":5,"edge_labels":1,"arrows":0,"crossings":0,"bends":0},"score":85},
+      "100": {"status":"rendered","drawn":{"width":100,"rows":18,"area":1800,"fits":true,"node_labels":5,"edge_labels":1,"arrows":0,"crossings":0,"bends":0},"score":85}
+    },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: termaid does not draw requirement diagrams.","score":0},
+      "100": {"status":"refused","reason":"Error: termaid does not draw requirement diagrams.","score":0}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":26,"rows":18,"area":468,"fits":true,"node_labels":5,"edge_labels":1,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":26,"rows":18,"area":468,"fits":true,"node_labels":5,"edge_labels":1,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

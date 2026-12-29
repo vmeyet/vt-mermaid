@@ -1,0 +1,26 @@
+{
+  "input": "requirement/e2e--diagrams-requirement-nightly-check-a-not-so-simple-requirement-diagram-handdrawn.mmd",
+  "expected": {"node_labels":26,"edge_labels":8,"arrows":6},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"requirementDiagram\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"requirementDiagram\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'requirementDiagram'. Supported types: 'graph' or","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'requirementDiagram'. Supported types: 'graph' or","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: malformed relationship — expected `source - kind -> target`, got \"test_req <- copies - test_entity2\"","score":0},
+      "100": {"status":"refused","reason":"parse error: malformed relationship — expected `source - kind -> target`, got \"test_req <- copies - test_entity2\"","score":0}
+    },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: termaid does not draw requirement diagrams.","score":0},
+      "100": {"status":"refused","reason":"Error: termaid does not draw requirement diagrams.","score":0}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":51,"rows":90,"area":4590,"fits":true,"node_labels":26,"edge_labels":8,"arrows":6,"crossings":0,"bends":4},"score":100,"exact":{"crossings":0,"bends":4,"edge_cells":75,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":98,"rows":67,"area":6566,"fits":true,"node_labels":26,"edge_labels":8,"arrows":6,"crossings":1,"bends":5},"score":93,"exact":{"crossings":1,"bends":4,"edge_cells":68,"beside_nodes":1,"violations":[]}}
+    }
+  }
+}

@@ -19,13 +19,14 @@ pub(crate) enum Kind {
     Er,
     Block,
     Architecture,
+    Requirement,
     Timeline,
     Git,
     Gantt,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 10] = [
+    pub(crate) const ALL: [Self; 11] = [
         Self::Flowchart,
         Self::Sequence,
         Self::State,
@@ -33,6 +34,7 @@ impl Kind {
         Self::Er,
         Self::Block,
         Self::Architecture,
+        Self::Requirement,
         Self::Timeline,
         Self::Git,
         Self::Gantt,
@@ -48,6 +50,7 @@ impl Kind {
             Self::Er => "er",
             Self::Block => "block",
             Self::Architecture => "architecture",
+            Self::Requirement => "requirement",
             Self::Timeline => "timeline",
             Self::Git => "git",
             Self::Gantt => "gantt",
@@ -64,6 +67,7 @@ impl Kind {
             Self::Er => "ER diagram",
             Self::Block => "block diagram",
             Self::Architecture => "architecture diagram",
+            Self::Requirement => "requirement diagram",
             Self::Timeline => "timeline",
             Self::Git => "git graph",
             Self::Gantt => "gantt chart",
@@ -87,6 +91,7 @@ impl Kind {
             Self::Er => "ER",
             Self::Block => "Block",
             Self::Architecture => "Architecture",
+            Self::Requirement => "Requirement",
             Self::Timeline => "Timeline",
             Self::Git => "Git graph",
             Self::Gantt => "Gantt",
@@ -104,7 +109,7 @@ impl Kind {
 
     pub(crate) fn heads(self) -> Heads {
         match self {
-            Self::Flowchart | Self::Sequence | Self::State | Self::Block | Self::Architecture => Heads::Arrows,
+            Self::Flowchart | Self::Sequence | Self::State | Self::Block | Self::Architecture | Self::Requirement => Heads::Arrows,
             Self::Class => Heads::Class,
             Self::Er | Self::Timeline | Self::Git | Self::Gantt => Heads::Uncounted,
         }
@@ -112,26 +117,31 @@ impl Kind {
 
     /// Whether vt-mermaid measures its drawings of this kind exactly, from their geometry.
     pub(crate) fn measured(self) -> bool {
-        matches!(self, Self::Flowchart | Self::State | Self::Class | Self::Er | Self::Block | Self::Architecture)
+        matches!(self, Self::Flowchart | Self::State | Self::Class | Self::Er | Self::Block | Self::Architecture | Self::Requirement)
     }
 
     /// How its crossings are counted: in an ER diagram a crow's foot draws its bars as `┼` across a line, and a
     /// timeline or a gantt chart has no edges to cross.
     pub(crate) fn crossings(self) -> Crossings {
         match self {
-            Self::Flowchart | Self::Sequence | Self::State | Self::Class | Self::Block | Self::Architecture | Self::Git => {
-                Crossings::Glyphs
-            }
+            Self::Flowchart
+            | Self::Sequence
+            | Self::State
+            | Self::Class
+            | Self::Block
+            | Self::Architecture
+            | Self::Requirement
+            | Self::Git => Crossings::Glyphs,
             Self::Er => Crossings::JoinedAllRound,
             Self::Timeline | Self::Gantt => Crossings::Uncounted,
         }
     }
 
-    /// A drawing's text with its markup gone; in a class diagram `<` and `>` hold a generic's type, so they are spaces,
-    /// as the oracle's `~` are.
+    /// A drawing's text with its markup gone; in a class diagram `<` and `>` hold a generic's type, in a requirement
+    /// diagram the type of a box or a relation, so they are spaces, as the oracle's `~` are.
     pub(crate) fn shown(self, drawing: &str) -> String {
         match self {
-            Self::Class => without_markup(&drawing.replace(['<', '>'], " ")),
+            Self::Class | Self::Requirement => without_markup(&drawing.replace(['<', '>'], " ")),
             _ => without_markup(drawing),
         }
     }
@@ -361,6 +371,35 @@ struct ArchitectureEnd {
 }
 
 #[derive(Debug, Deserialize)]
+struct Requirement {
+    requirements: Vec<RequirementBox>,
+    elements: Vec<Element>,
+    relations: Vec<RequirementRelation>,
+}
+
+#[derive(Debug, Deserialize)]
+struct RequirementBox {
+    name: String,
+    id: String,
+    text: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Element {
+    name: String,
+    #[serde(rename = "type")]
+    kind: String,
+    doc_ref: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct RequirementRelation {
+    #[serde(rename = "type")]
+    kind: String,
+}
+
+#[derive(Debug, Deserialize)]
 struct Timeline {
     sections: Vec<String>,
     periods: Vec<Period>,
@@ -424,6 +463,11 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
             .cases
             .into_iter()
             .map(|(path, case)| (path, Expected::of_architecture(&case)))
+            .collect(),
+        Kind::Requirement => serde_json::from_str::<Results<Requirement>>(&json)?
+            .cases
+            .into_iter()
+            .map(|(path, case)| (path, Expected::of_requirement(&case)))
             .collect(),
         Kind::Timeline => serde_json::from_str::<Results<Timeline>>(&json)?
             .cases
@@ -534,6 +578,19 @@ impl Expected {
             node_labels: services.chain(groups).map(words).filter(|words| !words.is_empty()).collect(),
             edge_labels: case.edges.iter().filter_map(|edge| edge.title.as_deref()).map(words).filter(|words| !words.is_empty()).collect(),
             arrows: case.edges.iter().map(|edge| usize::from(edge.lhs.into) + usize::from(edge.rhs.into)).sum(),
+        }
+    }
+
+    /// Each requirement's name, id and text and each element's name, type and document are node labels, a requirement's
+    /// type, risk and verification left out as each tool words them its own way; a relation's type is an edge label, and
+    /// each relation but `contains`, which mermaid draws from a crossed circle, a head.
+    fn of_requirement(case: &Requirement) -> Self {
+        let requirements = case.requirements.iter().flat_map(|RequirementBox { name, id, text }| [name, id, text]);
+        let elements = case.elements.iter().flat_map(|Element { name, kind, doc_ref }| [name, kind, doc_ref]);
+        Self {
+            node_labels: requirements.chain(elements).map(|text| words(text)).filter(|words| !words.is_empty()).collect(),
+            edge_labels: case.relations.iter().map(|relation| words(&relation.kind)).collect(),
+            arrows: case.relations.iter().filter(|relation| relation.kind != "contains").count(),
         }
     }
 
@@ -766,6 +823,24 @@ mod tests {
 
         assert_eq!(expected.node_labels, [vec!["Main", "DB"], vec!["api"], vec!["Cloud"]]);
         assert_eq!((expected.edge_labels, expected.arrows), (vec![vec!["reads".to_owned()]], 2));
+    }
+
+    #[test]
+    fn a_requirement_shows_its_name_id_and_text_and_each_relation_but_a_containment_is_a_head() {
+        let json = r#"{"requirements": [
+            {"name": "fast", "type": "Functional Requirement", "id": "1", "text": "be **fast**", "risk": "", "verifyMethod": "Test"}
+        ], "elements": [{"name": "doc", "type": "", "docRef": "a/b"}],
+            "relations": [{"type": "contains"}, {"type": "satisfies"}]}"#;
+
+        let expected = Expected::of_requirement(&serde_json::from_str(json).unwrap());
+
+        assert_eq!(expected.node_labels, [vec!["fast"], vec!["1"], vec!["be", "fast"], vec!["doc"], vec!["a/b"]]);
+        assert_eq!((expected.edge_labels, expected.arrows), (vec![vec!["contains".to_owned()], vec!["satisfies".to_owned()]], 1));
+    }
+
+    #[test]
+    fn a_requirement_drawing_keeps_the_types_written_between_angle_brackets() {
+        assert_eq!(words(&Kind::Requirement.shown("<<contains>> <<Design Constraint>>")), ["contains", "Design", "Constraint"]);
     }
 
     #[test]

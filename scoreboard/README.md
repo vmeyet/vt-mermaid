@@ -1,6 +1,6 @@
 # Scoreboard
 
-vt-mermaid's flowcharts, sequence, state, class, ER, block and architecture diagrams, timelines, git graphs and gantt charts measured against the other text renderers of Mermaid, on every diagram of those kinds in the [corpus](../corpus/README.md).
+vt-mermaid's flowcharts, sequence, state, class, ER, block, architecture and requirement diagrams, timelines, git graphs and gantt charts measured against the other text renderers of Mermaid, on every diagram of those kinds in the [corpus](../corpus/README.md).
 A PR that changes the drawing reruns it and commits the results, so the diff says whether it got better or worse, and against whom.
 The latest full run is written up in [`docs/comparison.md`](../docs/comparison.md).
 
@@ -20,13 +20,13 @@ cargo run --release --example scoreboard -- --markdown docs/comparison.md  # eve
 
 | Option | Does |
 |---|---|
-| `--kind <kind>` | Measures `sequence`, `state`, `class`, `er`, `block`, `architecture`, `timeline`, `git` or `gantt` diagrams instead of flowcharts; results go to `results/<kind>/`, the gallery to `target/scoreboard/gallery-<kind>.html` |
+| `--kind <kind>` | Measures `sequence`, `state`, `class`, `er`, `block`, `architecture`, `requirement`, `timeline`, `git` or `gantt` diagrams instead of flowcharts; results go to `results/<kind>/`, the gallery to `target/scoreboard/gallery-<kind>.html` |
 | `--tools <a,b>` | Runs only those tools; the others keep their last results, read back from `results/inputs/` |
 | `--sample <n>` | Runs one input in n, for a quick look; the summary says it is a sample |
 | `--gallery <file.html>` | Writes the gallery there, by default `target/scoreboard/gallery.html` |
 | `--markdown <file.md>` | Runs every kind, then the kinds only other tools draw, times vt-mermaid alone, and writes the comparison page; takes no `--kind`, `--sample` or `--gallery` |
 
-- State diagrams take about 30 seconds; sequence, class and ER diagrams about 20 seconds each, block and architecture diagrams, timelines, git graphs and gantt charts about 10.
+- State diagrams take about 30 seconds; sequence, class and ER diagrams about 20 seconds each, block, architecture and requirement diagrams, timelines, git graphs and gantt charts about 10.
 - It never runs from `cargo test` and never touches the network; only `install.sh` downloads.
 
 ## Tools
@@ -94,6 +94,7 @@ The mean is only over inputs whose oracle meaning has a node.
 | ER | [`er.json`](../oracle/results/er.json), 312 of 315 | Each entity's alias, else its name, and each attribute's type, name, keys and comment | Relationship roles | None counted, as every tool draws a crow's foot its own way, so every drawing has its arrows right |
 | Block | [`block.json`](../oracle/results/block.json), 121 of 121 | Each block's label, a composite's included; a space shows none, and a block arrow's `&nbsp;` padding is a space | Edge labels | One per pointed end, two for `<-->`, none for open, circle or cross ends |
 | Architecture | [`architecture.json`](../oracle/results/architecture.json), 50 of 58 | Each service's title, else its id, and each group's title; a junction shows none | Edge titles | One per end with an arrow |
+| Requirement | [`requirement.json`](../oracle/results/requirement.json), 186 of 186 | Each requirement's name, id and text, and each element's name, type and document; a requirement's type, risk and verification are left out, as each tool words them its own way | Relation types | One per relation but `contains`, which mermaid draws from a crossed circle without a head |
 | Timeline | [`timeline.json`](../oracle/results/timeline.json), 55 of 55 | Each section's title and each period; once there are sections, a period written before the first shows none, as mermaid draws none | Events | None counted, as a timeline has no edge, so every drawing has its arrows right |
 | Git graph | [`git.json`](../oracle/results/git.json), 234 of 258 | Each branch's name, each commit id the source writes, and each tag; an id mermaid makes up is random, so it shows none | None, as a link has no label | None counted, as mermaid draws a link without a head, so every drawing has its arrows right |
 | Gantt | [`gantt.json`](../oracle/results/gantt.json), 75 of 75 | Each section's title and each task's name | None, as a task has no link | None counted, as a gantt chart has no edge, so every drawing has its arrows right |
@@ -111,6 +112,7 @@ The mean is only over inputs whose oracle meaning has a node.
 - `<br>`, `<br/>` and `<br />` are a space.
 - A tag (`<` with a letter or `/`, up to `>`) goes, as the oracle's sanitised labels drop it; so do `*`, `_` and backticks, as Markdown emphasis.
 - In a class diagram a drawing's `<` and `>` are spaces instead, as they hold a generic's type: `List~int~` is drawn `List<int>`.
+  So they are in a requirement diagram, as they hold a type: `<<contains>>`.
 - A Font Awesome icon (`fa:fa-car`) is no word of a label, as mermaid draws an icon there.
 - The oracle's escaped characters (`&lt;`, `&amp;`…) are read back; a tool's are not, as a user would see them.
 
@@ -130,7 +132,7 @@ The second table per width compares layout only where it can: on the inputs ever
 
 ### vt-mermaid's exact measures
 
-vt-mermaid also measures its flowcharts, state, class, ER, block and architecture diagrams from their own geometry (`vt_mermaid::measure`, behind the `measure` feature).
+vt-mermaid also measures its flowcharts, state, class, ER, block, architecture and requirement diagrams from their own geometry (`vt_mermaid::measure`, behind the `measure` feature).
 Set beside the glyph counts in the same table, they show how far the proxies are off.
 
 | Metric | Definition |
@@ -146,7 +148,7 @@ Set beside the glyph counts in the same table, they show how far the proxies are
 | File | Holds |
 |---|---|
 | [`results/summary.md`](results/summary.md) | The flowchart tables |
-| [`sequence`](results/sequence/summary.md), [`state`](results/state/summary.md), [`class`](results/class/summary.md), [`er`](results/er/summary.md), [`block`](results/block/summary.md), [`architecture`](results/architecture/summary.md), [`timeline`](results/timeline/summary.md), [`git`](results/git/summary.md), [`gantt`](results/gantt/summary.md) summaries | The same for each kind |
+| [`sequence`](results/sequence/summary.md), [`state`](results/state/summary.md), [`class`](results/class/summary.md), [`er`](results/er/summary.md), [`block`](results/block/summary.md), [`architecture`](results/architecture/summary.md), [`requirement`](results/requirement/summary.md), [`timeline`](results/timeline/summary.md), [`git`](results/git/summary.md), [`gantt`](results/gantt/summary.md) summaries | The same for each kind |
 | `results/inputs/`, `results/<kind>/inputs/` | One JSON file per input: the oracle's counts and each tool's metrics per width, one line each |
 | [`docs/comparison.md`](../docs/comparison.md) | Every kind on one page, with speed, agreement with mermaid and drawings side by side |
 
