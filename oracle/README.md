@@ -34,6 +34,7 @@ The agreement tests fail on any input where vt-mermaid's parser and mermaid diff
 | [`results/timeline.json`](results/timeline.json) | B | Direction, title, sections in order, and periods (section, text, events in order) |
 | [`results/git.json`](results/git.json) | B | Direction, title, branches in the order drawn, and commits in order (id, message, branch, parents, type, the type a merge names, tags) |
 | [`results/gantt.json`](results/gantt.json) | B | Title, axis format, tick interval, weekday, sections, and tasks in order (id, name, section, start, end, end drawn, tags), or the error `getTasks` throws working their dates out |
+| [`results/requirement.json`](results/requirement.json) | B | Direction, requirements (name, type, id, text, risk, verification method), elements (name, type, doc ref) and relations in order (type, ends) |
 
 - Level B holds the diagram db of every accepted input of that kind.
 - State nodes are states, start and end dots, choices, forks, joins, notes and their groups, composites and their concurrent regions (id, shape, label, further descriptions, parent, direction, note position); edges are transitions and note links (ends, label, arrowhead).
@@ -41,6 +42,7 @@ The agreement tests fail on any input where vt-mermaid's parser and mermaid diff
 - Block diagrams are what mermaid's block renderer lays out: a composite without a name and a `space` have a random id, renamed the same way; `space:<n>` is n blocks, `<id>-0` to `<id>-<n-1>`.
 - A git graph's commit without an id gets `<seq>-<7 random hex digits>` in mermaid, renamed `id-<n>` the same way.
 - A gantt's dates are in milliseconds since 1970 UTC: [`mermaid.mjs`](mermaid.mjs) sets `TZ=UTC` and stops the clock at 1970-01-01, so the dates a `dateFormat` leaves out, which dayjs takes from today, are the same on every day.
+- A requirement diagram's title is left out: only the front matter holds one, which mermaid hands the db when it renders, never when it parses.
 - Styles, classes, links and clicks are left out.
 - A run is deterministic: the same corpus gives the same files.
 

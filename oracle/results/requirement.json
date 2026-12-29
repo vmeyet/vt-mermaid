@@ -1,0 +1,6720 @@
+{
+ "mermaid": "12.3.0",
+ "cases": {
+  "requirement/docs--config-accessibility--L235.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/docs--syntax-requirementDiagram--L12.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/docs--syntax-requirementDiagram--L145.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "__test_req__",
+     "type": "Requirement",
+     "id": "1",
+     "text": "*italicized text* **bold text**",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [],
+   "relations": []
+  },
+  "requirement/docs--syntax-requirementDiagram--L182.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "test_req3",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "the third test text.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "test_req4",
+     "type": "Interface Requirement",
+     "id": "1.2.1",
+     "text": "the fourth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req5",
+     "type": "Physical Requirement",
+     "id": "1.2.2",
+     "text": "the fifth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req6",
+     "type": "Design Constraint",
+     "id": "1.2.3",
+     "text": "the sixth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    },
+    {
+     "name": "test_entity3",
+     "type": "test suite",
+     "docRef": "github.com/all_the_tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req3"
+    },
+    {
+     "type": "contains",
+     "src": "test_req3",
+     "dst": "test_req4"
+    },
+    {
+     "type": "derives",
+     "src": "test_req4",
+     "dst": "test_req5"
+    },
+    {
+     "type": "refines",
+     "src": "test_req5",
+     "dst": "test_req6"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity3",
+     "dst": "test_req5"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/docs--syntax-requirementDiagram--L263.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/docs--syntax-requirementDiagram--L290.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "styling example",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/docs--syntax-requirementDiagram--L312.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "class styling example",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/docs--syntax-requirementDiagram--L368.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "class styling example",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/docs--syntax-requirementDiagram--L39.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "checkout_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "Orders must be payable online.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "payment_req",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "Card payments must be authorised.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "checkout_service",
+     "type": "service",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "contains",
+     "src": "checkout_req",
+     "dst": "payment_req"
+    },
+    {
+     "type": "satisfies",
+     "src": "checkout_service",
+     "dst": "payment_req"
+    }
+   ]
+  },
+  "requirement/docs--syntax-requirementDiagram--L65.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "checkout_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "Orders must be payable online.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "payment_req",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "Card payments must be authorised.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "checkout_service",
+     "type": "service",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "contains",
+     "src": "checkout_req",
+     "dst": "payment_req"
+    },
+    {
+     "type": "satisfies",
+     "src": "checkout_service",
+     "dst": "payment_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements--2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall perform the action.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "func_req",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the system shall respond within 100ms.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "perf_req",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "throughput must exceed 1000 requests per second.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "hw_element",
+     "type": "hardware",
+     "docRef": "specs/hw_spec.pdf"
+    },
+    {
+     "name": "sw_element",
+     "type": "software",
+     "docRef": "github.com/org/repo"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "hw_element",
+     "dst": "sys_req"
+    },
+    {
+     "type": "verifies",
+     "src": "sw_element",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "perf_req"
+    },
+    {
+     "type": "traces",
+     "src": "func_req",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements--3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall perform the action.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "func_req",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the system shall respond within 100ms.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "perf_req",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "throughput must exceed 1000 requests per second.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "hw_element",
+     "type": "hardware",
+     "docRef": "specs/hw_spec.pdf"
+    },
+    {
+     "name": "sw_element",
+     "type": "software",
+     "docRef": "github.com/org/repo"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "hw_element",
+     "dst": "sys_req"
+    },
+    {
+     "type": "verifies",
+     "src": "sw_element",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "perf_req"
+    },
+    {
+     "type": "traces",
+     "src": "func_req",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements--4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall perform the action.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "func_req",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the system shall respond within 100ms.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "perf_req",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "throughput must exceed 1000 requests per second.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "hw_element",
+     "type": "hardware",
+     "docRef": "specs/hw_spec.pdf"
+    },
+    {
+     "name": "sw_element",
+     "type": "software",
+     "docRef": "github.com/org/repo"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "hw_element",
+     "dst": "sys_req"
+    },
+    {
+     "type": "verifies",
+     "src": "sw_element",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "perf_req"
+    },
+    {
+     "type": "traces",
+     "src": "func_req",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements--5.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall perform the action.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "func_req",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the system shall respond within 100ms.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "perf_req",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "throughput must exceed 1000 requests per second.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "hw_element",
+     "type": "hardware",
+     "docRef": "specs/hw_spec.pdf"
+    },
+    {
+     "name": "sw_element",
+     "type": "software",
+     "docRef": "github.com/org/repo"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "hw_element",
+     "dst": "sys_req"
+    },
+    {
+     "type": "verifies",
+     "src": "sw_element",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "perf_req"
+    },
+    {
+     "type": "traces",
+     "src": "func_req",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements--6.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall perform the action.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "func_req",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the system shall respond within 100ms.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "perf_req",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "throughput must exceed 1000 requests per second.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "hw_element",
+     "type": "hardware",
+     "docRef": "specs/hw_spec.pdf"
+    },
+    {
+     "name": "sw_element",
+     "type": "software",
+     "docRef": "github.com/org/repo"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "hw_element",
+     "dst": "sys_req"
+    },
+    {
+     "type": "verifies",
+     "src": "sw_element",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "perf_req"
+    },
+    {
+     "type": "traces",
+     "src": "func_req",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall perform the action.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "func_req",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the system shall respond within 100ms.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "perf_req",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "throughput must exceed 1000 requests per second.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "hw_element",
+     "type": "hardware",
+     "docRef": "specs/hw_spec.pdf"
+    },
+    {
+     "name": "sw_element",
+     "type": "software",
+     "docRef": "github.com/org/repo"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "hw_element",
+     "dst": "sys_req"
+    },
+    {
+     "type": "verifies",
+     "src": "sw_element",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "func_req"
+    },
+    {
+     "type": "contains",
+     "src": "sys_req",
+     "dst": "perf_req"
+    },
+    {
+     "type": "traces",
+     "src": "func_req",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-diagram-with-a-title-neo-look-neo-dark-them.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-diagram-with-a-title-neo-look-neo-theme.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-diagram-with-a-title-neo-look-redux-color-t.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-diagram-with-a-title-neo-look-redux-dark-co.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-diagram-with-a-title-neo-look-redux-dark-th.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-diagram-with-a-title-neo-look-redux-theme.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-not-so-simple-requirement-diagram-default.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "test_req3",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "the third test text.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "test_req4",
+     "type": "Interface Requirement",
+     "id": "1.2.1",
+     "text": "the fourth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req5",
+     "type": "Physical Requirement",
+     "id": "1.2.2",
+     "text": "the fifth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req6",
+     "type": "Design Constraint",
+     "id": "1.2.3",
+     "text": "the sixth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    },
+    {
+     "name": "test_entity3",
+     "type": "test suite",
+     "docRef": "github.com/all_the_tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req3"
+    },
+    {
+     "type": "contains",
+     "src": "test_req3",
+     "dst": "test_req4"
+    },
+    {
+     "type": "derives",
+     "src": "test_req4",
+     "dst": "test_req5"
+    },
+    {
+     "type": "refines",
+     "src": "test_req5",
+     "dst": "test_req6"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity3",
+     "dst": "test_req5"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-not-so-simple-requirement-diagram-elk-layou.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "test_req3",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "the third test text.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "test_req4",
+     "type": "Interface Requirement",
+     "id": "1.2.1",
+     "text": "the fourth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req5",
+     "type": "Physical Requirement",
+     "id": "1.2.2",
+     "text": "the fifth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req6",
+     "type": "Design Constraint",
+     "id": "1.2.3",
+     "text": "the sixth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    },
+    {
+     "name": "test_entity3",
+     "type": "test suite",
+     "docRef": "github.com/all_the_tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req3"
+    },
+    {
+     "type": "contains",
+     "src": "test_req3",
+     "dst": "test_req4"
+    },
+    {
+     "type": "derives",
+     "src": "test_req4",
+     "dst": "test_req5"
+    },
+    {
+     "type": "refines",
+     "src": "test_req5",
+     "dst": "test_req6"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity3",
+     "dst": "test_req5"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-not-so-simple-requirement-diagram-handdrawn.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "test_req3",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "the third test text.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "test_req4",
+     "type": "Interface Requirement",
+     "id": "1.2.1",
+     "text": "the fourth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req5",
+     "type": "Physical Requirement",
+     "id": "1.2.2",
+     "text": "the fifth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req6",
+     "type": "Design Constraint",
+     "id": "1.2.3",
+     "text": "the sixth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    },
+    {
+     "name": "test_entity3",
+     "type": "test suite",
+     "docRef": "github.com/all_the_tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req3"
+    },
+    {
+     "type": "contains",
+     "src": "test_req3",
+     "dst": "test_req4"
+    },
+    {
+     "type": "derives",
+     "src": "test_req4",
+     "dst": "test_req5"
+    },
+    {
+     "type": "refines",
+     "src": "test_req5",
+     "dst": "test_req6"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity3",
+     "dst": "test_req5"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-not-so-simple-requirement-diagram-without-h-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "test_req3",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "the third test text.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "test_req4",
+     "type": "Interface Requirement",
+     "id": "1.2.1",
+     "text": "the fourth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req5",
+     "type": "Physical Requirement",
+     "id": "1.2.2",
+     "text": "the fifth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req6",
+     "type": "Design Constraint",
+     "id": "1.2.3",
+     "text": "the sixth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    },
+    {
+     "name": "test_entity3",
+     "type": "test suite",
+     "docRef": "github.com/all_the_tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req3"
+    },
+    {
+     "type": "contains",
+     "src": "test_req3",
+     "dst": "test_req4"
+    },
+    {
+     "type": "derives",
+     "src": "test_req4",
+     "dst": "test_req5"
+    },
+    {
+     "type": "refines",
+     "src": "test_req5",
+     "dst": "test_req6"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity3",
+     "dst": "test_req5"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-not-so-simple-requirement-diagram-without-h-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "test_req3",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "the third test text.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "test_req4",
+     "type": "Interface Requirement",
+     "id": "1.2.1",
+     "text": "the fourth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req5",
+     "type": "Physical Requirement",
+     "id": "1.2.2",
+     "text": "the fifth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req6",
+     "type": "Design Constraint",
+     "id": "1.2.3",
+     "text": "the sixth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    },
+    {
+     "name": "test_entity3",
+     "type": "test suite",
+     "docRef": "github.com/all_the_tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req3"
+    },
+    {
+     "type": "contains",
+     "src": "test_req3",
+     "dst": "test_req4"
+    },
+    {
+     "type": "derives",
+     "src": "test_req4",
+     "dst": "test_req5"
+    },
+    {
+     "type": "refines",
+     "src": "test_req5",
+     "dst": "test_req6"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity3",
+     "dst": "test_req5"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-not-so-simple-requirement-diagram-without-h.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "test_req3",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "the third test text.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "test_req4",
+     "type": "Interface Requirement",
+     "id": "1.2.1",
+     "text": "the fourth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req5",
+     "type": "Physical Requirement",
+     "id": "1.2.2",
+     "text": "the fifth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "test_req6",
+     "type": "Design Constraint",
+     "id": "1.2.3",
+     "text": "the sixth test text.",
+     "risk": "Medium",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    },
+    {
+     "name": "test_entity3",
+     "type": "test suite",
+     "docRef": "github.com/all_the_tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req3"
+    },
+    {
+     "type": "contains",
+     "src": "test_req3",
+     "dst": "test_req4"
+    },
+    {
+     "type": "derives",
+     "src": "test_req4",
+     "dst": "test_req5"
+    },
+    {
+     "type": "refines",
+     "src": "test_req5",
+     "dst": "test_req6"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity3",
+     "dst": "test_req5"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-bt-direction-defau.mmd": {
+   "direction": "BT",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-bt-direction-elk-l.mmd": {
+   "direction": "BT",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-bt-direction-handd.mmd": {
+   "direction": "BT",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-empty-information--2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "",
+     "text": "",
+     "risk": "",
+     "verifyMethod": ""
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-empty-information--3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "",
+     "text": "",
+     "risk": "",
+     "verifyMethod": ""
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-empty-information-.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "",
+     "text": "",
+     "risk": "",
+     "verifyMethod": ""
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-lr-direction-defau.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-lr-direction-elk-l.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-lr-direction-handd.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-rl-direction-defau.mmd": {
+   "direction": "RL",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-rl-direction-elk-l.mmd": {
+   "direction": "RL",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-rl-direction-handd.mmd": {
+   "direction": "RL",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-tb-direction-defau.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-tb-direction-elk-l.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-requirement-diagram-with-tb-direction-handd.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-default.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-elk-layout.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-handdrawn-look.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-neo-look-neo-dar.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-neo-look-neo-the.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-neo-look-redux-c.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-neo-look-redux-d-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-neo-look-redux-d.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-neo-look-redux-t.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-without-htmllabe-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-without-htmllabe-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-a-simple-requirement-diagram-without-htmllabe.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-relationship-types-neo-look-neo-dark-them.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_0",
+     "type": "Requirement",
+     "id": "0",
+     "text": "req 0.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req 1.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_2",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req 2.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_3",
+     "type": "Requirement",
+     "id": "3",
+     "text": "req 3.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_4",
+     "type": "Requirement",
+     "id": "4",
+     "text": "req 4.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_5",
+     "type": "Requirement",
+     "id": "5",
+     "text": "req 5.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_6",
+     "type": "Requirement",
+     "id": "6",
+     "text": "req 6.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_0",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_1",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_2",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_3",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_4",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_5",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_6",
+     "type": "system",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "contains",
+     "src": "elem_0",
+     "dst": "req_0"
+    },
+    {
+     "type": "copies",
+     "src": "elem_1",
+     "dst": "req_1"
+    },
+    {
+     "type": "derives",
+     "src": "elem_2",
+     "dst": "req_2"
+    },
+    {
+     "type": "satisfies",
+     "src": "elem_3",
+     "dst": "req_3"
+    },
+    {
+     "type": "verifies",
+     "src": "elem_4",
+     "dst": "req_4"
+    },
+    {
+     "type": "refines",
+     "src": "elem_5",
+     "dst": "req_5"
+    },
+    {
+     "type": "traces",
+     "src": "elem_6",
+     "dst": "req_6"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-relationship-types-neo-look-neo-theme.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_0",
+     "type": "Requirement",
+     "id": "0",
+     "text": "req 0.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req 1.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_2",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req 2.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_3",
+     "type": "Requirement",
+     "id": "3",
+     "text": "req 3.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_4",
+     "type": "Requirement",
+     "id": "4",
+     "text": "req 4.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_5",
+     "type": "Requirement",
+     "id": "5",
+     "text": "req 5.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_6",
+     "type": "Requirement",
+     "id": "6",
+     "text": "req 6.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_0",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_1",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_2",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_3",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_4",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_5",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_6",
+     "type": "system",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "contains",
+     "src": "elem_0",
+     "dst": "req_0"
+    },
+    {
+     "type": "copies",
+     "src": "elem_1",
+     "dst": "req_1"
+    },
+    {
+     "type": "derives",
+     "src": "elem_2",
+     "dst": "req_2"
+    },
+    {
+     "type": "satisfies",
+     "src": "elem_3",
+     "dst": "req_3"
+    },
+    {
+     "type": "verifies",
+     "src": "elem_4",
+     "dst": "req_4"
+    },
+    {
+     "type": "refines",
+     "src": "elem_5",
+     "dst": "req_5"
+    },
+    {
+     "type": "traces",
+     "src": "elem_6",
+     "dst": "req_6"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-relationship-types-neo-look-redux-color-t.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_0",
+     "type": "Requirement",
+     "id": "0",
+     "text": "req 0.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req 1.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_2",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req 2.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_3",
+     "type": "Requirement",
+     "id": "3",
+     "text": "req 3.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_4",
+     "type": "Requirement",
+     "id": "4",
+     "text": "req 4.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_5",
+     "type": "Requirement",
+     "id": "5",
+     "text": "req 5.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_6",
+     "type": "Requirement",
+     "id": "6",
+     "text": "req 6.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_0",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_1",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_2",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_3",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_4",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_5",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_6",
+     "type": "system",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "contains",
+     "src": "elem_0",
+     "dst": "req_0"
+    },
+    {
+     "type": "copies",
+     "src": "elem_1",
+     "dst": "req_1"
+    },
+    {
+     "type": "derives",
+     "src": "elem_2",
+     "dst": "req_2"
+    },
+    {
+     "type": "satisfies",
+     "src": "elem_3",
+     "dst": "req_3"
+    },
+    {
+     "type": "verifies",
+     "src": "elem_4",
+     "dst": "req_4"
+    },
+    {
+     "type": "refines",
+     "src": "elem_5",
+     "dst": "req_5"
+    },
+    {
+     "type": "traces",
+     "src": "elem_6",
+     "dst": "req_6"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-relationship-types-neo-look-redux-dark-co.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_0",
+     "type": "Requirement",
+     "id": "0",
+     "text": "req 0.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req 1.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_2",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req 2.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_3",
+     "type": "Requirement",
+     "id": "3",
+     "text": "req 3.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_4",
+     "type": "Requirement",
+     "id": "4",
+     "text": "req 4.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_5",
+     "type": "Requirement",
+     "id": "5",
+     "text": "req 5.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_6",
+     "type": "Requirement",
+     "id": "6",
+     "text": "req 6.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_0",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_1",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_2",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_3",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_4",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_5",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_6",
+     "type": "system",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "contains",
+     "src": "elem_0",
+     "dst": "req_0"
+    },
+    {
+     "type": "copies",
+     "src": "elem_1",
+     "dst": "req_1"
+    },
+    {
+     "type": "derives",
+     "src": "elem_2",
+     "dst": "req_2"
+    },
+    {
+     "type": "satisfies",
+     "src": "elem_3",
+     "dst": "req_3"
+    },
+    {
+     "type": "verifies",
+     "src": "elem_4",
+     "dst": "req_4"
+    },
+    {
+     "type": "refines",
+     "src": "elem_5",
+     "dst": "req_5"
+    },
+    {
+     "type": "traces",
+     "src": "elem_6",
+     "dst": "req_6"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-relationship-types-neo-look-redux-dark-th.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_0",
+     "type": "Requirement",
+     "id": "0",
+     "text": "req 0.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req 1.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_2",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req 2.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_3",
+     "type": "Requirement",
+     "id": "3",
+     "text": "req 3.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_4",
+     "type": "Requirement",
+     "id": "4",
+     "text": "req 4.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_5",
+     "type": "Requirement",
+     "id": "5",
+     "text": "req 5.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_6",
+     "type": "Requirement",
+     "id": "6",
+     "text": "req 6.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_0",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_1",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_2",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_3",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_4",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_5",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_6",
+     "type": "system",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "contains",
+     "src": "elem_0",
+     "dst": "req_0"
+    },
+    {
+     "type": "copies",
+     "src": "elem_1",
+     "dst": "req_1"
+    },
+    {
+     "type": "derives",
+     "src": "elem_2",
+     "dst": "req_2"
+    },
+    {
+     "type": "satisfies",
+     "src": "elem_3",
+     "dst": "req_3"
+    },
+    {
+     "type": "verifies",
+     "src": "elem_4",
+     "dst": "req_4"
+    },
+    {
+     "type": "refines",
+     "src": "elem_5",
+     "dst": "req_5"
+    },
+    {
+     "type": "traces",
+     "src": "elem_6",
+     "dst": "req_6"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-relationship-types-neo-look-redux-theme.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_0",
+     "type": "Requirement",
+     "id": "0",
+     "text": "req 0.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req 1.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_2",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req 2.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_3",
+     "type": "Requirement",
+     "id": "3",
+     "text": "req 3.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_4",
+     "type": "Requirement",
+     "id": "4",
+     "text": "req 4.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_5",
+     "type": "Requirement",
+     "id": "5",
+     "text": "req 5.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req_6",
+     "type": "Requirement",
+     "id": "6",
+     "text": "req 6.",
+     "risk": "Low",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_0",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_1",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_2",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_3",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_4",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_5",
+     "type": "system",
+     "docRef": ""
+    },
+    {
+     "name": "elem_6",
+     "type": "system",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "contains",
+     "src": "elem_0",
+     "dst": "req_0"
+    },
+    {
+     "type": "copies",
+     "src": "elem_1",
+     "dst": "req_1"
+    },
+    {
+     "type": "derives",
+     "src": "elem_2",
+     "dst": "req_2"
+    },
+    {
+     "type": "satisfies",
+     "src": "elem_3",
+     "dst": "req_3"
+    },
+    {
+     "type": "verifies",
+     "src": "elem_4",
+     "dst": "req_4"
+    },
+    {
+     "type": "refines",
+     "src": "elem_5",
+     "dst": "req_5"
+    },
+    {
+     "type": "traces",
+     "src": "elem_6",
+     "dst": "req_6"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-requirement-types-neo-look-neo-dark-theme.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "basic requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req2",
+     "type": "Functional Requirement",
+     "id": "2",
+     "text": "functional requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "req3",
+     "type": "Interface Requirement",
+     "id": "3",
+     "text": "interface requirement.",
+     "risk": "High",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "req4",
+     "type": "Performance Requirement",
+     "id": "4",
+     "text": "performance requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req5",
+     "type": "Physical Requirement",
+     "id": "5",
+     "text": "physical requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req6",
+     "type": "Design Constraint",
+     "id": "6",
+     "text": "design constraint.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-requirement-types-neo-look-neo-theme.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "basic requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req2",
+     "type": "Functional Requirement",
+     "id": "2",
+     "text": "functional requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "req3",
+     "type": "Interface Requirement",
+     "id": "3",
+     "text": "interface requirement.",
+     "risk": "High",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "req4",
+     "type": "Performance Requirement",
+     "id": "4",
+     "text": "performance requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req5",
+     "type": "Physical Requirement",
+     "id": "5",
+     "text": "physical requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req6",
+     "type": "Design Constraint",
+     "id": "6",
+     "text": "design constraint.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-requirement-types-neo-look-redux-color-th.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "basic requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req2",
+     "type": "Functional Requirement",
+     "id": "2",
+     "text": "functional requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "req3",
+     "type": "Interface Requirement",
+     "id": "3",
+     "text": "interface requirement.",
+     "risk": "High",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "req4",
+     "type": "Performance Requirement",
+     "id": "4",
+     "text": "performance requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req5",
+     "type": "Physical Requirement",
+     "id": "5",
+     "text": "physical requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req6",
+     "type": "Design Constraint",
+     "id": "6",
+     "text": "design constraint.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-requirement-types-neo-look-redux-dark-col.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "basic requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req2",
+     "type": "Functional Requirement",
+     "id": "2",
+     "text": "functional requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "req3",
+     "type": "Interface Requirement",
+     "id": "3",
+     "text": "interface requirement.",
+     "risk": "High",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "req4",
+     "type": "Performance Requirement",
+     "id": "4",
+     "text": "performance requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req5",
+     "type": "Physical Requirement",
+     "id": "5",
+     "text": "physical requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req6",
+     "type": "Design Constraint",
+     "id": "6",
+     "text": "design constraint.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-requirement-types-neo-look-redux-dark-the.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "basic requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req2",
+     "type": "Functional Requirement",
+     "id": "2",
+     "text": "functional requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "req3",
+     "type": "Interface Requirement",
+     "id": "3",
+     "text": "interface requirement.",
+     "risk": "High",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "req4",
+     "type": "Performance Requirement",
+     "id": "4",
+     "text": "performance requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req5",
+     "type": "Physical Requirement",
+     "id": "5",
+     "text": "physical requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req6",
+     "type": "Design Constraint",
+     "id": "6",
+     "text": "design constraint.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-all-requirement-types-neo-look-redux-theme.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req1",
+     "type": "Requirement",
+     "id": "1",
+     "text": "basic requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req2",
+     "type": "Functional Requirement",
+     "id": "2",
+     "text": "functional requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    },
+    {
+     "name": "req3",
+     "type": "Interface Requirement",
+     "id": "3",
+     "text": "interface requirement.",
+     "risk": "High",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "req4",
+     "type": "Performance Requirement",
+     "id": "4",
+     "text": "performance requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "req5",
+     "type": "Physical Requirement",
+     "id": "5",
+     "text": "physical requirement.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req6",
+     "type": "Design Constraint",
+     "id": "6",
+     "text": "design constraint.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-an-element-with-type-and-docref-neo-look-neo--2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "perf_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "latency under 100ms.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_suite",
+     "type": "test suite",
+     "docRef": "github.com/org/tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test_suite",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-an-element-with-type-and-docref-neo-look-neo-.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "perf_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "latency under 100ms.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_suite",
+     "type": "test suite",
+     "docRef": "github.com/org/tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test_suite",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-an-element-with-type-and-docref-neo-look-redu-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "perf_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "latency under 100ms.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_suite",
+     "type": "test suite",
+     "docRef": "github.com/org/tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test_suite",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-an-element-with-type-and-docref-neo-look-redu-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "perf_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "latency under 100ms.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_suite",
+     "type": "test suite",
+     "docRef": "github.com/org/tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test_suite",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-an-element-with-type-and-docref-neo-look-redu-4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "perf_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "latency under 100ms.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_suite",
+     "type": "test suite",
+     "docRef": "github.com/org/tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test_suite",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-an-element-with-type-and-docref-neo-look-redu.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "perf_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "latency under 100ms.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_suite",
+     "type": "test suite",
+     "docRef": "github.com/org/tests"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test_suite",
+     "dst": "perf_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-bt-direction-neo-look-neo-dark-t.mmd": {
+   "direction": "BT",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-bt-direction-neo-look-neo-theme.mmd": {
+   "direction": "BT",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-bt-direction-neo-look-redux-colo.mmd": {
+   "direction": "BT",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-bt-direction-neo-look-redux-dark-2.mmd": {
+   "direction": "BT",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-bt-direction-neo-look-redux-dark.mmd": {
+   "direction": "BT",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-bt-direction-neo-look-redux-them.mmd": {
+   "direction": "BT",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-lr-direction-neo-look-neo-dark-t.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-lr-direction-neo-look-neo-theme.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-lr-direction-neo-look-redux-colo.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-lr-direction-neo-look-redux-dark-2.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-lr-direction-neo-look-redux-dark.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-lr-direction-neo-look-redux-them.mmd": {
+   "direction": "LR",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-rl-direction-neo-look-neo-dark-t.mmd": {
+   "direction": "RL",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-rl-direction-neo-look-neo-theme.mmd": {
+   "direction": "RL",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-rl-direction-neo-look-redux-colo.mmd": {
+   "direction": "RL",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-rl-direction-neo-look-redux-dark-2.mmd": {
+   "direction": "RL",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-rl-direction-neo-look-redux-dark.mmd": {
+   "direction": "RL",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-rl-direction-neo-look-redux-them.mmd": {
+   "direction": "RL",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-tb-direction-neo-look-neo-dark-t.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-tb-direction-neo-look-neo-theme.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-tb-direction-neo-look-redux-colo.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-tb-direction-neo-look-redux-dark-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-tb-direction-neo-look-redux-dark.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-diagram-with-tb-direction-neo-look-redux-them.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    },
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [],
+   "relations": [
+    {
+     "type": "derives",
+     "src": "req_a",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-edge-labels-correctly-when-flowchart-htmllabe-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-edge-labels-correctly-when-flowchart-htmllabe-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-edge-labels-correctly-when-flowchart-htmllabe.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-relationship-using-reverse-arrow-direction-ne-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "10",
+     "text": "system level requirement.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "design_doc",
+     "type": "document",
+     "docRef": "docs/design.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "copies",
+     "src": "design_doc",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-relationship-using-reverse-arrow-direction-ne-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "10",
+     "text": "system level requirement.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "design_doc",
+     "type": "document",
+     "docRef": "docs/design.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "copies",
+     "src": "design_doc",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-relationship-using-reverse-arrow-direction-ne-4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "10",
+     "text": "system level requirement.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "design_doc",
+     "type": "document",
+     "docRef": "docs/design.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "copies",
+     "src": "design_doc",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-relationship-using-reverse-arrow-direction-ne-5.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "10",
+     "text": "system level requirement.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "design_doc",
+     "type": "document",
+     "docRef": "docs/design.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "copies",
+     "src": "design_doc",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-relationship-using-reverse-arrow-direction-ne-6.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "10",
+     "text": "system level requirement.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "design_doc",
+     "type": "document",
+     "docRef": "docs/design.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "copies",
+     "src": "design_doc",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-relationship-using-reverse-arrow-direction-ne.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "sys_req",
+     "type": "Requirement",
+     "id": "10",
+     "text": "system level requirement.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "design_doc",
+     "type": "document",
+     "docRef": "docs/design.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "copies",
+     "src": "design_doc",
+     "dst": "sys_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-and-without-in-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-and-without-in-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-and-without-in.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-long-and-short-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text that is long and takes up a lot of space.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity_name_that_is_extra_long",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-long-and-short-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text that is long and takes up a lot of space.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity_name_that_is_extra_long",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-long-and-short-4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text that is long and takes up a lot of space.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity_name_that_is_extra_long",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-long-and-short-5.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text that is long and takes up a lot of space.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity_name_that_is_extra_long",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-long-and-short-6.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text that is long and takes up a lot of space.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity_name_that_is_extra_long",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-long-and-short.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text that is long and takes up a lot of space.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity_name_that_is_extra_long",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-markdown-text--2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "__my bolded name__",
+     "type": "Requirement",
+     "id": "1",
+     "text": "**Bolded text** _italicized text_",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "*my italicized name*",
+     "type": "**Bolded type** _italicized type_",
+     "docRef": "*Italicized* __Bolded__"
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-markdown-text--3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "__my bolded name__",
+     "type": "Requirement",
+     "id": "1",
+     "text": "**Bolded text** _italicized text_",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "*my italicized name*",
+     "type": "**Bolded type** _italicized type_",
+     "docRef": "*Italicized* __Bolded__"
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-markdown-text--4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "__my bolded name__",
+     "type": "Requirement",
+     "id": "1",
+     "text": "**Bolded text** _italicized text_",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "*my italicized name*",
+     "type": "**Bolded type** _italicized type_",
+     "docRef": "*Italicized* __Bolded__"
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-markdown-text--5.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "__my bolded name__",
+     "type": "Requirement",
+     "id": "1",
+     "text": "**Bolded text** _italicized text_",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "*my italicized name*",
+     "type": "**Bolded type** _italicized type_",
+     "docRef": "*Italicized* __Bolded__"
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-markdown-text--6.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "__my bolded name__",
+     "type": "Requirement",
+     "id": "1",
+     "text": "**Bolded text** _italicized text_",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "*my italicized name*",
+     "type": "**Bolded type** _italicized type_",
+     "docRef": "*Italicized* __Bolded__"
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-markdown-text-.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "__my bolded name__",
+     "type": "Requirement",
+     "id": "1",
+     "text": "**Bolded text** _italicized text_",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "*my italicized name*",
+     "type": "**Bolded type** _italicized type_",
+     "docRef": "*Italicized* __Bolded__"
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-quoted-text-fo-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test req name with spaces",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text that is long and takes up a lot of space.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test entity name that is extra long with spaces",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-quoted-text-fo-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test req name with spaces",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text that is long and takes up a lot of space.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test entity name that is extra long with spaces",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-quoted-text-fo.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test req name with spaces",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text that is long and takes up a lot of space.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test entity name that is extra long with spaces",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-10.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-11.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-12.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-13.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-14.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-15.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-16.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-17.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-18.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-19.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-20.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-21.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-22.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-23.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-24.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-5.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-6.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-7.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-8.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied-9.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-and-elements-with-styles-applied.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-empty-bodies-neo-look-neo-d.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "empty_req",
+     "type": "Requirement",
+     "id": "",
+     "text": "",
+     "risk": "",
+     "verifyMethod": ""
+    }
+   ],
+   "elements": [
+    {
+     "name": "empty_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-empty-bodies-neo-look-neo-t.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "empty_req",
+     "type": "Requirement",
+     "id": "",
+     "text": "",
+     "risk": "",
+     "verifyMethod": ""
+    }
+   ],
+   "elements": [
+    {
+     "name": "empty_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-empty-bodies-neo-look-redux-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "empty_req",
+     "type": "Requirement",
+     "id": "",
+     "text": "",
+     "risk": "",
+     "verifyMethod": ""
+    }
+   ],
+   "elements": [
+    {
+     "name": "empty_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-empty-bodies-neo-look-redux-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "empty_req",
+     "type": "Requirement",
+     "id": "",
+     "text": "",
+     "risk": "",
+     "verifyMethod": ""
+    }
+   ],
+   "elements": [
+    {
+     "name": "empty_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-empty-bodies-neo-look-redux-4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "empty_req",
+     "type": "Requirement",
+     "id": "",
+     "text": "",
+     "risk": "",
+     "verifyMethod": ""
+    }
+   ],
+   "elements": [
+    {
+     "name": "empty_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-empty-bodies-neo-look-redux.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "empty_req",
+     "type": "Requirement",
+     "id": "",
+     "text": "",
+     "risk": "",
+     "verifyMethod": ""
+    }
+   ],
+   "elements": [
+    {
+     "name": "empty_entity",
+     "type": "",
+     "docRef": ""
+    }
+   ],
+   "relations": []
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-quoted-names-containing-spa-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "system performance requirement",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall meet performance targets.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test harness component",
+     "type": "test suite",
+     "docRef": "docs/test_harness.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test harness component",
+     "dst": "system performance requirement"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-quoted-names-containing-spa-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "system performance requirement",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall meet performance targets.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test harness component",
+     "type": "test suite",
+     "docRef": "docs/test_harness.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test harness component",
+     "dst": "system performance requirement"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-quoted-names-containing-spa-4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "system performance requirement",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall meet performance targets.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test harness component",
+     "type": "test suite",
+     "docRef": "docs/test_harness.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test harness component",
+     "dst": "system performance requirement"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-quoted-names-containing-spa-5.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "system performance requirement",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall meet performance targets.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test harness component",
+     "type": "test suite",
+     "docRef": "docs/test_harness.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test harness component",
+     "dst": "system performance requirement"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-quoted-names-containing-spa-6.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "system performance requirement",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall meet performance targets.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test harness component",
+     "type": "test suite",
+     "docRef": "docs/test_harness.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test harness component",
+     "dst": "system performance requirement"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-quoted-names-containing-spa.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "system performance requirement",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the system shall meet performance targets.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test harness component",
+     "type": "test suite",
+     "docRef": "docs/test_harness.md"
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "test harness component",
+     "dst": "system performance requirement"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-class-s-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_a",
+     "type": "module",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "src": "elem_a",
+     "dst": "req_a"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-class-s-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_a",
+     "type": "module",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "src": "elem_a",
+     "dst": "req_a"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-class-s-4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_a",
+     "type": "module",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "src": "elem_a",
+     "dst": "req_a"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-class-s-5.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_a",
+     "type": "module",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "src": "elem_a",
+     "dst": "req_a"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-class-s-6.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_a",
+     "type": "module",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "src": "elem_a",
+     "dst": "req_a"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-class-s.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_a",
+     "type": "Requirement",
+     "id": "1",
+     "text": "req A.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_a",
+     "type": "module",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "src": "elem_a",
+     "dst": "req_a"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-classde-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B with shorthand class.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_b",
+     "type": "service",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "elem_b",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-classde-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B with shorthand class.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_b",
+     "type": "service",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "elem_b",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-classde-4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B with shorthand class.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_b",
+     "type": "service",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "elem_b",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-classde-5.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B with shorthand class.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_b",
+     "type": "service",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "elem_b",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-classde-6.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B with shorthand class.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_b",
+     "type": "service",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "elem_b",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-classde.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_b",
+     "type": "Requirement",
+     "id": "2",
+     "text": "req B with shorthand class.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "elem_b",
+     "type": "service",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "verifies",
+     "src": "elem_b",
+     "dst": "req_b"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-style-s-2.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "styled_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "a styled requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "styled_entity",
+     "type": "component",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "styled_entity",
+     "dst": "styled_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-style-s-3.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "styled_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "a styled requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "styled_entity",
+     "type": "component",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "styled_entity",
+     "dst": "styled_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-style-s-4.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "styled_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "a styled requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "styled_entity",
+     "type": "component",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "styled_entity",
+     "dst": "styled_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-style-s-5.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "styled_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "a styled requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "styled_entity",
+     "type": "component",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "styled_entity",
+     "dst": "styled_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-style-s-6.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "styled_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "a styled requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "styled_entity",
+     "type": "component",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "styled_entity",
+     "dst": "styled_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-nightly-check-requirements-with-styles-applied-from-style-s.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "styled_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "a styled requirement.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "styled_entity",
+     "type": "component",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "styled_entity",
+     "dst": "styled_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-pr-check-sample.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "test_req3",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "the third test text.",
+     "risk": "Medium",
+     "verifyMethod": "Demonstration"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req3"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-pr-check-should-render-a-basic-requirement-diagram-with-rel.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-visual-check-with-a-theme-default.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--platform-dev-diagrams-knsv-knsv2-11-requirement-elk.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/e2e--platform-dev-diagrams-layout-tests-elk-edge-cases-requirement-label-alignment.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "req_login",
+     "type": "Functional Requirement",
+     "id": "REQ_LOGIN_001",
+     "text": "The user can sign in with a registered account and see a useful validation error.",
+     "risk": "Medium",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "ui_form",
+     "type": "login_form",
+     "docRef": "UX_LOGIN"
+    },
+    {
+     "name": "auth_service",
+     "type": "backend_service",
+     "docRef": "AUTH_SVC"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "ui_form",
+     "dst": "req_login"
+    },
+    {
+     "type": "traces",
+     "src": "auth_service",
+     "dst": "req_login"
+    }
+   ]
+  },
+  "requirement/e2e--platform-dev-diagrams-layout-tests-elk-edge-cases-should-render-edge-labels-corr.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "test_req2",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "the second test text.",
+     "risk": "Low",
+     "verifyMethod": "Inspection"
+    }
+   ],
+   "elements": [
+    {
+     "name": "test_entity",
+     "type": "simulation",
+     "docRef": ""
+    },
+    {
+     "name": "test_entity2",
+     "type": "word doc",
+     "docRef": "reqs/test_entity"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "test_entity",
+     "dst": "test_req2"
+    },
+    {
+     "type": "traces",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "contains",
+     "src": "test_req",
+     "dst": "test_req2"
+    },
+    {
+     "type": "verifies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    },
+    {
+     "type": "copies",
+     "src": "test_entity2",
+     "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/spec--config-appearance--L31.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [],
+   "relations": []
+  },
+  "requirement/spec--rendering-util-multi-diagram-id-uniqueness--L42.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "test_req",
+     "type": "Requirement",
+     "id": "1",
+     "text": "the test text.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [],
+   "relations": []
+  }
+ }
+}

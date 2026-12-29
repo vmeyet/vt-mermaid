@@ -1,5 +1,6 @@
 // Parses every corpus input with mermaid and writes what it accepts (level A) and, for flowchart, sequence, state,
-// class, er, block, architecture, timeline, git and gantt, the diagram db (level B) to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
+// class, er, block, architecture, timeline, git, gantt and requirement, the diagram db (level B) to
+// oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
 // Usage: node oracle/oracle.mjs <corpus-dir> <results-dir>
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,6 +25,7 @@ const MEANINGS = {
   timeline: timelineMeaning,
   git: gitMeaning,
   gantt: ganttMeaning,
+  requirement: requirementMeaning,
 };
 const parse = {};
 const meanings = Object.fromEntries(Object.keys(MEANINGS).map((kind) => [kind, {}]));
@@ -281,6 +283,24 @@ function ganttMeaning(db) {
       renderEnd: time(renderEndTime),
       tags: ['active', 'done', 'crit', 'milestone', 'vert'].filter((tag) => tags[tag]),
     })),
+  };
+}
+
+// The requirements, elements and relations of mermaid's requirement db, in the order written; a field left out is ''.
+// The title is left out: only mermaid's `render` hands the db the front matter's.
+function requirementMeaning(db) {
+  return {
+    direction: db.getDirection(),
+    requirements: [...db.getRequirements().values()].map(({ name, type, requirementId, text, risk, verifyMethod }) => ({
+      name,
+      type,
+      id: requirementId,
+      text,
+      risk,
+      verifyMethod,
+    })),
+    elements: [...db.getElements().values()].map(({ name, type, docRef }) => ({ name, type, docRef })),
+    relations: db.getRelationships().map(({ type, src, dst }) => ({ type, src, dst })),
   };
 }
 
