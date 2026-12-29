@@ -460,7 +460,7 @@ mod tests {
     fn the_opening_sentence_names_every_kind_with_the_diagrams_together() {
         assert_eq!(
             every_kind(),
-            "every flowchart, every sequence, state, class, ER, block and architecture diagram, every timeline, every git graph and every gantt chart"
+            "every flowchart, every sequence, state, class, ER, block, architecture and requirement diagram, every timeline, every git graph and every gantt chart"
         );
     }
 
