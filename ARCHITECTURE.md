@@ -234,6 +234,7 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 - A block diagram counts against `MAX_NODES` each block mermaid's db makes, composites and each column of a `space:<n>` included, so nesting is bounded too; its edges against `MAX_EDGES`.
   A `columns` setting or a block's width over 250 (`MAX_COLUMNS`) is `Error::TooManyColumns`.
 - An architecture diagram counts its groups, services and junctions together against `MAX_NODES`, so groups nest at most that deep; its edges against `MAX_EDGES`.
+- A requirement diagram counts its requirements and elements together against `MAX_NODES`, its relations against `MAX_EDGES`.
 - The parser counts nodes and edges as it reads them, an `&` group's edges before it makes them, and stops at the first over a limit.
   The count an error carries is where reading stopped: a lower bound of what the source holds.
 
@@ -290,6 +291,7 @@ They share one shape, after the shared preparation:
 | ER | 315 | 312: entities, attributes, relationships and subgraphs |
 | Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
+| Requirement | 186 | 186: direction, requirements (name, type, id, text, risk, verification), elements (name, type, document) and relations (type, ends) |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
 | Git graph | 258 | 234: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
 | Gantt | 72 of 75, the 3 others dated as only V8's free-form date parser reads | 72: title, axis format, tick interval, weekday, sections, and tasks (id, name, section, start, end, end drawn, tags) |
@@ -391,6 +393,22 @@ They share one shape, after the shared preparation:
   - an edge joins two services or junctions: an end naming a group is refused, as mermaid's db fails reading it;
   - a `{group}` end is refused on an edge whose ends are both in one group;
   - an alignment names services or junctions, each once.
+
+### Requirement parser
+
+- `lexer` follows `requirementDiagram.jison`, case-insensitive; a keyword ends at a word boundary, so `test` is a way to verify and `test_req` a name.
+  A blank skips every line end after it, so a space after a `{` or a `risk: low` hides the line end the grammar needs there, and the diagram is refused.
+  A line naming a `direction` is one token from anywhere on it before that name, whatever else it holds; the names are found once, so a long line is never read again for each of its tokens.
+  One `%` opens a comment, and a styling statement ends at its line end without a token for it.
+- `grammar` reads the statements in the order written, several on a line if need be, a line end needed only after the header, a `{` and each field.
+  Of a field written twice in a body the first counts, as mermaid builds a body from its last field.
+  `title` is a token no rule takes, so only the front matter titles a diagram.
+- `db` does what `requirementDb.ts` does:
+  - the first requirement and the first element of a name count, and one of each may share a name;
+  - a relation is kept whether or not its ends are there;
+  - a `class`, a `:::` or a `style` changes only what is there already, a requirement before an element, and a `style` stops at the first name nothing has.
+- The oracle holds no title: the front matter's is no part of the grammar, as mermaid hands it to the db only when it renders.
+- Tried against mermaid itself on 30000 inputs mutated from the corpus, it accepts, refuses and reads every one alike.
 
 ### Timeline parser
 

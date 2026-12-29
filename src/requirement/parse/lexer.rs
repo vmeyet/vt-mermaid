@@ -81,11 +81,36 @@ pub(in crate::requirement) enum RequirementType {
     DesignConstraint,
 }
 
+impl RequirementType {
+    /// How mermaid writes it.
+    pub(in crate::requirement) const fn name(self) -> &'static str {
+        match self {
+            Self::Requirement => "Requirement",
+            Self::Functional => "Functional Requirement",
+            Self::Interface => "Interface Requirement",
+            Self::Performance => "Performance Requirement",
+            Self::Physical => "Physical Requirement",
+            Self::DesignConstraint => "Design Constraint",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::requirement) enum RiskLevel {
     Low,
     Medium,
     High,
+}
+
+impl RiskLevel {
+    /// How mermaid writes it.
+    pub(in crate::requirement) const fn name(self) -> &'static str {
+        match self {
+            Self::Low => "Low",
+            Self::Medium => "Medium",
+            Self::High => "High",
+        }
+    }
 }
 
 /// How a requirement is verified.
@@ -95,6 +120,18 @@ pub(in crate::requirement) enum VerifyType {
     Demonstration,
     Inspection,
     Test,
+}
+
+impl VerifyType {
+    /// How mermaid writes it.
+    pub(in crate::requirement) const fn name(self) -> &'static str {
+        match self {
+            Self::Analysis => "Analysis",
+            Self::Demonstration => "Demonstration",
+            Self::Inspection => "Inspection",
+            Self::Test => "Test",
+        }
+    }
 }
 
 /// How a requirement or an element relates to another.
@@ -107,6 +144,21 @@ pub(in crate::requirement) enum RelationType {
     Verifies,
     Refines,
     Traces,
+}
+
+impl RelationType {
+    /// How mermaid writes it.
+    pub(in crate::requirement) const fn name(self) -> &'static str {
+        match self {
+            Self::Contains => "contains",
+            Self::Copies => "copies",
+            Self::Derives => "derives",
+            Self::Satisfies => "satisfies",
+            Self::Verifies => "verifies",
+            Self::Refines => "refines",
+            Self::Traces => "traces",
+        }
+    }
 }
 
 impl TokenKind for Kind {
