@@ -45,7 +45,8 @@ pub(crate) mod exact {
 
 /// Keywords in any case, for the lexers mermaid sets `case-insensitive`.
 pub(crate) mod ignoring_case {
-    use super::{at_word_boundary, spaced_mark, strip_prefix_ignoring_case};
+    use super::{at_word_boundary, spaced_mark, strip_prefix_ignoring_case, until};
+    use crate::source::is_space;
 
     /// `word` and a word boundary, as jison adds one after a rule ending in a word character.
     pub(crate) fn keyword(text: &str, word: &str) -> Option<usize> {
@@ -55,6 +56,13 @@ pub(crate) mod ignoring_case {
     /// `word\s*"mark"\s*`.
     pub(crate) fn keyword_then(text: &str, word: &str, mark: char) -> Option<usize> {
         spaced_mark(text, strip_prefix_ignoring_case(text, word)?, mark)
+    }
+
+    /// `word\s[^#\n;]+`: a title and the word opening it.
+    pub(crate) fn title(text: &str, word: &str) -> Option<usize> {
+        let after = strip_prefix_ignoring_case(text, word)?.strip_prefix(is_space)?;
+        let length = until(after, |char| matches!(char, '#' | '\n' | ';'));
+        (length > 0).then_some(text.len() - after.len() + length)
     }
 }
 
@@ -240,6 +248,13 @@ mod tests {
         assert_eq!(exact::keyword_then("accTitle x", "accTitle", ':'), None);
         assert_eq!(ignoring_case::keyword_then("ACCDESCR{x", "accDescr", '{'), Some(9));
         assert_eq!(ignoring_case::keyword_then("acc", "accDescr", '{'), None);
+    }
+
+    #[test]
+    fn a_title_reads_up_to_a_hash_a_semicolon_or_its_line_end_and_is_never_empty() {
+        assert_eq!(ignoring_case::title("Title a b#c", "title"), Some(9));
+        assert_eq!(ignoring_case::title("title: a;", "title:"), Some(8));
+        assert_eq!(ignoring_case::title("title \n", "title"), None);
     }
 
     #[test]

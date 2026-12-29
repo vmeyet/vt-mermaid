@@ -8,7 +8,7 @@ use super::Invalid;
 use super::arrow::Arrow;
 use crate::source::cursor::{self, TokenKind};
 use crate::source::is_space;
-use crate::source::lexer::ignoring_case::{keyword, keyword_then};
+use crate::source::lexer::ignoring_case::{keyword, keyword_then, title};
 use crate::source::lexer::{line_of, starts_with_ignoring_case, strip_prefix_ignoring_case, until};
 
 /// A token kind, named after the grammar's.
@@ -442,14 +442,6 @@ fn actor(text: &str) -> Option<usize> {
         }
         end += dashes + part;
     }
-}
-
-/// `title\s[^#\n;]+` and `title:\s[^#\n;]+`.
-fn title(text: &str, word: &str) -> Option<usize> {
-    let after = strip_prefix_ignoring_case(text, word)?;
-    let space = after.chars().next().filter(|&char| is_space(char))?;
-    let value = until(&after[space.len_utf8()..], |char| matches!(char, '#' | '\n' | ';'));
-    (value > 0).then_some(word.len() + space.len_utf8() + value)
 }
 
 /// `word(?=[ \t]+[^\/\\\+\(\)<>:\n,;\s\-])`.
