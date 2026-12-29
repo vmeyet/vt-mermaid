@@ -5,25 +5,25 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
                                 ⬤                                 
                                 │                                 
                                 │                                 
-                                ▾                                 
+                                ▼                                 
                            ┌─────────┐      ╭────────────────────╮
                            │ Stopped ├╌╌╌╌╌╌┤ nothing loaded yet │
                            └────┬────┘      ╰────────────────────╯
-                                │   ▴                             
+                                │   ▲                             
                               play  │                             
-                                ▾ stop                            
+                                ▼ stop                            
                           ╭─ Playing ────────╮                    
                           │                  │                    
                           │       ⬤          │                    
                           │       │          │                    
                           │       │          │                    
-                          │       ▾          │                    
+                          │       ▼          │                    
                           │ ┌───────────┐    │                    
                           │ │ Buffering │    │                    
                           │ └─────┬─────┘    │                    
-                          │       │    ▴     │                    
+                          │       │    ▲     │                    
                           │     ready  │     │                    
-                          │       ▾  stall   │                    
+                          │       ▼  stall   │                    
                           │    ┌───────┴───┐ │                    
                           │    │ Streaming │ │                    
                           │    └───────────┘ │                    
@@ -33,13 +33,13 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 ╰──────────────────╯      │      ⬤           │                    
                           │      │           │                    
                           │      │           │                    
-                          │      ▾           │                    
+                          │      ▼           │                    
                           │  ┌───────┐       │                    
                           │  │ Muted │       │                    
                           │  └───┬───┘       │                    
-                          │      │  ▴        │                    
+                          │      │  ▲        │                    
                           │  unmute │        │                    
-                          │      ▾ mute      │                    
+                          │      ▼ mute      │                    
                           │    ┌────┴────┐   │                    
                           │    │ Audible │   │                    
                           │    └─────────┘   │                    
@@ -47,5 +47,5 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
                           ╰────────┬─────────╯                    
                                    │                              
                                    │                              
-                                   ▾                              
+                                   ▼                              
                                    ◉

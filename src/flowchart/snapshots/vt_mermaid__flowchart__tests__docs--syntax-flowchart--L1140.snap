@@ -5,7 +5,7 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
 ╭─ One ───────────────────────────────────────────────╮     
 │                                                     │     
 │ ╭────────────╮               ╱────────────────────╲ │     
-│ │  The cat   ├──edge label──▸< The dog in the hog > │     
+│ │  The cat   ├──edge label──►< The dog in the hog > │     
 │ │ in the hat │               ╲────────────────────╱ │     
 │ ╰────────────╯                                      │     
 │                                                     │     
@@ -14,7 +14,7 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
 ╭─ Two ────────────────────────────────────────────────────╮
 │                                                          │
 │ ╭────────────╮                    ╭────────────────────╮ │
-│ │  The cat   ├──Bold edge label──▸│ The dog in the hog │ │
+│ │  The cat   ├──Bold edge label──►│ The dog in the hog │ │
 │ │ in the hat │                    ╰────────────────────╯ │
 │ ╰────────────╯                                           │
 │                                                          │

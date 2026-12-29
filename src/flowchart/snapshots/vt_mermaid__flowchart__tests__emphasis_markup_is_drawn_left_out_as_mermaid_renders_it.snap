@@ -3,11 +3,11 @@ source: src/flowchart/mod.rs
 expression: "rows(&render(source, 60).unwrap().canvas).join(\"\\n\")"
 ---
 ┌─────────┐        ┌──────────────────┐         
-│ Storage ├───────▸│ **Admin** *form* │         
+│ Storage ├───────►│ **Admin** *form* │         
 └─────────┘        └──────────────────┘         
                                                 
 ┌─────┐            ┌───────────────────────────┐
-│ x y ├────go─────▸│ a b c **x snake_case_word │
+│ x y ├────go─────►│ a b c **x snake_case_word │
 └─────┘            └───────────────────────────┘
                                                 
 ┌──────────┐                                    

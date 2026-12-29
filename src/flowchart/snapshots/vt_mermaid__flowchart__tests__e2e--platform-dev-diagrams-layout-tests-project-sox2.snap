@@ -7,19 +7,19 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
                                                                   └────────┬─────────┘                                                                                             
                                                                            │                                                                                                       
                                                          Differential Gene Expression Analysis                                                                                     
-                                                                           ▾                                                                                                       
+                                                                           ▼                                                                                                       
                                                                   ╭─────────────────╮                                                                                              
                                                                   │ Five Candidates │                                                                                              
                                                                   ╰────────┬────────╯                                                                                              
                                                                            │                                                                                                       
                                                            Methylation Array Quantitive PCR                                                                                        
-                                                                           ▾                                                                                                       
+                                                                           ▼                                                                                                       
                                                                ╭────────────────────────╮                                                                                          
                                                                │ Identification of Sox2 │                                                                                          
                                                                ╰───────────┬────────────╯                                                                                          
                                                                            │                                                                                                       
                                                                            │                                                                                                       
-                                                                           ▾                                                                                                       
+                                                                           ▼                                                                                                       
                                                            ╭────────────────────────────────╮                                                                                      
                                                            │    Investigate how SOX2 is     │                                                                                      
                                                            │  implicated in endothelial to  │                                                                                      
@@ -29,7 +29,7 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
                                       │                    ╰───────────────┬────────────────╯                   │                                                                  
                                       │                                    │                                    │                                                                  
                                       │                                    │                                    │                                                                  
-                                      ▾                                    ▾                                    ▾                                                                  
+                                      ▼                                    ▼                                    ▼                                                                  
                        ┌─────────────────────────────┐    ┌────────────────────────────────┐    ┌────────────────────────────────┐                                                 
                        │   Investigate and isolate   │    │ Investigate the effect of SOX2 │    │ Investigate the effect of SOX2 │                                                 
                        │ migratory glioblastoma with │    │         on EMT in GBM          │    │       downregulation on        │                                                 
@@ -40,13 +40,13 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
              Transwell migration assay        │        Lentiviral-mediated RNA interference     └───────────┬───────────────────┬┘                                                 
                          │                    │                          │                                  │                   │                                                  
                          │                    │                          │                    Transwell/Wound Healing Assay Orthotopic PDX                                         
-                         ▾             RNA Sequencing                    ▾                                  ▾                   ▾                                                  
+                         ▼             RNA Sequencing                    ▼                                  ▼                   ▼                                                  
           ╭──────────────────────────────╮    │                ╭────────────────────╮                 ╭────────────╮          ╭─────────╮                                          
           │ Isolation of migratory cells │    │                │ J: Sox2 Knock-Down │                 │ In Vitro m │          │ In Vivo │                                          
           ╰──────────────┬───────────────╯    │                ╰────────┬─┬─────────╯                 ╰─────┬──────╯          ╰───┬─┬───╯                                          
                          │                    │  ┌──────────────────────┘ │                                 │                     │ └─────────────────────────────┐                
                ┌─────────┴────────────────────┘  │                        │                                 │                     │                               │                
-               ▾                                 ▾                        ▾                                 ▾                     ▾                               ▾                
+               ▼                                 ▼                        ▼                                 ▼                     ▼                               ▼                
 ╭──────────────────────────────╮    ╭─────────────────────────╮    ╭──────────────────────────╮    ╭─────────────╮    ╭───────────────────────╮    ╭──────────────────────────────╮
 │ L: Expression of markers for │    │ O: Up/downregulation of │    │ Up/downregulation of EMT │    │ Phenotyping │    │ Kaplan-Meier Survival │    │ Immunohistochemical Analysis │
 │  stemness, EMT and invasion  │    │    stemness markers     ├─┬──┤         markers          │    ╰──────┬──────╯    ╰───────────┬───────────╯    ╰──────────────┬───────────────╯
@@ -54,18 +54,18 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
 ╰──────────────┬───────────────╯                                │                                         │                       │                               │                
                │                                                │                                         │                       │                               │                
                │                                                │                                         │                       │                               │                
-               │                                                ▾                                         │                       ▾                               │                
+               │                                                ▼                                         │                       ▼                               │                
                │                                ╭───────────────────────────────╮                         │       ┌────────────────────────────────┐              │                
-               │                                │ Q: Determine effects of Sox2  │                         └──────▸│  Characterise the effects of   │◂─────────────┘                
+               │                                │ Q: Determine effects of Sox2  │                         └──────►│  Characterise the effects of   │◄─────────────┘                
                │                                │ regulation on EMT markers and │                                 │ SOX2 expression changes on the │                               
                │                                │           stemness            │                                 │ phenotype of the cancer cells, │                               
                │                                ╰───────────────┬───────────────╯                                 │     heterogeneity and EMT      │                               
                │                                                │                                                 └───────────────┬────────────────┘                               
                │                                                │                                                                 │                                                
                │                                                │                                                                 │                                                
-               │                                                ▾                                                                 │                                                
+               │                                                ▼                                                                 │                                                
                │                                ┌────────────────────────────────┐                                                │                                                
-               └───────────────────────────────▸│ n2: Future studies focused on  │◂───────────────────────────────────────────────┘                                                
+               └───────────────────────────────►│ n2: Future studies focused on  │◄───────────────────────────────────────────────┘                                                
                                                 │ drug discovery and development │                                                                                                 
                                                 │   of combination treatments    │                                                                                                 
                                                 └────────────────────────────────┘

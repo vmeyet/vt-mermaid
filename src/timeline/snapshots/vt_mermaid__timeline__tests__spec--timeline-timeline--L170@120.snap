@@ -8,7 +8,7 @@ expression: "rows(&source, width).join(\"\\n\")"
 ╭────────╮
 │ task1  │
 ╰────┬───╯
-─────┼───▸
+─────┼───►
      ╎    
 #ev#ent1# 
           

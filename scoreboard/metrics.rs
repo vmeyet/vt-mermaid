@@ -151,6 +151,18 @@ mod tests {
     }
 
     #[test]
+    fn a_hollow_head_on_a_block_arrow_is_no_edge_arrow() {
+        let text = "┌──△──┐    ┌───┐\n│ Yes ▻───►│ A │\n└──▽──┘    └───┘";
+
+        assert_eq!(Drawn::of(text, 80, Some(&expected(&["Yes", "A"], 1)), Kind::Block).arrows, 1);
+    }
+
+    #[test]
+    fn a_class_relation_ends_on_a_hollow_head_either_way() {
+        assert_eq!(Drawn::of("A ◅── B ──▻ C", 80, Some(&expected(&["A", "B", "C"], 2)), Kind::Class).arrows, 2);
+    }
+
+    #[test]
     fn a_timeline_connector_meeting_its_axis_is_no_crossing() {
         let text = "╭──────╮\n│ 2002 │\n╰───┬──╯\n────┼───▸\n    ╎\nLinkedIn";
 

@@ -7,14 +7,14 @@ expression: "rows(&render(include_str!(\"../../tests/spike/showcase.mmd\"),\n80)
                   ╰────────────┬─────────────╯               
                                │                             
                                │                             
-                               ▾                             
+                               ▼                             
                   ┌──────────────────────────┐               
                   │         collect          │               
-          ┌──────▸│ the model reads the turn │               
+          ┌──────►│ the model reads the turn │               
           │       └────────────┬─────────────┘               
           │                    │                             
           │                    │                             
-          │                    ▾                             
+          │                    ▼                             
           │              ╱────────────╲                      
           │              │ Tool call? │                      
           │              ╲─────┬──────╱                      
@@ -22,14 +22,14 @@ expression: "rows(&render(include_str!(\"../../tests/spike/showcase.mmd\"),\n80)
           │         │                     │                  
     not complete    │                     │                  
          ╭┼─────────┼─── ✓ Checks ────────┼───────────╮      
-         ││         ▾                     ▾           │      
+         ││         ▼                     ▼           │      
          ││ ┌───────────────┐    ╱──────────────────╲ │      
          ││ │     tools     │    │ Record complete? │ │      
          ││ │ record values │    ╲────────┬─────────╱ │      
          ││ └───────┬───────┘             │           │      
          ││         │                 yes ├─────no────┼┐     
-         ││         │                     ▾           ││     
-         ││         ▾           ╱───────────────────╲ ││     
+         ││         │                     ▼           ││     
+         ││         ▼           ╱───────────────────╲ ││     
          ││╱─────────────────╲  │ Card files differ │ ││     
          │└┤ Record changed? │  │   from Request?   │ ││     
          │ ╲────────┬────────╱  ╲────────┬┬─────────╱ ││     
@@ -37,28 +37,28 @@ expression: "rows(&render(include_str!(\"../../tests/spike/showcase.mmd\"),\n80)
          ╰┼────────────────────┼─────────┼┼───────────╯│     
       complete             no change     │├────────────┘     
           │                    │         ││                  
-          ▾                    ▾         ││                  
+          ▼                    ▼         ││                  
 ┌────────────────────┐  ╭─────────────╮  ││                  
 │ showSubmissionCard │  ( ⚑ Turn ends )  ││                  
 │  card with files   │  ╰──────┬──────╯  ││                  
 └─────────┬──────────┘         │         ││ no               
           │                  ┌─┼──yes────┘│                  
           └──────────────────┼─┴──────────┤                  
-                             ▾            │                  
+                             ▼            │                  
                   ┏━━━━━━━━━━━━━━━━━━━━━┓ │┌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
                   ┃  checkRecordAgain   ┃ │╎ legacy flow v1 ╎
                   ┃ rules checked again ┃ │└╌╌╌╌╌╌╌┬╌╌╌╌╌╌╌╌┘
                   ┗━━━━━━━━━━┯━━┯━━━━━━━┛ │        ╎         
                     ┌────────┘  │         │        ╎         
                rules pass       ├─────────┴─┐      ╎         
-                    ▾     login needed      ▾      ▾         
+                    ▼     login needed      ▼      ▼         
          ┏━━━━━━━━━━━━━━━━━━━━━┓│ ┌──────────────────────┐   
          ┃  showRefreshedCard  ┃│ │        reply         │   
          ┃ new card, all files ┃│ │ model text to Member │   
          ┗━━━━━━━━━━━━━━━━━━━━━┛│ └──────────────────────┘   
                                 │                            
                                 │                            
-                                ▾                            
+                                ▼                            
                   ┌─────────────────┐                        
                   │ 🔒 Connect card │                        
                   └─────────────────┘

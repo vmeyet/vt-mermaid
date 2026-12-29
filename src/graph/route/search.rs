@@ -168,7 +168,7 @@ impl Search<'_> {
 
     /// What arriving costs when `next` is a free border cell of the target, entered from a free cell.
     ///
-    /// The arrow goes on that cell: a line may turn there into `▾` or `▴` (`──▾` reads well), never into `▸` or `◂`,
+    /// The arrow goes on that cell: a line may turn there into `▼` or `▲` (`──▼` reads well), never into `►` or `◄`,
     /// which a vertical line beside them would hide.
     fn arrival(&self, cell: Point, heading: Direction, next: Point, direction: Direction) -> Option<u32> {
         let inward = sides(self.to, next).any(|side| side == opposite(direction)) && self.joinable(next);

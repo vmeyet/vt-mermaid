@@ -8,16 +8,16 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
                                               
       ┌───┐                                   
       │   │                                   
-      └─▿─┘                                   
+      └─▽─┘                                   
                                               
 ╱───────────────╲    ┌──────┐    ┌───────────┐
-< Make Decision >    │ Yes  ▹    │ Process A │
+< Make Decision >    │ Yes  ▻    │ Process A │
 ╲───────────────╱    └──────┘    └───────────┘
                                               
      ┌────┐                        ┌──────┐   
      │ No │                        │ Done │   
-     └─▿──┘                        └──▿───┘   
+     └─▽──┘                        └──▽───┘   
                                               
 ┌───────────────┐    ┌──────┐      ╭───────╮  
-│   Process B   │    │ Done ▹      (  End  )  
+│   Process B   │    │ Done ▻      (  End  )  
 └───────────────┘    └──────┘      ╰───────╯

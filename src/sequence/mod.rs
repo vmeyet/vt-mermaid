@@ -164,7 +164,7 @@ mod tests {
         let drawn =
             rows(&render("sequenceDiagram\n  participant A\n  participant B\n  participant C\n  A->>C: x", 40).unwrap(), GlyphSet::Unicode);
 
-        let arrow = drawn.iter().find(|row| row.contains('▸')).unwrap();
+        let arrow = drawn.iter().find(|row| row.contains('►')).unwrap();
         assert!(!arrow.contains('┼') && arrow.trim().starts_with("│─"), "{arrow}");
     }
 

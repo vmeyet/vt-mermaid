@@ -292,7 +292,7 @@ mod tests {
     fn edges_into_a_side_with_one_cell_meet_on_a_trunk_where_their_ways_meet() {
         let (routed, rows) = routed("flowchart LR\n  A --> D\n  B --> D\n  C --> D");
 
-        assert_eq!(&rows[1..6], ["│ A ├─┐         ", "└───┘ │         ", "      │         ", "┌───┐ │    ┌───┐", "│ B ├─┼───▸│ D │"]);
+        assert_eq!(&rows[1..6], ["│ A ├─┐         ", "└───┘ │         ", "      │         ", "┌───┐ │    ┌───┐", "│ B ├─┼───►│ D │"]);
         assert_eq!(rows[9], "│ C ├─┘         ");
         assert!(routed.routes.iter().all(|route| route.end == routed.routes[0].end));
     }
@@ -301,7 +301,7 @@ mod tests {
     fn edges_out_of_a_side_with_one_cell_part_on_a_trunk_right_after_it() {
         let (routed, rows) = routed("flowchart LR\n  A --> B & C");
 
-        assert_eq!(&rows[1..6], ["      ┌───▸│ B │", "┌───┐ │    └───┘", "│ A ├─┤         ", "└───┘ │    ┌───┐", "      └───▸│ C │"]);
+        assert_eq!(&rows[1..6], ["      ┌───►│ B │", "┌───┐ │    └───┘", "│ A ├─┤         ", "└───┘ │    ┌───┐", "      └───►│ C │"]);
         assert_eq!(routed.routes[0].cells[..3], routed.routes[1].cells[..3]);
     }
 
@@ -309,7 +309,7 @@ mod tests {
     fn edges_from_two_blocks_into_one_meet_before_it_and_draw_one_arrow() {
         let (_, rows) = routed("flowchart TB\n  A --> C\n  B --> C");
 
-        assert_eq!(&rows[3..7], ["  │        │  ", "  └───┬────┘  ", "      ▾       ", "    ┌───┐     "]);
+        assert_eq!(&rows[3..7], ["  │        │  ", "  └───┬────┘  ", "      ▼       ", "    ┌───┐     "]);
     }
 
     #[test]
@@ -338,7 +338,7 @@ mod tests {
     fn an_edge_turns_before_the_room_kept_for_its_label_and_runs_through_it() {
         let (_, rows) = routed("flowchart TB\n  A -->|a long label| B\n  A -->|another one| C");
 
-        assert_eq!(&rows[2..6], ["       └┬─┬┘       ", "  ┌─────┘ └─────┐  ", "  │             │  ", "  ▾             ▾  "]);
+        assert_eq!(&rows[2..6], ["       └┬─┬┘       ", "  ┌─────┘ └─────┐  ", "  │             │  ", "  ▼             ▼  "]);
     }
 
     #[test]
@@ -355,7 +355,7 @@ mod tests {
     fn an_edge_passes_behind_a_title_as_wide_as_its_frame() {
         let (_, rows) = routed("flowchart TB\n  A --> B\n  subgraph G [Group title]\n    B\n  end");
 
-        assert_eq!(&rows[5..8], ["    │            ", "╭─ Group title ─╮", "│   ▾           │"]);
+        assert_eq!(&rows[5..8], ["    │            ", "╭─ Group title ─╮", "│   ▼           │"]);
     }
 
     #[test]
@@ -385,6 +385,6 @@ mod tests {
     fn an_edge_to_a_group_joins_its_frame_under_the_title() {
         let (_, rows) = routed("flowchart TB\n  A --> G\n  subgraph G [Group title]\n    B\n  end");
 
-        assert_eq!(&rows[4..7], ["        │        ", "        ▾        ", "╭─ Group title ─╮"]);
+        assert_eq!(&rows[4..7], ["        │        ", "        ▼        ", "╭─ Group title ─╮"]);
     }
 }

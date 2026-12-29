@@ -109,7 +109,8 @@ impl Kind {
 
     pub(crate) fn heads(self) -> Heads {
         match self {
-            Self::Flowchart | Self::Sequence | Self::State | Self::Block | Self::Architecture | Self::Requirement => Heads::Arrows,
+            Self::Flowchart | Self::Sequence | Self::State | Self::Architecture | Self::Requirement => Heads::Arrows,
+            Self::Block => Heads::Solid,
             Self::Class => Heads::Class,
             Self::Er | Self::Timeline | Self::Git | Self::Gantt => Heads::Uncounted,
         }
@@ -162,6 +163,8 @@ pub(crate) enum Crossings {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Heads {
     Arrows,
+    /// Arrowheads but the hollow ones: a block arrow points out of its own sides with those, and no edge ends there.
+    Solid,
     /// Arrowheads, then the triangles and diamonds class relations end on.
     Class,
     /// None: every tool draws an ER diagram's crow's foot its own way, a timeline or a gantt chart has no edge, and
@@ -173,7 +176,8 @@ impl Heads {
     pub(crate) fn glyphs(self) -> &'static str {
         match self {
             Self::Arrows => ARROWS,
-            Self::Class => "►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓▵▹▿◃⬥⬦◆◇♦♢◊",
+            Self::Solid => "►▶▸→◄◀◂←▲▴↑▼▾↓",
+            Self::Class => "►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓▵▹▻▿◃◅⬥⬦◆◇♦♢◊",
             Self::Uncounted => "",
         }
     }

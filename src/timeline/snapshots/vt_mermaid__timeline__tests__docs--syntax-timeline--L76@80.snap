@@ -9,7 +9,7 @@ expression: "rows(&source, width).join(\"\\n\")"
 │ Industry  │  │ Industry  │  │ Industry  │  │ Industry  │  │ Industry  │
 │    1.0    │  │    2.0    │  │    3.0    │  │    4.0    │  │    5.0    │
 ╰─────┬─────╯  ╰─────┬─────╯  ╰─────┬─────╯  ╰─────┬─────╯  ╰─────┬─────╯
-──────┼──────────────┼──────────────┼──────────────┼──────────────┼─────▸
+──────┼──────────────┼──────────────┼──────────────┼──────────────┼─────►
       ╎              ╎              ╎              ╎              ╎      
  Machinery,    Electricity,   Electronics,     Internet,     Artificial  
 Water power,     Internal      Computers,      Robotics,    intelligence,

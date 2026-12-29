@@ -7,55 +7,55 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
                    ╰───────────┬────────────╯           
                                │                        
                                │                        
-                               ▾                        
+                               ▼                        
                   ┌──────────────────────────┐          
                   │         collect          │          
-           ┌─────▸│ the model reads the turn │          
+           ┌─────►│ the model reads the turn │          
            │      └────────────┬─────────────┘          
            │                   │                        
            │                   │                        
-           │                   ▾                        
+           │                   ▼                        
            │             ╱────────────╲                 
            │             │ Tool call? │                 
            │             ╲─────┬──────╱                 
            │         ┌───yes───┴───no────┐              
      not complete    │                   │              
-           │         ▾                   ▾              
+           │         ▼                   ▼              
            │ ┌───────────────┐  ╱──────────────────╲    
            │ │     tools     │  │ Record complete? │    
            │ │ record values │  ╲────────┬─────────╱    
            │ └───────┬───────┘           │              
            │         │               yes ├────────────┐ 
            │         │                   │            │ 
-           └────────┐▾                   ▾            │ 
+           └────────┐▼                   ▼            │ 
            ╱────────┴────────╲  ╱───────────────────╲ │ 
            │ Record changed? │  │ Card files differ │ │ 
            ╲────────┬────────╱  │   from Request?   │ │ 
           ┌─────────┴─────────┐ ╲─────────┬┬────────╱ │ 
           │                   │           ││          │ 
       complete            no change       ││          │ 
-          ▾                   ▾           ││          │ 
+          ▼                   ▼           ││          │ 
 ┌────────────────────┐  ╭───────────╮     ││          │ 
 │ showSubmissionCard │  ( Turn ends )     ││         no 
 │  card with files   │  ╰───────────╯     ││          │ 
 └────────────────────┘                    ││          │ 
                               ┌────yes────┘│          │ 
                               │           no          │ 
-                              ▾            │          │ 
+                              ▼            │          │ 
                    ┏━━━━━━━━━━━━━━━━━━━━━┓ │          │ 
                    ┃  checkRecordAgain   ┃ │          │ 
                    ┃ rules checked again ┃ │          │ 
                    ┗━━━━━━━━━━┯━━━━━━━━━━┛ │          │ 
                    rules pass │            │          │ 
                   ┌───────────┼────────────┼──────────┘ 
-                  ▾     login needed       ▾ rule broken
+                  ▼     login needed       ▼ rule broken
        ┏━━━━━━━━━━━━━━━━━━━━━┓│ ┌──────────────────────┐
        ┃  showRefreshedCard  ┃│ │        reply         │
        ┃ new card, all files ┃│ │ model text to Member │
        ┗━━━━━━━━━━━━━━━━━━━━━┛│ └──────────────────────┘
                               │                         
                               │                         
-                              ▾                         
+                              ▼                         
                    ┌──────────────┐                     
                    │ Connect card │                     
                    └──────────────┘

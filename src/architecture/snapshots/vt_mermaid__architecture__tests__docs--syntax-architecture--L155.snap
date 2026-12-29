@@ -12,7 +12,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
 │                │                   │
 │                │                   │
 │ ┌────────────┐ │      ┌──────────┐ │
-│ │ [database] ├─┼─────▸│ [server] │ │
+│ │ [database] ├─┼─────►│ [server] │ │
 │ │    DB2     │ │      │   MCP    │ │
 │ └────────────┘ │      └──────────┘ │
 │                │                   │

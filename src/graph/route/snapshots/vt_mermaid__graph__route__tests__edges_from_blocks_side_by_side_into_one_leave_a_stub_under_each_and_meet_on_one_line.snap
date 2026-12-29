@@ -7,7 +7,7 @@ expression: "measure::rows(&crate::render(source, 60).unwrap()).join(\"\\n\")"
 └─┬──┘    └─┬──┘    └─┬──┘    └─┬──┘
   │         │         │         │   
   └─────────┴────┬────┴─────────┘   
-                 ▾                  
+                 ▼                  
                ┌───┐                
                │ T │                
                └───┘

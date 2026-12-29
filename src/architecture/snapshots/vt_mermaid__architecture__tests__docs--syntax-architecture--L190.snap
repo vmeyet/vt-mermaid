@@ -14,7 +14,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
         │                   │                   │                             
         │                   │                   │                             
 ╭─ [database] Storage ──────┼───────────────────┼────────────╮                
-│       ▾                   ▾                   ▾            │                
+│       ▼                   ▼                   ▼            │                
 │ ┌────────────┐        ┌────────────┐        ┌────────────┐ │                
 │ │ [database] │        │ [database] │        │ [database] │ │                
 │ │   DB One   │        │   DB Two   │        │  DB Three  │ │                
@@ -25,9 +25,9 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
                               │                                               
                               │                                               
                         ╭─────┼─ [disk] Output ──────────────────────────────╮
-                        │     ▾                                              │
+                        │     ▼                                              │
                         │ ┌────────┐        ┌──────────┐        ┌──────────┐ │
-                        │ │ [disk] ├───────▸│ [server] ├───────▸│ [cloud]  │ │
+                        │ │ [disk] ├───────►│ [server] ├───────►│ [cloud]  │ │
                         │ │ Brief  │        │ Analyst  │        │ Delivery │ │
                         │ └────────┘        └──────────┘        └──────────┘ │
                         │                                                    │

@@ -23,11 +23,11 @@ is drawn like this:
 
 ```text
                                      ┌────────┐
-                              ┌─yes─▸│ Deploy │
+                              ┌─yes─►│ Deploy │
 ┌──────┐      ╱─────────────╲ │      └────────┘
-│ Push ├─────▸│ Tests pass? ├─┤
+│ Push ├─────►│ Tests pass? ├─┤
 └──────┘      ╲─────────────╱ │      ┌─────┐
-      ▴                       └─no──▸│ Fix │
+      ▲                       └─no──►│ Fix │
       │                              └┬────┘
       └───────────────────────────────┘
 ```
@@ -57,11 +57,11 @@ assert_eq!(
     lines,
     [
         "                                     ┌────────┐",
-        "                              ┌─yes─▸│ Deploy │",
+        "                              ┌─yes─►│ Deploy │",
         "┌──────┐      ╱─────────────╲ │      └────────┘",
-        "│ Push ├─────▸│ Tests pass? ├─┤",
+        "│ Push ├─────►│ Tests pass? ├─┤",
         "└──────┘      ╲─────────────╱ │      ┌─────┐",
-        "      ▴                       └─no──▸│ Fix │",
+        "      ▲                       └─no──►│ Fix │",
         "      │                              └┬────┘",
         "      └───────────────────────────────┘",
     ]
@@ -72,6 +72,7 @@ assert_eq!(
 - `render(source, 80)` draws the diagram at most 80 columns wide.
 - `canvas.lines(GlyphSet::Unicode)` gives plain text lines.
   `GlyphSet::Ascii` draws with ASCII characters only.
+  Use it in a terminal that draws ambiguous-width characters, such as `▲ ▼` and the box lines, two columns wide.
 - `canvas.rows(GlyphSet::Unicode)` gives each line as runs of text, with what you need to colour them (see [Colours](#colours)).
 
 ## What it draws
@@ -80,7 +81,7 @@ assert_eq!(
 Flowchart                                    State
 
 ┌───────┐      ╭────────╮      ╭──────╮             ┌───────┐            ┌────────┐
-│ Write ├─────▸│ Review ├─────▸( Ship )      ⬤─────▸│ Draft ├──approve──▸│ Merged ├─────▸◉
+│ Write ├─────►│ Review ├─────►( Ship )      ⬤─────►│ Draft ├──approve──►│ Merged ├─────►◉
 └───────┘      ╰────────╯      ╰──────╯             └───────┘            └────────┘
 
 Sequence                  Class
@@ -88,12 +89,12 @@ Sequence                  Class
 ┌─────┐      ┌─────┐      ┌───────────────┐
 │ App │      │ API │      │    Animal     │
 └──┬──┘      └──┬──┘      ├───────────────┤      ┌─────┐
-   │            │         │ +name: String │◃─────┤ Dog │
+   │            │         │ +name: String │◅─────┤ Dog │
    │ GET /order │         ├───────────────┤      └─────┘
-   │───────────▸│         │ +speak()      │
+   │───────────►│         │ +speak()      │
    │            │         └───────────────┘
    │   200 OK   │
-   │◂╌╌╌╌╌╌╌╌╌╌╌│
+   │◄╌╌╌╌╌╌╌╌╌╌╌│
    │            │
 ┌──┴──┐      ┌──┴──┐
 │ App │      │ API │
@@ -108,9 +109,9 @@ ER                                      Block
 Architecture                            Timeline
 
 ┌────────────┐        ┌────────────┐    ╭──────╮  ╭──────╮
-│ [internet] ├───────▸│ [database] │    │ 2024 │  │ 2025 │
+│ [internet] ├───────►│ [database] │    │ 2024 │  │ 2025 │
 │    Web     │        │     DB     │    ╰───┬──╯  ╰───┬──╯
-└────────────┘        └────────────┘    ────┼─────────┼──▸
+└────────────┘        └────────────┘    ────┼─────────┼──►
                                             ╎         ╎
                                          Draft     Review
 
@@ -130,7 +131,7 @@ Requirement
 
 ┌────────────────┐                  ┌─────────────────┐
 │  <<Element>>   │                  │ <<Requirement>> │
-│     brake      ├╌╌<<satisfies>>╌╌▸│    safe_stop    │
+│     brake      ├╌╌<<satisfies>>╌╌►│    safe_stop    │
 ├────────────────┤                  ├─────────────────┤
 │ Type: firmware │                  │ Risk: High      │
 └────────────────┘                  └─────────────────┘

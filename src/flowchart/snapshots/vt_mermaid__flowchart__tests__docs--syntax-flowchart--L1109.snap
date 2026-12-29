@@ -7,7 +7,7 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
   └───┬───┘   
       │       
       │       
-      ▾       
+      ▼       
 ╭─ My Group ─╮
 │            │
 │ ┌───┐      │
@@ -15,13 +15,13 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
 │ └─┬─┘      │
 │   │        │
 │   │        │
-│   ▾        │
+│   ▼        │
 │ ┌───┐      │
 │ │ B │      │
 │ └─┬─┘      │
 │   │        │
 │   │        │
-│   ▾        │
+│   ▼        │
 │ ┌───┐      │
 │ │ C │      │
 │ └───┘      │
@@ -29,7 +29,7 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
 ╰─────┬──────╯
       │       
       │       
-      ▾       
+      ▼       
    ┌─────┐    
    │ End │    
    └─────┘

@@ -10,7 +10,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
             └───────┬───────┘               
                     │ 1                     
                  places                     
-                    ▾ *                     
+                    ▼ *                     
            ┌──────────────────┐             
            │      Order       │             
            ├──────────────────┤             
@@ -21,7 +21,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
            └─────────────────┬┘             
             ⬥ 1              │              
         contains        settled by          
-            │ *              ▾              
+            │ *              ▼              
 ┌───────────┴───┐    ┌─────────────────────┐
 │   LineItem    │    │     «interface»     │
 ├───────────────┤    │       Payment       │

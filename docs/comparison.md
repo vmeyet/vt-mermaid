@@ -53,7 +53,7 @@ Each input scores from 0 to 100, rounded to a whole number:
 |---|---|---|
 | Labels | 50 × the share found | Node and edge labels together. A label is found when every word of it appears somewhere in the drawing, markup removed. Full points when mermaid expects no label. |
 | Fits | 20 or 0 | The widest row is at most the columns asked for. |
-| Arrowheads | 15 × (1 − min(\|drawn − expected\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. Class diagrams count triangles and diamonds too. ER diagrams, timelines, git graphs and gantt charts count none, so every drawing of them gets these 15 points. |
+| Arrowheads | 15 × (1 − min(\|drawn − expected\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. Block diagrams leave hollow heads out, as a block arrow draws them on its own sides. Class diagrams count triangles and diamonds too. ER diagrams, timelines, git graphs and gantt charts count none, so every drawing of them gets these 15 points. |
 | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In ER diagrams only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. Timelines and gantt charts count none, for every tool: they have no edges to cross, so a `┼` there is where two of their parts meet. |
 
 - A refusal, a crash or a timeout scores 0.
@@ -100,16 +100,16 @@ The last column is what `render` returned; the [README](../README.md#errors-and-
 
 | Kind | Inputs | Median | p95 | Slowest | Returned |
 |---|--:|--:|--:|--:|--:|
-| Flowchart | 1370 | 25 µs | 688 µs | 36.8 ms | drawn 1317, Invalid 25, empty 15, TooLong 8, TooManyNodes 3, TooManyEdges 2 |
-| Sequence | 394 | 13 µs | 266 µs | 667 µs | drawn 386, Invalid 8 |
-| State | 287 | 30 µs | 179 µs | 3.3 ms | drawn 277, empty 7, Invalid 3 |
-| Class | 381 | 14 µs | 243 µs | 543 µs | drawn 322, Invalid 57, empty 2 |
-| ER | 323 | 28 µs | 156 µs | 230 µs | drawn 320, Invalid 3 |
-| Block | 121 | 8 µs | 23 µs | 106 µs | drawn 121 |
-| Architecture | 58 | 13 µs | 235 µs | 2.8 ms | drawn 48, Invalid 8, empty 2 |
-| Requirement | 190 | 31 µs | 300 µs | 404 µs | drawn 189, Invalid 1 |
-| Timeline | 55 | 16 µs | 36 µs | 88 µs | drawn 55 |
-| Git graph | 258 | 8 µs | 21 µs | 30 µs | drawn 234, Invalid 24 |
+| Flowchart | 1370 | 25 µs | 691 µs | 37.1 ms | drawn 1317, Invalid 25, empty 15, TooLong 8, TooManyNodes 3, TooManyEdges 2 |
+| Sequence | 394 | 12 µs | 260 µs | 649 µs | drawn 386, Invalid 8 |
+| State | 287 | 30 µs | 175 µs | 3.3 ms | drawn 277, empty 7, Invalid 3 |
+| Class | 381 | 15 µs | 243 µs | 556 µs | drawn 322, Invalid 57, empty 2 |
+| ER | 323 | 27 µs | 156 µs | 231 µs | drawn 320, Invalid 3 |
+| Block | 121 | 8 µs | 23 µs | 102 µs | drawn 121 |
+| Architecture | 58 | 13 µs | 232 µs | 2.8 ms | drawn 48, Invalid 8, empty 2 |
+| Requirement | 190 | 30 µs | 281 µs | 372 µs | drawn 189, Invalid 1 |
+| Timeline | 55 | 15 µs | 35 µs | 84 µs | drawn 55 |
+| Git graph | 258 | 7 µs | 20 µs | 29 µs | drawn 234, Invalid 24 |
 | Gantt | 75 | 17 µs | 51 µs | 64 µs | drawn 69, Invalid 3, empty 3 |
 
 ### Every tool, start-up included
@@ -120,11 +120,11 @@ Only the order of magnitude means something here.
 
 | Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Requirement | Timeline | Git graph | Gantt |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid | 7 / 10 / 90 | 7 / 12 / 24 | 7 / 10 / 19 | 7 / 10 / 16 | 7 / 10 / 14 | 6 / 9 / 11 | 6 / 9 / 15 | 7 / 9 / 24 | 6 / 9 / 13 | 6 / 10 / 15 | 6 / 9 / 10 |
-| mermaid-text | 6 / 11 / 10490 | 7 / 11 / 18 | 7 / 11 / 18 | 6 / 9 / 14 | 6 / 9 / 13 | 6 / 9 / 12 | 6 / 8 / 9 | 6 / 9 / 12 | 6 / 8 / 10 | 6 / 9 / 16 | 6 / 9 / 10 |
-| mermaid-ascii | 14 / 34 / 10316 | 14 / 33 / 91 | 14 / 22 / 32 | 14 / 23 / 55 | 13 / 19 / 47 | 14 / 19 / 30 | 13 / 18 / 21 | 14 / 19 / 28 | 13 / 17 / 19 | 14 / 19 / 57 | 14 / 20 / 29 |
-| beautiful-mermaid | 103 / 163 / 10178 | 136 / 241 / 468 | 143 / 183 / 289 | 130 / 163 / 282 | 127 / 155 / 203 | 128 / 175 / 200 | 121 / 148 / 163 | 125 / 163 / 247 | 122 / 143 / 170 | 125 / 157 / 191 | 120 / 136 / 162 |
-| termaid | 71 / 117 / 10014 | 100 / 188 / 428 | 94 / 119 / 262 | 93 / 118 / 169 | 91 / 106 / 168 | 92 / 107 / 154 | 89 / 124 / 145 | 85 / 100 / 146 | 89 / 98 / 106 | 91 / 107 / 158 | 98 / 107 / 126 |
+| vt-mermaid | 7 / 10 / 41 | 7 / 10 / 15 | 7 / 11 / 20 | 7 / 10 / 14 | 7 / 10 / 16 | 6 / 9 / 14 | 6 / 11 / 16 | 7 / 10 / 12 | 6 / 9 / 10 | 6 / 9 / 13 | 6 / 9 / 12 |
+| mermaid-text | 6 / 11 / 10449 | 6 / 9 / 14 | 7 / 12 / 20 | 6 / 9 / 14 | 6 / 9 / 12 | 6 / 8 / 12 | 6 / 9 / 10 | 6 / 9 / 14 | 6 / 8 / 13 | 6 / 9 / 13 | 6 / 9 / 10 |
+| mermaid-ascii | 14 / 33 / 10309 | 14 / 20 / 33 | 14 / 20 / 35 | 14 / 21 / 30 | 14 / 19 / 28 | 14 / 19 / 31 | 14 / 20 / 28 | 14 / 19 / 37 | 14 / 17 / 21 | 14 / 21 / 40 | 14 / 20 / 23 |
+| beautiful-mermaid | 103 / 157 / 10172 | 131 / 156 / 203 | 139 / 181 / 296 | 128 / 150 / 178 | 128 / 154 / 196 | 125 / 148 / 170 | 122 / 148 / 151 | 125 / 144 / 161 | 121 / 154 / 186 | 125 / 152 / 198 | 125 / 142 / 170 |
+| termaid | 71 / 117 / 10009 | 97 / 128 / 189 | 92 / 117 / 277 | 93 / 110 / 148 | 92 / 108 / 166 | 90 / 105 / 125 | 89 / 106 / 139 | 83 / 94 / 101 | 87 / 99 / 109 | 91 / 104 / 132 | 99 / 114 / 136 |
 
 ## Side by side
 
@@ -150,13 +150,13 @@ sequenceDiagram
 └───┬───┘                   └──┬───┘
     │                          │
     │ Hello John, how are you? │
-    │─────────────────────────▸│
+    │─────────────────────────►│
     │                          │
     │          Great!          │
-    │◂╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌│
+    │◄╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌│
     │                          │
     │      See you later!      │
-    │─────────────────────────▸│
+    │─────────────────────────►│
     │                          │
 ┌───┴───┐                   ┌──┴───┐
 │ Alice │                   │ John │
@@ -201,25 +201,25 @@ stateDiagram-v2
       ⬤
       │
       │
-      ▾
+      ▼
   ┌───────┐
   │ Still │
   └─┬─┬───┘
-    │ │ ▴
+    │ │ ▲
 ┌───┘ │ │
-│     ▾ │
+│     ▼ │
 │ ┌─────┴──┐
 │ │ Moving │
 │ └───┬────┘
 │     │
 │     │
-│     ▾
+│     ▼
 │ ┌───────┐
 │ │ Crash │
 │ └───┬───┘
 │     │
 └─────┤
-      ▾
+      ▼
       ◉
 ```
 
@@ -402,9 +402,9 @@ stateDiagram-v2
 ┌──────┐
 │ Idle │
 └──┬───┘
-   │  ▴
+   │  ▲
 start │
-   ▾ stop
+   ▼ stop
  ┌────┴────┐
  │ Running │
  └─────────┘
@@ -428,14 +428,14 @@ sequenceDiagram
     │          │
     │ think    │
     │──┐       │
-    │◂─┘       │
+    │◄─┘       │
     │          │
     │    hi    │
-    │─────────▸│
+    │─────────►│
     │          │
     │          │ ponder over it
     │          │╌╌┐
-    │          │◂╌┘
+    │          │◄╌┘
     │          │
 ┌───┴───┐   ┌──┴──┐
 │ Alice │   │ Bob │
@@ -455,9 +455,9 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | vt-mermaid 0.6.1 | 1317 | 53 | 0 | 0 | 1317 | 97.5% | 95.1% | 89.1% | 95.7 | 7 | 10 |
-| mermaid-text 0.58.0 | 1088 | 272 | 0 | 10 | 1078 | 78.0% | 81.1% | 75.1% | 77.2 | 6 | 11 |
-| mermaid-ascii 1.6.2 | 1121 | 150 | 92 | 7 | 847 | 79.5% | 82.6% | 76.1% | 75.3 | 14 | 34 |
-| beautiful-mermaid 1.1.3 | 1089 | 264 | 4 | 13 | 992 | 60.4% | 69.2% | 50.5% | 64.3 | 103 | 163 |
+| mermaid-text 0.58.0 | 1088 | 272 | 0 | 10 | 1078 | 78.0% | 81.1% | 75.3% | 77.2 | 6 | 11 |
+| mermaid-ascii 1.6.2 | 1121 | 150 | 92 | 7 | 847 | 79.5% | 82.6% | 76.1% | 75.3 | 14 | 33 |
+| beautiful-mermaid 1.1.3 | 1089 | 264 | 4 | 13 | 992 | 60.4% | 69.2% | 50.5% | 64.3 | 103 | 157 |
 | termaid 0.14.1 | 1344 | 20 | 0 | 6 | 1257 | 97.9% | 98.1% | 88.2% | 94.7 | 71 | 117 |
 
 ### Sequence
@@ -466,11 +466,11 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.6.1 | 386 | 8 | 0 | 0 | 386 | 97.3% | 98.3% | 100.0% | 99.0 | 7 | 12 |
-| mermaid-text 0.58.0 | 164 | 230 | 0 | 0 | 164 | 41.2% | 40.9% | 38.9% | 40.8 | 7 | 11 |
-| mermaid-ascii 1.6.2 | 211 | 183 | 0 | 0 | 179 | 54.4% | 55.8% | 46.9% | 52.3 | 14 | 33 |
-| beautiful-mermaid 1.1.3 | 301 | 93 | 0 | 0 | 230 | 69.1% | 68.3% | 44.0% | 65.3 | 136 | 241 |
-| termaid 0.14.1 | 371 | 23 | 0 | 0 | 370 | 83.2% | 79.1% | 77.2% | 85.7 | 100 | 188 |
+| vt-mermaid 0.6.1 | 386 | 8 | 0 | 0 | 386 | 97.3% | 98.3% | 100.0% | 99.0 | 7 | 10 |
+| mermaid-text 0.58.0 | 164 | 230 | 0 | 0 | 164 | 41.2% | 40.9% | 38.9% | 40.8 | 6 | 9 |
+| mermaid-ascii 1.6.2 | 211 | 183 | 0 | 0 | 179 | 54.4% | 55.8% | 46.9% | 52.3 | 14 | 20 |
+| beautiful-mermaid 1.1.3 | 301 | 93 | 0 | 0 | 230 | 69.1% | 68.3% | 44.0% | 65.3 | 131 | 156 |
+| termaid 0.14.1 | 371 | 23 | 0 | 0 | 370 | 83.2% | 79.1% | 77.2% | 85.7 | 97 | 128 |
 
 ### State
 
@@ -478,11 +478,11 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.6.1 | 277 | 10 | 0 | 0 | 277 | 100.0% | 95.7% | 94.0% | 99.2 | 7 | 10 |
-| mermaid-text 0.58.0 | 180 | 107 | 0 | 0 | 180 | 62.7% | 47.2% | 56.0% | 61.6 | 7 | 11 |
-| mermaid-ascii 1.6.2 | 0 | 287 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 14 | 22 |
-| beautiful-mermaid 1.1.3 | 253 | 34 | 0 | 0 | 223 | 81.0% | 78.7% | 52.1% | 79.4 | 143 | 183 |
-| termaid 0.14.1 | 256 | 31 | 0 | 0 | 224 | 82.6% | 96.1% | 80.3% | 83.6 | 94 | 119 |
+| vt-mermaid 0.6.1 | 277 | 10 | 0 | 0 | 277 | 100.0% | 95.7% | 94.0% | 99.2 | 7 | 11 |
+| mermaid-text 0.58.0 | 180 | 107 | 0 | 0 | 180 | 62.7% | 47.2% | 56.0% | 61.6 | 7 | 12 |
+| mermaid-ascii 1.6.2 | 0 | 287 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 14 | 20 |
+| beautiful-mermaid 1.1.3 | 253 | 34 | 0 | 0 | 223 | 81.0% | 78.7% | 52.1% | 79.4 | 139 | 181 |
+| termaid 0.14.1 | 256 | 31 | 0 | 0 | 224 | 82.6% | 96.1% | 80.3% | 83.6 | 92 | 117 |
 
 ### Class
 
@@ -492,9 +492,9 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | vt-mermaid 0.6.1 | 322 | 59 | 0 | 0 | 322 | 98.6% | 99.6% | 97.8% | 98.5 | 7 | 10 |
 | mermaid-text 0.58.0 | 71 | 310 | 0 | 0 | 71 | 21.6% | 4.3% | 21.0% | 21.1 | 6 | 9 |
-| mermaid-ascii 1.6.2 | 0 | 381 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 14 | 23 |
-| beautiful-mermaid 1.1.3 | 334 | 47 | 0 | 0 | 262 | 73.8% | 43.7% | 69.4% | 75.2 | 130 | 163 |
-| termaid 0.14.1 | 354 | 27 | 0 | 0 | 282 | 82.3% | 97.1% | 79.6% | 84.2 | 93 | 118 |
+| mermaid-ascii 1.6.2 | 0 | 381 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 14 | 21 |
+| beautiful-mermaid 1.1.3 | 334 | 47 | 0 | 0 | 262 | 73.8% | 43.7% | 69.4% | 75.2 | 128 | 150 |
+| termaid 0.14.1 | 354 | 27 | 0 | 0 | 282 | 82.3% | 97.1% | 79.6% | 84.2 | 93 | 110 |
 
 ### ER
 
@@ -504,9 +504,9 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | vt-mermaid 0.6.1 | 320 | 3 | 0 | 0 | 320 | 100.0% | 99.2% | 100.0% | 99.5 | 7 | 10 |
 | mermaid-text 0.58.0 | 156 | 167 | 0 | 0 | 156 | 44.7% | 48.8% | 48.8% | 46.8 | 6 | 9 |
-| mermaid-ascii 1.6.2 | 272 | 51 | 0 | 0 | 223 | 84.9% | 86.1% | 84.4% | 79.6 | 13 | 19 |
-| beautiful-mermaid 1.1.3 | 256 | 67 | 0 | 0 | 256 | 70.0% | 63.5% | 80.0% | 73.4 | 127 | 155 |
-| termaid 0.14.1 | 291 | 32 | 0 | 0 | 265 | 86.8% | 85.6% | 90.9% | 85.8 | 91 | 106 |
+| mermaid-ascii 1.6.2 | 272 | 51 | 0 | 0 | 223 | 84.9% | 86.1% | 84.4% | 79.6 | 14 | 19 |
+| beautiful-mermaid 1.1.3 | 256 | 67 | 0 | 0 | 256 | 70.0% | 63.5% | 80.0% | 73.4 | 128 | 154 |
+| termaid 0.14.1 | 291 | 32 | 0 | 0 | 265 | 86.8% | 85.6% | 90.9% | 85.8 | 92 | 108 |
 
 ### Block
 
@@ -515,10 +515,10 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | vt-mermaid 0.6.1 | 121 | 0 | 0 | 0 | 121 | 99.7% | 100.0% | 100.0% | 99.6 | 6 | 9 |
-| mermaid-text 0.58.0 | 117 | 4 | 0 | 0 | 117 | 89.8% | 100.0% | 95.9% | 93.2 | 6 | 9 |
+| mermaid-text 0.58.0 | 117 | 4 | 0 | 0 | 117 | 89.8% | 100.0% | 95.9% | 93.2 | 6 | 8 |
 | mermaid-ascii 1.6.2 | 0 | 121 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 14 | 19 |
-| beautiful-mermaid 1.1.3 | 0 | 121 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 128 | 175 |
-| termaid 0.14.1 | 121 | 0 | 0 | 0 | 112 | 98.8% | 66.7% | 96.7% | 97.0 | 92 | 107 |
+| beautiful-mermaid 1.1.3 | 0 | 121 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 125 | 148 |
+| termaid 0.14.1 | 121 | 0 | 0 | 0 | 112 | 98.8% | 66.7% | 96.7% | 97.0 | 90 | 105 |
 
 ### Architecture
 
@@ -526,11 +526,11 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.6.1 | 48 | 10 | 0 | 0 | 48 | 100.0% | 100.0% | 96.0% | 97.0 | 6 | 9 |
-| mermaid-text 0.58.0 | 23 | 35 | 0 | 0 | 23 | 56.4% | 0.0% | 30.0% | 52.5 | 6 | 8 |
-| mermaid-ascii 1.6.2 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 13 | 18 |
-| beautiful-mermaid 1.1.3 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 121 | 148 |
-| termaid 0.14.1 | 44 | 14 | 0 | 0 | 40 | 91.5% | 0.0% | 58.0% | 82.8 | 89 | 124 |
+| vt-mermaid 0.6.1 | 48 | 10 | 0 | 0 | 48 | 100.0% | 100.0% | 96.0% | 97.0 | 6 | 11 |
+| mermaid-text 0.58.0 | 23 | 35 | 0 | 0 | 23 | 56.4% | 0.0% | 30.0% | 52.5 | 6 | 9 |
+| mermaid-ascii 1.6.2 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 14 | 20 |
+| beautiful-mermaid 1.1.3 | 0 | 58 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 122 | 148 |
+| termaid 0.14.1 | 44 | 14 | 0 | 0 | 40 | 91.5% | 0.0% | 58.0% | 82.8 | 89 | 106 |
 
 ### Requirement
 
@@ -538,11 +538,11 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.6.1 | 189 | 1 | 0 | 0 | 189 | 99.2% | 100.0% | 100.0% | 99.6 | 7 | 9 |
+| vt-mermaid 0.6.1 | 189 | 1 | 0 | 0 | 189 | 99.2% | 100.0% | 100.0% | 99.6 | 7 | 10 |
 | mermaid-text 0.58.0 | 150 | 40 | 0 | 0 | 150 | 77.8% | 88.0% | 9.5% | 68.3 | 6 | 9 |
 | mermaid-ascii 1.6.2 | 0 | 190 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 14 | 19 |
-| beautiful-mermaid 1.1.3 | 0 | 190 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 125 | 163 |
-| termaid 0.14.1 | 0 | 190 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 85 | 100 |
+| beautiful-mermaid 1.1.3 | 0 | 190 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 125 | 144 |
+| termaid 0.14.1 | 0 | 190 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 83 | 94 |
 
 ### Timeline
 
@@ -552,9 +552,9 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | vt-mermaid 0.6.1 | 55 | 0 | 0 | 0 | 55 | 100.0% | 100.0% | 100.0% | 100.0 | 6 | 9 |
 | mermaid-text 0.58.0 | 49 | 6 | 0 | 0 | 49 | 86.7% | 71.4% | 89.1% | 82.9 | 6 | 8 |
-| mermaid-ascii 1.6.2 | 0 | 55 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 13 | 17 |
-| beautiful-mermaid 1.1.3 | 0 | 55 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 122 | 143 |
-| termaid 0.14.1 | 55 | 0 | 0 | 0 | 53 | 100.0% | 93.3% | 100.0% | 98.0 | 89 | 98 |
+| mermaid-ascii 1.6.2 | 0 | 55 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 14 | 17 |
+| beautiful-mermaid 1.1.3 | 0 | 55 | 0 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0 | 121 | 154 |
+| termaid 0.14.1 | 55 | 0 | 0 | 0 | 53 | 100.0% | 93.3% | 100.0% | 98.0 | 87 | 99 |
 
 ### Git graph
 
@@ -562,11 +562,11 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 
 | Tool | Rendered | Refused | Crashed | Timed out | Fits | Node labels | Edge labels | Arrows right | Score | Median ms | p95 ms |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.6.1 | 234 | 24 | 0 | 0 | 234 | 100.0% | – | 100.0% | 99.1 | 6 | 10 |
+| vt-mermaid 0.6.1 | 234 | 24 | 0 | 0 | 234 | 100.0% | – | 100.0% | 99.1 | 6 | 9 |
 | mermaid-text 0.58.0 | 141 | 117 | 0 | 0 | 141 | 56.1% | – | 56.8% | 56.4 | 6 | 9 |
-| mermaid-ascii 1.6.2 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | 14 | 19 |
-| beautiful-mermaid 1.1.3 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | 125 | 157 |
-| termaid 0.14.1 | 247 | 11 | 0 | 0 | 210 | 96.5% | – | 97.9% | 87.1 | 91 | 107 |
+| mermaid-ascii 1.6.2 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | 14 | 21 |
+| beautiful-mermaid 1.1.3 | 0 | 258 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | 125 | 152 |
+| termaid 0.14.1 | 247 | 11 | 0 | 0 | 210 | 96.5% | – | 97.9% | 87.1 | 91 | 104 |
 
 ### Gantt
 
@@ -577,8 +577,8 @@ Each kind's summary adds 100 columns, layout counts on the inputs every tool dre
 | vt-mermaid 0.6.1 | 69 | 6 | 0 | 0 | 69 | 94.9% | – | 92.0% | 95.2 | 6 | 9 |
 | mermaid-text 0.58.0 | 25 | 50 | 0 | 0 | 25 | 34.6% | – | 33.3% | 35.2 | 6 | 9 |
 | mermaid-ascii 1.6.2 | 0 | 75 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | 14 | 20 |
-| beautiful-mermaid 1.1.3 | 0 | 75 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | 120 | 136 |
-| termaid 0.14.1 | 66 | 9 | 0 | 0 | 17 | 98.5% | – | 88.0% | 83.9 | 98 | 107 |
+| beautiful-mermaid 1.1.3 | 0 | 75 | 0 | 0 | 0 | 0.0% | – | 0.0% | 0.0 | 125 | 142 |
+| termaid 0.14.1 | 66 | 9 | 0 | 0 | 17 | 98.5% | – | 88.0% | 83.9 | 99 | 114 |
 
 ## Tools and machine
 
