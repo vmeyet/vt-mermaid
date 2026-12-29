@@ -1,0 +1,15 @@
+---
+source: src/requirement/mod.rs
+expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
+---
+┌─────────────────────────────┐    ┌───────────────────────────┐
+│       <<Requirement>>       │    │        <<Element>>        │
+│          test_req           │    │ test_entity_name_that_is_ │
+├─────────────────────────────┤    │        extra_long         │
+│ ID: 1                       │    └───────────────────────────┘
+│ Text: the test text that is │                                 
+│ long and takes up a lot of  │                                 
+│ space.                      │                                 
+│ Risk: High                  │                                 
+│ Verification: Test          │                                 
+└─────────────────────────────┘

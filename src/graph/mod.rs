@@ -1,5 +1,5 @@
-//! Graphs (flowcharts, state, class and ER diagrams laid out in layers, block diagrams placed by their source): edges
-//! routed on the grid, then drawn.
+//! Graphs (flowcharts, state, class, ER and requirement diagrams laid out in layers, block diagrams placed by their
+//! source): edges routed on the grid, then drawn.
 
 mod budget;
 pub(crate) mod diagram;
@@ -61,8 +61,7 @@ pub(crate) struct Placed {
 /// Where the blocks of a diagram go, its labels cut as it is handed, as roomy as the fit says.
 pub(crate) type Place = dyn Fn(&Diagram, Fit) -> Placement;
 
-/// How much a flowchart, a state, a class, an ER, a block or an architecture diagram holds once read, counted as its
-/// limits count.
+/// How much a diagram drawn as a graph holds once read, counted as its limits count.
 #[cfg(fuzzing)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Counts {

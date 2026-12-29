@@ -9,7 +9,8 @@ mod lexer;
 
 use std::fmt;
 
-pub(super) use db::RequirementDiagram;
+pub(super) use db::{Element, Relation, Requirement, RequirementDiagram};
+pub(super) use lexer::{Direction, RelationType, RiskLevel, VerifyType};
 
 use crate::error::Error;
 use crate::source;

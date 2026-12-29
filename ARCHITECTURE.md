@@ -41,7 +41,7 @@ The path from source to cells, drawn by vt-mermaid itself:
                                             │ kind │
                                             ╲┬─┬─┬─╱
                ┌─────────────────────────────┘ │ └──────────────────────────┐
-  flowchart, state, class, ER              sequence                     any other
+  flowchart, state, class, ER…             sequence                     any other
                ▾                               ▾                            ▾
        ┌────────────────┐         ┌──────────────────────────┐    ┌────────────────────┐
        │ parse, diagram │         │ sequence: parse, diagram │    │ Error::Unsupported │
@@ -67,8 +67,8 @@ Timelines, git graphs and gantt charts take the sequence path: their own parse, 
 
 ### What the crate owns
 
-- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block and architecture diagrams, timelines, git graphs and gantt charts today.
-- Laying a graph (a flowchart, a state, class or ER diagram) out in layers on the grid, then routing its edges on the grid.
+- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block, architecture and requirement diagrams, timelines, git graphs and gantt charts today.
+- Laying a graph (a flowchart, a state, class, ER or requirement diagram) out in layers on the grid, then routing its edges on the grid.
 - Placing a block diagram's blocks on the grid its source lays out, then routing its edges as a graph's.
 - Placing an architecture diagram's services on a grid from the sides its edges name, then routing each edge through those sides.
 - Laying a sequence diagram out: each participant's column, then each event on rows of its own.
@@ -101,7 +101,7 @@ Timelines, git graphs and gantt charts take the sequence path: their own parse, 
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
 | `title` | `Title`, a diagram's title over its drawing: centred, a row above it, cut to the width allowed |
 | `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
-| `flowchart`, `state`, `class`, `er` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
+| `flowchart`, `state`, `class`, `er`, `requirement` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
@@ -124,7 +124,7 @@ Timelines, git graphs and gantt charts take the sequence path: their own parse, 
 
 A drawing too wide is laid out again, tighter, until it fits.
 
-**Flowcharts, state, class and ER diagrams** (`graph`).
+**Flowcharts, state, class, ER and requirement diagrams** (`graph`).
 A drawing too wide, or with an edge left without a path, is tried in this order:
 
 1. Loose, then tight.
@@ -195,10 +195,10 @@ Each needs 10 columns of bars at least: that is at most three placements, each o
 
 ### Hidden extras
 
-- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block and architecture diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
+- The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block, architecture and requirement diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
-  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block` and `read_architecture` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`; `read_gantt` returns `GanttCounts`.
+  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block`, `read_architecture` and `read_requirement` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`; `read_gantt` returns `GanttCounts`.
   No feature turns them on, so they are no part of the API; `scripts/check` lints them with `cargo clippy --lib -- --cfg fuzzing`.
 
 ## Limits and how work is bounded
@@ -496,7 +496,7 @@ mermaid's gantt reads dates with dayjs and labels its axis with d3, both in loca
 
 ## Step 3: lay out and draw a graph
 
-Flowcharts, state, class and ER diagrams are drawn by `graph`, with the same fit ladder.
+Flowcharts, state, class, ER and requirement diagrams are drawn by `graph`, with the same fit ladder.
 Each kind's `diagram` first turns mermaid's db into the graph drawn (`graph::diagram`): nodes, groups, edges and invisible links, with their text cut into lines.
 
 | Module | Step |
@@ -542,6 +542,8 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 | ER | Entities, attributes, roles, subgraph titles | Emphasis | Emphasis |
 | Block | Blocks, composite titles, edge labels | Emphasis | As written |
 | Architecture | Services, groups, edge titles | As written | Emphasis |
+| Requirement | Names, fields | Emphasis | Emphasis |
+| Requirement | Title | As written | As written |
 | Timeline | Title, sections, periods, events | As written | As written |
 | Git graph | Title, branch names, ids, tags | As written | As written |
 | Gantt | Title, sections, task names, `vert` names | As written | As written |
@@ -572,7 +574,7 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
   Every edge joins a symbol's or a junction's cell, from any side, and a bar's cells each way across it.
   A junction is drawn as a dot (`⬤`, `*` in ASCII) on the cell its edges meet at, so it reads apart from two edges crossing (`┼`).
 - Compartments: a node may hold lines under its label, each list in a compartment below a rule (`├───┤`), from the left.
-  Flowcharts have none; class and ER diagrams draw their members and attributes so.
+  Flowcharts have none; class, ER and requirement diagrams draw their members, attributes and fields so.
   A line past 60 columns, as wide as an edge label gets, is cut with `⋯`.
 - A group is framed with its title, a concurrent region without a frame (dashed lines between regions), or bare, without a frame or room around, only keeping its blocks together (`graph::diagram::GroupKind`).
 - A node a `click` links to a URL (`Node::url`) has every cell of its rectangle linked to it (`Canvas::link`), each `Run` of them carrying it as `url`.
@@ -586,7 +588,7 @@ What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 
 ### Styles
 
-A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle`, and a state diagram's `classDef`, `class`, `:::` and `style`, are drawn as mermaid applies them: `style` over the classes, a flowchart's classes over `classDef default`, an edge's `linkStyle` over `linkStyle default`.
+A flowchart's `classDef`, `class`, `:::`, `style` and `linkStyle`, and a state or a requirement diagram's `classDef`, `class`, `:::` and `style`, are drawn as mermaid applies them: `style` over the classes, a flowchart's classes over `classDef default`, an edge's `linkStyle` over `linkStyle default`.
 
 | Declaration | Drawn |
 |---|---|
@@ -961,6 +963,15 @@ Bars take their state's role, the axis and the markers' lines `Edge`, names, lab
 - An alignment is an invisible link from each member to the next (`Invisible::sides`), `align row` from its right side to the next one's left, `align column` from its bottom to the next one's top.
   So it places the members no edge places, and lines them up as an edge does; as hints, they give at most `MAX_EDGES` links, the rest left out.
 
+### Requirement diagrams
+
+- A requirement or an element is a box: its type (`<<Functional Requirement>>`, `<<Element>>`) over its name, centred, then the fields the source sets, each from the left under one rule, wrapped as a node's label.
+- mermaid draws one box per name, so an element replaces the requirement it shares its name with; a relation to a name nothing has is left out.
+- A relation is an edge from what it leaves to what it reaches, whichever way it is written, its type on it (`<<satisfies>>`).
+  `contains` is a solid line from a ring `o` at what contains, for mermaid's crossed circle; any other is dashed and points at its target.
+- A box's style is each class `class` and `:::` give it in turn, then its own `style`; mermaid applies them in the order written instead.
+- The front matter's `title` stands over the drawing: `source` reads it for every kind (`Prepared::title`), only its own top-level key, but this kind alone draws it today.
+
 ## Time
 
 Measured on an Apple M5 in a release build with `cargo bench --bench limits` and `cargo bench --bench corpus`, the fastest of a few runs on a shared machine.
@@ -978,6 +989,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | ER | 315 | 21 µs | 0.16 ms | 1.1 ms | 1.2 ms |
 | Block | 121 | 7.4 µs | 21 µs | 45 µs | 77 µs |
 | Architecture | 58 | 20 µs | 0.95 ms | 2.6 ms | 2.7 ms |
+| Requirement | 186 | 29 µs | 0.27 ms | 0.36 ms | 0.38 ms |
 | Timeline | 55 | 15 µs | 35 µs | 53 µs | 77 µs |
 | Git graph | 258 | 7.5 µs | 20 µs | 29 µs | 30 µs |
 | Gantt | 75 | 18 µs | 54 µs | 58 µs | 69 µs |
@@ -991,6 +1003,7 @@ The slowest of each:
 - ER: `e2e--diagrams-er-diagram-visual-check-er-diagram-with-all-relationship-types-neo-look-2`, every kind of crow's foot; `tests/er/shop.mmd` takes 0.16 ms.
 - Block: `docs--syntax-block--L12`, two edges out of a composite across an empty row; `tests/block/services.mmd` takes 0.18 ms.
 - Architecture: `spec--architecture-architecture--L118`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
+- Requirement: `e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-`, five boxes and five relations; `tests/requirement/brakes.mmd` takes 0.14 ms.
 - Timeline: `e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l`, eleven periods, too many to stand across 100 columns, so drawn down after two placements; `tests/timeline/releases.mmd` takes 21 µs.
 - Git graph: `e2e--diagrams-git-nightly-check-64-should-render-commits-for-more-than-8-branches-ver`, ten lanes down, each branch merged back; `tests/git/release.mmd` takes 19 µs.
 - Gantt: `docs--syntax-gantt--L38`, 21 tasks in four sections, weekends excluded; `tests/gantt/plan.mmd` takes 51 µs, its ticks sought over 1000 columns.
@@ -1021,6 +1034,8 @@ The slowest of each:
 | 14 groups of 13 services and 4 junctions, 150 edges | Drawn | 4.8 ms |
 | 200 services and 150 edges as a tree, each service with one right of it and one under it | Every placement tried, all too wide at 1000 columns | 6.0 ms |
 | 199 groups nested around one service | `TooLarge`, over the routing grid's cells | 0.66 ms |
+| 200 requirements with 150 relations from the first ten | Drawn | 43 ms |
+| 64 KiB of text in one requirement, a box of 2387 rows | Drawn | 3.6 ms |
 | 38 periods across of 25 events each, 948 by 79 | Drawn | 2.2 ms |
 | 500 periods of one event, too wide across | Drawn down | 1.4 ms |
 | 1000 commits on 50 branches, tagged commits merged into `main` in turn, too wide across | Drawn down | 2.9 ms |
@@ -1051,13 +1066,13 @@ A call gets 800000 steps (`max_steps`): the corpus's costliest drawing, `elk-leg
 
 ### Fuzzing
 
-`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/timeline`, `corpus/git` and `corpus/gantt` for those kinds.
+`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/requirement`, `corpus/timeline`, `corpus/git` and `corpus/gantt` for those kinds.
 
 | Target | Feeds | Checks |
 |---|---|---|
 | `render` | Any source to `render` | It never panics and every row fits |
 | `parse` | The flowchart parser alone, through `read_flowchart` | It never panics and keeps the limits |
-| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_timeline`, `parse_git`, `parse_gantt` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_timeline`, `read_git` and `read_gantt` | The same |
+| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_requirement`, `parse_timeline`, `parse_git`, `parse_gantt` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_requirement`, `read_timeline`, `read_git` and `read_gantt` | The same |
 
 Run one with `cargo +nightly fuzz run <target>`.
 On stable, build a target with `cargo build --release --target <host>` and the sanitizer-coverage `RUSTFLAGS` cargo-fuzz passes, then run the binary.
@@ -1080,6 +1095,8 @@ Runs so far:
 | `render`, seeded with block diagrams | 10 min | 0.61 million | None |
 | Architecture parser | 10 min | 19.6 million | None |
 | `render`, seeded with architecture diagrams | 10 min | 3.2 million | None |
+| Requirement parser | 5 min | 1.7 million | None |
+| `render`, seeded with requirement diagrams | 5 min | 0.38 million | None |
 | Timeline parser | 10 min | 11.2 million | None |
 | Git graph parser | 5 min | 8.6 million | None |
 | Gantt parser | 5 min | 3.4 million | A name read in a date, holding a sign below `0`, overflowed in `date_format` within seconds: mended before the run |
@@ -1098,6 +1115,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/er/diagrams.txt`: ER diagrams from the corpus and `tests/er/shop.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, those breaking the invariants only with wide characters the measures miscount, a comment cut past 60 columns or a relationship of an entity to itself.
   - `tests/block/diagrams.txt`: block diagrams from the corpus and `tests/block/services.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too.
   - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
+  - `tests/requirement/diagrams.txt`: requirement diagrams from the corpus and `tests/requirement/brakes.mmd`, at 100 columns; every corpus diagram is drawn within 80 columns and keeps the level C invariants.
   - `tests/timeline/diagrams.txt`: timelines from the corpus and `tests/timeline/releases.mmd`, at 40, 80 and 120 columns; every corpus timeline is drawn within 40 and within 80 columns.
   - `tests/git/diagrams.txt`: git graphs from the corpus and `tests/git/release.mmd`, at 40, 80 and 120 columns; every corpus git graph mermaid accepts is drawn within 40 and within 80 columns.
   - `tests/gantt/diagrams.txt`: gantt charts from the corpus and `tests/gantt/plan.mmd`, at 30, 80 and 120 columns; every corpus gantt chart mermaid draws is drawn within 20 to 120 columns, with no glyph from Symbols for Legacy Computing.

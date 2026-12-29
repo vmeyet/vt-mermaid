@@ -1,6 +1,7 @@
 //! What mermaid does to the text before any diagram's lexer reads it, step for step, each in one pass over the text.
 
 use super::is_space;
+use super::yaml::{self, Value};
 
 /// Characters mermaid puts in place of the `&` an entity such as `#quot;` starts with, and of its `;`.
 pub(crate) const ENTITY_START: &str = "ﬂ°";
@@ -12,6 +13,8 @@ pub(crate) struct Prepared {
     pub(crate) text: String,
     /// The front matter's YAML and the directives' JSON, as written: each diagram kind reads the settings it needs.
     pub(crate) config: String,
+    /// The front matter's `title`, none when it is empty.
+    pub(crate) title: Option<String>,
 }
 
 /// Line ends unified, quotes in HTML tags made single, the front matter, directives and comment lines left out,
@@ -22,7 +25,17 @@ pub(crate) fn prepare(source: &str) -> Prepared {
     let (directives, code) = split_directives(body);
     let code = without_comment_lines(&code);
     let styled = without_last_semicolon(&without_last_semicolon(&code, "style"), "classDef");
-    Prepared { text: format!("{}\n", with_entities_marked(&styled)), config: format!("{front_matter}{directives}") }
+    Prepared {
+        text: format!("{}\n", with_entities_marked(&styled)),
+        config: format!("{front_matter}{directives}"),
+        title: title(front_matter),
+    }
+}
+
+/// Mermaid's `extractFrontMatter`: only the YAML's own `title` counts, never a setting's.
+fn title(front_matter: &str) -> Option<String> {
+    let lines: Vec<&str> = front_matter.lines().filter(|line| !line.trim_start_matches(is_space).starts_with("---")).collect();
+    yaml::top_level(&lines, "title").filter(Value::is_truthy)?.text()
 }
 
 /// Mermaid's `matchFrontMatter`: the opening `---`, indented or not, ends at the last line break of the space after
@@ -225,6 +238,19 @@ mod tests {
         let prepared = prepare("---\ntitle: a\n---\n%%{init: {}}%%\ngraph TD");
 
         assert_eq!(prepared.config, "---\ntitle: a\n---\n%%{init: {}}%%");
+    }
+
+    #[test]
+    fn the_title_is_the_front_matter_s_own_and_none_when_empty() {
+        let title = |source: &str| prepare(source).title;
+
+        assert_eq!(
+            title("---\ntitle: My, diagram\nconfig:\n  title: b\n---\n%%{init: {\"title\": \"c\"}}%%\npie"),
+            Some("My, diagram".to_owned())
+        );
+        assert_eq!(title("  ---\n  title: a\n  ---\n  pie"), Some("a".to_owned()));
+        assert_eq!(title("---\ntitle: ''\n---\npie"), None);
+        assert_eq!(title("pie title a"), None);
     }
 
     #[test]

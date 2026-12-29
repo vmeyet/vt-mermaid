@@ -92,6 +92,20 @@ pub(crate) fn setting(config: &str, key: &str) -> Option<Value> {
     config.rmatch_indices(key).filter(|&(at, _)| key_starts_at(&config[..at])).find_map(|(at, _)| value_after(&config[at + key.len()..]))
 }
 
+/// The value the block mapping of a front matter's `lines` gives `key` itself, not one nested deeper.
+pub(crate) fn top_level(lines: &[&str], key: &str) -> Option<Value> {
+    let is_blank = |line: &str| line.trim_matches(is_space).is_empty();
+    let depth = lines.iter().find(|line| !is_blank(line)).map(|line| depth_of(line))?;
+    let names_key = |line: &str| {
+        let name = line.trim_start_matches(is_space).trim_start_matches(['"', '\'']);
+        name.strip_prefix(key).is_some_and(|after| after.trim_start_matches(['"', '\'']).trim_start_matches(is_space).starts_with(':'))
+    };
+    let start = lines.iter().position(|line| depth_of(line) == depth && names_key(line))?;
+    let deeper = lines[start + 1..].iter().take_while(|line| is_blank(line) || depth_of(line) > depth).count();
+    let (_, value) = block_pairs(&lines[start..=start + deeper].join("\n")).ok()?.pop()?;
+    Some(value)
+}
+
 /// `{ key: value, key: "value" }`.
 fn flow_pairs(block: &str) -> Result<Vec<(String, Value)>, Malformed> {
     let mut pairs = Vec::new();
@@ -320,6 +334,17 @@ mod tests {
 
     fn text(value: &str) -> Value {
         Value::Text(value.to_owned())
+    }
+
+    #[test]
+    fn a_top_level_key_is_read_whole_and_never_from_a_deeper_line() {
+        let title = |yaml: &str| top_level(&yaml.lines().collect::<Vec<_>>(), "title").and_then(|value| value.text());
+
+        assert_eq!(title("title: Stop, then go\nconfig:\n  title: nested"), Some("Stop, then go".to_owned()));
+        assert_eq!(title("  \"title\": 'a: b'"), Some("a: b".to_owned()));
+        assert_eq!(title("title: >-\n  two\n  lines\nother: x"), Some("two lines".to_owned()));
+        assert_eq!(title("config:\n  title: nested"), None);
+        assert_eq!(title("titles: a"), None);
     }
 
     #[test]

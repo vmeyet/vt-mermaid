@@ -1,0 +1,34 @@
+---
+title: Brakes of a delivery robot
+---
+requirementDiagram
+  requirement safe_stop {
+    id: 1
+    text: The robot stops before it touches anyone.
+    risk: high
+    verifyMethod: demonstration
+  }
+  performanceRequirement stop_distance {
+    id: 1.1
+    text: "It stops within 0.5 m at full speed, on a wet floor too."
+    risk: medium
+    verifyMethod: test
+  }
+  interfaceRequirement stop_button {
+    id: 1.2
+    text: A button on each side cuts the motors.
+    risk: low
+    verifyMethod: inspection
+  }
+  element brake_controller {
+    type: firmware
+    docRef: src/brake.c
+  }
+  element floor_trials {
+    type: "test suite"
+  }
+
+  safe_stop - contains -> stop_distance
+  safe_stop - contains -> stop_button
+  brake_controller - satisfies -> stop_distance
+  floor_trials - verifies -> stop_distance

@@ -1,5 +1,5 @@
-//! How long `render` takes on a typical flowchart, sequence, state, class, ER, block and architecture diagram, timeline,
-//! git graph and gantt chart, and on inputs built at each limit: `cargo bench --bench limits`.
+//! How long `render` takes on a typical diagram of each kind drawn, and on inputs built at each limit:
+//! `cargo bench --bench limits`.
 
 use divan::black_box;
 use vt_mermaid::{
@@ -235,6 +235,28 @@ fn architecture_too_wide_at_the_limits() -> Result<Canvas<Paint>, Error> {
 fn architecture_nested_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let groups: String = (1..MAX_NODES - 1).map(|index| format!("  group g{index} in g{}\n", index - 1)).collect();
     render(&format!("architecture-beta\n  group g0\n{groups}  service deep in g{}\n", MAX_NODES - 2))
+}
+
+#[divan::bench]
+fn brakes() -> Result<Canvas<Paint>, Error> {
+    render(include_str!("../tests/requirement/brakes.mmd"))
+}
+
+/// The node and edge limits: 200 requirements with two fields each, 150 relations from the first ten in turn.
+#[divan::bench(sample_count = 3, sample_size = 1)]
+fn requirement_at_the_limits() -> Result<Canvas<Paint>, Error> {
+    let requirements: String =
+        (0..MAX_NODES).map(|index| format!("  requirement r{index} {{\n    id: {index}\n    risk: low\n  }}\n")).collect();
+    let relations: String = (0..MAX_EDGES).map(|index| format!("  r{} - contains -> r{}\n", index % 10, index + 10)).collect();
+    render(&format!("requirementDiagram\n{requirements}{relations}"))
+}
+
+/// 64 KiB of text in one requirement: one box nearly 2400 rows tall.
+#[divan::bench(sample_count = 10)]
+fn requirement_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
+    let end = "\n  }\n";
+    let source = format!("requirementDiagram\n  requirement huge {{\n    text: {}", "some words ".repeat(8_000));
+    render(&format!("{}{end}", source.chars().take(MAX_SOURCE_BYTES - end.len()).collect::<String>()))
 }
 
 #[divan::bench]

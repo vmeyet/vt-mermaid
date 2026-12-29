@@ -7,7 +7,7 @@ use crate::graph::Placed;
 use crate::graph::diagram::Diagram;
 use crate::settings::{Settings, Styles};
 use crate::source::{self, Prepared};
-use crate::{Paint, architecture, block, class, er, flowchart, gantt, git, graph, sequence, state, timeline};
+use crate::{Paint, architecture, block, class, er, flowchart, gantt, git, graph, requirement, sequence, state, timeline};
 
 /// How a kind drawn here is drawn.
 #[derive(Debug, Clone, Copy)]
@@ -48,7 +48,7 @@ const HEADERS: [Header; 39] = [
     drawn("gantt", Kind::Own(gantt::render_with)),
     not_drawn("pie"),
     not_drawn("quadrantChart"),
-    not_drawn("requirementDiagram"),
+    drawn("requirementDiagram", Kind::Graph(requirement::read)),
     drawn("gitGraph", Kind::Own(git::render_with)),
     not_drawn("C4Context"),
     not_drawn("C4Container"),
@@ -145,6 +145,7 @@ mod tests {
             "timeline",
             "gitGraph",
             "gantt",
+            "requirement",
         ];
         let unfenced = "radar/e2e--platform-dev-diagrams-knsv-knsv2-03-radar.mmd";
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
