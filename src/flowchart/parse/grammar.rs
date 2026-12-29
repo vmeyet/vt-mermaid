@@ -96,6 +96,7 @@ pub(super) fn parse(text: &str, tokens: &[Token], limits: Limits, config: Config
     let mut parser = Parser { cursor: Cursor::new(text, tokens), db: Db::new(limits, config), opened: 0 };
     parser.header()?;
     parser.document()?;
+    parser.db.check_places()?;
     Ok(parser.db.into_flowchart())
 }
 
@@ -280,7 +281,7 @@ impl<'a> Parser<'a> {
         let mut nodes = vec![self.styled_vertex()?];
         loop {
             let mark = self.cursor;
-            let block = self.shape_data();
+            let block = self.block_of_node();
             if !(self.spaces() && self.cursor.peek() == Kind::Amp) {
                 self.cursor = mark;
                 return Ok(nodes);
@@ -298,10 +299,18 @@ impl<'a> Parser<'a> {
     }
 
     fn trailing_shape_data(&mut self, nodes: &[String]) -> Result<(), Error> {
-        match (self.shape_data(), nodes.last()) {
+        match (self.block_of_node(), nodes.last()) {
             (Some(block), Some(last)) => self.db.add_vertex(last, None, None, Some(&block)),
             _ => Ok(()),
         }
+    }
+
+    /// `withShape`: the block after a node, blanks on the same line before it or not.
+    fn block_of_node(&mut self) -> Option<String> {
+        if self.ahead(&[Kind::Space, Kind::ShapeData]) {
+            self.cursor.advance();
+        }
+        self.shape_data()
     }
 
     /// `shapeData`: the text of a block, quotes kept, line ends inside quotes as `<br/>`.
@@ -576,6 +585,17 @@ mod tests {
     }
 
     #[test]
+    fn blanks_on_the_same_line_may_stand_before_a_block() {
+        let source = "graph TD\n  A @{ shape: hex } & B[b] \t @{ shape: rounded } --> C  @{ shape: cyl } --> D @{ shape: diam }\n";
+
+        let flowchart = read(source);
+
+        let shapes: Vec<Option<&str>> = flowchart.nodes.iter().map(|node| node.shape.as_deref()).collect();
+        assert_eq!(shapes, [Some("hex"), Some("rounded"), Some("cyl"), Some("diam")]);
+        assert_eq!(flowchart.edges.len(), 3);
+    }
+
+    #[test]
     fn a_subgraph_lists_each_statements_nodes_the_last_group_first() {
         let flowchart = read("graph TD\n  subgraph one [The one]\n    direction LR\n    A --> B --> C\n    D\n  end\n");
 
@@ -660,6 +680,8 @@ mod tests {
             "graph TD\n  subgraph\n  A\n  end\n",
             "graph TD\n  A[ \"a\" ]\n",
             "graph TD A-->B\n",
+            "graph TD\n  A\n  @{ shape: hex }\n",
+            "graph TD\n  A @{ shape: hex } @{ label: two }\n",
         ];
 
         for source in refused {

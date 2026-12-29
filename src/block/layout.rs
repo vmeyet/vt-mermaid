@@ -1,4 +1,4 @@
-//! Where the source puts each block: the grid each container fills row after row, as mermaid 12.3.0's block layout
+//! Where the source puts each block: the grid each container fills row after row, as mermaid 12.4.1's block layout
 //! (`calculateBlockPosition`) places them, each column as wide as its widest block.
 
 use std::ops::Range;

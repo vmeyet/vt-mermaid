@@ -3,12 +3,13 @@
 //! with notes in a bare group with them, laid out beside it.
 
 use std::collections::HashMap;
+use std::iter;
 
 use vt_canvas::{Direction, LineKind, Shape, Symbol};
 
 use super::parse::{self, Limits, Shape as Kind};
 use crate::error::Error;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, without_cycles};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node};
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
 use crate::settings::{LongWords, Styles};
@@ -98,6 +99,19 @@ fn graph(state: &parse::Diagram, styles: Styles) -> Diagram {
     let invisible = regions_in_turn(&groups);
     let flow = direction(state.direction);
     Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered, title: None }
+}
+
+/// Each group's parent, none for a group whose parents lead back to it, as the bare group of a state inside its own
+/// note does.
+fn without_cycles(parents: Vec<Option<usize>>) -> Vec<Option<usize>> {
+    let mut parents = parents;
+    for start in 0..parents.len() {
+        let in_cycle = iter::successors(parents[start], |&index| parents[index]).take(parents.len()).any(|index| index == start);
+        if in_cycle {
+            parents[start] = None;
+        }
+    }
+    parents
 }
 
 /// Each concurrent region linked to the next of its composite state, unseen, so they follow one another along its
@@ -192,6 +206,15 @@ mod tests {
 
     fn figures(diagram: &Diagram) -> Vec<(&str, Figure)> {
         diagram.nodes.iter().map(|node| (node.id.as_str(), node.figure)).collect()
+    }
+
+    /// Mermaid lets it be, as the state only stands beside its note: here a group holds both.
+    #[test]
+    fn a_state_inside_its_own_note_is_not_held_by_it() {
+        let diagram = read("stateDiagram-v2\nA\nnote right of A : hi\nstate \"x\" as A----note-0 {\n  A\n}\n");
+
+        let parents: Vec<(&str, Option<usize>)> = diagram.groups.iter().map(|group| (group.id.as_str(), group.parent)).collect();
+        assert_eq!(parents, [("A----note-0", None), ("A notes", Some(0))]);
     }
 
     #[test]

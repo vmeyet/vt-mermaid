@@ -1,4 +1,4 @@
-//! Gantt charts read as mermaid 12.3.0 reads them: its lexer, its grammar and its diagram db, rewritten by hand, so a
+//! Gantt charts read as mermaid 12.4.1 reads them: its lexer, its grammar and its diagram db, rewritten by hand, so a
 //! gantt chart means here what it means to mermaid.
 
 #[cfg(test)]
@@ -38,7 +38,7 @@ pub(super) enum Invalid {
     NoDiagram,
     /// The grammar allows no such token there.
     Unexpected(Unexpected),
-    /// mermaid 12.3.0's grammar calls a function its db does not have.
+    /// mermaid 12.4.1's grammar calls a function its db does not have.
     TopAxis { line: usize },
     /// A task's data holds tags alone.
     OnlyTags { task: String },

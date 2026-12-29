@@ -7,7 +7,8 @@ use vt_canvas::{Direction, LineKind, Shape, Tip};
 
 use super::parse::{self, Attribute, Cardinality, Entity, ErDiagram, Limits, Relationship};
 use crate::error::Error;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node, without_cycles};
+use crate::graph::containment::{Listing, holders};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node};
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
 use crate::settings::LongWords;
@@ -24,26 +25,22 @@ pub(crate) fn read(prepared: &Prepared, _styles: Styles) -> Result<Diagram, Erro
     Ok(graph(&parse::read(prepared, Limits::DRAWN)?))
 }
 
-/// An entity named like a subgraph is that subgraph, as mermaid draws it; a subgraph or an entity belongs to the
-/// first subgraph listing it.
+/// An entity named like a subgraph is that subgraph, as mermaid draws it; [`holders`] says
+/// which subgraph a subgraph or an entity belongs to.
 fn graph(diagram: &ErDiagram) -> Diagram {
     let flow = direction(diagram.direction);
     let group_index: HashMap<&str, usize> =
         diagram.subgraphs.iter().enumerate().map(|(index, subgraph)| (subgraph.id.as_str(), index)).collect();
-    let holder: HashMap<&str, usize> = diagram
-        .subgraphs
-        .iter()
-        .enumerate()
-        .rev()
-        .flat_map(|(index, subgraph)| subgraph.nodes.iter().map(move |node| (node.as_str(), index)))
-        .collect();
-    let groups = groups(diagram, &holder, flow);
+    let listings: Vec<Listing<'_>> =
+        diagram.subgraphs.iter().map(|subgraph| Listing { id: &subgraph.id, members: &subgraph.nodes }).collect();
+    let holder_of = holders(&listings);
+    let groups = groups(diagram, &holder_of, flow);
     let nodes: Vec<Node> = diagram
         .entities
         .iter()
         .filter(|entity| !group_index.contains_key(entity.name.as_str()))
         .enumerate()
-        .map(|(order, entity)| Node { order, ..table(entity, holder.get(entity.name.as_str()).copied()) })
+        .map(|(order, entity)| Node { order, ..table(entity, holder_of.get(entity.name.as_str()).copied()) })
         .collect();
     let by_name: HashMap<&str, usize> = nodes.iter().enumerate().map(|(index, node)| (node.id.as_str(), index)).collect();
     let by_id: HashMap<&str, usize> =
@@ -57,11 +54,9 @@ fn graph(diagram: &ErDiagram) -> Diagram {
     Diagram { nodes, groups, edges, invisible: Vec::new(), flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered, title: None }
 }
 
-/// Each subgraph framed with its title, held by the first subgraph listing it; of subgraphs holding each other, as
-/// a repeated id makes them, the first is held by none.
-fn groups(diagram: &ErDiagram, holder: &HashMap<&str, usize>, flow: Direction) -> Vec<Group> {
-    let held_by = |(index, id): (usize, &str)| holder.get(id).copied().filter(|&parent| parent != index);
-    let parents = without_cycles(diagram.subgraphs.iter().enumerate().map(|(index, subgraph)| held_by((index, &subgraph.id))).collect());
+/// Each subgraph framed with its title.
+fn groups(diagram: &ErDiagram, holder_of: &HashMap<&str, usize>, flow: Direction) -> Vec<Group> {
+    let parents: Vec<Option<usize>> = diagram.subgraphs.iter().map(|subgraph| holder_of.get(subgraph.id.as_str()).copied()).collect();
     let flows = flows(diagram, &parents, flow);
     diagram
         .subgraphs
@@ -81,7 +76,7 @@ fn groups(diagram: &ErDiagram, holder: &HashMap<&str, usize>, flow: Direction) -
 fn flows(diagram: &ErDiagram, parents: &[Option<usize>], flow: Direction) -> Vec<Direction> {
     (0..diagram.subgraphs.len())
         .map(|start| {
-            let mut chain = std::iter::successors(Some(start), |&index| parents[index]).take(parents.len() + 1);
+            let mut chain = std::iter::successors(Some(start), |&index| parents[index]);
             chain.find_map(|index| diagram.subgraphs[index].direction.map(direction)).unwrap_or(flow)
         })
         .collect()
@@ -249,6 +244,19 @@ mod tests {
         assert_eq!((diagram.groups[0].id.as_str(), diagram.groups[0].title.lines[0].as_str()), ("Sales", "Sales area"));
         assert_eq!(node(&diagram, "ORDER").group, Some(0));
         assert_eq!(diagram.edges[0].to, End::Group(0));
+    }
+
+    #[test]
+    fn a_subgraph_never_goes_into_itself_or_one_it_holds_and_the_last_closed_holds_the_other() {
+        let parents = |source: &str| read(source).unwrap().groups.iter().map(|group| (group.id.clone(), group.parent)).collect::<Vec<_>>();
+        let named = |id: &str, parent| (id.to_owned(), parent);
+
+        assert_eq!(parents("erDiagram\n  subgraph A\n    A ||--o{ B : has\n  end"), [named("A", None)]);
+        assert_eq!(parents("erDiagram\n  subgraph A\n    subgraph B\n      A\n    end\n  end"), [named("B", Some(1)), named("A", None)]);
+        assert_eq!(
+            parents("erDiagram\n  subgraph C\n    D\n    E\n  end\n  subgraph D\n    C\n  end"),
+            [named("C", Some(1)), named("D", None)]
+        );
     }
 
     /// Found by fuzzing: subgraphs sharing an id held each other, so none was placed and its frame overflowed.

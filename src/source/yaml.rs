@@ -63,7 +63,12 @@ impl Block {
 
     /// The value of `key` unless it is missing or null, as JavaScript's `doc.key ?? fallback` takes it.
     pub(crate) fn value(&self, key: &str) -> Option<&Value> {
-        self.pairs.iter().find(|(name, _)| name == key).map(|(_, value)| value).filter(|value| **value != Value::Null)
+        self.written(key).filter(|value| **value != Value::Null)
+    }
+
+    /// The value of `key`, null or not.
+    pub(crate) fn written(&self, key: &str) -> Option<&Value> {
+        self.pairs.iter().find(|(name, _)| name == key).map(|(_, value)| value)
     }
 }
 
@@ -74,22 +79,81 @@ pub(crate) fn read(block: &str) -> Result<Block, Malformed> {
     if duplicate { Err(Malformed) } else { Ok(Block { pairs }) }
 }
 
-/// The scalar the last `key: value` of a front matter's YAML or a directive's JSON gives `key`: the key quoted or not,
-/// first on its line or after `{` or `,`, so a text mentioning it is not read.
+/// The scalar the last `key: value` of a front matter's YAML or a directive's JSON gives `key`.
 pub(crate) fn setting(config: &str, key: &str) -> Option<Value> {
-    let key_starts_at = |before: &str| {
-        let before = before.strip_suffix(['"', '\'']).unwrap_or(before).trim_end_matches(|char| is_space(char) && char != '\n');
-        before.is_empty() || before.ends_with(['\n', '{', ','])
-    };
-    let value_after = |after: &str| {
-        let after = after.strip_prefix(['"', '\'']).unwrap_or(after).trim_start_matches(is_space).strip_prefix(':')?;
-        let after = after.trim_start_matches(is_space).split('\n').next().unwrap_or_default();
+    scalars(config, key).next()
+}
+
+/// Every scalar `config` gives `key`, the last first: the key quoted or not, first on its line, after `{` or `,`, or
+/// opening a list's item, so a text mentioning it is not read.
+pub(crate) fn scalars(config: &str, key: &str) -> impl Iterator<Item = Value> {
+    config.rmatch_indices(key).filter_map(move |(at, _)| {
+        let after = after_key(config, at, key)?.trim_start_matches(is_space);
+        if after.starts_with(['"', '\'']) {
+            let (value, rest) = scalar(after, Mapping::Flow).ok()?;
+            return (!after[..after.len() - rest.len()].contains('\n')).then_some(value);
+        }
         if after.starts_with(['{', '[']) {
             return None;
         }
-        scalar(without_comment(after).trim_end_matches(is_space), Mapping::Flow).ok().map(|(value, _)| value)
+        let written = after.split(['\n', ',', '{', '}', '[', ']']).next()?;
+        let plain = without_comment(written).trim_end_matches(is_space);
+        let opens_mapping = plain_end(plain, Mapping::Flow) < plain.len();
+        (!opens_mapping).then(|| resolved(plain))
+    })
+}
+
+/// The text of each mapping `config` gives `key`, one inside another left in it: between its braces, or the lines
+/// deeper than the key's.
+pub(crate) fn mappings<'a>(config: &'a str, key: &str) -> Vec<&'a str> {
+    let mut found = Vec::new();
+    let mut resume_at = 0;
+    while let Some(at) = config[resume_at..].find(key).map(|at| resume_at + at) {
+        resume_at = at + key.len();
+        if let Some(after) = after_key(config, at, key) {
+            let text = mapping_text(after, || depth_of(&config[config[..at].rfind('\n').map_or(0, |end| end + 1)..]));
+            resume_at = config.len() - after.len() + text.len();
+            found.push(text);
+        }
+    }
+    found
+}
+
+/// The mapping `after` opens with, what follows its key's `:`: in braces, else its lines deeper than the `depth` of the key's.
+/// The depth is worked out only then, as one line can hold thousands of mappings in braces.
+fn mapping_text(after: &str, depth: impl Fn() -> usize) -> &str {
+    if after.trim_start_matches(is_space).starts_with('{') {
+        let rest = nested(after, '{').unwrap_or_default();
+        return &after[..after.len() - rest.len()];
+    }
+    let (first, rest) = after.split_at(after.find('\n').map_or(after.len(), |end| end + 1));
+    let depth = depth();
+    let under: usize = rest.split_inclusive('\n').take_while(|line| is_under(line, depth)).map(str::len).sum();
+    &after[..first.len() + under]
+}
+
+/// The text after the `:` of the `key` written at `at`, none when what is there is no key.
+fn after_key<'a>(config: &'a str, at: usize, key: &str) -> Option<&'a str> {
+    let after = &config[at + key.len()..];
+    let after = after.strip_prefix(['"', '\'']).unwrap_or(after).trim_start_matches(is_space).strip_prefix(':')?;
+    opens_key(&config[..at]).then_some(after)
+}
+
+/// Whether a key may start after `before`: on a new line, after `{` or `,`, or after a list's `- `, quoted or not.
+fn opens_key(before: &str) -> bool {
+    let unquoted = before.strip_suffix(['"', '\'']).unwrap_or(before);
+    let opening = without_blanks(unquoted);
+    let has_blank_after = opening.len() < unquoted.len();
+    let opening = match opening.strip_suffix('-') {
+        Some(item) if has_blank_after => without_blanks(item),
+        _ => opening,
     };
-    config.rmatch_indices(key).filter(|&(at, _)| key_starts_at(&config[..at])).find_map(|(at, _)| value_after(&config[at + key.len()..]))
+    opening.is_empty() || opening.ends_with(['\n', '{', ','])
+}
+
+/// `text` without the blanks ending its last line.
+fn without_blanks(text: &str) -> &str {
+    text.trim_end_matches(|char| is_space(char) && char != '\n')
 }
 
 /// The value the block mapping of a front matter's `lines` gives `key` itself, not one nested deeper.
@@ -101,7 +165,7 @@ pub(crate) fn top_level(lines: &[&str], key: &str) -> Option<Value> {
         name.strip_prefix(key).is_some_and(|after| after.trim_start_matches(['"', '\'']).trim_start_matches(is_space).starts_with(':'))
     };
     let start = lines.iter().position(|line| depth_of(line) == depth && names_key(line))?;
-    let deeper = lines[start + 1..].iter().take_while(|line| is_blank(line) || depth_of(line) > depth).count();
+    let deeper = lines[start + 1..].iter().take_while(|line| is_under(line, depth)).count();
     let (_, value) = block_pairs(&lines[start..=start + deeper].join("\n")).ok()?.pop()?;
     Some(value)
 }
@@ -146,7 +210,7 @@ fn block_pairs(block: &str) -> Result<Vec<(String, Value)>, Malformed> {
         {
             let indicator = mem::take(scalar);
             let mut body = vec![line];
-            while let Some(next) = lines.next_if(|next| next.trim_matches(is_space).is_empty() || depth_of(next) > indent.unwrap_or(0)) {
+            while let Some(next) = lines.next_if(|next| is_under(next, indent.unwrap_or(0))) {
                 body.push(next);
             }
             *scalar = block_scalar(&indicator, &body);
@@ -157,19 +221,42 @@ fn block_pairs(block: &str) -> Result<Vec<(String, Value)>, Malformed> {
             text.push_str(content);
             continue;
         }
+        if let (true, Some((_, value @ Value::Null))) = (deeper, pairs.last_mut()) {
+            *value = if opens_nested(content) {
+                while lines.next_if(|next| is_under(next, indent.unwrap_or(0))).is_some() {}
+                Value::Nested
+            } else {
+                whole_value(content)?
+            };
+            continue;
+        }
         if indent.is_some_and(|indent| depth != indent) {
             return Err(Malformed);
         }
         indent = Some(depth);
         let (key, after_key) = scalar(content, Mapping::Block)?;
         let after_colon = after_key.trim_start_matches(is_space).strip_prefix(':').ok_or(Malformed)?;
-        let (value, rest) = value(after_colon.trim_start_matches(is_space), Mapping::Block)?;
-        if !rest.trim_matches(is_space).is_empty() {
-            return Err(Malformed);
-        }
-        pairs.push((key.text().unwrap_or_default(), value));
+        pairs.push((key.text().unwrap_or_default(), whole_value(after_colon.trim_start_matches(is_space))?));
     }
     Ok(pairs)
+}
+
+/// The value `text` holds from end to end, in a block mapping.
+fn whole_value(text: &str) -> Result<Value, Malformed> {
+    let (value, rest) = value(text, Mapping::Block)?;
+    if rest.trim_matches(is_space).is_empty() { Ok(value) } else { Err(Malformed) }
+}
+
+/// Whether `line` belongs to what a line indented by `depth` opens: it is blank or deeper.
+fn is_under(line: &str, depth: usize) -> bool {
+    line.trim_matches(is_space).is_empty() || depth_of(line) > depth
+}
+
+/// Whether a line under a key opens a mapping or a list rather than going on with a text.
+fn opens_nested(line: &str) -> bool {
+    line == "-"
+        || line.starts_with("- ")
+        || scalar(line, Mapping::Block).is_ok_and(|(_, rest)| rest.trim_start_matches(is_space).starts_with(':'))
 }
 
 /// `|` or `>`, with a chomping indicator: the lines after the key are the value.
@@ -380,6 +467,16 @@ mod tests {
     }
 
     #[test]
+    fn a_key_takes_the_deeper_lines_under_it_as_its_mapping_its_list_or_its_text() {
+        let pairs = read("\n  a:\n    b: 1\n\n    c:\n      d: 2\n  e:\n    - 3\n  f:\n    long\n    text\n").unwrap().pairs;
+
+        assert_eq!(pairs, [("a".to_owned(), Value::Nested), ("e".to_owned(), Value::Nested), ("f".to_owned(), text("long text"))]);
+        assert_eq!(read("\n  a:\n    [1]\n").unwrap().pairs, [("a".to_owned(), Value::Nested)]);
+        assert_eq!(read("\n  a: {b: 1}\n    c: 2\n"), Err(Malformed));
+        assert_eq!(read("\n  a:\n    \"b\" c\n"), Err(Malformed));
+    }
+
+    #[test]
     fn json_values_are_resolved() {
         let values: Vec<Value> = ["true", "null", "-1.5e3", "01", "x"].iter().map(|plain| resolved(plain)).collect();
 
@@ -420,6 +517,22 @@ mod tests {
         assert_eq!(setting(&config[..config.find("%%").unwrap()], "name"), Some(text("b")));
         assert_eq!(setting(config, "other"), None);
         assert_eq!(setting("name: b\nname: {a: 1}", "name"), Some(text("b")));
+    }
+
+    #[test]
+    fn every_scalar_a_key_is_given_is_read_and_a_mapping_left_out() {
+        let config = "row: 1\na-row: 2\n- row: 3 # note: this, or not\nA: {row: x, 'row': \"4\"}\nrow:\n  column: 5\nrow: [6]\n";
+
+        let given: Vec<Value> = scalars(config, "row").collect();
+
+        assert_eq!(given, [text("4"), text("x"), Value::Number("3".to_owned()), Value::Number("1".to_owned())]);
+    }
+
+    #[test]
+    fn a_mapping_is_the_text_in_its_braces_or_the_lines_deeper_than_its_key() {
+        let config = "a:\n  places: # note\n    b: 1\n\n    places: é\n  c: 2\nplaces : { d: '}' } e\nplaces: { f";
+
+        assert_eq!(mappings(config, "places"), [" # note\n    b: 1\n\n    places: é\n", " { d: '}' }", " { f"]);
     }
 
     #[test]

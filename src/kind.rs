@@ -36,7 +36,7 @@ const fn not_drawn(word: &'static str) -> Header {
     Header { word, kind: None }
 }
 
-/// Every header mermaid 12.3.0 knows, in the order its detectors try them.
+/// Every header mermaid 12.4.1 knows, in the order its detectors try them.
 const HEADERS: [Header; 39] = [
     drawn("graph", Kind::Graph(flowchart::read)),
     drawn("flowchart", Kind::Graph(flowchart::read)),

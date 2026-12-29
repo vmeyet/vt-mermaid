@@ -102,7 +102,7 @@ Timelines, git graphs and gantt charts take the sequence path: their own parse, 
 | `title` | `Title`, a diagram's title over its drawing: centred, a row above it, cut to the width allowed |
 | `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
 | `flowchart`, `state`, `class`, `er`, `requirement` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
-| `graph` | What the graph kinds share: `diagram`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
+| `graph` | What the graph kinds share: `diagram`, `containment`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
@@ -251,6 +251,7 @@ The limits bound the layout before it runs:
 ## Step 1: prepare the text and find the kind
 
 - `source` holds what every kind shares before its own parser: mermaid's preparation of the text, its entities, the YAML of `@{ … }` blocks, and the word a source opens with once the front matter, directives and comment lines are left out.
+- `source::grid` refuses, for every kind, a front matter or a directive whose `grid.placements` give a `row` or a `column` that is not a whole number, as mermaid does; no other setting is checked.
 - `kind` holds one table of every header mermaid knows, each a prefix of that word, with the kind it names:
   - a graph kind gives the function reading the prepared text into the graph drawn, which `graph` lays out, routes and draws;
   - a block diagram gives the function reading it into a graph and the way its blocks are placed (`graph::Placed`), which `graph` routes and draws;
@@ -262,7 +263,7 @@ The limits bound the layout before it runs:
 
 ## Step 2: parse as mermaid does
 
-Each parser is mermaid 12.3.0's own, rewritten by hand, so a diagram means here what it means to mermaid.
+Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here what it means to mermaid.
 They share one shape, after the shared preparation:
 
 | Part | Does |
@@ -300,12 +301,14 @@ They share one shape, after the shared preparation:
 
 - `prepare` does to the text what mermaid does before its lexer: the steps every kind shares, from `source` (line ends, the front matter, `%%{…}%%` directives, comment lines, entities marked), then the space after a `}`.
 - `lexer` follows `flow.jison`.
+- `grammar` reads a `@{ … }` block right after its node or after blanks on the same line.
 - `db` follows `flowDb.ts`:
   - a node is created the first time it is named, and `@{ … }` blocks set its shape and label;
   - a link (`link`) becomes edges between every node on either side;
   - a subgraph keeps only the nodes no earlier subgraph holds;
   - a repeated id merges;
   - an unknown shape or a `linkStyle` past the last edge is refused;
+  - on `layout: grid`, a node or a subgraph whose last `row` or `column` is not a whole number is refused;
   - a `click` linking to a URL links each node it lists, named before it, as `setLink` does, and a later one replaces it; a `click` running a callback is left out, as mermaid runs none at its default security level, `strict`;
   - a `classDef`, `style` or `linkStyle` reads its styles once, as the text they are written in, however many ids it lists: a class defined again, or a node styled again, takes the new declarations over its earlier ones, each found through an index.
 - The lexer's rule looking for a `direction` ahead on the line keeps the line's end for the tokens after it, so a long line is searched once.
@@ -337,10 +340,10 @@ They share one shape, after the shared preparation:
 - `db` does what `stateDb.ts` hands mermaid's renderer:
   - `docTranslator` names each `[*]` after the document holding it, `_start` where it leads and `_end` where it is led to;
   - it splits a composite state's body at its dividers into regions, the statements after the last a region of its own unless the body ends with a divider;
-  - `dataFetcher` walks the documents into nodes and edges, a node made the first time a statement names it and changed by each later one: its descriptions (a state described twice draws them as lines under its label), whether it is a group, its parent where its last naming statement gives one;
+  - `dataFetcher` walks the documents into nodes and edges, a node made the first time a statement names it and changed by each later one: its descriptions (a state described twice draws them as lines under its label), whether it is a group, its parent where its last naming statement gives one it does not hold itself;
   - a note becomes a group of its own holding the note, and a link without a head to its state;
   - a composite state with more than its label is refused.
-- Nodes, note groups included, count towards `MAX_NODES` and edges towards `MAX_EDGES` as they are made, each found through an index, so the work stays linear in the statements.
+- Nodes, note groups included, count towards `MAX_NODES` and edges towards `MAX_EDGES` as they are made, each found through an index, so a statement costs at most a walk up its parents, one array read each.
 
 ### Class parser
 
@@ -449,7 +452,7 @@ They share one shape, after the shared preparation:
   A comment starts at `%%`, at a `%` after any character but `}`, a line end included, or at a `%` alone, which takes the line ends after it.
   `click` reads its ids, then `href "…"` and `call f(…)` in either order.
 - `grammar` takes the header, then statements in the order written; accessibility and `click` statements are read and left out.
-  `topAxis` is refused, as mermaid 12.3.0's grammar calls a db function that does not exist; a date opening a statement, `accDescription` and a `:` with no data are tokens no rule takes.
+  `topAxis` is refused, as mermaid 12.4.1's grammar calls a db function that does not exist; a date opening a statement, `accDescription` and a `:` with no data are tokens no rule takes.
 - `db` does what `ganttDb.js` does:
   - the last `dateFormat`, and every `inclusiveEndDates`, `excludes`, `includes` and `weekend`, count for every task, wherever written;
   - `excludes` and `includes` add their words, lowercased and split at spaces and commas, each once; `todayMarker` is read and left out;
@@ -528,7 +531,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 
 ### Emphasis markup
 
-What mermaid 12.3 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<strike>`, `<u>` and `<ins>` (tags) and of `**bold**`, `__bold__`, `*italic*` and `_italic_` (Markdown) in each label, read from its renderers and checked on their SVG:
+What mermaid 12.4 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<strike>`, `<u>` and `<ins>` (tags) and of `**bold**`, `__bold__`, `*italic*` and `_italic_` (Markdown) in each label, read from its renderers and checked on their SVG:
 
 | Kind | Labels | Tags | Markdown |
 |---|---|---|---|

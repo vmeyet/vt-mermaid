@@ -188,6 +188,18 @@ mod tests {
     }
 
     #[test]
+    fn a_namespace_and_a_class_or_a_lollipop_may_share_a_name() {
+        let class = read("classDiagram\n  namespace A {\n    class A\n    class B\n  }\n  A --> B").unwrap();
+        let nested = read("classDiagram\n  namespace A {\n    namespace B {\n      class A\n    }\n  }").unwrap();
+        let lollipop = read("classDiagram\n  namespace interface0 {\n    class A\n  }\n  Foo ()-- A").unwrap();
+
+        assert_eq!((node(&class, "A").group, node(&class, "B").group), (Some(0), Some(0)));
+        assert_eq!((class.edges[0].from, class.groups[0].parent), (End::Node(0), None));
+        assert_eq!((node(&nested, "A").group, nested.groups[1].parent), (Some(1), Some(0)));
+        assert_eq!((node(&lollipop, "interface0").group, node(&lollipop, "A").group), (None, Some(0)));
+    }
+
+    #[test]
     fn a_namespace_is_a_group_holding_its_classes() {
         let diagram = read("classDiagram\n  namespace Shapes {\n    class Square\n  }\n  Square <|-- Cube").unwrap();
 

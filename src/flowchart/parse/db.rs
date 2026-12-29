@@ -1,6 +1,6 @@
 //! Mermaid's flowchart db (`flowDb.ts`): what each statement adds to the flowchart, merges into it or refuses.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use super::link::Link;
 use super::prepare::Config;
@@ -9,6 +9,7 @@ use super::{Direction, Invalid, Limits, is_space};
 use crate::error::Error;
 use crate::markup::Markup;
 use crate::source::entity;
+use crate::source::grid::{self, COORDINATES};
 use crate::source::url::{self, Url};
 use crate::source::yaml::{self, Block, Value};
 use crate::style::{self, Classes, Declarations};
@@ -133,6 +134,8 @@ pub(super) struct Db {
     default_link: Declarations,
     untitled: usize,
     config: Config,
+    /// On a grid, each id whose last `row` or `column` is no coordinate, and which of the two it is.
+    misplaced: BTreeSet<(String, &'static str)>,
 }
 
 impl Db {
@@ -149,6 +152,15 @@ impl Db {
             default_link: Declarations::default(),
             untitled: 0,
             config,
+            misplaced: BTreeSet::new(),
+        }
+    }
+
+    /// `validate`: every node and subgraph stands on whole rows and columns when the layout is a grid.
+    pub(super) fn check_places(&self) -> Result<(), Error> {
+        match self.misplaced.first() {
+            Some((id, coordinate)) => Err(Invalid::Place { id: id.clone(), coordinate }.into()),
+            None => Ok(()),
         }
     }
 
@@ -174,7 +186,15 @@ impl Db {
             return Ok(());
         }
         let block = block.map(|block| yaml::read(block).map_err(|_malformed| Invalid::ShapeData)).transpose()?;
-        if (block.is_some() && self.subgraphs.iter().any(|subgraph| subgraph.id == id)) || self.edge_ids.contains(id) {
+        if self.edge_ids.contains(id) {
+            return Ok(());
+        }
+        if let Some(block) = &block
+            && self.config.on_grid
+        {
+            self.note_misplaced(id, block);
+        }
+        if block.is_some() && self.subgraphs.iter().any(|subgraph| subgraph.id == id) {
             return Ok(());
         }
         let index = self.node(id)?;
@@ -189,6 +209,19 @@ impl Db {
             with_block(node, &block)?;
         }
         Ok(())
+    }
+
+    /// The `row` and `column` a block gives a node or a subgraph on a grid, each over the one before.
+    fn note_misplaced(&mut self, id: &str, block: &Block) {
+        for coordinate in COORDINATES {
+            let Some(value) = block.written(coordinate) else { continue };
+            let place = (id.to_owned(), coordinate);
+            if grid::is_coordinate(value) {
+                self.misplaced.remove(&place);
+            } else {
+                self.misplaced.insert(place);
+            }
+        }
     }
 
     /// `style A …`: the node is created if it is new.
@@ -498,7 +531,7 @@ mod tests {
     fn a_subgraph_takes_its_last_direction_or_with_inherit_dir_the_flowcharts() {
         let header = Header { id: Text { value: "one".to_owned(), kind: TextKind::Text }, title: None, opened: 0 };
         let directions = |inherits: bool, items: Vec<Item>| {
-            let mut db = Db::new(LIMITS, Config { inherits_direction: inherits });
+            let mut db = Db::new(LIMITS, Config { inherits_direction: inherits, ..Config::default() });
             db.set_direction(Direction::LR);
             db.add_subgraph(header.clone(), items).unwrap();
             db.into_flowchart().subgraphs[0].direction
