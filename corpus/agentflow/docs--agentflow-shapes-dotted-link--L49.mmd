@@ -1,0 +1,11 @@
+agentflow TB
+  connector github["GitHub"]@{ protocol: "mcp", url: "https://api.githubcopilot.com/mcp/" }
+  connector slack["Slack"]@{ protocol: "mcp", url: "https://example.com/slack/mcp" }
+
+  flow triage["Issue triage"]
+    read["Read issues"]@{ instruction: "List the open issues labelled bug." }
+    post["Post summary"]@{ instruction: "Post a summary of the bugs to the team channel." }
+    read --> post
+    read -.- github
+    slack -.- post
+  end

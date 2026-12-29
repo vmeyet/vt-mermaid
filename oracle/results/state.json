@@ -1,5 +1,5 @@
 {
- "mermaid": "12.3.0",
+ "mermaid": "12.4.1",
  "cases": {
   "state/docs--config-accessibility--L269.mmd": {
    "direction": "TB",
@@ -34,7 +34,62 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L104.mmd": {
+  "state/docs--syntax-grid-layout--L44.mmd": {
+   "direction": "TB",
+   "nodes": [
+    {
+     "id": "Draft",
+     "shape": "rect",
+     "label": "Draft",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Review",
+     "shape": "rect",
+     "label": "Review",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Published",
+     "shape": "rect",
+     "label": "Published",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    }
+   ],
+   "edges": [
+    {
+     "start": "Draft",
+     "end": "Review",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Review",
+     "end": "Published",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Review",
+     "end": "Draft",
+     "label": "changes requested",
+     "arrowhead": "normal"
+    }
+   ]
+  },
+  "state/docs--syntax-stateDiagram--L106.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -50,7 +105,7 @@
    ],
    "edges": []
   },
-  "state/docs--syntax-stateDiagram--L111.mmd": {
+  "state/docs--syntax-stateDiagram--L113.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -66,7 +121,7 @@
    ],
    "edges": []
   },
-  "state/docs--syntax-stateDiagram--L118.mmd": {
+  "state/docs--syntax-stateDiagram--L120.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -82,7 +137,7 @@
    ],
    "edges": []
   },
-  "state/docs--syntax-stateDiagram--L130.mmd": {
+  "state/docs--syntax-stateDiagram--L132.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -115,7 +170,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L137.mmd": {
+  "state/docs--syntax-stateDiagram--L139.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -148,7 +203,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L147.mmd": {
+  "state/docs--syntax-stateDiagram--L149.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -290,7 +345,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L161.mmd": {
+  "state/docs--syntax-stateDiagram--L163.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -423,7 +478,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L180.mmd": {
+  "state/docs--syntax-stateDiagram--L182.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -566,7 +621,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L201.mmd": {
+  "state/docs--syntax-stateDiagram--L203.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -757,7 +812,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L227.mmd": {
+  "state/docs--syntax-stateDiagram--L229.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -838,7 +893,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L240.mmd": {
+  "state/docs--syntax-stateDiagram--L242.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -957,7 +1012,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L260.mmd": {
+  "state/docs--syntax-stateDiagram--L262.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -1042,7 +1097,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L275.mmd": {
+  "state/docs--syntax-stateDiagram--L277.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -1249,7 +1304,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L299.mmd": {
+  "state/docs--syntax-stateDiagram--L301.mmd": {
    "direction": "LR",
    "nodes": [
     {
@@ -1449,7 +1504,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L316.mmd": {
+  "state/docs--syntax-stateDiagram--L318.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -1542,7 +1597,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L404.mmd": {
+  "state/docs--syntax-stateDiagram--L406.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -1635,7 +1690,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L438.mmd": {
+  "state/docs--syntax-stateDiagram--L440.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -1728,7 +1783,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L466.mmd": {
+  "state/docs--syntax-stateDiagram--L468.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -1815,7 +1870,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L57.mmd": {
+  "state/docs--syntax-stateDiagram--L59.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -1960,7 +2015,7 @@
     }
    ]
   },
-  "state/docs--syntax-stateDiagram--L76.mmd": {
+  "state/docs--syntax-stateDiagram--L78.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -2101,6 +2156,61 @@
      "start": "Published",
      "end": "root_end",
      "label": "",
+     "arrowhead": "normal"
+    }
+   ]
+  },
+  "state/e2e--diagrams-grid-nightly-check-18-state-diagram-direct-edge-around-label.mmd": {
+   "direction": "TB",
+   "nodes": [
+    {
+     "id": "Draft",
+     "shape": "rect",
+     "label": "Draft",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Review",
+     "shape": "rect",
+     "label": "Review",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Published",
+     "shape": "rect",
+     "label": "Published",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    }
+   ],
+   "edges": [
+    {
+     "start": "Draft",
+     "end": "Review",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Review",
+     "end": "Published",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Review",
+     "end": "Draft",
+     "label": "changes requested",
      "arrowhead": "normal"
     }
    ]
@@ -17544,6 +17654,69 @@
    ],
    "edges": []
   },
+  "state/e2e--diagrams-state-diagram-v2-pr-check-composite-state-nested-in-itself.mmd": {
+   "direction": "TB",
+   "nodes": [
+    {
+     "id": "Test",
+     "shape": "roundedWithTitle",
+     "label": "Test",
+     "description": [],
+     "parent": null,
+     "group": true,
+     "dir": "TB",
+     "position": null
+    },
+    {
+     "id": "Test_start",
+     "shape": "stateStart",
+     "label": "Test_start",
+     "description": [],
+     "parent": "Test",
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Thing",
+     "shape": "rect",
+     "label": "Thing",
+     "description": [],
+     "parent": "Test",
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "A",
+     "shape": "roundedWithTitle",
+     "label": "A",
+     "description": [],
+     "parent": null,
+     "group": true,
+     "dir": "TB",
+     "position": null
+    },
+    {
+     "id": "B",
+     "shape": "roundedWithTitle",
+     "label": "B",
+     "description": [],
+     "parent": "A",
+     "group": true,
+     "dir": "TB",
+     "position": null
+    }
+   ],
+   "edges": [
+    {
+     "start": "Test_start",
+     "end": "Thing",
+     "label": "",
+     "arrowhead": "normal"
+    }
+   ]
+  },
   "state/e2e--diagrams-state-diagram-v2-pr-check-composite-with-a-loop-starts-on-its-start-sta.mmd": {
    "direction": "TB",
    "nodes": [
@@ -17644,6 +17817,237 @@
      "end": "apa_end",
      "label": "",
      "arrowhead": "normal"
+    }
+   ]
+  },
+  "state/e2e--diagrams-state-diagram-v2-pr-check-layout-layered-state.mmd": {
+   "direction": "TB",
+   "nodes": [
+    {
+     "id": "Checking",
+     "shape": "choice",
+     "label": "Checking",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Split",
+     "shape": "fork",
+     "label": "Split",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Merge",
+     "shape": "join",
+     "label": "Merge",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "root_start",
+     "shape": "stateStart",
+     "label": "root_start",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Idle",
+     "shape": "rect",
+     "label": "Idle",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Running",
+     "shape": "roundedWithTitle",
+     "label": "Running",
+     "description": [],
+     "parent": null,
+     "group": true,
+     "dir": "TB",
+     "position": null
+    },
+    {
+     "id": "Running_start",
+     "shape": "stateStart",
+     "label": "Running_start",
+     "description": [],
+     "parent": "Running",
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Working",
+     "shape": "rect",
+     "label": "Working",
+     "description": [],
+     "parent": "Running",
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Paused",
+     "shape": "rect",
+     "label": "Paused",
+     "description": [],
+     "parent": "Running",
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Archive",
+     "shape": "rect",
+     "label": "Archive",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Notify",
+     "shape": "rect",
+     "label": "Notify",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "root_end",
+     "shape": "stateEnd",
+     "label": "root_end",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Idle----parent",
+     "shape": "noteGroup",
+     "label": "waiting for input",
+     "description": [],
+     "parent": null,
+     "group": true,
+     "dir": null,
+     "position": "right of"
+    },
+    {
+     "id": "Idle----note-13",
+     "shape": "note",
+     "label": "waiting for input",
+     "description": [],
+     "parent": "Idle----parent",
+     "group": false,
+     "dir": null,
+     "position": "right of"
+    }
+   ],
+   "edges": [
+    {
+     "start": "root_start",
+     "end": "Idle",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Idle",
+     "end": "Running",
+     "label": "start",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Running_start",
+     "end": "Working",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Working",
+     "end": "Paused",
+     "label": "pause",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Paused",
+     "end": "Working",
+     "label": "resume",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Running",
+     "end": "Checking",
+     "label": "finish",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Checking",
+     "end": "Split",
+     "label": "ok",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Checking",
+     "end": "Idle",
+     "label": "retry",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Split",
+     "end": "Archive",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Split",
+     "end": "Notify",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Archive",
+     "end": "Merge",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Notify",
+     "end": "Merge",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Merge",
+     "end": "root_end",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Idle",
+     "end": "Idle----note-13",
+     "label": "",
+     "arrowhead": "none"
     }
    ]
   },
@@ -19934,7 +20338,7 @@
     }
    ]
   },
-  "state/spec--mermaidAPI--L988.mmd": {
+  "state/spec--mermaidAPI--L1345.mmd": {
    "direction": "LR",
    "nodes": [
     {
@@ -20027,7 +20431,7 @@
     }
    ]
   },
-  "state/spec--mermaidAPI--L998.mmd": {
+  "state/spec--mermaidAPI--L1355.mmd": {
    "direction": "TB",
    "nodes": [
     {
@@ -20114,6 +20518,71 @@
     },
     {
      "start": "Crash",
+     "end": "root_end",
+     "label": "",
+     "arrowhead": "normal"
+    }
+   ]
+  },
+  "state/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L38.mmd": {
+   "direction": "LR",
+   "nodes": [
+    {
+     "id": "root_start",
+     "shape": "stateStart",
+     "label": "root_start",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Still",
+     "shape": "rect",
+     "label": "Still",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Moving",
+     "shape": "rect",
+     "label": "Moving",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "root_end",
+     "shape": "stateEnd",
+     "label": "root_end",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    }
+   ],
+   "edges": [
+    {
+     "start": "root_start",
+     "end": "Still",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Still",
+     "end": "Moving",
+     "label": "",
+     "arrowhead": "normal"
+    },
+    {
+     "start": "Moving",
      "end": "root_end",
      "label": "",
      "arrowhead": "normal"
@@ -23749,6 +24218,118 @@
      "end": "ScrollLockOff",
      "label": "",
      "arrowhead": "normal"
+    }
+   ]
+  },
+  "state/spec--state-stateDiagram-nesting--L36.mmd": {
+   "direction": "TB",
+   "nodes": [
+    {
+     "id": "Test",
+     "shape": "roundedWithTitle",
+     "label": "Test",
+     "description": [],
+     "parent": null,
+     "group": true,
+     "dir": "TB",
+     "position": null
+    },
+    {
+     "id": "Test_start",
+     "shape": "stateStart",
+     "label": "Test_start",
+     "description": [],
+     "parent": "Test",
+     "group": false,
+     "dir": null,
+     "position": null
+    },
+    {
+     "id": "Thing",
+     "shape": "rect",
+     "label": "Thing",
+     "description": [],
+     "parent": "Test",
+     "group": false,
+     "dir": null,
+     "position": null
+    }
+   ],
+   "edges": [
+    {
+     "start": "Test_start",
+     "end": "Thing",
+     "label": "",
+     "arrowhead": "normal"
+    }
+   ]
+  },
+  "state/spec--state-stateDiagram-nesting--L48.mmd": {
+   "direction": "TB",
+   "nodes": [
+    {
+     "id": "A",
+     "shape": "roundedWithTitle",
+     "label": "A",
+     "description": [],
+     "parent": null,
+     "group": true,
+     "dir": "TB",
+     "position": null
+    },
+    {
+     "id": "B",
+     "shape": "roundedWithTitle",
+     "label": "B",
+     "description": [],
+     "parent": "A",
+     "group": true,
+     "dir": "TB",
+     "position": null
+    }
+   ],
+   "edges": []
+  },
+  "state/spec--state-stateDiagram-nesting--L61.mmd": {
+   "direction": "TB",
+   "nodes": [
+    {
+     "id": "A----note-0",
+     "shape": "note",
+     "label": "hello",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": "right of"
+    },
+    {
+     "id": "A----parent",
+     "shape": "noteGroup",
+     "label": "hello",
+     "description": [],
+     "parent": "A----note-0",
+     "group": true,
+     "dir": null,
+     "position": "right of"
+    },
+    {
+     "id": "A",
+     "shape": "rect",
+     "label": "A",
+     "description": [],
+     "parent": null,
+     "group": false,
+     "dir": null,
+     "position": null
+    }
+   ],
+   "edges": [
+    {
+     "start": "A",
+     "end": "A----note-0",
+     "label": "",
+     "arrowhead": "none"
     }
    ]
   },

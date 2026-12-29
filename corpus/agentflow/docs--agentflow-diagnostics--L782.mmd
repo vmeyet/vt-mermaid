@@ -1,0 +1,7 @@
+agentflow TB
+  flow editor["Editor"]
+    draft["Draft"]@{ instruction: "Write a 300-word product description." }
+    review["Review"]@{ instruction: "List what to improve in the draft." }
+    draft --> review
+    review --> draft
+  end

@@ -1,0 +1,7 @@
+agentflow TB
+  flow support["Support"]
+    summarise["Summarise"]@{ instruction: "Summarise the ticket in two lines." }
+    reply["Reply"]
+    summarise --> reply
+  end
+  reply@{ instruction: "Write a polite reply that answers the ticket." }

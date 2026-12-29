@@ -1,0 +1,15 @@
+agentflow TB
+  flow research["Research"]
+    find["Find sources"]@{ instruction: "Find three recent sources on the topic." }
+  end
+
+  flow write["Write"]
+    draft["Draft"]@{ instruction: "Write a 600-word post from the sources." }
+  end
+
+  flow archive["Archive"]
+    save["Save sources"]@{ instruction: "Save the source links to the archive." }
+  end
+
+  research --> write
+  find --> archive

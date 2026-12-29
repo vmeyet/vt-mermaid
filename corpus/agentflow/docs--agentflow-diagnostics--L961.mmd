@@ -1,0 +1,7 @@
+agentflow TB
+  connector github["GitHub"]@{ protocol: "mcp" }
+
+  flow triage["Issue triage"]
+    read["Read issues"]@{ instruction: "List the open issues labelled bug." }
+    read -.- github
+  end

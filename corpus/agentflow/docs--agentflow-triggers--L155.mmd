@@ -1,0 +1,8 @@
+agentflow TB
+  weekday[/"Weekdays at 09:00"/]@{ trigger: "cron" }
+
+  flow triage["Issue triage"]
+    read["Read issues"]@{ instruction: "Summarise every open issue." }
+  end
+
+  weekday --> triage

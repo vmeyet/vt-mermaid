@@ -1,5 +1,5 @@
 {
- "mermaid": "12.3.0",
+ "mermaid": "12.4.1",
  "cases": {
   "requirement/docs--config-accessibility--L235.mmd": {
    "direction": "TB",
@@ -25,6 +25,33 @@
      "type": "satisfies",
      "src": "test_entity",
      "dst": "test_req"
+    }
+   ]
+  },
+  "requirement/docs--syntax-grid-layout--L107.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "checkout",
+     "type": "Requirement",
+     "id": "1",
+     "text": "Customers can complete an order",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "storefront",
+     "type": "service",
+     "docRef": "checkout"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "storefront",
+     "dst": "checkout"
     }
    ]
   },
@@ -55,7 +82,7 @@
     }
    ]
   },
-  "requirement/docs--syntax-requirementDiagram--L145.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L147.mmd": {
    "direction": "TB",
    "requirements": [
     {
@@ -70,7 +97,7 @@
    "elements": [],
    "relations": []
   },
-  "requirement/docs--syntax-requirementDiagram--L182.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L184.mmd": {
    "direction": "TB",
    "requirements": [
     {
@@ -182,7 +209,7 @@
     }
    ]
   },
-  "requirement/docs--syntax-requirementDiagram--L263.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L265.mmd": {
    "direction": "LR",
    "requirements": [
     {
@@ -209,7 +236,7 @@
     }
    ]
   },
-  "requirement/docs--syntax-requirementDiagram--L290.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L292.mmd": {
    "direction": "TB",
    "requirements": [
     {
@@ -230,7 +257,7 @@
    ],
    "relations": []
   },
-  "requirement/docs--syntax-requirementDiagram--L312.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L314.mmd": {
    "direction": "TB",
    "requirements": [
     {
@@ -251,7 +278,7 @@
    ],
    "relations": []
   },
-  "requirement/docs--syntax-requirementDiagram--L368.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L370.mmd": {
    "direction": "TB",
    "requirements": [
     {
@@ -272,7 +299,7 @@
    ],
    "relations": []
   },
-  "requirement/docs--syntax-requirementDiagram--L39.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L41.mmd": {
    "direction": "TB",
    "requirements": [
     {
@@ -312,7 +339,7 @@
     }
    ]
   },
-  "requirement/docs--syntax-requirementDiagram--L65.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L67.mmd": {
    "direction": "TB",
    "requirements": [
     {
@@ -349,6 +376,33 @@
      "type": "satisfies",
      "src": "checkout_service",
      "dst": "payment_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-grid-nightly-check-17-requirement-diagram-using-automatic-placement.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "checkout",
+     "type": "Requirement",
+     "id": "1",
+     "text": "Customers can complete an order",
+     "risk": "High",
+     "verifyMethod": "Test"
+    }
+   ],
+   "elements": [
+    {
+     "name": "storefront",
+     "type": "service",
+     "docRef": "checkout"
+    }
+   ],
+   "relations": [
+    {
+     "type": "satisfies",
+     "src": "storefront",
+     "dst": "checkout"
     }
    ]
   },
@@ -6442,6 +6496,74 @@
      "type": "satisfies",
      "src": "styled_entity",
      "dst": "styled_req"
+    }
+   ]
+  },
+  "requirement/e2e--diagrams-requirement-pr-check-layout-layered-requirement.mmd": {
+   "direction": "TB",
+   "requirements": [
+    {
+     "name": "login",
+     "type": "Requirement",
+     "id": "1",
+     "text": "Users can sign in.",
+     "risk": "High",
+     "verifyMethod": "Test"
+    },
+    {
+     "name": "reset",
+     "type": "Functional Requirement",
+     "id": "1.1",
+     "text": "Users can reset a password.",
+     "risk": "Medium",
+     "verifyMethod": "Inspection"
+    },
+    {
+     "name": "speed",
+     "type": "Performance Requirement",
+     "id": "1.2",
+     "text": "Signing in takes under a second.",
+     "risk": "Low",
+     "verifyMethod": "Analysis"
+    }
+   ],
+   "elements": [
+    {
+     "name": "auth_service",
+     "type": "service",
+     "docRef": ""
+    },
+    {
+     "name": "load_test",
+     "type": "load suite",
+     "docRef": ""
+    }
+   ],
+   "relations": [
+    {
+     "type": "contains",
+     "src": "login",
+     "dst": "reset"
+    },
+    {
+     "type": "contains",
+     "src": "login",
+     "dst": "speed"
+    },
+    {
+     "type": "satisfies",
+     "src": "auth_service",
+     "dst": "login"
+    },
+    {
+     "type": "verifies",
+     "src": "load_test",
+     "dst": "speed"
+    },
+    {
+     "type": "derives",
+     "src": "reset",
+     "dst": "login"
     }
    ]
   },

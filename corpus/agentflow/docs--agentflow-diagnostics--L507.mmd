@@ -1,0 +1,7 @@
+agentflow TB
+  flow support["Support"]
+    read["Read ticket"]@{ instruction: "Summarise the ticket in two lines." }
+    reply["Reply"]@{ instruction: "Write a polite reply that answers the ticket." }
+    read e1@--> reply
+    e1@{ instruction: "Keep the customer's name." }
+  end

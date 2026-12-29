@@ -8,15 +8,15 @@ Each kind still gets its own check of mermaid's grammar and of our corpus before
 - mermaid 13.0.0 (2026-12-16) is a TypeScript rewrite that draws every built-in kind as text, so it is now a competitor as well as our reference.
 - Its design page [D931](https://github.com/mermaid-js/mermaid/blob/mermaid%4013.0.0/v13/docs/decisions/D931.md) gives a target drawing and a reading check for many of the kinds we do not draw: borrow those, not the code.
 - Several kinds need rows or an outline rather than a layout engine, so mindmap and journey come right after `requirement`.
-- The parsers follow mermaid 12.3.0 until the sync below.
+- The parsers follow mermaid 12.4.1.
 
 ## Order of work
 
 | # | Work | Why here |
 |---|---|---|
-| 1 | `requirement`, against mermaid 12.3.0 | In progress. The largest undrawn kind other than agentflow and usecase, and it reuses the graph layout. |
+| 1 | `requirement`, against mermaid 12.3.0 | Done. The largest undrawn kind other than agentflow and usecase, and it reuses the graph layout. |
 | 2 | Arrowheads `► ◄ ▲ ▼` in place of `▸ ◂ ▴ ▾` | Agreed. Its own PR, as it touches almost every snapshot. |
-| 3 | Sync corpus, oracle and parsers to mermaid 12.4.1 | Small: see [Sync](#sync-with-mermaid). |
+| 3 | Sync corpus, oracle and parsers to mermaid 12.4.1 | Done: see [Sync](#sync-with-mermaid). |
 | 4 | mermaid 13's text output on the scoreboard | Shows where we lead and where we do not. |
 | 5 | `mindmap`, then `journey` | Small drawings with a clear target. |
 | 6 | Move to mermaid 13's rules one kind at a time, `block` last | `block` holds most of the recorded differences. |
@@ -28,13 +28,13 @@ The PR adds a README line sending terminals that draw such characters two column
 
 "Theirs" is the form D931 or [`ascii.md`](https://github.com/mermaid-js/mermaid/blob/mermaid%4013.0.0/v13/docs/ascii.md) describes.
 "For us" is a first guess, not checked against each grammar.
-Inputs are counted in our corpus, at mermaid 12.3.0.
+Inputs are counted in our corpus, at mermaid 12.4.1.
 
 ### Rows and outlines
 
 | Kind | Inputs | Theirs | The drawing must let a reader | For us |
 |---|--:|---|---|---|
-| mindmap | 89 | Outline with branch connectors, siblings in order | Tell two nodes of the same name apart by their path | Small |
+| mindmap | 95 | Outline with branch connectors, siblings in order | Tell two nodes of the same name apart by their path | Small |
 | ishikawa | 18 | The effect in a box, its causes as an outline below, no fishbone | Follow a cause up to the effect | Small, shares mindmap's outline |
 | journey | 24 | A heading per section, a row per task: score, dots, actors | Read each task's score and who took part | Small |
 | pie | 66 | A bar per slice on one scale, with its percentage | Compare slices, zero and tiny ones included | Small |
@@ -67,7 +67,7 @@ Coffee  ██      25%  [1]      A            x         10
 | Kind | Inputs | Theirs | The drawing must let a reader | For us |
 |---|--:|---|---|---|
 | packet | 26 | Two columns per bit, bit numbers above each row | Read each field's first and last bit | Small |
-| kanban | 45 | Columns side by side, cards stacked inside | See each card's column, ticket and assignee | Medium |
+| kanban | 46 | Columns side by side, cards stacked inside | See each card's column, ticket and assignee | Medium |
 | cynefin | 32 | Four domains around Confusion, transitions listed below | Find each item's domain | Medium |
 | treemap | 52 | Nested rectangles sized by weight, a key for the tiny ones | Compare areas, and name every tile | Medium |
 
@@ -80,7 +80,7 @@ Coffee  ██      25%  [1]      A            x         10
 | wardley | 49 | Components at their coordinates, links between them | See which is higher and which is more evolved | Large |
 | eventmodeling | 35 | Frames in time order on lanes, links between them | Trace an event back to its sources | Large |
 
-Not studied yet: agentflow (216), usecase (204), swimlane (117), railroad (112), tree-view (65), c4 (61) and info (8).
+Not studied yet: agentflow (296), usecase (206), swimlane (119), railroad (112), tree-view (65), c4 (61) and info (8).
 
 ## Rules worth taking
 
@@ -98,7 +98,7 @@ Not studied yet: agentflow (216), usecase (204), swimlane (117), railroad (112),
 
 ## Sync with mermaid
 
-- **12.4.1** (2026-12-01): flowcharts accept a space before `@{`, and state and ER diagrams guard against groups containing each other. The flowchart, ER, state and class parsers were compared; the rest were only listed.
+- **12.4.1** (2026-12-01): flowcharts accept a space before `@{`, and state and ER diagrams guard against groups containing each other. A `row` or a `column` on a grid must be a whole number. A class and a namespace may share a name. No other kind we draw changed.
 - **13.0.0**: new parsers. mermaid records where each kind differs from v12 in `packages/conformance/divergences/<kind>.json`, on its own test set rather than on our corpus:
 
 | Kind | Recorded differences |

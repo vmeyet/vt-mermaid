@@ -285,14 +285,14 @@ They share one shape, after the shared preparation:
 
 | Kind | Level A: accepts and refuses as mermaid | Level B: same meaning, on the inputs mermaid accepts |
 |---|--:|--:|
-| Flowchart | 946 | 925: nodes, edges, labels and subgraphs |
+| Flowchart | 1370 | 1344: nodes, edges, labels and subgraphs |
 | Sequence | 394 | 386: participants, messages and boxes |
-| State | 279 | 276: nodes (id, shape, label, descriptions, parent, direction, note side) and edges (ends, label, head) |
-| Class | 372 | 315: classes, members, namespaces, relations and notes |
-| ER | 315 | 312: entities, attributes, relationships and subgraphs |
+| State | 287 | 284: nodes (id, shape, label, descriptions, parent, direction, note side) and edges (ends, label, head) |
+| Class | 381 | 324: classes, members, namespaces, relations and notes |
+| ER | 323 | 320: entities, attributes, relationships and subgraphs |
 | Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
-| Requirement | 186 | 186: direction, requirements (name, type, id, text, risk, verification), elements (name, type, document) and relations (type, ends) |
+| Requirement | 190 | 189: direction, requirements (name, type, id, text, risk, verification), elements (name, type, document) and relations (type, ends) |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
 | Git graph | 258 | 234: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
 | Gantt | 72 of 75, the 3 others dated as only V8's free-form date parser reads | 72: title, axis format, tick interval, weekday, sections, and tasks (id, name, section, start, end, end drawn, tags) |
@@ -312,7 +312,7 @@ They share one shape, after the shared preparation:
   - a `click` linking to a URL links each node it lists, named before it, as `setLink` does, and a later one replaces it; a `click` running a callback is left out, as mermaid runs none at its default security level, `strict`;
   - a `classDef`, `style` or `linkStyle` reads its styles once, as the text they are written in, however many ids it lists: a class defined again, or a node styled again, takes the new declarations over its earlier ones, each found through an index.
 - The lexer's rule looking for a `direction` ahead on the line keeps the line's end for the tokens after it, so a long line is searched once.
-- mermaid-rs-renderer's parser, which this one replaces, accepts and refuses 908 of the 946 as mermaid does, and reads the same nodes, edges and labels in 814, even through the pre-parse shim it needed.
+- On the corpus of mermaid 12.3.0, mermaid-rs-renderer's parser, which this one replaces, accepts and refuses 908 of the 946 as mermaid does, and reads the same nodes, edges and labels in 814, even through the pre-parse shim it needed.
 
 ### Sequence parser
 
@@ -1103,6 +1103,8 @@ Runs so far:
 | Timeline parser | 10 min | 11.2 million | None |
 | Git graph parser | 5 min | 8.6 million | None |
 | Gantt parser | 5 min | 3.4 million | A name read in a date, holding a sign below `0`, overflowed in `date_format` within seconds: mended before the run |
+| Flowchart, state, class and ER parsers, once at mermaid 12.4.1 | 4 min each | 3.1 million | None |
+| `render`, seeded with flowcharts, state and ER diagrams, once at mermaid 12.4.1 | 4 min each | 0.27 million | None |
 
 Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept are accepted and refused alike, except where mermaid's YAML reader refuses a front matter, or over the node limit; the 1130 both read hold as many nodes and edges.
 

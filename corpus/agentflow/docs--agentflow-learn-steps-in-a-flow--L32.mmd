@@ -1,0 +1,9 @@
+agentflow TB
+  flow launch["Launch"]
+    brief["Brief"]@{ instruction: "Summarise the product launch in five bullet points." }
+    tweet["Tweet"]@{ instruction: "Write a launch tweet from the brief." }
+    email["Email"]@{ instruction: "Write a launch email from the brief." }
+    review["Review"]@{ instruction: "Check the tweet and the email for tone and accuracy." }
+    brief --> tweet & email
+    tweet & email --> review
+  end

@@ -1,0 +1,12 @@
+agentflow TB
+  flow editor["Editor"]
+    draft["Draft"]@{ instruction: "Write a 300-word product description." }
+    check{"Good enough?"}
+    publish["Publish"]@{ instruction: "Publish the approved description." }
+    research["Research"]@{ instruction: "Find one more fact for the draft." }
+    draft --> check
+    check -- no --> draft
+    check -- yes --> publish
+    draft --> research
+    research --> draft
+  end

@@ -1,0 +1,12 @@
+agentflow TB
+  weekday[/"Weekdays at 09:00"/]@{ trigger: "schedule", cron: "0 9 * * 1-5" }
+  office[/"Every 15 minutes, office hours"/]@{ trigger: "schedule", cron: "*/15 9-17 * * MON-FRI" }
+  monthly[/"1st and 15th"/]@{ trigger: "schedule", cron: "0 8 1,15 * *" }
+
+  flow triage["Issue triage"]
+    read["Read issues"]@{ instruction: "Summarise every open issue." }
+  end
+
+  weekday --> triage
+  office --> triage
+  monthly --> triage

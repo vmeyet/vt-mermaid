@@ -15,7 +15,7 @@ cargo run --release --example agreement -- sequence # plus the disagreeing cases
 
 The agreement tests fail on any input where vt-mermaid's parser and mermaid differ.
 
-`mermaid` is pinned to `12.3.0`, the release the corpus was harvested from, and `package-lock.json` pins the rest.
+`mermaid` is pinned to `12.4.1`, the release the corpus was harvested from, and `package-lock.json` pins the rest.
 `jsdom` gives mermaid the window its label sanitizer (DOMPurify) needs; without it, flowcharts fail to parse in Node.
 [`mermaid.mjs`](mermaid.mjs) loads mermaid that way and names the corpus kind of an input, for both [`harvest.mjs`](harvest.mjs) and [`oracle.mjs`](oracle.mjs).
 
