@@ -1,0 +1,26 @@
+{
+  "input": "flowchart/e2e--diagrams-flowchart-pr-check-19-layout-layered-subgraph-to-member-edge.mmd",
+  "expected": {"node_labels":3,"edge_labels":1,"arrows":2},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":22,"rows":15,"area":330,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":22,"rows":15,"area":330,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":0,"bends":1},"score":100}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"rendered","drawn":{"width":23,"rows":15,"area":345,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":23,"rows":15,"area":345,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":0,"bends":1},"score":100}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":20,"rows":18,"area":360,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":1,"bends":4},"score":93},
+      "100": {"status":"rendered","drawn":{"width":20,"rows":18,"area":360,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":1,"bends":4},"score":93}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":14,"rows":17,"area":238,"fits":true,"node_labels":3,"edge_labels":1,"arrows":0,"crossings":2,"bends":0},"score":75},
+      "100": {"status":"rendered","drawn":{"width":14,"rows":17,"area":238,"fits":true,"node_labels":3,"edge_labels":1,"arrows":0,"crossings":2,"bends":0},"score":75}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":11,"rows":13,"area":143,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":1,"bends":2},"score":80,"exact":{"crossings":0,"bends":2,"edge_cells":11,"beside_nodes":0,"violations":["edge 1 Sub → In label found no room"]}},
+      "100": {"status":"rendered","drawn":{"width":11,"rows":13,"area":143,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":1,"bends":2},"score":80,"exact":{"crossings":0,"bends":2,"edge_cells":11,"beside_nodes":0,"violations":["edge 1 Sub → In label found no room"]}}
+    }
+  }
+}

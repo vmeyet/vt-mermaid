@@ -985,27 +985,27 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 
 | Kind | Inputs | Median | p95 | p99 | Slowest |
 |---|--:|--:|--:|--:|--:|
-| Flowchart | 946 | 15 µs | 0.6 ms | 1.4 ms | 19 ms |
-| Sequence | 394 | 12 µs | 0.18 ms | 0.33 ms | 0.42 ms |
-| State | 279 | 50 µs | 0.32 ms | 0.45 ms | 5.6 ms |
-| Class | 372 | 16 µs | 0.18 ms | 1.8 ms | 8.8 ms |
-| ER | 315 | 21 µs | 0.16 ms | 1.1 ms | 1.2 ms |
-| Block | 121 | 7.4 µs | 21 µs | 45 µs | 77 µs |
-| Architecture | 58 | 20 µs | 0.95 ms | 2.6 ms | 2.7 ms |
-| Requirement | 186 | 29 µs | 0.27 ms | 0.36 ms | 0.38 ms |
-| Timeline | 55 | 15 µs | 35 µs | 53 µs | 77 µs |
-| Git graph | 258 | 7.5 µs | 20 µs | 29 µs | 30 µs |
-| Gantt | 75 | 18 µs | 54 µs | 58 µs | 69 µs |
+| Flowchart | 1370 | 22 µs | 0.66 ms | 1.3 ms | 37 ms |
+| Sequence | 394 | 13 µs | 0.27 ms | 0.42 ms | 0.67 ms |
+| State | 287 | 31 µs | 0.18 ms | 0.26 ms | 3.3 ms |
+| Class | 381 | 15 µs | 0.24 ms | 0.51 ms | 0.55 ms |
+| ER | 323 | 28 µs | 0.16 ms | 0.18 ms | 0.25 ms |
+| Block | 121 | 8.5 µs | 23 µs | 49 µs | 0.1 ms |
+| Architecture | 58 | 14 µs | 0.24 ms | 2.8 ms | 2.8 ms |
+| Requirement | 190 | 31 µs | 0.28 ms | 0.36 ms | 0.38 ms |
+| Timeline | 55 | 16 µs | 35 µs | 60 µs | 85 µs |
+| Git graph | 258 | 7.9 µs | 21 µs | 29 µs | 30 µs |
+| Gantt | 75 | 18 µs | 53 µs | 54 µs | 67 µs |
 
 The slowest of each:
 
 - Flowchart: `e2e--platform-dev-diagrams-tmp-v12-0-0-faulty-diags-elk-legacy-preset-regression`, packed after every other placement was too wide, and routed again with a stuck edge first.
 - Sequence: `e2e--diagrams-sequence-nightly-check-should-render-all-message-types-and-arrow-types-`, 88 messages.
 - State: `e2e--diagrams-state-diagram-v2-pr-check-should-render-edge-labels-correctly-with-mult`, nine states with long names and seventeen labelled transitions.
-- Class: `e2e--diagrams-class-diagram-visual-check-forest-theme`, eight pairs of classes side by side, packed; `tests/class/library.mmd` takes 0.23 ms.
-- ER: `e2e--diagrams-er-diagram-visual-check-er-diagram-with-all-relationship-types-neo-look-2`, every kind of crow's foot; `tests/er/shop.mmd` takes 0.16 ms.
+- Class: `e2e--diagrams-class-diagram-nightly-check-dagre-handdrawn-dagre-should-render-a-full-`, fourteen classes with ten relations and two notes; `tests/class/library.mmd` takes 0.23 ms.
+- ER: `e2e--diagrams-er-diagram-nightly-check-should-render-relationship-labels-with-line-br`, five entities and labels of up to six lines; `tests/er/shop.mmd` takes 0.16 ms.
 - Block: `docs--syntax-block--L12`, two edges out of a composite across an empty row; `tests/block/services.mmd` takes 0.18 ms.
-- Architecture: `spec--architecture-architecture--L118`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
+- Architecture: `e2e--diagrams-architecture-pr-check-should-render-with-randomize-true-without-errors`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
 - Requirement: `e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-`, five boxes and five relations; `tests/requirement/brakes.mmd` takes 0.14 ms.
 - Timeline: `e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l`, eleven periods, too many to stand across 100 columns, so drawn down after two placements; `tests/timeline/releases.mmd` takes 21 µs.
 - Git graph: `e2e--diagrams-git-nightly-check-64-should-render-commits-for-more-than-8-branches-ver`, ten lanes down, each branch merged back; `tests/git/release.mmd` takes 19 µs.

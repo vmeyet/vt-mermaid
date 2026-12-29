@@ -1,0 +1,26 @@
+{
+  "input": "flowchart/e2e--diagrams-flowchart-visual-check-layered-24-keep-node-label-text-if-already-defin.mmd",
+  "expected": {"node_labels":0,"edge_labels":3,"arrows":3},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":44,"rows":5,"area":220,"fits":true,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":44,"rows":5,"area":220,"fits":true,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":0}}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"rendered","drawn":{"width":97,"rows":17,"area":1649,"fits":false,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":97,"rows":25,"area":2425,"fits":true,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":0}}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":45,"rows":4,"area":180,"fits":true,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":16}},
+      "100": {"status":"rendered","drawn":{"width":45,"rows":4,"area":180,"fits":true,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":16}}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":45,"rows":5,"area":225,"fits":true,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":45,"rows":5,"area":225,"fits":true,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":0}}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":57,"rows":3,"area":171,"fits":true,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":16},"exact":{"crossings":0,"bends":0,"edge_cells":36,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":57,"rows":3,"area":171,"fits":true,"node_labels":0,"edge_labels":3,"arrows":3,"crossings":0,"bends":16},"exact":{"crossings":0,"bends":0,"edge_cells":36,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

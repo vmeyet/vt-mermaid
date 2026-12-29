@@ -1,0 +1,26 @@
+{
+  "input": "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-stack-default.mmd",
+  "expected": {"node_labels":10,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":197,"rows":7,"area":1379,"fits":false,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":80},
+      "100": {"status":"rendered","drawn":{"width":197,"rows":7,"area":1379,"fits":false,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":80}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"rendered","drawn":{"width":540,"rows":5,"area":2700,"fits":false,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":30},
+      "100": {"status":"rendered","drawn":{"width":540,"rows":5,"area":2700,"fits":false,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":30}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"rendered diagram is 139 columns wide, exceeding the strict budget of 80","score":0},
+      "100": {"status":"refused","reason":"rendered diagram is 159 columns wide, exceeding the strict budget of 100","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":229,"rows":15,"area":3435,"fits":false,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":80},
+      "100": {"status":"rendered","drawn":{"width":229,"rows":15,"area":3435,"fits":false,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":80}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":78,"rows":21,"area":1638,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":12},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":0,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":94,"rows":13,"area":1222,"fits":true,"node_labels":10,"edge_labels":0,"arrows":0,"crossings":0,"bends":12},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":0,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

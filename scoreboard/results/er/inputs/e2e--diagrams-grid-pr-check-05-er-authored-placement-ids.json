@@ -1,0 +1,26 @@
+{
+  "input": "er/e2e--diagrams-grid-pr-check-05-er-authored-placement-ids.mmd",
+  "expected": {"node_labels":4,"edge_labels":3,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":32,"rows":10,"area":320,"fits":true,"node_labels":4,"edge_labels":2,"arrows":0,"crossings":0,"bends":0},"score":93},
+      "100": {"status":"rendered","drawn":{"width":32,"rows":10,"area":320,"fits":true,"node_labels":4,"edge_labels":2,"arrows":0,"crossings":0,"bends":0},"score":93}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"rendered","drawn":{"width":58,"rows":12,"area":696,"fits":true,"node_labels":4,"edge_labels":3,"arrows":0,"crossings":0,"bends":8},"score":100},
+      "100": {"status":"rendered","drawn":{"width":58,"rows":12,"area":696,"fits":true,"node_labels":4,"edge_labels":3,"arrows":0,"crossings":0,"bends":8},"score":100}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"rendered diagram is 82 columns wide, exceeding the strict budget of 80","score":0},
+      "100": {"status":"rendered","drawn":{"width":82,"rows":4,"area":328,"fits":true,"node_labels":3,"edge_labels":3,"arrows":0,"crossings":0,"bends":4},"score":93}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":38,"rows":17,"area":646,"fits":true,"node_labels":4,"edge_labels":3,"arrows":0,"crossings":0,"bends":4},"score":100},
+      "100": {"status":"rendered","drawn":{"width":38,"rows":17,"area":646,"fits":true,"node_labels":4,"edge_labels":3,"arrows":0,"crossings":0,"bends":4},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":28,"rows":23,"area":644,"fits":true,"node_labels":4,"edge_labels":3,"arrows":0,"crossings":0,"bends":2},"score":100,"exact":{"crossings":0,"bends":2,"edge_cells":31,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":28,"rows":23,"area":644,"fits":true,"node_labels":4,"edge_labels":3,"arrows":0,"crossings":0,"bends":2},"score":100,"exact":{"crossings":0,"bends":2,"edge_cells":31,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

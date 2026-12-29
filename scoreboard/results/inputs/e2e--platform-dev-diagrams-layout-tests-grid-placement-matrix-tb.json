@@ -1,0 +1,26 @@
+{
+  "input": "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-placement-matrix-tb.mmd",
+  "expected": {"node_labels":7,"edge_labels":0,"arrows":1},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":118,"rows":17,"area":2006,"fits":false,"node_labels":7,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":80},
+      "100": {"status":"rendered","drawn":{"width":118,"rows":17,"area":2006,"fits":false,"node_labels":7,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":80}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"crashed","reason":"panic: runtime error: index out of range [5] with length 5","score":0},
+      "100": {"status":"crashed","reason":"panic: runtime error: index out of range [5] with length 5","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"rendered diagram is 120 columns wide, exceeding the strict budget of 80","score":0},
+      "100": {"status":"refused","reason":"rendered diagram is 138 columns wide, exceeding the strict budget of 100","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":139,"rows":18,"area":2502,"fits":false,"node_labels":7,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":80},
+      "100": {"status":"rendered","drawn":{"width":139,"rows":18,"area":2502,"fits":false,"node_labels":7,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":80}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":68,"rows":16,"area":1088,"fits":true,"node_labels":7,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":95,"rows":10,"area":950,"fits":true,"node_labels":7,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":5,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

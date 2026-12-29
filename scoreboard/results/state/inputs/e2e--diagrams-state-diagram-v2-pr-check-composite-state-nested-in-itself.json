@@ -1,0 +1,26 @@
+{
+  "input": "state/e2e--diagrams-state-diagram-v2-pr-check-composite-state-nested-in-itself.mmd",
+  "expected": {"node_labels":4,"edge_labels":0,"arrows":1},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":13,"rows":19,"area":247,"fits":true,"node_labels":2,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":75},
+      "100": {"status":"rendered","drawn":{"width":13,"rows":19,"area":247,"fits":true,"node_labels":2,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":75}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'stateDiagram-v2'. Supported types: 'graph' or 'f","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'stateDiagram-v2'. Supported types: 'graph' or 'f","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: line 4: unrecognised statement: 'Test'","score":0},
+      "100": {"status":"refused","reason":"parse error: line 4: unrecognised statement: 'Test'","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":37,"rows":41,"area":1517,"fits":true,"node_labels":4,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":37,"rows":41,"area":1517,"fits":true,"node_labels":4,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":28,"rows":11,"area":308,"fits":true,"node_labels":4,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":28,"rows":11,"area":308,"fits":true,"node_labels":4,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}
