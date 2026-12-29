@@ -2,11 +2,11 @@ use std::fmt;
 
 /// Longest source [`render`](crate::render) reads, in bytes.
 pub const MAX_SOURCE_BYTES: usize = 64 * 1024;
-/// Most nodes a flowchart, a state, a class, an ER, a block or an architecture diagram may have, as each kind counts
-/// them.
+/// Most nodes a flowchart, a state, a class, an ER, a block, an architecture or a requirement diagram may have,
+/// as each kind counts them.
 pub const MAX_NODES: usize = 200;
-/// Most edges a flowchart, a state, a class, an ER, a block or an architecture diagram may have: each one is a path
-/// search over the whole grid.
+/// Most edges a flowchart, a state, a class, an ER, a block, an architecture or a requirement diagram may have:
+/// each one is a path search over the whole grid.
 pub const MAX_EDGES: usize = 150;
 /// Most cells of the grid edges are routed on, margins included.
 pub const MAX_AREA: usize = 250_000;
@@ -14,10 +14,10 @@ pub const MAX_AREA: usize = 250_000;
 pub const MAX_CELLS: usize = vt_canvas::MAX_CELLS;
 /// Most columns a drawing may take: a wider `max_width` counts as this one.
 pub const MAX_WIDTH: u16 = vt_canvas::MAX_WIDTH;
-/// Most steps the layout and edge routing of a flowchart, a state, a class, an ER, a block or an architecture diagram
-/// may take, over every layout tried: a step takes one cell, with the way it is entered from, off a path search's
-/// queue, and laying a placement out takes a step for every two cells it covers and one for every 8 places and links
-/// each pass of its ordering sweeps visits.
+/// Most steps the layout and edge routing of a flowchart, a state, a class, an ER, a block, an architecture or a
+/// requirement diagram may take, over every layout tried: a step takes one cell, with the way it is entered from, off a
+/// path search's queue, and laying a placement out takes a step for every two cells it covers and one for every 8
+/// places and links each pass of its ordering sweeps visits.
 /// [`Settings::max_steps`](crate::Settings::max_steps) sets fewer.
 pub const MAX_STEPS: usize = 6_000_000;
 /// Most participants a sequence diagram may have.
@@ -74,13 +74,13 @@ pub enum Error {
         /// digits and `-`.
         kind: String,
     },
-    /// The flowchart, state, class, ER, block or architecture diagram has more than [`MAX_NODES`] nodes.
+    /// The flowchart, state, class, ER, block, architecture or requirement diagram has more than [`MAX_NODES`] nodes.
     #[non_exhaustive]
     TooManyNodes {
         /// Nodes read when reading stopped, at the first over the limit: a lower bound of what the source holds.
         nodes: usize,
     },
-    /// The flowchart, state, class, ER, block or architecture diagram has more than [`MAX_EDGES`] edges.
+    /// The flowchart, state, class, ER, block, architecture or requirement diagram has more than [`MAX_EDGES`] edges.
     #[non_exhaustive]
     TooManyEdges {
         /// Edges read when reading stopped, at the first link over the limit: a lower bound of what the source holds.

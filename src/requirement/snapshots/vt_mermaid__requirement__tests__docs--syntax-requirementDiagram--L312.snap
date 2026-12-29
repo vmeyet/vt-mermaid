@@ -1,0 +1,13 @@
+---
+source: src/requirement/mod.rs
+expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
+---
+┌─────────────────────────────┐    ┌──────────────────┐
+│       <<Requirement>>       │    │   <<Element>>    │
+│          test_req           │    │   test_entity    │
+├─────────────────────────────┤    ├──────────────────┤
+│ ID: 1                       │    │ Type: simulation │
+│ Text: class styling example │    └──────────────────┘
+│ Risk: Low                   │                        
+│ Verification: Test          │                        
+└─────────────────────────────┘

@@ -125,6 +125,15 @@ main  ⬤─────┬───────⬤─────┬◉        
 dev         └⬤────────────┘               Release                   ██████
              feat                                 ────────────┬───────────
                                                             Mar 10
+
+Requirement
+
+┌────────────────┐                  ┌─────────────────┐
+│  <<Element>>   │                  │ <<Requirement>> │
+│     brake      ├╌╌<<satisfies>>╌╌▸│    safe_stop    │
+├────────────────┤                  ├─────────────────┤
+│ Type: firmware │                  │ Risk: High      │
+└────────────────┘                  └─────────────────┘
 ```
 
 | Mermaid header | What you get |
@@ -136,6 +145,7 @@ dev         └⬤────────────┘               Release 
 | `erDiagram` | Entities with their attributes, relationships with crow's feet |
 | `block`, `block-beta` | Blocks on the grid the source sets, composite blocks as frames |
 | `architecture-beta` | Services, junctions and groups, edges on the sides the source names |
+| `requirementDiagram` | Requirements and elements with their fields, relations named by their type, a ring (`o`) at what contains |
 | `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
 | `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
 | `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections and `vert` markers; each name over its bar when too narrow |

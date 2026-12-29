@@ -1,0 +1,43 @@
+---
+source: src/requirement/mod.rs
+expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
+---
+   ┌──────────────┐        ┌──────────────┐        ┌──────────────┐        ┌──────────────┐   
+   │ <<Element>>  │        │ <<Element>>  │        │ <<Element>>  │        │ <<Element>>  │   
+   │    elem_0    │        │    elem_1    │        │    elem_2    │        │    elem_3    │   
+   ├──────────────┤        ├──────────────┤        ├──────────────┤        ├──────────────┤   
+   │ Type: system │        │ Type: system │        │ Type: system │        │ Type: system │   
+   └──────────────┘        └──────┬───────┘        └──────┬───────┘        └──────┬───────┘   
+          o                       ╎                       ╎                       ╎           
+    <<contains>>             <<copies>>              <<derives>>            <<satisfies>>     
+          │                       ▾                       ▾                       ▾           
+┌─────────┴──────────┐  ┌────────────────────┐  ┌────────────────────┐  ┌────────────────────┐
+│  <<Requirement>>   │  │  <<Requirement>>   │  │  <<Requirement>>   │  │  <<Requirement>>   │
+│       req_0        │  │       req_1        │  │       req_2        │  │       req_3        │
+├────────────────────┤  ├────────────────────┤  ├────────────────────┤  ├────────────────────┤
+│ ID: 0              │  │ ID: 1              │  │ ID: 2              │  │ ID: 3              │
+│ Text: req 0.       │  │ Text: req 1.       │  │ Text: req 2.       │  │ Text: req 3.       │
+│ Risk: Low          │  │ Risk: Low          │  │ Risk: Low          │  │ Risk: Low          │
+│ Verification: Test │  │ Verification: Test │  │ Verification: Test │  │ Verification: Test │
+└────────────────────┘  └────────────────────┘  └────────────────────┘  └────────────────────┘
+                                                                                              
+                                                                                              
+                                                                                              
+   ┌──────────────┐        ┌──────────────┐        ┌──────────────┐                           
+   │ <<Element>>  │        │ <<Element>>  │        │ <<Element>>  │                           
+   │    elem_4    │        │    elem_5    │        │    elem_6    │                           
+   ├──────────────┤        ├──────────────┤        ├──────────────┤                           
+   │ Type: system │        │ Type: system │        │ Type: system │                           
+   └──────┬───────┘        └──────┬───────┘        └──────┬───────┘                           
+          ╎                       ╎                       ╎                                   
+    <<verifies>>             <<refines>>             <<traces>>                               
+          ▾                       ▾                       ▾                                   
+┌────────────────────┐  ┌────────────────────┐  ┌────────────────────┐                        
+│  <<Requirement>>   │  │  <<Requirement>>   │  │  <<Requirement>>   │                        
+│       req_4        │  │       req_5        │  │       req_6        │                        
+├────────────────────┤  ├────────────────────┤  ├────────────────────┤                        
+│ ID: 4              │  │ ID: 5              │  │ ID: 6              │                        
+│ Text: req 4.       │  │ Text: req 5.       │  │ Text: req 6.       │                        
+│ Risk: Low          │  │ Risk: Low          │  │ Risk: Low          │                        
+│ Verification: Test │  │ Verification: Test │  │ Verification: Test │                        
+└────────────────────┘  └────────────────────┘  └────────────────────┘

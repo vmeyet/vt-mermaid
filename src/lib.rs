@@ -21,7 +21,6 @@ mod kind;
 mod label;
 mod markup;
 mod paint;
-#[cfg(test)]
 mod requirement;
 mod role;
 mod sequence;
@@ -60,13 +59,14 @@ pub use {
     gantt::{Counts as GanttCounts, counts as read_gantt},
     git::{Counts as GitCounts, counts as read_git},
     graph::Counts as GraphCounts,
+    requirement::counts as read_requirement,
     sequence::{Counts as SequenceCounts, counts as read_sequence},
     state::counts as read_state,
     timeline::{Counts as TimelineCounts, counts as read_timeline},
 };
 
-/// Draws a flowchart, a state, a class, an ER, a block or an architecture diagram as [`render`] does, then measures
-/// the drawing: unstable and not part of the API, behind the `measure` feature.
+/// Draws a diagram of a graph kind as [`render`] does, then measures the drawing: unstable and not part of the API,
+/// behind the `measure` feature.
 #[cfg(feature = "measure")]
 #[doc(hidden)]
 pub fn measure(source: &str, max_width: u16) -> Result<Measures, Error> {

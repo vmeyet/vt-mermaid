@@ -1,0 +1,14 @@
+---
+source: src/requirement/mod.rs
+expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
+---
+┌────────────────────────────┐
+│      <<Requirement>>       │
+│          test_req          │
+├────────────────────────────┤
+│ ID: 1                      │
+│ Text: italicized text bold │
+│ text                       │
+│ Risk: High                 │
+│ Verification: Test         │
+└────────────────────────────┘

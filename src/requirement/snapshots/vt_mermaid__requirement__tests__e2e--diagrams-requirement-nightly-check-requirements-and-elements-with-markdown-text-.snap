@@ -1,0 +1,14 @@
+---
+source: src/requirement/mod.rs
+expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
+---
+┌──────────────────────────────┐    ┌──────────────────────────────┐
+│       <<Requirement>>        │    │         <<Element>>          │
+│        my bolded name        │    │      my italicized name      │
+├──────────────────────────────┤    ├──────────────────────────────┤
+│ ID: 1                        │    │ Type: Bolded type italicized │
+│ Text: Bolded text italicized │    │ type                         │
+│ text                         │    │ Doc Ref: Italicized Bolded   │
+│ Risk: High                   │    └──────────────────────────────┘
+│ Verification: Test           │                                    
+└──────────────────────────────┘

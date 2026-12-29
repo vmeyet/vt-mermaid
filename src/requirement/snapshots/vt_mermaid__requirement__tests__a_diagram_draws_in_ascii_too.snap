@@ -1,0 +1,24 @@
+---
+source: src/requirement/mod.rs
+expression: "ascii.join(\"\\n\")"
+---
+  +-------------+  
+  | <<Element>> |  
+  |      c      |  
+  +------+------+  
+         :         
+   <<satisfies>>   
+         v         
++-----------------+
+| <<Requirement>> |
+|        a        |
++-----------------+
+| ID: 1           |
++-----------------+
+         o         
+   <<contains>>    
+         |         
+  +------+------+  
+  | <<Element>> |  
+  |      b      |  
+  +-------------+

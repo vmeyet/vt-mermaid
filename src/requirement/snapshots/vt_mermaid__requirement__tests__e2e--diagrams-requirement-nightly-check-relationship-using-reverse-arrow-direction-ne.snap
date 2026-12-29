@@ -1,0 +1,24 @@
+---
+source: src/requirement/mod.rs
+expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
+---
+┌─────────────────────────┐
+│       <<Element>>       │
+│       design_doc        │
+├─────────────────────────┤
+│ Type: document          │
+│ Doc Ref: docs/design.md │
+└────────────┬────────────┘
+             ╎             
+        <<copies>>         
+             ▾             
+   ┌────────────────────┐  
+   │  <<Requirement>>   │  
+   │      sys_req       │  
+   ├────────────────────┤  
+   │ ID: 10             │  
+   │ Text: system level │  
+   │ requirement.       │  
+   │ Risk: High         │  
+   │ Verification: Test │  
+   └────────────────────┘
