@@ -1,4 +1,5 @@
-//! Edges a source repeats: those a reader could not tell apart are drawn as one line with their count on it, `×4`.
+//! Edges a source repeats: those a reader could not tell apart are drawn as one line with their count on it, `×4`,
+//! after their label when they have one, `read ×4`.
 
 use std::collections::HashMap;
 
@@ -8,14 +9,13 @@ use super::Drawing;
 use super::budget::Budget;
 use super::diagram::{Diagram, Edge, End, Head, Sides};
 use crate::error::Error;
-use crate::label::Label;
-use crate::markup::Markup;
+use crate::label::{Label, Wrap};
 use crate::paint::Rgb;
 use crate::settings::Settings;
 
-/// What a reader sees of an edge without a text: two edges alike in all of it look the same.
+/// What a reader sees of an edge: two edges alike in all of it look the same.
 #[derive(PartialEq, Eq, Hash)]
-struct Look {
+struct Look<'a> {
     from: End,
     to: End,
     line: LineKind,
@@ -23,13 +23,15 @@ struct Look {
     start: Head,
     end: Head,
     sides: Option<Sides>,
+    /// Its label and the texts at its ends, then their colour when it has any.
+    texts: [Option<&'a Label>; 3],
+    text_colour: Option<Rgb>,
 }
 
-impl Look {
-    /// None for an edge with a text of its own, which always keeps its line.
-    fn of(edge: &Edge) -> Option<Self> {
-        let texts = [&edge.label, &edge.start_label, &edge.end_label];
-        texts.iter().all(|text| text.is_none()).then(|| Self {
+impl<'a> Look<'a> {
+    fn of(edge: &'a Edge) -> Self {
+        let texts = [&edge.label, &edge.start_label, &edge.end_label].map(Option::as_ref);
+        Self {
             from: edge.from,
             to: edge.to,
             line: edge.style.line_or(edge.kind),
@@ -37,48 +39,116 @@ impl Look {
             start: edge.start,
             end: edge.end,
             sides: edge.sides,
-        })
+            texts,
+            text_colour: edge.style.colour.filter(|_| texts.iter().any(Option::is_some)),
+        }
     }
 }
 
-/// Draws `written` with `draw`, its repeats counted; else, when no such drawing is found, with a line for each in the
-/// steps left.
+/// Which repeats are drawn as one line with their count.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Counted {
+    All,
+    /// Only the edges without a text of their own.
+    WithoutText,
+    None,
+}
+
+impl Counted {
+    /// Each way to draw a diagram, the one with the fewest lines first.
+    const EACH: [Self; 3] = [Self::All, Self::WithoutText, Self::None];
+
+    fn holds(self, edge: &Edge) -> bool {
+        match self {
+            Self::All => true,
+            Self::WithoutText => [&edge.label, &edge.start_label, &edge.end_label].iter().all(|text| text.is_none()),
+            Self::None => false,
+        }
+    }
+
+    /// `diagram` with the edges it holds that look the same made one, in the place of the first, their count after their
+    /// label.
+    fn of(self, diagram: &Diagram) -> Diagram {
+        let mut times: HashMap<Look<'_>, usize> = HashMap::new();
+        for edge in diagram.edges.iter().filter(|edge| self.holds(edge)) {
+            *times.entry(Look::of(edge)).or_default() += 1;
+        }
+        let edges = diagram.edges.iter().filter_map(|edge| {
+            if self.holds(edge) { times.remove(&Look::of(edge)).map(|times| repeated(edge, times)) } else { Some(edge.clone()) }
+        });
+        Diagram { edges: edges.collect(), ..diagram.clone() }
+    }
+}
+
+/// Draws `written` with `draw`, its repeats counted; else, when no such drawing is found, with fewer of them counted, then
+/// a line for each, in the steps left.
 pub(super) fn drawn(
     written: &Diagram,
     settings: Settings,
     draw: impl Fn(&Diagram, &mut Budget) -> Result<Drawing, Error>,
 ) -> Result<Drawing, Error> {
     let mut budget = Budget::new(settings.max_steps);
-    let counted = counted(written);
-    let drawing = draw(&counted, &mut budget);
-    if drawing.is_ok() || counted.edges.len() == written.edges.len() {
+    let first = Counted::All.of(written);
+    let drawing = draw(&first, &mut budget);
+    if drawing.is_ok() || first.edges.len() == written.edges.len() {
         return drawing;
     }
-    draw(written, &mut budget).or(drawing)
+    let mut lines = first.edges.len();
+    for diagram in Counted::EACH.iter().skip(1).map(|counted| counted.of(written)) {
+        if diagram.edges.len() > lines {
+            lines = diagram.edges.len();
+            if let Ok(drawing) = draw(&diagram, &mut budget) {
+                return Ok(drawing);
+            }
+        }
+    }
+    drawing
 }
 
-/// `written` as `drawing` shows it: its repeats counted, or a line for each.
+/// `written` as `drawing` shows it: its repeats counted, or a line for some or each of them.
 #[cfg(any(test, feature = "measure"))]
 pub(super) fn as_drawn(written: &Diagram, drawing: &Drawing) -> Diagram {
-    if drawing.routes.len() == written.edges.len() { written.clone() } else { counted(written) }
-}
-
-/// `diagram` with the edges that look the same made one, in the place of the first, their count as its label.
-fn counted(diagram: &Diagram) -> Diagram {
-    let mut times: HashMap<Look, usize> = HashMap::new();
-    for look in diagram.edges.iter().filter_map(Look::of) {
-        *times.entry(look).or_default() += 1;
-    }
-    let edges = diagram.edges.iter().filter_map(|edge| match Look::of(edge) {
-        Some(look) => times.remove(&look).map(|times| repeated(edge, times)),
-        None => Some(edge.clone()),
-    });
-    Diagram { edges: edges.collect(), ..diagram.clone() }
+    let mut each = Counted::EACH.iter().map(|counted| counted.of(written));
+    each.find(|diagram| diagram.edges.len() == drawing.routes.len()).unwrap_or_else(|| written.clone())
 }
 
 fn repeated(edge: &Edge, times: usize) -> Edge {
-    let label = (times > 1).then(|| Label::single_line(&format!("×{times}"), Markup::None));
-    Edge { label, times, ..edge.clone() }
+    if times == 1 {
+        return edge.clone();
+    }
+    let label = match &edge.label {
+        Some(label) => label.followed_by(&after_a_text(times)),
+        None => Label::whole_line(&alone(times)),
+    };
+    Edge { label: Some(label), times, ..edge.clone() }
+}
+
+fn alone(times: usize) -> String {
+    format!("×{times}")
+}
+
+fn after_a_text(times: usize) -> String {
+    format!(" {}", alone(times))
+}
+
+/// Whether the label of `edge` is the count of the edges it stands for and no text.
+pub(super) fn shows_only_its_count(edge: &Edge) -> bool {
+    edge.times > 1 && edge.label.as_ref().is_some_and(|label| label.lines == [alone(edge.times)])
+}
+
+/// The count that ends the label of `edge`, which stands for several, with the space between it and the text before it.
+pub(super) fn count_of(edge: &Edge) -> String {
+    if shows_only_its_count(edge) { alone(edge.times) } else { after_a_text(edge.times) }
+}
+
+/// The label of `edge` wrapped again as `wrap` says, its count kept on the last line of its text.
+pub(super) fn rewrapped(edge: &Edge, wrap: Wrap) -> Option<Label> {
+    let label = edge.label.as_ref()?;
+    if edge.times == 1 || shows_only_its_count(edge) {
+        return Some(label.rewrapped(wrap));
+    }
+    let count = after_a_text(edge.times);
+    Some(label.without_end(count.len()).rewrapped(wrap).followed_by(&count))
 }
 
 #[cfg(test)]
@@ -87,8 +157,9 @@ mod tests {
 
     use super::*;
     use crate::graph::measure::rows;
-    use crate::graph::{measured, render};
-    use crate::{Paint, Role, architecture, class, er, flowchart, state};
+    use crate::graph::{climb, layout, measured, render, unfolded};
+    use crate::settings::LongWords;
+    use crate::{Paint, Role, architecture, class, er, flowchart, requirement, state};
 
     fn drawing(diagram: &Diagram) -> Vec<String> {
         assert_eq!(measured(diagram, 80).unwrap().violations, Vec::<String>::new());
@@ -100,7 +171,7 @@ mod tests {
     }
 
     fn times(source: &str) -> Vec<usize> {
-        counted(&flowchart::read_source(source).unwrap()).edges.iter().map(|edge| edge.times).collect()
+        Counted::All.of(&flowchart::read_source(source).unwrap()).edges.iter().map(|edge| edge.times).collect()
     }
 
     #[test]
@@ -152,7 +223,7 @@ mod tests {
 
         let drawing = render(&diagram, Settings::new(80)).unwrap();
 
-        assert!(matches!(render(&counted(&diagram), Settings::new(80)), Err(Error::Unroutable { .. })));
+        assert!(matches!(render(&Counted::All.of(&diagram), Settings::new(80)), Err(Error::Unroutable { .. })));
         assert_eq!(drawing.routes.len(), diagram.edges.len());
         assert_eq!(measured(&diagram, 80).unwrap().violations, Vec::<String>::new());
     }
@@ -171,7 +242,9 @@ mod tests {
         assert_eq!(times("flowchart LR\n  A --> B\n  B --> A"), [1, 1]);
         assert_eq!(times("flowchart LR\n  A --> B\n  A -.-> B\n  A ==> B\n  A --- B\n  A <--> B"), [1; 5]);
         assert_eq!(times("flowchart LR\n  A --> B\n  A --> B\n  linkStyle 1 stroke:red"), [1, 1]);
-        assert_eq!(times("flowchart LR\n  A -->|go| B\n  A -->|go| B"), [1, 1]);
+        assert_eq!(times("flowchart LR\n  A -->|go| B\n  A -->|stop| B\n  A --> B"), [1, 1, 1]);
+        assert_eq!(times("flowchart LR\n  A -->|go| B\n  A -->|<b>go</b>| B"), [1, 1]);
+        assert_eq!(times("flowchart LR\n  A -->|go| B\n  A -->|go| B\n  linkStyle 1 color:red"), [1, 1]);
     }
 
     #[test]
@@ -181,18 +254,92 @@ mod tests {
 
     #[test]
     fn a_count_stands_in_the_place_of_the_first_of_its_edges() {
-        let counted = counted(&flowchart::read_source("flowchart LR\n  A --> B\n  B --> C\n  A -->|go| B\n  A --> B").unwrap());
+        let counted = Counted::All.of(&flowchart::read_source("flowchart LR\n  A --> B\n  B --> C\n  A -->|go| B\n  A --> B").unwrap());
 
         let edges: Vec<(&str, usize)> = counted.edges.iter().map(|edge| (counted.name(edge.to), edge.times)).collect();
         assert_eq!(edges, [("B", 2), ("C", 1), ("B", 1)]);
     }
 
     #[test]
-    fn a_text_at_an_end_of_a_relation_keeps_its_line() {
-        let relations = |source: &str| counted(&class::read_source(source).unwrap()).edges.len();
+    fn relations_with_the_same_texts_at_their_ends_are_counted() {
+        let relations = |source: &str| Counted::All.of(&class::read_source(source).unwrap()).edges.len();
 
-        assert_eq!(relations("classDiagram\n  A --> B\n  A --> B"), 1);
-        assert_eq!(relations("classDiagram\n  A \"1\" --> B\n  A \"1\" --> B"), 2);
+        assert_eq!(relations("classDiagram\n  A \"1\" --> \"*\" B : has\n  A \"1\" --> \"*\" B : has"), 1);
+        assert_eq!(relations("classDiagram\n  A \"1\" --> \"*\" B : has\n  A \"1\" --> \"2\" B : has"), 2);
+    }
+
+    #[test]
+    fn a_count_follows_the_label_its_edges_share() {
+        assert_eq!(
+            flowchart_rows("flowchart LR\n  A -->|read| B\n  A -->|read| B"),
+            ["┌───┐            ┌───┐", "│ A ├──read ×2──►│ B │", "└───┘            └───┘"]
+        );
+        assert_eq!(
+            flowchart_rows("flowchart TB\n  A -->|read| B\n  A -->|read| B\n  A -->|write| B"),
+            [
+                "       ┌───┐",
+                "       │ A │",
+                "       └┬─┬┘",
+                "        │ │",
+                "read ×2 │ │ write",
+                "        ▼ ▼",
+                "       ┌───┐",
+                "       │ B │",
+                "       └───┘"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_loop_s_label_on_lines_takes_the_count_after_its_last() {
+        let label = "heartbeat every five seconds and then some more";
+        let source = format!("stateDiagram-v2\n  R --> R : {label}\n  R --> R : {label}");
+
+        assert_eq!(
+            drawing(&state::read_source(&source).unwrap()),
+            ["┌───┐", "│   ├──┐ heartbeat every five seconds", "│ R │  │ and then some more ×2", "│   │◄─┘", "└───┘"]
+        );
+    }
+
+    #[test]
+    fn a_label_too_long_to_show_whole_is_cut_before_its_count() {
+        let long = "x".repeat(80);
+        let source = format!("flowchart LR\n  A -->|{long}| B\n  A -->|{long}| B");
+        let rows = rows(&render(&flowchart::read_source(&source).unwrap(), Settings::new(120)).unwrap().canvas);
+
+        assert!(rows.iter().any(|row| row.contains(&format!("{}⋯ ×2", "x".repeat(59)))), "{rows:#?}");
+    }
+
+    #[test]
+    fn relations_of_one_entity_or_requirement_are_counted_by_what_they_draw() {
+        let er = "erDiagram\n  A ||--o{ B : has\n  A ||--o{ B : has\n  A ||--|{ B : has";
+        let requirement = "requirementDiagram\n  element a {\n  }\n  element b {\n  }\n  a - contains -> b\n  a - contains -> b";
+
+        assert!(drawing(&er::read_source(er).unwrap()).iter().any(|row| row.trim() == "has ×2 │ │ has"));
+        assert!(drawing(&requirement::read_source(requirement).unwrap()).iter().any(|row| row.trim() == "<<contains>> ×2"));
+    }
+
+    #[test]
+    fn a_count_keeps_the_paint_of_its_line_and_a_label_its_own() {
+        let source = "flowchart LR\n  A -->|go| B\n  A -->|go| B\n  linkStyle default stroke:#ff0000,color:#00ff00";
+        let drawing = render(&flowchart::read_source(source).unwrap(), Settings::new(80)).unwrap();
+        let runs: Vec<_> = drawing.canvas.rows(GlyphSet::Unicode).flatten().collect();
+        let paint = |text: &str| runs.iter().find(|run| run.text.contains(text)).unwrap().role;
+
+        assert_eq!(paint("×2"), Paint { colour: Some(Rgb::new(255, 0, 0)), ..Role::Edge.into() });
+        assert_eq!(paint("go"), Paint { colour: Some(Rgb::new(0, 255, 0)), ..Role::Label.into() });
+    }
+
+    #[test]
+    fn labels_are_counted_no_more_where_only_that_leaves_an_edge_no_path() {
+        let diagram = flowchart::read_source("flowchart LR\n  A -->|go| B\n  A -->|go| B\n  A --> B\n  A --> B").unwrap();
+        let refused = Error::Unroutable { from: "A".to_owned(), to: "B".to_owned() };
+        let drawing = drawn(&diagram, Settings::new(80), |diagram, budget| match diagram.edges.len() {
+            2 => Err(refused.clone()),
+            _ => climb(diagram, &unfolded(Wrap::wide(LongWords::Break)), &layout::place, 80, budget),
+        });
+
+        assert_eq!(drawing.unwrap().routes.len(), 3);
     }
 
     #[test]
@@ -212,7 +359,7 @@ mod tests {
         let diagram = flowchart::read_source("flowchart LR\n  A --> B\n  B --> A").unwrap();
         let edges = diagram.edges.iter().cycle().take(200_000).cloned().collect();
 
-        let counted = counted(&Diagram { edges, ..diagram });
+        let counted = Counted::All.of(&Diagram { edges, ..diagram });
 
         assert_eq!(counted.edges.iter().map(|edge| edge.times).collect::<Vec<_>>(), [100_000, 100_000]);
     }

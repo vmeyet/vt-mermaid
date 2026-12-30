@@ -3,6 +3,7 @@
 
 use vt_canvas::{Direction, LineKind, Shape, Symbol, Tip};
 
+use super::repeat;
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
 use crate::source::url::Url;
@@ -126,7 +127,7 @@ pub(crate) struct Edge {
     /// One line of text drawn beside it near its source, and near its target: a class relation's cardinalities.
     pub(crate) start_label: Option<Label>,
     pub(crate) end_label: Option<Label>,
-    /// How many edges of the source it stands for: past one, its label is that count.
+    /// How many edges of the source it stands for: past one, its label ends with that count.
     pub(crate) times: usize,
     pub(crate) kind: LineKind,
     /// What it draws where it leaves its source, and where it meets its target.
@@ -193,7 +194,7 @@ impl Diagram {
         let nodes = self.nodes.iter().map(|node| Node { label: node.label_wrapped_as(wrap), ..node.clone() }).collect();
         let mut wrapped = Self { nodes, wrap, ..self.clone() };
         for (edge, written) in wrapped.edges.iter_mut().zip(&self.edges).filter(|(_, written)| self.goes_round(written)) {
-            edge.label = written.label.as_ref().map(|label| label.rewrapped(wrap));
+            edge.label = repeat::rewrapped(written, wrap);
         }
         wrapped
     }

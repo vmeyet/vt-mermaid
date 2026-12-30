@@ -149,7 +149,8 @@ A rectangle may be drawn with double or heavy corners (`╒ ╓ ┎`), a `◇`, 
 
 - Shared arrowheads: a network with an arrowhead counts an arrow for each end it has on a rectangle's side beyond its arrowheads, so a fan-in merged into one line counts one per edge.
   A line that ends only on rectangles and crosses a line with an arrowhead gathers into it: each of its ends counts one more.
-- Counted edges: vt-mermaid draws edges that repeat as one line with their count, `──×4──►`, so a `×` and digits on a line, or beside it, count its arrowheads that many times ([`counts.rs`](counts.rs)).
+- Counted edges: vt-mermaid draws edges that repeat as one line with their count, `──×4──►`, after their label when they have one, `──read ×4──►`, so a `×` and digits on a line, or beside it, count its arrowheads that many times ([`counts.rs`](counts.rs)).
+  A label drawn once stands for every edge that has it, counted or not, of every tool alike.
   The count is no label the oracle expects, so it adds nothing to the labels found.
 - Trunk crossings: a `┼` is not a crossing when the line across it leads only to arrowheads, two or more (a trunk parting both ways), or gathers as above.
 - Where it is wrong: a line cut by its label, by a frame's title or ending on a shape that is no rectangle is followed no further, so its edges count as before.

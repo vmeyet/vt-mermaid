@@ -1,13 +1,15 @@
 use std::collections::{HashMap, HashSet};
 
-use vt_canvas::{Canvas, Corner, LineKind, Point, Rect, Symbol};
+use vt_canvas::{Canvas, Corner, LineKind, Point, Rect, Symbol, text_width};
 
 use super::Drawing;
 use super::diagram::{Diagram, Edge, Figure, GroupKind, Head};
 use super::edge_label::{self, EndLabels};
 use super::layout::Divider;
+use super::repeat;
 use super::route::{Route, opposite};
 use super::shape;
+use crate::cell::cell;
 use crate::error::{Error, MAX_CELLS};
 use crate::label::Label;
 use crate::style::Style;
@@ -89,12 +91,8 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     }
     for (edge, rect) in diagram.edges.iter().zip(&parts.labels) {
         match (&edge.label, rect) {
-            (Some(_), Some(rect)) if edge.times > 1 => write_count(&mut canvas, edge, Point::new(rect.x, rect.y)),
-            (Some(label), Some(rect)) => {
-                for (row, line) in (rect.y..).zip(label.styled_lines()) {
-                    line.write(&mut canvas, Point::new(rect.x, row), rect.width, edge.style.text());
-                }
-            }
+            (Some(label), Some(rect)) if edge.times > 1 => write_counted(&mut canvas, edge, label, *rect),
+            (Some(label), Some(rect)) => write_lines(&mut canvas, label, *rect, edge.style.text()),
             _ => {}
         }
     }
@@ -110,6 +108,13 @@ fn link_url(canvas: &mut Canvas<Paint>, rect: Rect, url: &str) -> Result<(), Err
     }
 }
 
+/// Every line of `label` from the first row of `rect` down, cut to its width.
+fn write_lines(canvas: &mut Canvas<Paint>, label: &Label, rect: Rect, paint: Paint) {
+    for (y, line) in (rect.y..).zip(label.styled_lines()) {
+        line.write(canvas, Point::new(rect.x, y), rect.width, paint);
+    }
+}
+
 /// A one-line label on the first row of `rect`, cut to its width.
 fn write_first_line(canvas: &mut Canvas<Paint>, label: &Label, rect: Rect, paint: Paint) {
     if let Some(line) = label.first_line() {
@@ -117,11 +122,21 @@ fn write_first_line(canvas: &mut Canvas<Paint>, label: &Label, rect: Rect, paint
     }
 }
 
-/// How many edges the line of `edge` stands for, in the colour of the line.
-fn write_count(canvas: &mut Canvas<Paint>, edge: &Edge, at: Point) {
-    let paint = edge.style.lines(Role::Edge);
-    canvas.symbol(at, Symbol::Times, paint);
-    canvas.text(Point::new(at.x + 1, at.y), &edge.times.to_string(), paint);
+/// The label of `edge`, which ends with how many edges its line stands for, that count in the colour of the line.
+fn write_counted(canvas: &mut Canvas<Paint>, edge: &Edge, label: &Label, rect: Rect) {
+    let count = repeat::count_of(edge);
+    let room = rect.width.saturating_sub(cell(text_width(&count)));
+    let text = label.without_end(count.len());
+    let last = text.height().saturating_sub(1);
+    for (row, line) in (0..).zip(text.styled_lines()) {
+        let width = if row == last { room } else { rect.width };
+        line.write(canvas, Point::new(rect.x, rect.y + row), width, edge.style.text());
+    }
+    let shown = text.lines.last().map_or(0, |line| cell(text_width(line))).min(room);
+    let after = Point::new(rect.x + shown, rect.y + last);
+    canvas.text(after, &count, edge.style.lines(Role::Edge));
+    let sign = after.x + cell(text_width(&count) - text_width(count.trim_start()));
+    canvas.symbol(Point::new(sign, after.y), Symbol::Times, edge.style.lines(Role::Edge));
 }
 
 /// The cells off the nodes' borders that edges of different styles both pass through.

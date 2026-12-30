@@ -65,6 +65,11 @@ pub(crate) struct Network {
 }
 
 impl Network {
+    /// An arrowhead at `place` with no line to it.
+    pub(crate) fn head(place: (usize, usize)) -> Self {
+        Self { arrowheads: HashSet::from([place]), ..Self::default() }
+    }
+
     /// A line across a trunk that only leads to arrowheads: the trunk parts both ways there.
     fn parts(&self) -> bool {
         self.arrowheads.len() > 1 && self.sources == 0 && self.loose == 0

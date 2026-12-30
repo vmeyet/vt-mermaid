@@ -18,7 +18,7 @@ const MAX_LINE_COLUMNS: usize = 60;
 const SEPARATORS: [char; 8] = ['.', '/', '-', '_', ':', ',', '=', '&'];
 
 /// Text drawn in a node or on an edge, already cut into the lines it is drawn on, its markup left out.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub(crate) struct Label {
     pub(crate) lines: Vec<String>,
     /// Columns of the widest line, at most the label kind's limit.
@@ -28,7 +28,7 @@ pub(crate) struct Label {
 }
 
 /// Bytes of one of a label's lines drawn with the same mark.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct Marking {
     pub(crate) line: usize,
     pub(crate) bytes: Range<usize>,
@@ -243,6 +243,24 @@ impl Label {
         }
         let widest = lines.iter().map(|line| text_width(line)).max().unwrap_or(0);
         Self { lines, width: u16::try_from(widest).unwrap_or(u16::MAX), markings }
+    }
+
+    /// The same with the last `bytes` of its last line, which no marking covers, left out.
+    pub(crate) fn without_end(&self, bytes: usize) -> Self {
+        let mut lines = self.lines.clone();
+        if let Some(last) = lines.last_mut() {
+            last.truncate(last.len().saturating_sub(bytes));
+        }
+        Self { lines, ..self.clone() }
+    }
+
+    /// The same with `end` after its last line, which keeps the columns it shows.
+    pub(crate) fn followed_by(&self, end: &str) -> Self {
+        let mut lines = self.lines.clone();
+        let last = lines.pop().unwrap_or_default();
+        let shown = u16::try_from(text_width(&last)).unwrap_or(u16::MAX).min(self.width);
+        lines.push(format!("{last}{end}"));
+        Self { lines, width: self.width.max(shown + u16::try_from(text_width(end)).unwrap_or(u16::MAX)), ..self.clone() }
     }
 
     /// The same with a space before and after each line.
