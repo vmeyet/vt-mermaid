@@ -1,0 +1,26 @@
+{
+  "input": "er/e2e--diagrams-er-diagram-pr-check-layout-layered-er.mmd",
+  "expected": {"node_labels":11,"edge_labels":4,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":67,"rows":16,"area":1072,"fits":true,"node_labels":11,"edge_labels":3,"arrows":0,"crossings":0,"bends":0},"score":97},
+      "100": {"status":"rendered","drawn":{"width":67,"rows":16,"area":1072,"fits":true,"node_labels":11,"edge_labels":3,"arrows":0,"crossings":0,"bends":0},"score":97}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"rendered","drawn":{"width":96,"rows":16,"area":1536,"fits":false,"node_labels":11,"edge_labels":4,"arrows":0,"crossings":1,"bends":8},"score":73},
+      "100": {"status":"rendered","drawn":{"width":96,"rows":16,"area":1536,"fits":true,"node_labels":11,"edge_labels":4,"arrows":0,"crossings":1,"bends":8},"score":93}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"rendered diagram is 82 columns wide, exceeding the strict budget of 80","score":0},
+      "100": {"status":"rendered","drawn":{"width":82,"rows":16,"area":1312,"fits":true,"node_labels":11,"edge_labels":4,"arrows":0,"crossings":0,"bends":2},"score":100}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":66,"rows":16,"area":1056,"fits":true,"node_labels":11,"edge_labels":3,"arrows":0,"crossings":2,"bends":6},"score":87},
+      "100": {"status":"rendered","drawn":{"width":66,"rows":16,"area":1056,"fits":true,"node_labels":11,"edge_labels":3,"arrows":0,"crossings":2,"bends":6},"score":87}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":69,"rows":29,"area":2001,"fits":true,"node_labels":11,"edge_labels":4,"arrows":0,"crossings":0,"bends":4},"score":100,"exact":{"crossings":0,"bends":4,"edge_cells":64,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":69,"rows":29,"area":2001,"fits":true,"node_labels":11,"edge_labels":4,"arrows":0,"crossings":0,"bends":4},"score":100,"exact":{"crossings":0,"bends":4,"edge_cells":64,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

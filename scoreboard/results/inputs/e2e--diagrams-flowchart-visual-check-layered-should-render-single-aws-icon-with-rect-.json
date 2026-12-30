@@ -1,0 +1,26 @@
+{
+  "input": "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-single-aws-icon-with-rect-.mmd",
+  "expected": {"node_labels":0,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":14,"rows":5,"area":70,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":14,"rows":5,"area":70,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"rendered","drawn":{"width":38,"rows":5,"area":190,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":38,"rows":5,"area":190,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":40,"rows":3,"area":120,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":40,"rows":3,"area":120,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":16,"rows":5,"area":80,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":16,"rows":5,"area":80,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":4,"rows":3,"area":12,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"exact":{"crossings":0,"bends":0,"edge_cells":0,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":4,"rows":3,"area":12,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"exact":{"crossings":0,"bends":0,"edge_cells":0,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

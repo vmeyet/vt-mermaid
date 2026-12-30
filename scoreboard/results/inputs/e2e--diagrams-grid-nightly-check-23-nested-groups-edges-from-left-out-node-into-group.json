@@ -1,0 +1,26 @@
+{
+  "input": "flowchart/e2e--diagrams-grid-nightly-check-23-nested-groups-edges-from-left-out-node-into-group.mmd",
+  "expected": {"node_labels":3,"edge_labels":0,"arrows":2},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":19,"rows":27,"area":513,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":1},"score":88},
+      "100": {"status":"rendered","drawn":{"width":19,"rows":27,"area":513,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":1},"score":88}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"rendered","drawn":{"width":19,"rows":27,"area":513,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":1},"score":88},
+      "100": {"status":"rendered","drawn":{"width":19,"rows":27,"area":513,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":1},"score":88}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":26,"rows":17,"area":442,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":2},"score":88},
+      "100": {"status":"rendered","drawn":{"width":26,"rows":17,"area":442,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":2},"score":88}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":28,"rows":25,"area":700,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":1},"score":88},
+      "100": {"status":"rendered","drawn":{"width":28,"rows":25,"area":700,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":1},"score":88}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":27,"rows":15,"area":405,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":2},"score":88,"exact":{"crossings":0,"bends":4,"edge_cells":23,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":27,"rows":15,"area":405,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":4,"bends":2},"score":88,"exact":{"crossings":0,"bends":4,"edge_cells":23,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "input": "class/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L29.mmd",
+  "expected": {"node_labels":3,"edge_labels":0,"arrows":2},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":20,"rows":9,"area":180,"fits":true,"node_labels":3,"edge_labels":0,"arrows":1,"crossings":0,"bends":3},"score":93},
+      "100": {"status":"rendered","drawn":{"width":20,"rows":9,"area":180,"fits":true,"node_labels":3,"edge_labels":0,"arrows":1,"crossings":0,"bends":3},"score":93}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'classDiagram'. Supported types: 'graph' or 'flow","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'classDiagram'. Supported types: 'graph' or 'flow","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: classDiagram: `direction` directive not yet supported","score":0},
+      "100": {"status":"refused","reason":"parse error: classDiagram: `direction` directive not yet supported","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":38,"rows":10,"area":380,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":4},"score":100},
+      "100": {"status":"rendered","drawn":{"width":38,"rows":10,"area":380,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":4},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":24,"rows":7,"area":168,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":2},"score":100,"exact":{"crossings":0,"bends":4,"edge_cells":15,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":24,"rows":7,"area":168,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":2},"score":100,"exact":{"crossings":0,"bends":4,"edge_cells":15,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

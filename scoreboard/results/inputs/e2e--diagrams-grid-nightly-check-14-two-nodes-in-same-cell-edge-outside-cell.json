@@ -1,0 +1,26 @@
+{
+  "input": "flowchart/e2e--diagrams-grid-nightly-check-14-two-nodes-in-same-cell-edge-outside-cell.mmd",
+  "expected": {"node_labels":3,"edge_labels":0,"arrows":2},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":15,"rows":15,"area":225,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":15,"rows":15,"area":225,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":1},"score":100}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"rendered","drawn":{"width":165,"rows":11,"area":1815,"fits":false,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":3},"score":80},
+      "100": {"status":"rendered","drawn":{"width":165,"rows":11,"area":1815,"fits":false,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":3},"score":80}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"rendered diagram is 87 columns wide, exceeding the strict budget of 80","score":0},
+      "100": {"status":"refused","reason":"rendered diagram is 101 columns wide, exceeding the strict budget of 100","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":18,"rows":13,"area":234,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":18,"rows":13,"area":234,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":1},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":14,"rows":9,"area":126,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":4},"score":100,"exact":{"crossings":0,"bends":4,"edge_cells":15,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":14,"rows":9,"area":126,"fits":true,"node_labels":3,"edge_labels":0,"arrows":2,"crossings":0,"bends":4},"score":100,"exact":{"crossings":0,"bends":4,"edge_cells":15,"beside_nodes":0,"violations":[]}}
+    }
+  }
+}

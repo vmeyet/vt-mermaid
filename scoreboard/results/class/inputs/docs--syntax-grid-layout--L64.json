@@ -1,0 +1,26 @@
+{
+  "input": "class/docs--syntax-grid-layout--L64.mmd",
+  "expected": {"node_labels":4,"edge_labels":4,"arrows":4},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":27,"rows":15,"area":405,"fits":true,"node_labels":4,"edge_labels":3,"arrows":3,"crossings":0,"bends":4},"score":90},
+      "100": {"status":"rendered","drawn":{"width":27,"rows":15,"area":405,"fits":true,"node_labels":4,"edge_labels":3,"arrows":3,"crossings":0,"bends":4},"score":90}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'classDiagram'. Supported types: 'graph' or 'flow","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'classDiagram'. Supported types: 'graph' or 'flow","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":31,"rows":17,"area":527,"fits":true,"node_labels":3,"edge_labels":4,"arrows":3,"crossings":7,"bends":13},"score":77},
+      "100": {"status":"rendered","drawn":{"width":31,"rows":17,"area":527,"fits":true,"node_labels":3,"edge_labels":4,"arrows":3,"crossings":7,"bends":13},"score":77}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":47,"rows":17,"area":799,"fits":true,"node_labels":4,"edge_labels":4,"arrows":4,"crossings":0,"bends":6},"score":100},
+      "100": {"status":"rendered","drawn":{"width":47,"rows":17,"area":799,"fits":true,"node_labels":4,"edge_labels":4,"arrows":4,"crossings":0,"bends":6},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":27,"rows":15,"area":405,"fits":true,"node_labels":4,"edge_labels":3,"arrows":4,"crossings":0,"bends":4},"score":94,"exact":{"crossings":0,"bends":4,"edge_cells":33,"beside_nodes":0,"violations":["edge 2 Order → Payment label found no room"]}},
+      "100": {"status":"rendered","drawn":{"width":27,"rows":15,"area":405,"fits":true,"node_labels":4,"edge_labels":3,"arrows":4,"crossings":0,"bends":4},"score":94,"exact":{"crossings":0,"bends":4,"edge_cells":33,"beside_nodes":0,"violations":["edge 2 Order → Payment label found no room"]}}
+    }
+  }
+}
