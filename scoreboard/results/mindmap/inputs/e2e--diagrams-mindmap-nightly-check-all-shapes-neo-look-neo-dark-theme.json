@@ -1,0 +1,30 @@
+{
+  "input": "mindmap/e2e--diagrams-mindmap-nightly-check-all-shapes-neo-look-neo-dark-theme.mmd",
+  "expected": {"node_labels":29,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"mindmap\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"mindmap\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":31,"rows":29,"area":899,"fits":true,"node_labels":29,"edge_labels":0,"arrows":0,"crossings":0,"bends":15},"score":100},
+      "100": {"status":"rendered","drawn":{"width":31,"rows":29,"area":899,"fits":true,"node_labels":29,"edge_labels":0,"arrows":0,"crossings":0,"bends":15},"score":100}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'mindmap'. Supported types: 'graph' or 'flowchart","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'mindmap'. Supported types: 'graph' or 'flowchart","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":38,"rows":32,"area":1216,"fits":true,"node_labels":29,"edge_labels":0,"arrows":0,"crossings":0,"bends":15},"score":100},
+      "100": {"status":"rendered","drawn":{"width":38,"rows":32,"area":1216,"fits":true,"node_labels":29,"edge_labels":0,"arrows":0,"crossings":0,"bends":15},"score":100}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":158,"rows":10,"area":1580,"fits":false,"node_labels":29,"edge_labels":0,"arrows":0,"crossings":0,"bends":18},"score":80},
+      "100": {"status":"rendered","drawn":{"width":158,"rows":10,"area":1580,"fits":false,"node_labels":29,"edge_labels":0,"arrows":0,"crossings":0,"bends":18},"score":80}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":31,"rows":29,"area":899,"fits":true,"node_labels":29,"edge_labels":0,"arrows":0,"crossings":0,"bends":15},"score":100},
+      "100": {"status":"rendered","drawn":{"width":31,"rows":29,"area":899,"fits":true,"node_labels":29,"edge_labels":0,"arrows":0,"crossings":0,"bends":15},"score":100}
+    }
+  }
+}

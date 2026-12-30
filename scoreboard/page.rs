@@ -468,13 +468,13 @@ mod tests {
     fn the_opening_sentence_names_every_kind_with_the_diagrams_together() {
         assert_eq!(
             every_kind(),
-            "every flowchart, every sequence, state, class, ER, block, architecture and requirement diagram, every timeline, every git graph and every gantt chart"
+            "every flowchart, every sequence, state, class, ER, block, architecture and requirement diagram, every mindmap, every timeline, every git graph and every gantt chart"
         );
     }
 
     #[test]
     fn kinds_are_named_in_the_plural_opening_a_sentence() {
-        assert_eq!(kinds_where(|kind| kind.heads() == Heads::Uncounted), "ER diagrams, timelines, git graphs and gantt charts");
+        assert_eq!(kinds_where(|kind| kind.heads() == Heads::Uncounted), "ER diagrams, mindmaps, timelines, git graphs and gantt charts");
         assert_eq!(kinds_where(|kind| kind == Kind::Timeline), "Timelines");
         assert_eq!(kinds_where(|_| false), "");
     }

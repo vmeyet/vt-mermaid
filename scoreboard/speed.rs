@@ -127,6 +127,7 @@ impl Outcome {
                         | Error::TooManyCommits { .. }
                         | Error::TooManyBranches { .. }
                         | Error::TooManyTasks { .. }
+                        | Error::TooManyTopics { .. }
                         | Error::TooManyClasses { .. }
                         | Error::TooManyStyledIds { .. }
                         | Error::TooManyDeclarations { .. }
