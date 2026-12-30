@@ -34,7 +34,7 @@ pub(in crate::state) struct Styling {
     classes: Classes,
     /// `class` and `:::`: the classes each state is given, in turn.
     given: HashMap<String, Vec<String>>,
-    /// `style`: each state's own declarations, the later over the earlier.
+    /// `style`: each state's own declarations, those of its last statement.
     own: HashMap<String, Declarations>,
 }
 
@@ -56,12 +56,11 @@ impl Styling {
         Ok(())
     }
 
-    /// `style ids written`: each state `ids` lists given the declarations `written` over its earlier ones.
+    /// `style ids written`: each state `ids` lists given the declarations `written` in place of its earlier ones.
     pub(super) fn set_own(&mut self, ids: &str, written: &str) -> Result<(), Error> {
         let declarations = Declarations::read(written)?;
         for id in split_ids(ids)? {
-            let own = self.own.entry(id.to_owned()).or_default();
-            *own = own.then(declarations);
+            self.own.insert(id.to_owned(), declarations);
         }
         Ok(())
     }
@@ -69,6 +68,16 @@ impl Styling {
     /// The style of state `id` as mermaid applies them: each class it is given in turn, then its own `style`.
     pub(in crate::state) fn of(&self, id: &str) -> Style {
         self.classes.style(self.given.get(id).into_iter().flatten(), self.own.get(id).copied().unwrap_or_default())
+    }
+
+    #[cfg(test)]
+    pub(super) fn given_to(&self, id: &str) -> style::Styling {
+        style::Styling { classes: self.given.get(id).cloned().unwrap_or_default(), own: self.own.get(id).copied().unwrap_or_default() }
+    }
+
+    #[cfg(test)]
+    pub(super) const fn classes(&self) -> &Classes {
+        &self.classes
     }
 }
 
@@ -468,6 +477,16 @@ mod tests {
         assert_eq!(styling.of("A"), Style { stroke: colour(0, 0, 255), colour: colour(0, 255, 0), ..Style::default() });
         assert_eq!(styling.of("B"), Style { stroke: colour(255, 0, 0), ..Style::default() });
         assert_eq!(styling.of("C"), Style::default());
+    }
+
+    #[test]
+    fn a_state_styled_again_keeps_its_last_style_only() {
+        let mut styling = Styling::default();
+
+        styling.set_own("A", "stroke:#f00").unwrap();
+        styling.set_own("A", "color:#000").unwrap();
+
+        assert_eq!(styling.of("A"), Style { colour: Some(crate::Rgb::new(0, 0, 0)), ..Style::default() });
     }
 
     #[test]

@@ -66,9 +66,17 @@ async function meaningOf(text, meaning) {
 function flowchartMeaning(db) {
   return {
     direction: db.getDirection(),
-    nodes: [...db.getVertices().values()].map(({ id, text, type, labelType }) => ({ id, text, shape: type ?? null, labelType })),
+    nodes: [...db.getVertices().values()].map(({ id, text, type, labelType, classes, styles }) => ({
+      id,
+      text,
+      shape: type ?? null,
+      labelType,
+      given: unclicked(classes),
+      styles: css(styles),
+    })),
     edges: db.getEdges().map(({ start, end, type, stroke, length, text, labelType }) => ({ start, end, type, stroke, length, text, labelType })),
-    subgraphs: db.getSubGraphs().map(({ id, title, nodes, dir }) => ({ id, title, nodes, dir: dir ?? null })),
+    subgraphs: db.getSubGraphs().map(({ id, title, nodes, dir, classes }) => ({ id, title, nodes, dir: dir ?? null, given: unclicked(classes) })),
+    styleClasses: definitions(db.getClasses()),
   };
 }
 
@@ -106,7 +114,7 @@ function stateMeaning(db) {
   const stable = stableIds();
   return {
     direction,
-    nodes: nodes.map(({ id, shape, label, description, parentId, isGroup, dir, position }) => ({
+    nodes: nodes.map(({ id, shape, label, description, parentId, isGroup, dir, position, cssClasses, cssStyles }) => ({
       id: stable(id),
       shape,
       label: typeof label === 'string' ? stable(label) : null,
@@ -115,7 +123,10 @@ function stateMeaning(db) {
       group: isGroup ?? false,
       dir: isGroup ? (dir ?? null) : null,
       position: position ?? null,
+      given: cssClasses.split(' ').filter((name) => name !== '' && !name.startsWith('statediagram-')),
+      styles: css(cssStyles),
     })),
+    styleClasses: definitions(db.getClasses()),
     edges: edges.map(({ start, end, label, arrowhead }) => ({ start: stable(start), end: stable(end), label: label ?? '', arrowhead })),
   };
 }
@@ -130,9 +141,14 @@ function definitions(classes) {
   return [...classes.values()].map(({ id, styles }) => ({ id, styles: css(styles) }));
 }
 
-// The classes a node is given, without `default`, which each has, and `clickable`, which a `click` adds.
+// `classes` without `clickable`, which a `click` adds.
+function unclicked(classes) {
+  return classes.filter((name) => name !== 'clickable');
+}
+
+// The classes a node is given, without `default`, which each has, and `clickable`.
 function given(cssClasses) {
-  return cssClasses.split(' ').filter((name) => name !== 'default' && name !== 'clickable');
+  return unclicked(cssClasses.split(' ')).filter((name) => name !== 'default');
 }
 
 function classMeaning(db) {

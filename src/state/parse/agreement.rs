@@ -1,5 +1,5 @@
 //! Agreement with mermaid itself on every corpus state diagram, from the oracle's committed results: level A (accepts
-//! and refuses the same sources) and level B (the same nodes and edges mermaid's renderer is handed).
+//! and refuses the same sources) and level B (the same nodes, edges and styles mermaid's renderer is handed).
 
 use std::collections::HashMap;
 
@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use super::db::{Shape, Side};
 use super::{Diagram, Limits, read};
-use crate::agreement::{assert_agrees, sanitized, text};
+use crate::agreement::{assert_agrees, defined, given, sanitized, style_classes, text};
 use crate::source::direction::Direction;
 
 /// Mermaid has no limit of its own on a state diagram.
@@ -24,19 +24,21 @@ fn comparable(meaning: &Value) -> Vec<String> {
     lines.extend(meaning["nodes"].as_array().unwrap().iter().map(|node| {
         let descriptions: Vec<String> = node["description"].as_array().unwrap().iter().map(text).collect();
         format!(
-            "node {} {:?} {} {descriptions:?} {} {} {} {}",
+            "node {} {:?} {} {descriptions:?} {} {} {} {} {}",
             name(&node["id"]),
             text(&node["label"]),
             name(&node["shape"]),
             name(&node["parent"]),
             node["group"].as_bool().unwrap(),
             name(&node["dir"]),
-            name(&node["position"])
+            name(&node["position"]),
+            given(node)
         )
     }));
     lines.extend(meaning["edges"].as_array().unwrap().iter().map(|edge| {
         format!("edge {} {} {:?} {}", name(&edge["start"]), name(&edge["end"]), text(&edge["label"]), name(&edge["arrowhead"]))
     }));
+    lines.extend(style_classes(&meaning["styleClasses"]));
     lines
 }
 
@@ -49,18 +51,20 @@ fn meaning_of(diagram: &Diagram) -> Vec<String> {
         let label = regions.named(&node.label);
         let parent = node.parent.as_deref().map_or_else(|| "-".to_owned(), |parent| regions.named(parent));
         format!(
-            "node {id} {:?} {} {descriptions:?} {parent} {} {} {}",
+            "node {id} {:?} {} {descriptions:?} {parent} {} {} {} {:?}",
             sanitized(&label),
             node.shape.map_or("-", shape_name),
             node.group,
             node.direction.map_or_else(|| "-".to_owned(), |direction: Direction| format!("{direction:?}")),
-            node.side.map_or("-", |side| if side == Side::Left { "left of" } else { "right of" })
+            node.side.map_or("-", |side| if side == Side::Left { "left of" } else { "right of" }),
+            diagram.styling.given_to(&node.id)
         )
     }));
     lines.extend(diagram.edges.iter().map(|edge| {
         let (start, end) = (regions.named(&edge.start), regions.named(&edge.end));
         format!("edge {start} {end} {:?} {}", sanitized(&edge.label), if edge.note { "none" } else { "normal" })
     }));
+    lines.extend(defined(diagram.styling.classes()));
     lines
 }
 

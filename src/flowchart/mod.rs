@@ -310,9 +310,16 @@ mod tests {
     }
 
     #[test]
+    fn a_subgraph_style_draws_its_border_and_its_title_and_no_fill() {
+        let source = "flowchart LR\n  subgraph S [Late]\n    A\n  end\n  A --> B\n  classDef hot fill:#ffc9c9,stroke:#e03131,color:#1971c2,stroke-width:4px\n  class S hot";
+
+        insta::assert_snapshot!(painted(&render(source, 80).unwrap().canvas));
+    }
+
+    #[test]
     fn styles_ignored_draw_as_the_source_without_them() {
-        let unstyled = "flowchart LR\n  A --> B\n  B ==> C";
-        let styles = "\n  classDef x fill:#ffc9c9,stroke:#e03131,stroke-width:4px\n  class A,C x\n  style B stroke-dasharray:6 4\n  linkStyle 0,1 stroke:#2f9e44";
+        let unstyled = "flowchart LR\n  A --> B\n  B ==> C\n  subgraph S\n    D\n  end";
+        let styles = "\n  classDef x fill:#ffc9c9,stroke:#e03131,stroke-width:4px\n  class A,C x\n  style B stroke-dasharray:6 4\n  linkStyle 0,1 stroke:#2f9e44\n  style S stroke-dasharray:6 4";
         let ignored = Settings::new(80).styles(Styles::Ignored);
 
         let drawn = |source: &str, settings| crate::render_with(source, settings).unwrap();
