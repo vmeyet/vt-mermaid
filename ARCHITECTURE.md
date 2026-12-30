@@ -108,7 +108,7 @@ Timelines, git graphs and gantt charts take the sequence path: their own parse, 
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
-| `gantt` | Gantt charts, end to end: `parse` (and its `agreement` test), their dates in `time` (`date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, and `excludes`, days a task skips), `diagram`, `axis`, `layout`, `draw` |
+| `gantt` | Gantt charts, end to end: `parse` (and its `agreement` test), their dates in `time` (`date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, `date_text`, dates read as `new Date` reads them, and `excludes`, days a task skips), `diagram`, `axis`, `layout`, `draw` |
 
 ## Contract
 
@@ -281,7 +281,7 @@ They share one shape, after the shared preparation:
 - Every pattern runs in one pass over the text: no regex, no backtracking on the source.
 - Nesting (blocks, composite states) is a stack, so it never deepens the call stack.
 
-`agreement` checks two levels on the corpus, and every case agrees today but three gantt charts listed apart:
+`agreement` checks two levels on the corpus, and every case agrees today:
 
 | Kind | Level A: accepts and refuses as mermaid | Level B: same meaning, on the inputs mermaid accepts |
 |---|--:|--:|
@@ -295,7 +295,7 @@ They share one shape, after the shared preparation:
 | Requirement | 190 | 189: direction, requirements (name, type, id, text, risk, verification), elements (name, type, document) and relations (type, ends) |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
 | Git graph | 258 | 234: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
-| Gantt | 72 of 75, the 3 others dated as only V8's free-form date parser reads | 72: title, axis format, tick interval, weekday, sections, and tasks (id, name, section, start, end, end drawn, tags) |
+| Gantt | 75 | 75: title, axis format, tick interval, weekday, sections, and tasks (id, name, section, start, end, end drawn, tags) |
 
 ### Flowchart parser
 
@@ -459,11 +459,11 @@ They share one shape, after the shared preparation:
   - a task's data opens with its tags in any order, then holds its end alone, its start and end, or its id, start and end; a task without an id is `task<n>`, counting those without one;
   - tags alone, more than 3 fields, or a first task with its end alone are refused, as mermaid fails on them.
 - `schedule` works the dates out as `getTasks` does, in up to 11 passes over the tasks, each task taking the dates known when the pass reaches it, so a task may start after one written later:
-  - a start is a number of milliseconds under `dateFormat x` or `X`, whatever the unit, the latest end of the tasks `after` names, a date as `dateFormat` writes it, or an ISO date;
+  - a start is a number of milliseconds under `dateFormat x` or `X`, whatever the unit, the latest end of the tasks `after` names, a date as `dateFormat` writes it, or else as `new Date` reads it;
   - an end is the earliest start of the tasks `until` names, a date as `dateFormat` writes it (a day later under `inclusiveEndDates`), or a duration after the start; any other text ends the task where it starts;
   - excluded days push an end not written `YYYY-MM-DD`;
   - a task named but not dated yet compares as JavaScript compares `undefined`, so `after a b` takes `a`'s end while `b` has none;
-  - `after` or `until` naming no task is refused, where mermaid takes today, as is a date neither ISO nor as `dateFormat` writes it, where mermaid falls back to V8's free-form parser, and a task still without dates after the last pass.
+  - `after` or `until` naming no task is refused, where mermaid takes today, as is a start neither `dateFormat` nor `new Date` reads, and a task still without dates after the last pass.
 - mermaid works the dates out only once it draws, so `agreement` counts a source mermaid parses as refused when `getTasks` fails on it.
   The oracle runs in UTC with a clock stopped at 1970-01-01, the date `date_format` fills in, so a date a `dateFormat` leaves out reads alike.
 - Tried against mermaid itself on 20000 inputs mutated from the corpus, each read by a fresh mermaid, it differs only where `after` or `until` names no task, and where mermaid's YAML reader refuses a front matter.
@@ -476,7 +476,10 @@ mermaid's gantt reads dates with dayjs and labels its axis with d3, both in loca
   A moment stays within the years -10000 to 10000; arithmetic past them is `Error::Invalid`, never an overflow.
 - `Time::ceil` finds the first start of a unit at a moment or after, a week starting on the `weekday` set, and `Time::later` steps by units from it, for the axis's ticks.
 - A duration is read as mermaid's `parseDuration` reads it (`3d`, `1.5h`, `2w`, `1M`, `1y`, `250ms`) and added as dayjs's `add` adds it: days and weeks rounded to whole days, months and years cut to whole ones and kept within a shorter month, smaller units cut to the millisecond.
-- `Time::from_iso` reads `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, then `THH:mm`, `:ss` and a fraction, as `new Date(text)` reads them; any other string `new Date` reads is not read.
+- `date_text` reads what mermaid hands `new Date(text)`, as V8 reads it under `TZ=UTC`: an ISO date with its time and offset, else V8's free form, such as `2019-09-1`, `9/1/2019 2:30 PM` or `Sep 1, 2019 10:00 GMT+2`.
+  So a mistyped year is a date, as in mermaid: `202-12-01` is in the year 202.
+  Text is cut into tokens once and read left to right, the free form taking over where the ISO reading stops.
+  Tried against Node on 1.4 million mutated strings, it differs only where an offset's hours overflow 32 bits.
 - `axis_format` writes a tick's label as d3's `timeFormat` writes it, with `%Y %y %m %d %e %H %I %M %S %L %p %a %A %b %B %j %s %Q %%` and the pad modifiers `-`, `_` and `0`.
   Another d3 directive is written as the source writes it, and a `%` before a character d3 does not know is left out, as d3 leaves it.
 - `date_format` reads a date as `dayjs(text, dateFormat, true)` reads it and writes one as dayjs's `format` writes it, with the `customParseFormat` and `advancedFormat` tokens.

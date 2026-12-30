@@ -74,22 +74,6 @@ impl Time {
         i64::try_from(millis + i128::from(milli)).ok().and_then(Self::from_millis)
     }
 
-    /// The moment an ISO string names as `new Date(text)` reads it: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, then `THH:mm`,
-    /// `:ss` and a fraction.
-    pub(crate) fn from_iso(text: &str) -> Option<Self> {
-        let (year, rest) = number(text, 4)?;
-        let (month, rest) = rest.strip_prefix('-').map_or(Some((1, rest)), |rest| number(rest, 2))?;
-        let (day, rest) = rest.strip_prefix('-').map_or(Some((1, rest)), |rest| number(rest, 2))?;
-        let date = Civil { year, month, day, hour: 0, minute: 0, second: 0, milli: 0 };
-        let civil = match rest.strip_prefix('T') {
-            Some(clock) => with_iso_clock(date, clock)?,
-            None if rest.is_empty() => date,
-            None => return None,
-        };
-        let valid = (1..=12).contains(&month) && (1..=31).contains(&day) && civil.hour < 24 && civil.minute < 60 && civil.second < 60;
-        valid.then_some(civil).and_then(Self::from_civil)
-    }
-
     pub(crate) const fn millis(self) -> i64 {
         self.0
     }
@@ -240,32 +224,8 @@ fn out_of_range() -> Error {
     Error::Invalid { reason: format!("a gantt date falls outside the years {FIRST_YEAR} to {LAST_YEAR}") }
 }
 
-/// The first `width` characters of `text` as a number when all are ASCII digits, and the text after them.
-fn number(text: &str, width: usize) -> Option<(i64, &str)> {
-    let digits = text.get(..width).filter(|digits| all_digits(digits))?;
-    Some((digits.parse().ok()?, &text[width..]))
-}
-
 fn all_digits(text: &str) -> bool {
     !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
-}
-
-/// `date` at the time `text` names as `HH:mm`, then `:ss` and a fraction of a second.
-fn with_iso_clock(date: Civil, text: &str) -> Option<Civil> {
-    let (hour, rest) = number(text, 2)?;
-    let (minute, rest) = number(rest.strip_prefix(':')?, 2)?;
-    let (second, rest) = match rest.strip_prefix(':') {
-        Some(rest) => number(rest, 2)?,
-        None => (0, rest),
-    };
-    let milli = match rest.strip_prefix('.') {
-        Some(fraction) if all_digits(fraction) => {
-            fraction.bytes().chain(*b"00").take(3).fold(0, |milli, digit| milli * 10 + i64::from(digit - b'0'))
-        }
-        None if rest.is_empty() => 0,
-        _ => return None,
-    };
-    Some(Civil { hour, minute, second, milli, ..date })
 }
 
 /// The whole units `amount` adds to `current`, cut as `setMonth` and `setFullYear` cut `current + amount`.
@@ -315,7 +275,7 @@ mod tests {
     use super::*;
 
     fn at(iso: &str) -> Time {
-        Time::from_iso(iso).unwrap()
+        Time::from_text(iso).unwrap()
     }
 
     fn plus(iso: &str, duration: &str) -> i64 {
@@ -360,35 +320,6 @@ mod tests {
         assert_eq!(Time::from_civil(civil), Some(at("2014-03-03T01:00")));
         assert_eq!(Time::from_civil(Civil { month: 13, day: 0, hour: 0, ..civil }), Some(at("2014-12-31")));
         assert_eq!(Time::from_civil(Civil { day: i64::MAX, ..civil }), None);
-    }
-
-    #[test]
-    fn an_iso_date_reads_as_new_date_reads_it() {
-        assert_eq!(at("2014-01-06").millis(), 1_388_966_400_000);
-        assert_eq!(at("2014-01-06T10:30").millis(), 1_389_004_200_000);
-        assert_eq!(at("2014-01-06T10:00:00.5").millis(), 1_389_002_400_500);
-        assert_eq!(at("2014-01-06T10:00:00.123456").millis(), 1_389_002_400_123);
-        assert_eq!(at("2014-02-30").millis(), 1_393_718_400_000);
-        assert_eq!(at("1982").millis(), 378_691_200_000);
-        assert_eq!(at("1982-03T10:00").millis(), 383_824_800_000);
-    }
-
-    #[test]
-    fn a_string_new_date_reads_but_not_as_iso_is_not_read() {
-        for text in [
-            "2014-1-6",
-            "1982-3",
-            "1982-",
-            "2014-13-01",
-            "2014-02-32",
-            "2014-01-00",
-            "2014-01-06T10",
-            "2014-01-06T10:60",
-            "2014-01-06T10:00:00.",
-            "2014-01-06 ",
-        ] {
-            assert_eq!(Time::from_iso(text), None, "{text}");
-        }
     }
 
     #[test]

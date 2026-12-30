@@ -88,7 +88,7 @@ mod tests {
     use super::*;
 
     fn at(iso: &str) -> Time {
-        Time::from_iso(iso).unwrap()
+        Time::from_text(iso).unwrap()
     }
 
     fn excludes(excluded: &str, included: &str, weekend: Weekend) -> Excludes {

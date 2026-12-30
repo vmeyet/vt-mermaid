@@ -16,14 +16,6 @@ use super::db::Gantt;
 use super::{Limits, parse};
 use crate::source::sanitized;
 
-/// Sources dated as only V8's free-form date parser reads them (`2019-09-1`, `202-12-01`, `0` for 2000), which mermaid
-/// falls back to and this port does not: refused here, as the spec lists.
-const NOT_ISO: [&str; 3] = [
-    "gantt/e2e--diagrams-gantt-nightly-check-should-fail-rendering-a-gantt-chart-for-issue-1060-.mmd",
-    "gantt/e2e--diagrams-gantt-nightly-check-should-handle-dates-with-year-typo-like-202-instead.mmd",
-    "gantt/e2e--diagrams-gantt-nightly-check-should-handle-seconds-only-format-with-tickinterval.mmd",
-];
-
 /// Mermaid has no limit of its own on a gantt chart.
 const MERMAID: Limits = Limits { bytes: usize::MAX, tasks: usize::MAX, steps: usize::MAX };
 
@@ -31,18 +23,17 @@ const MERMAID: Limits = Limits { bytes: usize::MAX, tasks: usize::MAX, steps: us
 struct Scores {
     cases: usize,
     level_a: usize,
-    listed: usize,
     compared: usize,
     level_b: usize,
     disagreements: Vec<String>,
 }
 
-/// Every case agrees today but those listed; a change that breaks one, or mends a listed one, lists it.
+/// Every case agrees today, so a change that breaks one shows here.
 #[test]
-fn the_parser_agrees_with_mermaid_on_the_corpus_but_where_listed() {
+fn the_parser_agrees_with_mermaid_on_the_corpus() {
     let scores = scores();
 
-    println!("level A: {}/{} cases, {} listed apart", scores.level_a, scores.cases, scores.listed);
+    println!("level A: {}/{} cases", scores.level_a, scores.cases);
     println!("level B: {}/{} cases both accept", scores.level_b, scores.compared);
     assert!(scores.disagreements.is_empty(), "{}", scores.disagreements.join("\n"));
 }
@@ -51,18 +42,15 @@ fn scores() -> Scores {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let verdicts = json(&root.join("oracle/results/parse.json"));
     let meanings = json(&root.join("oracle/results/gantt.json"));
-    let mut scores = Scores { cases: 0, level_a: 0, listed: 0, compared: 0, level_b: 0, disagreements: Vec::new() };
+    let mut scores = Scores { cases: 0, level_a: 0, compared: 0, level_b: 0, disagreements: Vec::new() };
     for (path, verdict) in verdicts["cases"].as_object().unwrap().iter().filter(|(path, _)| path.starts_with("gantt/")) {
         let source = fs::read_to_string(root.join("corpus").join(path)).unwrap();
         let parsed = parse(&source, MERMAID);
         let meaning = meanings["cases"].get(path).filter(|meaning| meaning.get("error").is_none());
         let mermaid_accepts = verdict["accepted"].as_bool().unwrap() && meaning.is_some();
         scores.cases += 1;
-        let listed = NOT_ISO.contains(&path.as_str());
-        if mermaid_accepts == parsed.is_ok() && !listed {
+        if mermaid_accepts == parsed.is_ok() {
             scores.level_a += 1;
-        } else if listed && mermaid_accepts && parsed.is_err() {
-            scores.listed += 1;
         } else {
             scores.disagreements.push(format!(
                 "A {path}: mermaid {}, here {:?}",

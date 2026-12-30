@@ -32,7 +32,7 @@ Out (see [Before and after](#before-and-after)):
 | Bars | `Canvas::fill_row` in eighths (vt-canvas 0.1.1) | A bar starts and ends to an eighth of a column with no new code. ASCII gets a texture per role. | Writing `█` as text: the ASCII glyph set would not map it |
 | Gantt time model | `i64` milliseconds since 1970 UTC, with civil-date arithmetic written in the crate | It is pure and needs no new crate. The oracle runs with `TZ=UTC`, so mermaid's local time equals ours. | `chrono` or `time`: a new crate and more wasm for about 150 lines of arithmetic |
 | Gantt `today` | Not drawn. `after` or `until` naming no known task is `Error::Invalid` ("`after` names no task: x"). | mermaid falls back to the clock there (`ganttDb.js:345`, `:439`). A pure library cannot read the clock, and a typo should not draw a bar at a date that changes every day. | `Settings::today`: public API for an edge case |
-| Gantt date strings `dateFormat` cannot read | ISO `YYYY-MM-DD[THH:mm[:ss[.SSS]]]` is read, as `new Date(str)` reads it. Any other string is `Error::Invalid`. | Porting V8's free-form date parser is out of proportion to its use. | A full `Date.parse` port |
+| Gantt date strings `dateFormat` cannot read | Read as V8's `new Date(str)` reads them, ISO or free form; any other string is `Error::Invalid`. Changed since: only ISO was read at first, as porting the free form looked out of proportion. | One mistyped date (`2019-09-1`) should not refuse a whole chart mermaid draws. | ISO alone |
 | Gantt task state | New roles `Role::Done`, `Role::Active` and `Role::Critical` on bars. A critical task's name is bold. | mermaid tells states apart by colour only, and roles are how this crate carries colour. ASCII textures differ per role, and bold keeps `crit` visible without colour. | Marker glyphs in the gutter |
 | Gantt task names | In a left gutter, never inside the bar | Text on a one-row `█` bar cannot be read. | mermaid's inside or outside placement, which needs font metrics |
 | Gantt ticks | d3-time's interval table, picking the finest interval whose labels fit 2 columns apart. `tickInterval` is used if it fits, else the next coarser interval. | d3 aims for about 10 ticks on SVG. A terminal is bound by label width. | Porting d3's tick count |
@@ -87,7 +87,7 @@ Task tags `done`, `active`, `crit`, `milestone` and `vert` are read in any order
 Refused with `Error::Invalid`, each a listed level A divergence:
 
 - `after` or `until` naming no known task (mermaid uses today).
-- A date string `dateFormat` cannot read and that is not ISO.
+- A date string neither `dateFormat` nor `new Date` reads.
 - A `dateFormat` token outside `YYYY YY M MM MMM MMMM D DD Do H HH h hh m mm s ss S SS SSS A a X x [text]`. `Z`, `Q` and `w` are not read, and the corpus uses none of them.
 
 Accepted and not drawn: `todayMarker`, `click`, `call`, `includes` shading, `weekday` (used only for week ticks, so it is read).
