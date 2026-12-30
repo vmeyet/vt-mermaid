@@ -10,7 +10,8 @@ mod score;
 
 use std::fmt;
 
-use db::Journey;
+pub(super) use db::{Journey, Task};
+pub(super) use score::Score;
 
 use crate::error::{Error, MAX_SOURCE_BYTES, MAX_TASKS};
 use crate::source;

@@ -118,6 +118,15 @@ impl Wrap {
     pub(crate) fn tight(self) -> Self {
         Self { word: self.columns, ..self }
     }
+
+    /// The words of `line`, each too wide one broken into pieces, or whole for the drawing to cut.
+    fn words(self, line: &str) -> Vec<String> {
+        let words = line.split(' ');
+        match self.long_words {
+            LongWords::Break => words.flat_map(|word| pieces(word, self.word.max(1))).collect(),
+            LongWords::Cut => words.map(str::to_owned).collect(),
+        }
+    }
 }
 
 impl Label {
@@ -136,12 +145,9 @@ impl Label {
 
     /// The lines of `marked`, wrapped as `wrap` says.
     fn filling(marked: &Marked, wrap: Wrap) -> Self {
-        let word = wrap.word.max(1);
-        let whole = |piece: &str| vec![piece.to_owned()];
-        let broken = |piece: &str| if wrap.long_words == LongWords::Break { pieces(piece, word) } else { whole(piece) };
         let lines: Vec<String> =
-            explicit_lines(&marked.text).iter().flat_map(|line| filled(line.split(' ').flat_map(broken), wrap.columns)).collect();
-        Self::new(lines, word.max(wrap.columns), marked)
+            explicit_lines(&marked.text).iter().flat_map(|line| filled(wrap.words(line).into_iter(), wrap.columns)).collect();
+        Self::new(lines, wrap.word.max(1).max(wrap.columns), marked)
     }
 
     /// One line: the source's line breaks become spaces.
@@ -185,6 +191,20 @@ impl Label {
     /// The same with a line ended at each `<br>` and the emphasis `markup` writes read.
     pub(crate) fn broken_as_written(text: &str, markup: Markup, wrap: Wrap) -> Self {
         Self::filling(&marked(&with_breaks_as_line_ends(text), markup), wrap)
+    }
+
+    /// `items` as written on lines of a list, a comma after each but the last: a line ends between two items, or inside one
+    /// wider than the lines of `wrap`.
+    #[cfg(test)]
+    pub(crate) fn listed(items: &[String], wrap: Wrap) -> Self {
+        let last = items.len().saturating_sub(1);
+        let item = |(index, item): (usize, &String)| {
+            let line = explicit_lines(&with_breaks_as_line_ends(item)).join(" ");
+            if index < last { format!("{line},") } else { line }
+        };
+        let items: Vec<String> = items.iter().enumerate().map(item).collect();
+        let pieces = |item: &String| if text_width(item) > wrap.columns { wrap.words(item) } else { vec![item.clone()] };
+        Self::new(filled(items.iter().flat_map(pieces), wrap.columns), wrap.word.max(wrap.columns), &Marked::default())
     }
 
     /// The lines of `labels`, one label under the other.
@@ -798,6 +818,24 @@ mod tests {
 
         assert_eq!(rows(&canvas), [" ita⋯"]);
         assert_eq!(emphasis_drawn(&canvas), [".iii."]);
+    }
+
+    fn list(items: &[&str], wrap: Wrap) -> Vec<String> {
+        Label::listed(&items.iter().map(|&item| item.to_owned()).collect::<Vec<_>>(), wrap).lines
+    }
+
+    #[test]
+    fn a_list_breaks_between_its_items_and_inside_one_wider_than_a_line() {
+        let wrap = Wrap::to(12, LongWords::Break);
+
+        assert_eq!(list(&["Me", "Data team", "Cat"], wrap), ["Me,", "Data team,", "Cat"]);
+        assert_eq!(list(&["Me", "Customer success team"], wrap), ["Me, Customer", "success team"]);
+    }
+
+    #[test]
+    fn a_list_draws_an_items_line_break_as_a_space_and_nothing_without_items() {
+        assert_eq!(list(&["a<br/>b", "c"], Wrap::to(12, LongWords::Break)), ["a b, c"]);
+        assert_eq!(list(&[], Wrap::to(12, LongWords::Break)), [""; 0]);
     }
 
     #[test]

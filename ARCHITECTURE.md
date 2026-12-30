@@ -100,7 +100,7 @@ Mindmaps do too, laid out and drawn by `outline`.
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
 | `source` | What every kind shares before its own parser: `prepare`, `entity`, `direction` (the lines naming a `direction`, found once for the five jison lexers reading them), `yaml` (`@{ … }` blocks, and a setting the front matter or a directive writes), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case, and the terminals every Langium grammar imports), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
-| `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons, and those CSS classes name, as symbols |
+| `label` | Text cut into lines: where the source breaks it, then wrapped at spaces, or a list between its items; each line written with its emphasis; `label/icon` draws Font Awesome icons, and those CSS classes name, as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
 | `title` | `Title`, a diagram's title over its drawing: each line centred, a row between them and the drawing, cut to the width allowed |
 | `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
@@ -111,6 +111,7 @@ Mindmaps do too, laid out and drawn by `outline`.
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `mindmap` | Mindmaps' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the outline drawn |
 | `outline` | A tree of texts drawn as an outline, end to end: `layout` and its draw; it knows no diagram kind |
+| `journey` | User journeys, not drawn yet: `parse` (and its `agreement` test), `diagram`, `layout` |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `gantt` | Gantt charts, end to end: `parse` (and its `agreement` test), their dates in `time` (`date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, `date_text`, dates read as `new Date` reads them, and `excludes`, days a task skips), `diagram`, `axis`, `layout`, `draw` |
