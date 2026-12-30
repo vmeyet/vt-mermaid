@@ -1110,6 +1110,8 @@ Runs so far:
 | Timeline parser | 10 min | 11.2 million | None |
 | Git graph parser | 5 min | 8.6 million | None |
 | Gantt parser | 5 min | 3.4 million | A name read in a date, holding a sign below `0`, overflowed in `date_format` within seconds: mended before the run |
+| Gantt parser, once it reads dates as `new Date` does | 5 min | 0.39 million | None |
+| `render`, seeded with gantt charts | 5 min | 0.06 million | None; a chart walking 3 million excluded days takes 0.7 s in a release build, within `max_steps` |
 | Flowchart, state, class and ER parsers, once at mermaid 12.4.1 | 4 min each | 3.1 million | None |
 | `render`, seeded with flowcharts, state and ER diagrams, once at mermaid 12.4.1 | 4 min each | 0.27 million | None |
 
