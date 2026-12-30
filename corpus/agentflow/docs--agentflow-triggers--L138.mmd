@@ -1,0 +1,8 @@
+agentflow TB
+  daily[/"Every day"/]@{ trigger: "schedule", cron: "@daily" }
+
+  flow triage["Issue triage"]
+    read["Read issues"]@{ instruction: "Summarise every open issue." }
+  end
+
+  daily --> triage

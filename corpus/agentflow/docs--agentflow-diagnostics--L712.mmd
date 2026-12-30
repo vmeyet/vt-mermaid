@@ -1,0 +1,9 @@
+agentflow TB
+  flow support["Support"]
+    read["Read ticket"]@{ instruction: "Read the ticket." }
+    kind{"Bug?"}
+    fix["File a bug"]@{ instruction: "Open a bug report with steps to reproduce." }
+    read --> kind
+    kind -- yes --> fix
+    kind -- maybe --> fix
+  end

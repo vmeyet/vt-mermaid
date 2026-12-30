@@ -1,11 +1,303 @@
 {
- "mermaid": "12.3.0",
+ "mermaid": "12.4.1",
  "cases": {
-  "agentflow/docs--syntax-agentflow--L337.mmd": {
+  "agentflow/docs--agentflow-diagnostics--L118.mmd": {
    "accepted": true,
    "kind": "agentflow"
   },
-  "agentflow/docs--syntax-agentflow--L358.mmd": {
+  "agentflow/docs--agentflow-diagnostics--L142.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L154.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L182.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L230.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L253.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L276.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L301.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L329.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L366.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L394.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L420.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L449.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L479.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L507.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L533.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L559.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L616.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L654.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L683.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L712.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L72.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L745.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L782.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L806.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L843.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L904.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L927.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L93.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L961.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-diagnostics--L987.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-index--L29.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-branching-with-decisions--L14.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-branching-with-decisions--L38.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-branching-with-decisions--L61.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-cheat-sheet--L54.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-loops--L14.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-starting-a-flow--L14.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-starting-a-flow--L31.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-starting-a-flow--L46.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-steps-in-a-flow--L14.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-steps-in-a-flow--L32.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-steps-in-a-flow--L48.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-steps-in-a-flow--L67.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-using-connectors--L14.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-your-first-agent--L14.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-your-first-agent--L32.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-learn-your-first-agent--L45.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-arrow--L64.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-connector--L55.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-decision--L56.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-decision--L75.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-dotted-link--L49.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-dotted-link--L69.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-flow--L62.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-input--L58.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-input--L81.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-shapes-task--L51.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-triggers--L104.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-triggers--L121.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-triggers--L138.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-triggers--L155.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-triggers--L40.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-triggers--L61.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--agentflow-triggers--L78.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L135.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L159.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L178.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L197.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L220.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L23.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L287.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L302.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L339.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-agentflow--L360.mmd": {
    "accepted": true,
    "kind": "agentflow"
   },
@@ -14,6 +306,10 @@
    "kind": "agentflow"
   },
   "agentflow/docs--syntax-agentflow--L73.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/docs--syntax-grid-layout--L28.mmd": {
    "accepted": true,
    "kind": "agentflow"
   },
@@ -173,6 +469,10 @@
    "accepted": true,
    "kind": "agentflow"
   },
+  "agentflow/e2e--diagrams-grid-nightly-check-01-agentflow-inline-placement.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
   "agentflow/e2e--platform-dev-diagrams-diagrams-agentflow-01-basic-example.mmd": {
    "accepted": true,
    "kind": "agentflow"
@@ -233,7 +533,23 @@
    "accepted": true,
    "kind": "agentflow"
   },
-  "agentflow/spec--agentflow-agentflow-diagnostics--L64.mmd": {
+  "agentflow/spec--agentflow-afDetector--L10.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/spec--agentflow-afDetector--L11.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/spec--agentflow-afDetector--L12.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/spec--agentflow-afDetector--L8.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/spec--agentflow-afDetector--L9.mmd": {
    "accepted": true,
    "kind": "agentflow"
   },
@@ -693,16 +1009,20 @@
    "accepted": true,
    "kind": "agentflow"
   },
-  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L105.mmd": {
+  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L110.mmd": {
    "accepted": true,
    "kind": "agentflow"
   },
-  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L115.mmd": {
+  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L118.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L128.mmd": {
    "accepted": false,
    "kind": "agentflow",
    "error": "No such shape: NotAShape. Shape names should be lowercase."
   },
-  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L122.mmd": {
+  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L135.mmd": {
    "accepted": true,
    "kind": "agentflow"
   },
@@ -714,26 +1034,26 @@
    "accepted": true,
    "kind": "agentflow"
   },
-  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L47.mmd": {
+  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L50.mmd": {
    "accepted": true,
    "kind": "agentflow"
   },
-  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L58.mmd": {
+  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L60.mmd": {
    "accepted": true,
    "kind": "agentflow"
   },
-  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L66.mmd": {
+  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L71.mmd": {
    "accepted": true,
    "kind": "agentflow"
   },
-  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L80.mmd": {
+  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L79.mmd": {
+   "accepted": true,
+   "kind": "agentflow"
+  },
+  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L93.mmd": {
    "accepted": false,
    "kind": "agentflow",
    "error": "Parse error on line 4: ...} input --> call --------------------^ Expecting 'AMP', 'COLON', 'PIPE', 'TESTSTR', 'DOWN', 'DEFAULT', 'NUM', 'COMMA', 'NODE_STRING', 'BRKT', 'MINUS', 'MULT', 'UNICODE_TEXT', got 'CALLBACKNAME'"
-  },
-  "agentflow/spec--agentflow-parser-agentflow-metadata-no-validation--L97.mmd": {
-   "accepted": true,
-   "kind": "agentflow"
   },
   "agentflow/spec--agentflow-parser-agentflow-metadata-prototype-keys--L22.mmd": {
    "accepted": true,
@@ -1853,15 +2173,11 @@
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L127.mmd": {
+  "class/docs--syntax-classDiagram--L129.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L147.mmd": {
-   "accepted": true,
-   "kind": "classDiagram"
-  },
-  "class/docs--syntax-classDiagram--L159.mmd": {
+  "class/docs--syntax-classDiagram--L149.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
@@ -1869,139 +2185,147 @@
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L168.mmd": {
+  "class/docs--syntax-classDiagram--L161.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L185.mmd": {
+  "class/docs--syntax-classDiagram--L170.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L196.mmd": {
+  "class/docs--syntax-classDiagram--L187.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L210.mmd": {
+  "class/docs--syntax-classDiagram--L198.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L226.mmd": {
+  "class/docs--syntax-classDiagram--L212.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L280.mmd": {
+  "class/docs--syntax-classDiagram--L228.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L295.mmd": {
+  "class/docs--syntax-classDiagram--L282.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L316.mmd": {
+  "class/docs--syntax-classDiagram--L297.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L327.mmd": {
+  "class/docs--syntax-classDiagram--L318.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L367.mmd": {
+  "class/docs--syntax-classDiagram--L329.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L372.mmd": {
+  "class/docs--syntax-classDiagram--L369.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L388.mmd": {
+  "class/docs--syntax-classDiagram--L374.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L403.mmd": {
+  "class/docs--syntax-classDiagram--L390.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L421.mmd": {
+  "class/docs--syntax-classDiagram--L405.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L444.mmd": {
+  "class/docs--syntax-classDiagram--L423.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L475.mmd": {
+  "class/docs--syntax-classDiagram--L446.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L523.mmd": {
+  "class/docs--syntax-classDiagram--L477.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L543.mmd": {
+  "class/docs--syntax-classDiagram--L525.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L55.mmd": {
+  "class/docs--syntax-classDiagram--L545.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L550.mmd": {
+  "class/docs--syntax-classDiagram--L552.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L560.mmd": {
+  "class/docs--syntax-classDiagram--L562.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L582.mmd": {
+  "class/docs--syntax-classDiagram--L57.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L596.mmd": {
+  "class/docs--syntax-classDiagram--L584.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L638.mmd": {
+  "class/docs--syntax-classDiagram--L598.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L648.mmd": {
+  "class/docs--syntax-classDiagram--L640.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L658.mmd": {
+  "class/docs--syntax-classDiagram--L650.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L674.mmd": {
+  "class/docs--syntax-classDiagram--L660.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L740.mmd": {
+  "class/docs--syntax-classDiagram--L676.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L779.mmd": {
+  "class/docs--syntax-classDiagram--L742.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L787.mmd": {
+  "class/docs--syntax-classDiagram--L781.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L804.mmd": {
+  "class/docs--syntax-classDiagram--L789.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L83.mmd": {
+  "class/docs--syntax-classDiagram--L806.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L832.mmd": {
+  "class/docs--syntax-classDiagram--L834.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/docs--syntax-classDiagram--L853.mmd": {
+  "class/docs--syntax-classDiagram--L85.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
+  "class/docs--syntax-classDiagram--L855.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
+  "class/docs--syntax-grid-layout--L64.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
@@ -2972,6 +3296,14 @@
    "accepted": true,
    "kind": "classDiagram"
   },
+  "class/e2e--diagrams-class-diagram-pr-check-layout-layered-class.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
+  "class/e2e--diagrams-class-diagram-pr-check-namespace-same-name-as-class.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
   "class/e2e--diagrams-class-diagram-visual-check-all-relationships-classic-look-neo-dark-them.mmd": {
    "accepted": false,
    "kind": "classDiagram",
@@ -3186,6 +3518,10 @@
    "accepted": true,
    "kind": "classDiagram"
   },
+  "class/e2e--diagrams-grid-pr-check-03-class-placement-map.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
   "class/e2e--platform-dev-diagrams-knsv-knsv2-10-class-elk.mmd": {
    "accepted": true,
    "kind": "classDiagram"
@@ -3207,6 +3543,22 @@
    "kind": "classDiagram"
   },
   "class/e2e--platform-dev-diagrams-layout-tests-elk-edge-cases-full-class-diagram.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
+  "class/e2e--platform-dev-diagrams-layout-tests-layered-class.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
+  "class/spec--class-classDb-containment-cycle--L15.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
+  "class/spec--class-classDb-containment-cycle--L28.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
+  "class/spec--class-classDb-containment-cycle--L53.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
@@ -3366,11 +3718,11 @@
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/spec--mermaidAPI--L1027.mmd": {
+  "class/spec--mermaidAPI--L1384.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
-  "class/spec--mermaidAPI--L1044.mmd": {
+  "class/spec--mermaidAPI--L1401.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
@@ -3383,6 +3735,10 @@
    "kind": "classDiagram"
   },
   "class/spec--rendering-util-layout-algorithms-dagre-index--L765.mmd": {
+   "accepted": true,
+   "kind": "classDiagram"
+  },
+  "class/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L29.mmd": {
    "accepted": true,
    "kind": "classDiagram"
   },
@@ -3534,35 +3890,35 @@
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L154.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L156.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L163.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L165.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L218.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L220.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L224.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L226.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L234.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L236.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L256.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L258.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L269.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L271.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L285.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L287.mmd": {
    "accepted": true,
    "kind": "er"
   },
@@ -3570,63 +3926,67 @@
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L315.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L317.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L338.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L340.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L381.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L383.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L408.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L410.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L417.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L419.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L426.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L428.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L447.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L449.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L470.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L472.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L493.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L495.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L543.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L545.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L563.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L565.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L599.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L601.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L62.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L639.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L637.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L64.mmd": {
    "accepted": true,
    "kind": "er"
   },
-  "er/docs--syntax-entityRelationshipDiagram--L90.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L92.mmd": {
+   "accepted": true,
+   "kind": "er"
+  },
+  "er/docs--syntax-grid-layout--L86.mmd": {
    "accepted": true,
    "kind": "er"
   },
@@ -3754,6 +4114,10 @@
    "accepted": true,
    "kind": "er"
   },
+  "er/e2e--diagrams-er-diagram-pr-check-layout-layered-er.mmd": {
+   "accepted": true,
+   "kind": "er"
+  },
   "er/e2e--diagrams-er-diagram-pr-check-should-render-a-cyclical-er-diagram.mmd": {
    "accepted": true,
    "kind": "er"
@@ -3787,6 +4151,10 @@
    "kind": "er"
   },
   "er/e2e--diagrams-er-diagram-pr-check-should-render-relationships-between-subgraph-and-en.mmd": {
+   "accepted": true,
+   "kind": "er"
+  },
+  "er/e2e--diagrams-er-diagram-pr-check-subgraph-containment-cycle.mmd": {
    "accepted": true,
    "kind": "er"
   },
@@ -4454,6 +4822,10 @@
    "accepted": true,
    "kind": "er"
   },
+  "er/e2e--diagrams-grid-pr-check-05-er-authored-placement-ids.mmd": {
+   "accepted": true,
+   "kind": "er"
+  },
   "er/e2e--platform-dev-diagrams-tmp-v12-0-0-faulty-diags-should-render-a-simple-ER-diagram-2.mmd": {
    "accepted": true,
    "kind": "er"
@@ -4467,6 +4839,18 @@
    "kind": "er"
   },
   "er/spec--diagram-api-diagram-orchestration--L81.mmd": {
+   "accepted": true,
+   "kind": "er"
+  },
+  "er/spec--er-erDb-containment-cycle--L31.mmd": {
+   "accepted": true,
+   "kind": "er"
+  },
+  "er/spec--er-erDb-containment-cycle--L39.mmd": {
+   "accepted": true,
+   "kind": "er"
+  },
+  "er/spec--er-erDb-containment-cycle--L48.mmd": {
    "accepted": true,
    "kind": "er"
   },
@@ -4773,6 +5157,10 @@
    "accepted": true,
    "kind": "er"
   },
+  "er/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L47.mmd": {
+   "accepted": true,
+   "kind": "er"
+  },
   "er/spec--rendering-util-multi-diagram-id-uniqueness--L33.mmd": {
    "accepted": true,
    "kind": "er"
@@ -4984,7 +5372,23 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--config-layouts--L55.mmd": {
+  "flowchart/docs--config-layered--L104.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--config-layered--L29.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--config-layered--L43.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--config-layered--L75.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--config-layouts--L57.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -5020,123 +5424,123 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1012.mmd": {
+  "flowchart/docs--syntax-flowchart--L1014.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1028.mmd": {
+  "flowchart/docs--syntax-flowchart--L1030.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1040.mmd": {
+  "flowchart/docs--syntax-flowchart--L1042.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1061.mmd": {
+  "flowchart/docs--syntax-flowchart--L1063.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1082.mmd": {
+  "flowchart/docs--syntax-flowchart--L1084.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1107.mmd": {
+  "flowchart/docs--syntax-flowchart--L1109.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1138.mmd": {
+  "flowchart/docs--syntax-flowchart--L1140.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L117.mmd": {
+  "flowchart/docs--syntax-flowchart--L119.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1200.mmd": {
+  "flowchart/docs--syntax-flowchart--L1202.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1217.mmd": {
+  "flowchart/docs--syntax-flowchart--L1219.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1263.mmd": {
+  "flowchart/docs--syntax-flowchart--L1265.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1319.mmd": {
+  "flowchart/docs--syntax-flowchart--L1321.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1339.mmd": {
+  "flowchart/docs--syntax-flowchart--L1341.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1377.mmd": {
+  "flowchart/docs--syntax-flowchart--L1379.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1385.mmd": {
+  "flowchart/docs--syntax-flowchart--L1387.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1403.mmd": {
+  "flowchart/docs--syntax-flowchart--L1405.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1423.mmd": {
+  "flowchart/docs--syntax-flowchart--L1425.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L144.mmd": {
+  "flowchart/docs--syntax-flowchart--L146.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1477.mmd": {
+  "flowchart/docs--syntax-flowchart--L1479.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L1491.mmd": {
+  "flowchart/docs--syntax-flowchart--L1493.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L180.mmd": {
+  "flowchart/docs--syntax-flowchart--L182.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L187.mmd": {
+  "flowchart/docs--syntax-flowchart--L189.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L194.mmd": {
+  "flowchart/docs--syntax-flowchart--L196.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L201.mmd": {
+  "flowchart/docs--syntax-flowchart--L203.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L208.mmd": {
+  "flowchart/docs--syntax-flowchart--L210.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L215.mmd": {
+  "flowchart/docs--syntax-flowchart--L217.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L224.mmd": {
+  "flowchart/docs--syntax-flowchart--L226.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L231.mmd": {
+  "flowchart/docs--syntax-flowchart--L233.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L238.mmd": {
+  "flowchart/docs--syntax-flowchart--L240.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L245.mmd": {
+  "flowchart/docs--syntax-flowchart--L247.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -5144,115 +5548,115 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L252.mmd": {
+  "flowchart/docs--syntax-flowchart--L254.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L259.mmd": {
+  "flowchart/docs--syntax-flowchart--L261.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L266.mmd": {
+  "flowchart/docs--syntax-flowchart--L268.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L295.mmd": {
+  "flowchart/docs--syntax-flowchart--L297.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L306.mmd": {
+  "flowchart/docs--syntax-flowchart--L308.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L313.mmd": {
+  "flowchart/docs--syntax-flowchart--L315.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L320.mmd": {
+  "flowchart/docs--syntax-flowchart--L322.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L327.mmd": {
+  "flowchart/docs--syntax-flowchart--L329.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L334.mmd": {
+  "flowchart/docs--syntax-flowchart--L336.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L341.mmd": {
+  "flowchart/docs--syntax-flowchart--L343.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L348.mmd": {
+  "flowchart/docs--syntax-flowchart--L350.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L355.mmd": {
+  "flowchart/docs--syntax-flowchart--L357.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L362.mmd": {
+  "flowchart/docs--syntax-flowchart--L364.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L369.mmd": {
+  "flowchart/docs--syntax-flowchart--L371.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L376.mmd": {
+  "flowchart/docs--syntax-flowchart--L378.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L383.mmd": {
+  "flowchart/docs--syntax-flowchart--L385.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L390.mmd": {
+  "flowchart/docs--syntax-flowchart--L392.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L397.mmd": {
+  "flowchart/docs--syntax-flowchart--L399.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L404.mmd": {
+  "flowchart/docs--syntax-flowchart--L406.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L411.mmd": {
+  "flowchart/docs--syntax-flowchart--L413.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L418.mmd": {
+  "flowchart/docs--syntax-flowchart--L420.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L425.mmd": {
+  "flowchart/docs--syntax-flowchart--L427.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L432.mmd": {
+  "flowchart/docs--syntax-flowchart--L434.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L439.mmd": {
+  "flowchart/docs--syntax-flowchart--L441.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L446.mmd": {
+  "flowchart/docs--syntax-flowchart--L448.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L453.mmd": {
+  "flowchart/docs--syntax-flowchart--L455.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L460.mmd": {
+  "flowchart/docs--syntax-flowchart--L462.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L467.mmd": {
+  "flowchart/docs--syntax-flowchart--L469.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -5260,71 +5664,71 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L474.mmd": {
+  "flowchart/docs--syntax-flowchart--L476.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L481.mmd": {
+  "flowchart/docs--syntax-flowchart--L483.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L488.mmd": {
+  "flowchart/docs--syntax-flowchart--L490.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L495.mmd": {
+  "flowchart/docs--syntax-flowchart--L497.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L502.mmd": {
+  "flowchart/docs--syntax-flowchart--L504.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L509.mmd": {
+  "flowchart/docs--syntax-flowchart--L511.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L516.mmd": {
+  "flowchart/docs--syntax-flowchart--L518.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L523.mmd": {
+  "flowchart/docs--syntax-flowchart--L525.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L530.mmd": {
+  "flowchart/docs--syntax-flowchart--L532.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L537.mmd": {
+  "flowchart/docs--syntax-flowchart--L539.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L544.mmd": {
+  "flowchart/docs--syntax-flowchart--L546.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L551.mmd": {
+  "flowchart/docs--syntax-flowchart--L553.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L558.mmd": {
+  "flowchart/docs--syntax-flowchart--L560.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L565.mmd": {
+  "flowchart/docs--syntax-flowchart--L567.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L572.mmd": {
+  "flowchart/docs--syntax-flowchart--L574.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L579.mmd": {
+  "flowchart/docs--syntax-flowchart--L581.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L586.mmd": {
+  "flowchart/docs--syntax-flowchart--L588.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -5332,31 +5736,31 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L593.mmd": {
+  "flowchart/docs--syntax-flowchart--L595.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L600.mmd": {
+  "flowchart/docs--syntax-flowchart--L602.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L607.mmd": {
+  "flowchart/docs--syntax-flowchart--L609.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L614.mmd": {
+  "flowchart/docs--syntax-flowchart--L616.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L621.mmd": {
+  "flowchart/docs--syntax-flowchart--L623.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L634.mmd": {
+  "flowchart/docs--syntax-flowchart--L636.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L676.mmd": {
+  "flowchart/docs--syntax-flowchart--L678.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -5364,83 +5768,83 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L688.mmd": {
+  "flowchart/docs--syntax-flowchart--L690.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L695.mmd": {
+  "flowchart/docs--syntax-flowchart--L697.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L702.mmd": {
+  "flowchart/docs--syntax-flowchart--L704.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L709.mmd": {
+  "flowchart/docs--syntax-flowchart--L711.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L716.mmd": {
+  "flowchart/docs--syntax-flowchart--L718.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L723.mmd": {
+  "flowchart/docs--syntax-flowchart--L725.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L730.mmd": {
+  "flowchart/docs--syntax-flowchart--L732.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L737.mmd": {
+  "flowchart/docs--syntax-flowchart--L739.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L744.mmd": {
+  "flowchart/docs--syntax-flowchart--L746.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L751.mmd": {
+  "flowchart/docs--syntax-flowchart--L753.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L760.mmd": {
+  "flowchart/docs--syntax-flowchart--L762.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L769.mmd": {
+  "flowchart/docs--syntax-flowchart--L771.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L776.mmd": {
+  "flowchart/docs--syntax-flowchart--L778.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L783.mmd": {
+  "flowchart/docs--syntax-flowchart--L785.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L793.mmd": {
+  "flowchart/docs--syntax-flowchart--L795.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L809.mmd": {
+  "flowchart/docs--syntax-flowchart--L811.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L820.mmd": {
+  "flowchart/docs--syntax-flowchart--L822.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L834.mmd": {
+  "flowchart/docs--syntax-flowchart--L836.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L846.mmd": {
+  "flowchart/docs--syntax-flowchart--L848.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L866.mmd": {
+  "flowchart/docs--syntax-flowchart--L868.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -5448,19 +5852,19 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L886.mmd": {
+  "flowchart/docs--syntax-flowchart--L888.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L911.mmd": {
+  "flowchart/docs--syntax-flowchart--L913.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L918.mmd": {
+  "flowchart/docs--syntax-flowchart--L920.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L927.mmd": {
+  "flowchart/docs--syntax-flowchart--L929.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -5468,19 +5872,47 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L945.mmd": {
+  "flowchart/docs--syntax-flowchart--L947.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L961.mmd": {
+  "flowchart/docs--syntax-flowchart--L963.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L986.mmd": {
+  "flowchart/docs--syntax-flowchart--L988.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/docs--syntax-flowchart--L995.mmd": {
+  "flowchart/docs--syntax-flowchart--L997.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--syntax-grid-layout--L12.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--syntax-grid-layout--L208.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--syntax-grid-layout--L229.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--syntax-grid-layout--L297.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--syntax-grid-layout--L314.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--syntax-grid-layout--L378.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/docs--syntax-grid-layout--L390.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -6048,6 +6480,742 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-1-shapes-layout-default.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-12-should-render-a-flowchart-with-long-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-3-layout-elk-subgraphs.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-4-classdef-style.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-5-icon-shape-bundled.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-52-handle-nested-subgraphs-in-several-l.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-6-markdown-label-html-true.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-60-handle-styling-for-all-node-shapes.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-7-markdown-label-html-false.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-8292-elk-edge-label-jog.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-8326-should-merge-repeated-subgraph-id-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-8326-should-merge-repeated-subgraph-ids.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-8368-elk-label-parallel-edge.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-8580-elk-bidirectional-label-overlap.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-circle-content-sizing.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-classic-01-38-should-render-a-flowchart.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-classic-02-39-should-render-a-flowchart.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-classic-03-40-should-add-edge-animation.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-elk-fan-in-arrowheads.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-01-fdh39-should-render-a-flow.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-02-fdh38-should-render-a-flow.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-03-fdh49-should-add-edge-anim.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-apply-class-called-default-on.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-apply-default-class-to-all-no-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-apply-default-class-to-all-no.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-chaining-of-nodes.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-fontawesome-icons-in-edge-lab-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-fontawesome-icons-in-edge-lab-3.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-fontawesome-icons-in-edge-lab-4.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-fontawesome-icons-in-edge-lab.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-handle-link-click-events-link.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-handle-styling-for-all-node-s.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-handle-styling-with-style-exp.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-keep-node-label-text-if-alrea.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-multiple-nodes-and-chaining-i-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-multiple-nodes-and-chaining-i.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-possibility-to-style-text-col.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-render-a-simple-flowchart-wit-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-render-a-simple-flowchart-wit.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-render-cylindrical-shape.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-render-multiline-texts.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-render-stadium-shape.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-render-subroutine-shape.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-set-text-color-of-nodes-and-l-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-set-text-color-of-nodes-and-l.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-be-able-to-style-defau.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-honor-minimum-edge-len.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-not-slice-off-edges-th.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-redirect-a-collapsed-s.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-a-flowchart-ful-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-a-flowchart-ful.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-a-flowchart-wit.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-a-simple-flowch-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-a-simple-flowch-3.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-a-simple-flowch-4.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-a-simple-flowch-5.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-a-simple-flowch-6.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-a-simple-flowch.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-color-of-styled.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-escaped-without.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-hexagons.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-labels-with-num.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-non-escaped-wit.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-styled-subgraph.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-subgraphs-with-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-render-subgraphs.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-should-style-nodes-via-a-clas.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-testing-the-label-width-in-pe.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-handdrawn-text-color-from-classes.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-01-should-render-registered-icons-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-02-should-render-icons-from-fontaw.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-03-should-render-icons-from-fontaw.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-04-should-render-registered-icons-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-05-should-render-registered-icons-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-06-should-render-icons-from-fontaw.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-07-should-render-registered-icons-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-08-should-render-icons-from-fontaw.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-09-should-render-icons-from-fontaw.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-icon-10-should-render-registered-icons-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-01-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-02-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-03-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-04-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-05-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-06-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-07-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-08-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-09-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-10-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-11-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-12-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-13-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-14-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-15-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-redux-color-subgraphs-16-should-render-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-01-all-process-rect-proc-re.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-02-all-event-rounded-should.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-03-all-stadium-pill-termina.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-04-all-fr-rect-subproc-subp.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-05-all-db-database-cylinder.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-06-all-diam-decision-diamon.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-07-all-hex-hexagon-prepare-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-08-all-lean-l-lean-left-out.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-09-all-lean-r-lean-right-in.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-10-all-trap-b-trapezoid-bot.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-11-all-trap-t-trapezoid-top.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-12-all-dbl-circ-double-circ.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-13-all-notched-rectangle-ca.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-14-all-sm-circ-small-circle.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-15-all-lin-rect-lined-recta.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-16-all-fr-circ-framed-circl.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-17-all-comment-brace-l-shou.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-18-all-fork-join-should-ren.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-19-all-bolt-com-link-lightn.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-20-all-doc-document-should-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-21-all-delay-half-rounded-r.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-22-all-h-cyl-das-horizontal.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-23-all-lin-cyl-disk-lined-c.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-24-all-curv-trap-display-cu.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-25-all-div-rect-div-proc-di.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-26-all-extract-tri-triangle.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-27-all-win-pane-internal-st.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-28-all-f-circ-junction-fill.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-29-all-lin-doc-lined-docume.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-30-all-notch-pent-loop-limi.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-31-all-flip-tri-manual-file.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-32-all-sl-rect-manual-input.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-33-all-docs-documents-st-do.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-34-all-procs-processes-st-r.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-35-all-flag-paper-tape-shou.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-36-all-bow-rect-stored-data.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-37-all-cross-circ-summary-c.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-38-all-tag-doc-tagged-docum.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-39-all-tag-rect-tag-proc-ta.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-40-all-collate-hourglass-sh.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-41-all-datastore-data-store.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-alias-42-all-folder-directory-sho.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-01-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-02-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-03-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-04-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-05-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-06-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-07-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-08-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-09-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-10-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-11-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-12-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-13-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-14-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-15-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-16-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-17-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-18-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-19-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-20-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-21-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-22-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-23-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-24-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-25-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-26-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-27-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-28-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-29-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-30-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-31-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-32-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-33-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-34-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-35-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-36-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-37-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-38-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-39-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-shape-themes-40-connect-all-shapes-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-v2-01-7-should-render-a-flowchart-when-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-v2-02-8-should-render-a-flowchart-when-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-v2-03-should-render-raw-strings.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-v2-04-should-render-raw-strings-with-ht.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-v2-05-should-wrap-edge-labels-markdowna.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-v2-06-should-wrap-edge-labels-markdowna.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-nightly-check-layered-v2-07-should-wrap-edge-labels-markdowna.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
   "flowchart/e2e--diagrams-flowchart-nightly-check-redux-color-subgraphs-01-should-render-subgraph.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
@@ -6472,11 +7640,59 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
+  "flowchart/e2e--diagrams-flowchart-pr-check-10-layout-layered-plain-lr.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-11-layout-layered-nested-subgraphs.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
   "flowchart/e2e--diagrams-flowchart-pr-check-12-should-render-a-flowchart-with-long-names-and-cla.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
+  "flowchart/e2e--diagrams-flowchart-pr-check-13-layout-layered-subgraph-direction.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-14-layout-layered-edge-routing-curved.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-15-layout-layered-edge-routing-stepped.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-16-layout-layered-edge-routing-straight.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-17-layout-layered-edges-to-subgraphs.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-18-layout-layered-self-loops.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-19-layout-layered-subgraph-to-member-edge.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
   "flowchart/e2e--diagrams-flowchart-pr-check-2-layout-dagre-subgraphs.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-20-layout-layered-subgraph-declared-after-members.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-21-layout-layered-line-hops.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-22-layout-layered-edges-to-lightning-bolt.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -6512,7 +7728,23 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
+  "flowchart/e2e--diagrams-flowchart-pr-check-8580-elk-bidirectional-label-overlap.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-9-layout-layered-plain.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
   "flowchart/e2e--diagrams-flowchart-pr-check-circle-content-sizing.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-elk-fan-in-arrowheads.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-pr-check-subgraph-containment-cycle.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -6936,6 +8168,586 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-1-should-render-a-simple-flowchart-no-ht.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-1-should-render-a-simple-flowchart.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-10-should-render-subgraphs-with-a-title-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-11-should-render-styled-subgraphs.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-13-should-render-color-of-styled-nodes.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-14-should-render-hexagons.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-1433-should-render-a-titled-flowchart-wi.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-15-should-render-a-simple-flowchart-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-16-render-stadium-shape.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-17-render-multiline-texts.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-18-chaining-of-nodes.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-19-multiple-nodes-and-chaining-in-one-st.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-2-should-render-a-simple-flowchart-with--2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-2-should-render-a-simple-flowchart-with-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-20-multiple-nodes-and-chaining-in-one-st.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-2050-handling-of-different-rendering-dir.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-21-render-cylindrical-shape.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-22-render-a-simple-flowchart-with-nodesp.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-23-render-a-simple-flowchart-with-ranksp.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-2388-handling-default-in-the-node-name.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-24-keep-node-label-text-if-already-defin.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-25-handle-link-click-events-link-anchor-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-26-set-text-color-of-nodes-and-links-acc.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-27-set-text-color-of-nodes-and-links-acc.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-28-apply-default-class-to-all-nodes-whic.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-2824-clipping-of-edges.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-29-apply-default-class-to-all-nodes-whic.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-3-a-link-with-correct-arrowhead-to-a-sub.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-3-should-render-a-simple-flowchart-with-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-30-possibility-to-style-text-color-of-no.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-31-should-not-slice-off-edges-that-are-t.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-3192-it-should-be-possible-to-render-flo.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-32-render-subroutine-shape.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-3258-should-render-subgraphs-with-large-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-3258-should-render-subgraphs-with-main-g.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-33-should-render-a-simple-flowchart-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-34-testing-the-label-width-in-percy.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-35-should-honor-minimum-edge-length-as-s.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-36-should-render-escaped-without-html-la.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-37-should-render-non-escaped-with-html-l.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-4-length-of-edges.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-4-should-render-a-simple-flowchart-with-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-4023-should-render-html-labels-with-imag.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-4439-should-render-the-graph-even-if-som.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-4b-labeled-open-edges-should-not-have-ar.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-5-should-render-escaped-without-html-lab.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-5-should-style-nodes-via-a-class.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-50-handle-nested-subgraphs-in-reverse-or.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-5059-should-render-when-subgraph-contain.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-5064-should-render-when-subgraph-child-h.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-53-handle-nested-subgraphs-with-edges-in.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-54-handle-nested-subgraphs-with-outgoing.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-55-handle-nested-subgraphs-with-outgoing.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-56-handle-nested-subgraphs-with-outgoing.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-57-handle-nested-subgraphs-with-outgoing-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-57-handle-nested-subgraphs-with-outgoing.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-57-x-handle-nested-subgraphs-with-outgoi.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-58-handle-styling-with-style-expressions-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-58-handle-styling-with-style-expressions.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-5824-should-be-able-to-render-string-and.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-59-handle-styling-of-subgraphs-and-links.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-5a-should-render-flowchart-with-edge-lab.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-5b-angle-brackets-should-be-work-without.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-6-should-render-a-flowchart-full-of-circ.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-6-should-render-non-escaped-with-html-la.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-60-handle-styling-for-all-node-shapes-v2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-61-fontawesome-icons-in-edge-labels-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-61-fontawesome-icons-in-edge-labels.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-62-should-render-styled-subgraphs.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-63-title-on-subgraphs-should-be-themeabl.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-6369-edge-color-should-affect-arrow-head.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-65-1-text-color-from-classes.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-65-2-bold-text-from-classes.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-65-3-bigger-font-from-classes.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-66-apply-class-called-default-on-node-ca.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-66-more-nested-subgraph-cases-tb.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-6617-per-link-curve-styling-using-edge-i.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-67-more-nested-subgraph-cases-rl.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-67-should-be-able-to-style-default-node-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-68-more-nested-subgraph-cases-bt.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-68-should-honor-subgraph-direction-when-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-69-more-nested-subgraph-cases-lr.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-69-should-inherit-global-direction-when-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-69-should-render-subgraphs-with-adhoc-li.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-6a-should-render-complex-html-in-labels-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-7-should-render-a-flowchart-full-of-icon.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-70-handle-nested-subgraph-cases-tb-link-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-70-should-render-a-subgraph-with-directi.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-70-should-render-subgraphs-with-markdown.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-71-handle-nested-subgraph-cases-rl-link-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-72-handle-nested-subgraph-cases-bt-link-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-7213-should-render-edges-with-rounded-cu.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-74-handle-labels-for-multiple-edges-from.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-76-handle-unicode-encoded-character-with.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-8-should-render-labels-with-numbers-at-t.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-9-should-render-subgraphs.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-dark-theme-legacy-graph.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-dark-theme-new-syntax.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-default-theme-legacy-graph.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-default-theme-new-syntax.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-document-shape-label-clearance.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-forest-theme-legacy-graph.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-forest-theme-new-syntax.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-issue-4648-nested-subgraph-with-external.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-issue-4648-sibling-subgraphs-with-differ.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-neutral-theme-legacy-graph.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-neutral-theme-new-syntax.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-new-line-in-node-and-formatted-edge-labe-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-new-line-in-node-and-formatted-edge-labe.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-selected-shape-wrapping.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-be-possible-to-use-syntax-to-add--2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-be-possible-to-use-syntax-to-add--3.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-be-possible-to-use-syntax-to-add--4.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-be-possible-to-use-syntax-to-add-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-collapse-nested-subgraphs-to-the-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-not-auto-wrap-when-markdownautowr.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-redirect-an-edge-targeting-a-deep.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-a-collapsed-subgraph-along.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-a-collapsed-subgraph-as-a-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-a-diamond-shaped-node-usin.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-a-rounded-rectangle-and-a-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-a-stadium-shaped-node.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-aws-icons-with-labels-and-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-labeled-self-loops.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-multiple-aws-icons-with-re.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-self-loops-in-non-tb-direc.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-self-loops.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-single-aws-icon-with-rect-.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-subgraphs-with-title-margi-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-subgraphs-with-title-margi-3.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-subgraphs-with-title-margi-4.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-should-render-subgraphs-with-title-margi.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-stadium-tall-labels.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-sub-graphs-and-markdown-strings-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-sub-graphs-and-markdown-strings.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-subgraph-titles-wider-than-children.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-v2-16-render-stadium-shape.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-v2-17-should-apply-class-def-colour-to-e.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-v2-18-should-render-nested-subgraphs-wit.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-with-formatting-in-a-node-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-with-formatting-in-a-node.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-with-styling-and-classes-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-with-styling-and-classes.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-wrapping-long-text-with-a-new-line-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-flowchart-visual-check-layered-wrapping-long-text-with-a-new-line.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
   "flowchart/e2e--diagrams-flowchart-visual-check-neutral-theme-legacy-graph.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
@@ -7097,6 +8909,110 @@
    "kind": "flowchart-v2"
   },
   "flowchart/e2e--diagrams-flowchart-visual-check-wrapping-long-text-with-a-new-line.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-02-bevan-graph.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-04-direct-path.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-09-loop.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-14-two-nodes-in-same-cell-edge-outside-cell.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-15-two-nodes-in-same-column-linking-to-node-in-seper.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-16-path-with-long-label-causing-expansion.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-19-tl-br-routing-crossing-lines-dont-use-same-path.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-22-html-label.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-23-nested-groups-edges-from-left-out-node-into-group.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-24-nested-groups-edges-into-inner-group-and-out.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-25-off-centre-shape-ports-step-curve.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-26-off-centre-shape-ports-corner-radius.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-28-path-prioritisation.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-29-path-prioritisation-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-30-path-prioritisation-3.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-31-nested-groups.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-32-nested-groups-2.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-33-off-centre-shape-ports-basis-curve.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-nightly-check-34-labelled-self-loop-near-neighbours.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-pr-check-06-flowchart-edges-to-and-from-subgraphs.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-pr-check-07-flowchart-inline-placement.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-pr-check-08-flowchart-svg-labels.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-pr-check-11-nested-groups-edges-to-outer-node.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-pr-check-12-edges-from-outer-node-to-nodes-in-group-below.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-pr-check-13-path-prioritisation-to-minimise-bends-in-line.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--diagrams-grid-pr-check-21-multiple-parallel-routes.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -7344,6 +9260,78 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-flowchart-regressions-fan-in-arrowheads-rever.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-flowchart-regressions-fan-in-arrowheads-top-d.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-flowchart-regressions-fan-in-arrowheads.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-flowchart-regressions-fan-in-circle-markers.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-flowchart-regressions-fan-in-open-link.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-group-stack.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-placement-matrix-lr.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-placement-matrix-tb.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-routing-cell-aware-empty-cell.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-routing-group-member.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-routing-hierarchy-portals.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-routing-loops-parallel-lr.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-routing-outside-member.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-simple.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-singleton-alignments.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-stack-default.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-stack-gap-zero.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/e2e--platform-dev-diagrams-layout-tests-grid-wide-label-crossings.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
   "flowchart/e2e--platform-dev-diagrams-layout-tests-identical-edges-in-subgraph.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
@@ -7538,6 +9526,14 @@
    "kind": "flowchart-v2",
    "error": "Parse error on line 1: graphics-document do ^ Expecting 'NEWLINE', 'SPACE', 'GRAPH', got 'NODE_STRING'"
   },
+  "flowchart/spec--agentflow-afDetector--L18.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--agentflow-afDetector--L22.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
   "flowchart/spec--config-appearance--L149.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
@@ -7664,12 +9660,12 @@
   "flowchart/spec--diagram-api-regexes--L46.mmd": {
    "accepted": false,
    "kind": "flowchart-v2",
-   "error": "Parse error on line 2: graph TD A %% trailing B ------------^ Expecting 'SEMI', 'NEWLINE', 'EOF', 'AMP', 'START_LINK', 'LINK', 'LINK_ID', got 'NODE_STRING'"
+   "error": "Parse error on line 2: graph TD A %% trailing B ------------^ Expecting 'SEMI', 'NEWLINE', 'SPACE', 'EOF', 'SHAPE_DATA', 'AMP', 'START_LINK', 'LINK', 'LINK_ID', got 'NODE_STRING'"
   },
   "flowchart/spec--diagram-api-regexes--L54.mmd": {
    "accepted": false,
    "kind": "flowchart-v2",
-   "error": "Parse error on line 2: graph TDA-->B %% mid --------------^ Expecting 'SEMI', 'NEWLINE', 'EOF', 'AMP', 'START_LINK', 'LINK', 'LINK_ID', got 'NODE_STRING'"
+   "error": "Parse error on line 2: graph TDA-->B %% mid --------------^ Expecting 'SEMI', 'NEWLINE', 'SPACE', 'EOF', 'SHAPE_DATA', 'AMP', 'START_LINK', 'LINK', 'LINK_ID', got 'NODE_STRING'"
   },
   "flowchart/spec--diagram-api-regexes--L56.mmd": {
    "accepted": true,
@@ -7680,31 +9676,63 @@
    "kind": "flowchart-v2",
    "error": "Lexical error on line 1. Unrecognized text. graph title -----^"
   },
-  "flowchart/spec--flowchart-flowDb--L411.mmd": {
+  "flowchart/spec--flowchart-flowDb--L288.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-flowDb--L431.mmd": {
+  "flowchart/spec--flowchart-flowDb--L304.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-flowDb--L441.mmd": {
+  "flowchart/spec--flowchart-flowDb--L318.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-flowDb--L445.mmd": {
+  "flowchart/spec--flowchart-flowDb--L464.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-flowDb--L459.mmd": {
+  "flowchart/spec--flowchart-flowDb--L484.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-flowDb--L474.mmd": {
+  "flowchart/spec--flowchart-flowDb--L494.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-flowDb--L488.mmd": {
+  "flowchart/spec--flowchart-flowDb--L498.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-flowDb--L512.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-flowDb--L527.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-flowDb--L541.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-flowDb-containment-cycle--L34.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-flowDb-containment-cycle--L42.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-flowDb-containment-cycle--L53.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-flowDb-containment-cycle--L64.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-flowDb-containment-cycle--L80.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -7881,23 +9909,27 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-edges--L200.mmd": {
+  "flowchart/spec--flowchart-parser-flow-edges--L137.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-edges--L216.mmd": {
+  "flowchart/spec--flowchart-parser-flow-edges--L214.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-edges--L229.mmd": {
+  "flowchart/spec--flowchart-parser-flow-edges--L230.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-edges--L242.mmd": {
+  "flowchart/spec--flowchart-parser-flow-edges--L243.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-edges--L330.mmd": {
+  "flowchart/spec--flowchart-parser-flow-edges--L256.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-edges--L344.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -7989,11 +10021,11 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L106.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L108.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L117.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L118.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -8009,7 +10041,11 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L166.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L158.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L169.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -8017,49 +10053,49 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L188.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L180.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L202.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L190.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L200.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L218.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L240.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L254.mmd": {
    "accepted": false,
    "kind": "flowchart-v2",
    "error": "No such shape: this-shape-does-not-exist."
-  },
-  "flowchart/spec--flowchart-parser-flow-node-data--L210.mmd": {
-   "accepted": false,
-   "kind": "flowchart-v2",
-   "error": "No such shape: rect_left_inv_arrow. Shape names should be lowercase."
-  },
-  "flowchart/spec--flowchart-parser-flow-node-data--L216.mmd": {
-   "accepted": true,
-   "kind": "flowchart-v2"
-  },
-  "flowchart/spec--flowchart-parser-flow-node-data--L226.mmd": {
-   "accepted": true,
-   "kind": "flowchart-v2"
-  },
-  "flowchart/spec--flowchart-parser-flow-node-data--L241.mmd": {
-   "accepted": true,
-   "kind": "flowchart-v2"
-  },
-  "flowchart/spec--flowchart-parser-flow-node-data--L255.mmd": {
-   "accepted": true,
-   "kind": "flowchart-v2"
   },
   "flowchart/spec--flowchart-parser-flow-node-data--L26.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
+  "flowchart/spec--flowchart-parser-flow-node-data--L262.mmd": {
+   "accepted": false,
+   "kind": "flowchart-v2",
+   "error": "No such shape: rect_left_inv_arrow. Shape names should be lowercase."
+  },
   "flowchart/spec--flowchart-parser-flow-node-data--L268.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L281.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L278.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L295.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L293.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -8067,11 +10103,19 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L322.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L320.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L348.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L333.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L347.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L359.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -8079,23 +10123,23 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L365.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L374.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L382.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L400.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L404.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L417.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L424.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L434.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L439.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L456.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -8103,11 +10147,19 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L480.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L476.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L494.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L491.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L532.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L546.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -8115,19 +10167,20 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L66.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L68.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L76.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L81.mmd": {
+   "accepted": false,
+   "kind": "flowchart-v2",
+   "error": "Parse error on line 3: ...lowchart TB D@{ shape: rounded } ---------------------^ Expecting 'SEMI', 'NEWLINE', 'SPACE', 'EOF', 'subgraph', 'end', 'acc_title', 'acc_descr', 'acc_descr_multiline_value', 'AMP', 'COLON', 'STYLE', 'LINKSTYLE', 'CLASSDEF', 'CLASS', 'CLICK', 'DOWN', 'DEFAULT', 'NUM', 'COMM"
+  },
+  "flowchart/spec--flowchart-parser-flow-node-data--L88.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--flowchart-parser-flow-node-data--L86.mmd": {
-   "accepted": true,
-   "kind": "flowchart-v2"
-  },
-  "flowchart/spec--flowchart-parser-flow-node-data--L96.mmd": {
+  "flowchart/spec--flowchart-parser-flow-node-data--L98.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -8640,47 +10693,83 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L1013.mmd": {
+  "flowchart/spec--mermaidAPI--L1009.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L1017.mmd": {
+  "flowchart/spec--mermaidAPI--L1027.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L1105.mmd": {
+  "flowchart/spec--mermaidAPI--L1242.mmd": {
+   "accepted": false,
+   "kind": "flowchart-v2",
+   "error": "GRID_INVALID_COORDINATE: Invalid row for placement \"A\": expected a safe integer; received 0.5 (number)."
+  },
+  "flowchart/spec--mermaidAPI--L1270.mmd": {
+   "accepted": false,
+   "kind": "flowchart-v2",
+   "error": "GRID_INVALID_COORDINATE: Invalid row for placement \"A\": expected a safe integer; received 0.5 (number)."
+  },
+  "flowchart/spec--mermaidAPI--L1282.mmd": {
+   "accepted": false,
+   "kind": "flowchart-v2",
+   "error": "GRID_INVALID_COORDINATE: Invalid row for placement \"A\": expected a safe integer; received 0.5 (number)."
+  },
+  "flowchart/spec--mermaidAPI--L1288.mmd": {
+   "accepted": false,
+   "kind": "flowchart-v2",
+   "error": "GRID_INVALID_COORDINATE: Invalid row for placement \"A\": expected a safe integer; received 0.5 (number)."
+  },
+  "flowchart/spec--mermaidAPI--L1302.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L1139.mmd": {
+  "flowchart/spec--mermaidAPI--L1335.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L1171.mmd": {
+  "flowchart/spec--mermaidAPI--L1370.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L1199.mmd": {
+  "flowchart/spec--mermaidAPI--L1374.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L1310.mmd": {
+  "flowchart/spec--mermaidAPI--L1462.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L797.mmd": {
+  "flowchart/spec--mermaidAPI--L1496.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L819.mmd": {
+  "flowchart/spec--mermaidAPI--L1528.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L833.mmd": {
+  "flowchart/spec--mermaidAPI--L1556.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--mermaidAPI--L978.mmd": {
+  "flowchart/spec--mermaidAPI--L1667.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--mermaidAPI--L798.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--mermaidAPI--L820.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--mermaidAPI--L834.mmd": {
+   "accepted": true,
+   "kind": "flowchart-v2"
+  },
+  "flowchart/spec--mermaidAPI--L902.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -8708,7 +10797,7 @@
    "accepted": true,
    "kind": "flowchart-v2"
   },
-  "flowchart/spec--rendering-util-layout-algorithms-ddlt-fixtureFreshness--L9.mmd": {
+  "flowchart/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L20.mmd": {
    "accepted": true,
    "kind": "flowchart-v2"
   },
@@ -10463,6 +12552,10 @@
    "kind": "kanban",
    "error": "Items without section detected, found section (\"fakeRoot\")"
   },
+  "kanban/spec--kanban-kanbanLayout--L10.mmd": {
+   "accepted": true,
+   "kind": "kanban"
+  },
   "kanban/spec--rendering-util-multi-diagram-id-uniqueness--L50.mmd": {
    "accepted": true,
    "kind": "kanban"
@@ -10476,6 +12569,14 @@
    "kind": "mindmap"
   },
   "mindmap/docs--config-tidy-tree--L31.mmd": {
+   "accepted": true,
+   "kind": "mindmap"
+  },
+  "mindmap/docs--syntax-grid-layout--L156.mmd": {
+   "accepted": true,
+   "kind": "mindmap"
+  },
+  "mindmap/docs--syntax-grid-layout--L251.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
@@ -10536,6 +12637,14 @@
    "kind": "mindmap"
   },
   "mindmap/docs--syntax-mindmap--L95.mmd": {
+   "accepted": true,
+   "kind": "mindmap"
+  },
+  "mindmap/e2e--diagrams-grid-nightly-check-10-mindmap-authored-placement-ids.mmd": {
+   "accepted": true,
+   "kind": "mindmap"
+  },
+  "mindmap/e2e--diagrams-grid-nightly-check-27-mindmap-occurrence-indexed-placement.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
@@ -10667,6 +12776,10 @@
    "accepted": true,
    "kind": "mindmap"
   },
+  "mindmap/e2e--diagrams-mindmap-pr-check-layout-layered-mindmap.mmd": {
+   "accepted": true,
+   "kind": "mindmap"
+  },
   "mindmap/e2e--diagrams-mindmap-pr-check-simple-mindmap.mmd": {
    "accepted": true,
    "kind": "mindmap"
@@ -10793,35 +12906,39 @@
    "accepted": true,
    "kind": "mindmap"
   },
-  "mindmap/spec--mindmap-mindmapDb-getData--L126.mmd": {
+  "mindmap/spec--mindmap-mindmapDb-getData--L145.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
-  "mindmap/spec--mindmap-mindmapDb-getData--L153.mmd": {
+  "mindmap/spec--mindmap-mindmapDb-getData--L207.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
-  "mindmap/spec--mindmap-mindmapDb-getData--L211.mmd": {
+  "mindmap/spec--mindmap-mindmapDb-getData--L265.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
-  "mindmap/spec--mindmap-mindmapDb-getData--L213.mmd": {
+  "mindmap/spec--mindmap-mindmapDb-getData--L267.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
-  "mindmap/spec--mindmap-mindmapDb-getData--L215.mmd": {
+  "mindmap/spec--mindmap-mindmapDb-getData--L269.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
-  "mindmap/spec--mindmap-mindmapDb-getData--L236.mmd": {
+  "mindmap/spec--mindmap-mindmapDb-getData--L290.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
-  "mindmap/spec--mindmap-mindmapDb-getData--L237.mmd": {
+  "mindmap/spec--mindmap-mindmapDb-getData--L291.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
-  "mindmap/spec--mindmap-mindmapDb-getData--L343.mmd": {
+  "mindmap/spec--mindmap-mindmapDb-getData--L397.mmd": {
+   "accepted": true,
+   "kind": "mindmap"
+  },
+  "mindmap/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L77.mmd": {
    "accepted": true,
    "kind": "mindmap"
   },
@@ -12022,39 +14139,47 @@
    "accepted": true,
    "kind": "requirement"
   },
+  "requirement/docs--syntax-grid-layout--L107.mmd": {
+   "accepted": true,
+   "kind": "requirement"
+  },
   "requirement/docs--syntax-requirementDiagram--L12.mmd": {
    "accepted": true,
    "kind": "requirement"
   },
-  "requirement/docs--syntax-requirementDiagram--L145.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L147.mmd": {
    "accepted": true,
    "kind": "requirement"
   },
-  "requirement/docs--syntax-requirementDiagram--L182.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L184.mmd": {
    "accepted": true,
    "kind": "requirement"
   },
-  "requirement/docs--syntax-requirementDiagram--L263.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L265.mmd": {
    "accepted": true,
    "kind": "requirement"
   },
-  "requirement/docs--syntax-requirementDiagram--L290.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L292.mmd": {
    "accepted": true,
    "kind": "requirement"
   },
-  "requirement/docs--syntax-requirementDiagram--L312.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L314.mmd": {
    "accepted": true,
    "kind": "requirement"
   },
-  "requirement/docs--syntax-requirementDiagram--L368.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L370.mmd": {
    "accepted": true,
    "kind": "requirement"
   },
-  "requirement/docs--syntax-requirementDiagram--L39.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L41.mmd": {
    "accepted": true,
    "kind": "requirement"
   },
-  "requirement/docs--syntax-requirementDiagram--L65.mmd": {
+  "requirement/docs--syntax-requirementDiagram--L67.mmd": {
+   "accepted": true,
+   "kind": "requirement"
+  },
+  "requirement/e2e--diagrams-grid-nightly-check-17-requirement-diagram-using-automatic-placement.mmd": {
    "accepted": true,
    "kind": "requirement"
   },
@@ -12730,6 +14855,10 @@
    "accepted": true,
    "kind": "requirement"
   },
+  "requirement/e2e--diagrams-requirement-pr-check-layout-layered-requirement.mmd": {
+   "accepted": true,
+   "kind": "requirement"
+  },
   "requirement/e2e--diagrams-requirement-pr-check-sample.mmd": {
    "accepted": true,
    "kind": "requirement"
@@ -12757,6 +14886,11 @@
   "requirement/spec--config-appearance--L31.mmd": {
    "accepted": true,
    "kind": "requirement"
+  },
+  "requirement/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L58.mmd": {
+   "accepted": false,
+   "kind": "requirement",
+   "error": "Parse error on line 1: requirement test_req ^ Expecting 'RD', 'acc_title', 'acc_descr', 'acc_descr_multiline_value', got 'REQUIREMENT'"
   },
   "requirement/spec--rendering-util-multi-diagram-id-uniqueness--L42.mmd": {
    "accepted": true,
@@ -13859,11 +15993,11 @@
    "accepted": true,
    "kind": "sequence"
   },
-  "sequence/spec--mermaidAPI--L1067.mmd": {
+  "sequence/spec--mermaidAPI--L1424.mmd": {
    "accepted": true,
    "kind": "sequence"
   },
-  "sequence/spec--mermaidAPI--L1074.mmd": {
+  "sequence/spec--mermaidAPI--L1431.mmd": {
    "accepted": true,
    "kind": "sequence"
   },
@@ -14470,27 +16604,31 @@
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L104.mmd": {
+  "state/docs--syntax-grid-layout--L44.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L111.mmd": {
+  "state/docs--syntax-stateDiagram--L106.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L118.mmd": {
+  "state/docs--syntax-stateDiagram--L113.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L130.mmd": {
+  "state/docs--syntax-stateDiagram--L120.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L137.mmd": {
+  "state/docs--syntax-stateDiagram--L132.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L147.mmd": {
+  "state/docs--syntax-stateDiagram--L139.mmd": {
+   "accepted": true,
+   "kind": "stateDiagram"
+  },
+  "state/docs--syntax-stateDiagram--L149.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
@@ -14498,35 +16636,35 @@
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L161.mmd": {
+  "state/docs--syntax-stateDiagram--L163.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L180.mmd": {
+  "state/docs--syntax-stateDiagram--L182.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L201.mmd": {
+  "state/docs--syntax-stateDiagram--L203.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L227.mmd": {
+  "state/docs--syntax-stateDiagram--L229.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L240.mmd": {
+  "state/docs--syntax-stateDiagram--L242.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L260.mmd": {
+  "state/docs--syntax-stateDiagram--L262.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L275.mmd": {
+  "state/docs--syntax-stateDiagram--L277.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L299.mmd": {
+  "state/docs--syntax-stateDiagram--L301.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
@@ -14534,27 +16672,31 @@
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L316.mmd": {
+  "state/docs--syntax-stateDiagram--L318.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L404.mmd": {
+  "state/docs--syntax-stateDiagram--L406.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L438.mmd": {
+  "state/docs--syntax-stateDiagram--L440.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L466.mmd": {
+  "state/docs--syntax-stateDiagram--L468.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L57.mmd": {
+  "state/docs--syntax-stateDiagram--L59.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/docs--syntax-stateDiagram--L76.mmd": {
+  "state/docs--syntax-stateDiagram--L78.mmd": {
+   "accepted": true,
+   "kind": "stateDiagram"
+  },
+  "state/e2e--diagrams-grid-nightly-check-18-state-diagram-direct-edge-around-label.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
@@ -15098,7 +17240,15 @@
    "accepted": true,
    "kind": "stateDiagram"
   },
+  "state/e2e--diagrams-state-diagram-v2-pr-check-composite-state-nested-in-itself.mmd": {
+   "accepted": true,
+   "kind": "stateDiagram"
+  },
   "state/e2e--diagrams-state-diagram-v2-pr-check-composite-with-a-loop-starts-on-its-start-sta.mmd": {
+   "accepted": true,
+   "kind": "stateDiagram"
+  },
+  "state/e2e--diagrams-state-diagram-v2-pr-check-layout-layered-state.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
@@ -15198,11 +17348,15 @@
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/spec--mermaidAPI--L988.mmd": {
+  "state/spec--mermaidAPI--L1345.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
-  "state/spec--mermaidAPI--L998.mmd": {
+  "state/spec--mermaidAPI--L1355.mmd": {
+   "accepted": true,
+   "kind": "stateDiagram"
+  },
+  "state/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L38.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
@@ -15454,6 +17608,18 @@
    "kind": "stateDiagram"
   },
   "state/spec--state-stateDiagram-colorIndex--L83.mmd": {
+   "accepted": true,
+   "kind": "stateDiagram"
+  },
+  "state/spec--state-stateDiagram-nesting--L36.mmd": {
+   "accepted": true,
+   "kind": "stateDiagram"
+  },
+  "state/spec--state-stateDiagram-nesting--L48.mmd": {
+   "accepted": true,
+   "kind": "stateDiagram"
+  },
+  "state/spec--state-stateDiagram-nesting--L61.mmd": {
    "accepted": true,
    "kind": "stateDiagram"
   },
@@ -15945,6 +18111,10 @@
    "accepted": true,
    "kind": "swimlane"
   },
+  "swimlane/e2e--platform-dev-diagrams-layout-tests-swimlanes-regressions-diamond-edge-leaves-ver.mmd": {
+   "accepted": true,
+   "kind": "swimlane"
+  },
   "swimlane/e2e--platform-dev-diagrams-layout-tests-swimlanes-regressions-nested-group-in-lane-lr.mmd": {
    "accepted": true,
    "kind": "swimlane"
@@ -15962,6 +18132,10 @@
    "kind": "swimlane"
   },
   "swimlane/e2e--platform-dev-diagrams-layout-tests-swimlanes-regressions-terminal-lane-detour.mmd": {
+   "accepted": true,
+   "kind": "swimlane"
+  },
+  "swimlane/e2e--platform-dev-diagrams-layout-tests-swimlanes-regressions-terminal-lanes-keep-str.mmd": {
    "accepted": true,
    "kind": "swimlane"
   },
@@ -15997,7 +18171,7 @@
    "accepted": true,
    "kind": "swimlane"
   },
-  "swimlane/spec--mermaidAPI--L788.mmd": {
+  "swimlane/spec--mermaidAPI--L789.mmd": {
    "accepted": true,
    "kind": "swimlane"
   },
@@ -16385,7 +18559,7 @@
    "accepted": true,
    "kind": "treeView"
   },
-  "tree-view/spec--mermaidAPI--L941.mmd": {
+  "tree-view/spec--mermaidAPI--L1194.mmd": {
    "accepted": true,
    "kind": "treeView"
   },
@@ -16783,7 +18957,7 @@
    "kind": "---",
    "error": "Diagrams beginning with --- are not valid. If you were trying to use a YAML front-matter, please ensure that you've correctly opened and closed the YAML front-matter with un-indented `---` blocks"
   },
-  "unknown/spec--mermaidAPI--L751.mmd": {
+  "unknown/spec--mermaidAPI--L752.mmd": {
    "accepted": false,
    "kind": "---",
    "error": "Diagrams beginning with --- are not valid. If you were trying to use a YAML front-matter, please ensure that you've correctly opened and closed the YAML front-matter with un-indented `---` blocks"
@@ -16797,15 +18971,15 @@
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L116.mmd": {
+  "usecase/docs--syntax-grid-layout--L132.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L140.mmd": {
+  "usecase/docs--syntax-usecase--L118.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L159.mmd": {
+  "usecase/docs--syntax-usecase--L142.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
@@ -16813,83 +18987,91 @@
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L170.mmd": {
+  "usecase/docs--syntax-usecase--L161.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L190.mmd": {
+  "usecase/docs--syntax-usecase--L172.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L206.mmd": {
+  "usecase/docs--syntax-usecase--L192.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L222.mmd": {
+  "usecase/docs--syntax-usecase--L208.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L242.mmd": {
+  "usecase/docs--syntax-usecase--L224.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L259.mmd": {
+  "usecase/docs--syntax-usecase--L244.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L272.mmd": {
+  "usecase/docs--syntax-usecase--L261.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L293.mmd": {
+  "usecase/docs--syntax-usecase--L274.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L317.mmd": {
+  "usecase/docs--syntax-usecase--L295.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L332.mmd": {
+  "usecase/docs--syntax-usecase--L319.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L360.mmd": {
+  "usecase/docs--syntax-usecase--L334.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L38.mmd": {
+  "usecase/docs--syntax-usecase--L362.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L418.mmd": {
+  "usecase/docs--syntax-usecase--L40.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L450.mmd": {
+  "usecase/docs--syntax-usecase--L420.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L489.mmd": {
+  "usecase/docs--syntax-usecase--L452.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L518.mmd": {
+  "usecase/docs--syntax-usecase--L491.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L538.mmd": {
+  "usecase/docs--syntax-usecase--L520.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L590.mmd": {
+  "usecase/docs--syntax-usecase--L540.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L62.mmd": {
+  "usecase/docs--syntax-usecase--L592.mmd": {
    "accepted": true,
    "kind": "usecase"
   },
-  "usecase/docs--syntax-usecase--L97.mmd": {
+  "usecase/docs--syntax-usecase--L64.mmd": {
+   "accepted": true,
+   "kind": "usecase"
+  },
+  "usecase/docs--syntax-usecase--L99.mmd": {
+   "accepted": true,
+   "kind": "usecase"
+  },
+  "usecase/e2e--diagrams-grid-pr-check-20-usecase-works.mmd": {
    "accepted": true,
    "kind": "usecase"
   },

@@ -1,0 +1,12 @@
+agentflow TB
+  flow research["Research"]@{ model: "claude-sonnet-4-5", instruction: "Cite every source you use." }
+    find["Find sources"]@{ instruction: "Find three recent sources on the topic." }
+    notes["Take notes"]@{ instruction: "Write short notes on each source." }
+    find --> notes
+  end
+
+  flow write["Write"]
+    draft["Draft"]@{ instruction: "Write a 600-word post from the notes." }
+  end
+
+  research --> write

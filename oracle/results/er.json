@@ -1,5 +1,5 @@
 {
- "mermaid": "12.3.0",
+ "mermaid": "12.4.1",
  "cases": {
   "er/docs--config-accessibility--L169.mmd": {
    "direction": "TB",
@@ -302,7 +302,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L154.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L156.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -316,7 +316,7 @@
    "relationships": [],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L163.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L165.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -330,7 +330,7 @@
    "relationships": [],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L218.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L220.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -375,7 +375,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L224.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L226.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -420,7 +420,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L234.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L236.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -503,7 +503,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L256.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L258.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -536,7 +536,7 @@
    "relationships": [],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L269.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L271.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -586,7 +586,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L285.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L287.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -823,7 +823,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L315.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L317.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -919,7 +919,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L338.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L340.mmd": {
    "direction": "LR",
    "entities": [
     {
@@ -1015,7 +1015,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L381.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L383.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1124,7 +1124,7 @@
     }
    ]
   },
-  "er/docs--syntax-entityRelationshipDiagram--L408.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L410.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1147,7 +1147,7 @@
     }
    ]
   },
-  "er/docs--syntax-entityRelationshipDiagram--L417.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L419.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1170,7 +1170,7 @@
     }
    ]
   },
-  "er/docs--syntax-entityRelationshipDiagram--L426.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L428.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1193,7 +1193,7 @@
     }
    ]
   },
-  "er/docs--syntax-entityRelationshipDiagram--L447.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L449.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1340,7 +1340,7 @@
     }
    ]
   },
-  "er/docs--syntax-entityRelationshipDiagram--L470.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L472.mmd": {
    "direction": "LR",
    "entities": [
     {
@@ -1479,7 +1479,7 @@
     }
    ]
   },
-  "er/docs--syntax-entityRelationshipDiagram--L493.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L495.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1509,7 +1509,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L543.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L545.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1575,7 +1575,7 @@
    "relationships": [],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L563.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L565.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1658,7 +1658,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L599.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L601.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1741,119 +1741,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L62.mmd": {
-   "direction": "TB",
-   "entities": [
-    {
-     "name": "CUSTOMER",
-     "id": "entity-CUSTOMER-0",
-     "label": "CUSTOMER",
-     "alias": "",
-     "attributes": [
-      {
-       "type": "string",
-       "name": "name",
-       "keys": [],
-       "comment": ""
-      },
-      {
-       "type": "string",
-       "name": "email",
-       "keys": [],
-       "comment": ""
-      }
-     ]
-    },
-    {
-     "name": "ORDER",
-     "id": "entity-ORDER-1",
-     "label": "ORDER",
-     "alias": "",
-     "attributes": [
-      {
-       "type": "int",
-       "name": "id",
-       "keys": [],
-       "comment": ""
-      },
-      {
-       "type": "date",
-       "name": "placedAt",
-       "keys": [],
-       "comment": ""
-      }
-     ]
-    },
-    {
-     "name": "LINE_ITEM",
-     "id": "entity-LINE_ITEM-2",
-     "label": "LINE_ITEM",
-     "alias": "",
-     "attributes": [
-      {
-       "type": "int",
-       "name": "quantity",
-       "keys": [],
-       "comment": ""
-      },
-      {
-       "type": "float",
-       "name": "price",
-       "keys": [],
-       "comment": ""
-      }
-     ]
-    },
-    {
-     "name": "PRODUCT",
-     "id": "entity-PRODUCT-3",
-     "label": "PRODUCT",
-     "alias": "",
-     "attributes": [
-      {
-       "type": "string",
-       "name": "sku",
-       "keys": [],
-       "comment": ""
-      },
-      {
-       "type": "string",
-       "name": "title",
-       "keys": [],
-       "comment": ""
-      }
-     ]
-    }
-   ],
-   "relationships": [
-    {
-     "entityA": "entity-CUSTOMER-0",
-     "roleA": "places",
-     "entityB": "entity-ORDER-1",
-     "cardA": "ZERO_OR_MORE",
-     "cardB": "ONLY_ONE",
-     "relType": "IDENTIFYING"
-    },
-    {
-     "entityA": "entity-ORDER-1",
-     "roleA": "contains",
-     "entityB": "entity-LINE_ITEM-2",
-     "cardA": "ONE_OR_MORE",
-     "cardB": "ONLY_ONE",
-     "relType": "IDENTIFYING"
-    },
-    {
-     "entityA": "entity-PRODUCT-3",
-     "roleA": "appears in",
-     "entityB": "entity-LINE_ITEM-2",
-     "cardA": "ZERO_OR_MORE",
-     "cardB": "ONLY_ONE",
-     "relType": "IDENTIFYING"
-    }
-   ],
-   "subgraphs": []
-  },
-  "er/docs--syntax-entityRelationshipDiagram--L637.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L639.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -1913,7 +1801,7 @@
    ],
    "subgraphs": []
   },
-  "er/docs--syntax-entityRelationshipDiagram--L90.mmd": {
+  "er/docs--syntax-entityRelationshipDiagram--L64.mmd": {
    "direction": "TB",
    "entities": [
     {
@@ -2019,6 +1907,178 @@
      "roleA": "appears in",
      "entityB": "entity-LINE_ITEM-2",
      "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    }
+   ],
+   "subgraphs": []
+  },
+  "er/docs--syntax-entityRelationshipDiagram--L92.mmd": {
+   "direction": "TB",
+   "entities": [
+    {
+     "name": "CUSTOMER",
+     "id": "entity-CUSTOMER-0",
+     "label": "CUSTOMER",
+     "alias": "",
+     "attributes": [
+      {
+       "type": "string",
+       "name": "name",
+       "keys": [],
+       "comment": ""
+      },
+      {
+       "type": "string",
+       "name": "email",
+       "keys": [],
+       "comment": ""
+      }
+     ]
+    },
+    {
+     "name": "ORDER",
+     "id": "entity-ORDER-1",
+     "label": "ORDER",
+     "alias": "",
+     "attributes": [
+      {
+       "type": "int",
+       "name": "id",
+       "keys": [],
+       "comment": ""
+      },
+      {
+       "type": "date",
+       "name": "placedAt",
+       "keys": [],
+       "comment": ""
+      }
+     ]
+    },
+    {
+     "name": "LINE_ITEM",
+     "id": "entity-LINE_ITEM-2",
+     "label": "LINE_ITEM",
+     "alias": "",
+     "attributes": [
+      {
+       "type": "int",
+       "name": "quantity",
+       "keys": [],
+       "comment": ""
+      },
+      {
+       "type": "float",
+       "name": "price",
+       "keys": [],
+       "comment": ""
+      }
+     ]
+    },
+    {
+     "name": "PRODUCT",
+     "id": "entity-PRODUCT-3",
+     "label": "PRODUCT",
+     "alias": "",
+     "attributes": [
+      {
+       "type": "string",
+       "name": "sku",
+       "keys": [],
+       "comment": ""
+      },
+      {
+       "type": "string",
+       "name": "title",
+       "keys": [],
+       "comment": ""
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "entityA": "entity-CUSTOMER-0",
+     "roleA": "places",
+     "entityB": "entity-ORDER-1",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-ORDER-1",
+     "roleA": "contains",
+     "entityB": "entity-LINE_ITEM-2",
+     "cardA": "ONE_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-PRODUCT-3",
+     "roleA": "appears in",
+     "entityB": "entity-LINE_ITEM-2",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    }
+   ],
+   "subgraphs": []
+  },
+  "er/docs--syntax-grid-layout--L86.mmd": {
+   "direction": "TB",
+   "entities": [
+    {
+     "name": "CUSTOMER",
+     "id": "entity-CUSTOMER-0",
+     "label": "CUSTOMER",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "ORDER",
+     "id": "entity-ORDER-1",
+     "label": "ORDER",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "LINE_ITEM",
+     "id": "entity-LINE_ITEM-2",
+     "label": "LINE_ITEM",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "PAYMENT",
+     "id": "entity-PAYMENT-3",
+     "label": "PAYMENT",
+     "alias": "",
+     "attributes": []
+    }
+   ],
+   "relationships": [
+    {
+     "entityA": "entity-CUSTOMER-0",
+     "roleA": "places",
+     "entityB": "entity-ORDER-1",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-ORDER-1",
+     "roleA": "contains",
+     "entityB": "entity-LINE_ITEM-2",
+     "cardA": "ONE_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-ORDER-1",
+     "roleA": "has",
+     "entityB": "entity-PAYMENT-3",
+     "cardA": "ZERO_OR_ONE",
      "cardB": "ONLY_ONE",
      "relType": "IDENTIFYING"
     }
@@ -3798,6 +3858,126 @@
    ],
    "subgraphs": []
   },
+  "er/e2e--diagrams-er-diagram-pr-check-layout-layered-er.mmd": {
+   "direction": "TB",
+   "entities": [
+    {
+     "name": "CUSTOMER",
+     "id": "entity-CUSTOMER-0",
+     "label": "CUSTOMER",
+     "alias": "",
+     "attributes": [
+      {
+       "type": "string",
+       "name": "name",
+       "keys": [],
+       "comment": ""
+      },
+      {
+       "type": "string",
+       "name": "email",
+       "keys": [
+        "PK"
+       ],
+       "comment": ""
+      }
+     ]
+    },
+    {
+     "name": "ORDER",
+     "id": "entity-ORDER-1",
+     "label": "ORDER",
+     "alias": "",
+     "attributes": [
+      {
+       "type": "int",
+       "name": "id",
+       "keys": [
+        "PK"
+       ],
+       "comment": ""
+      },
+      {
+       "type": "date",
+       "name": "placed",
+       "keys": [],
+       "comment": ""
+      }
+     ]
+    },
+    {
+     "name": "LINE-ITEM",
+     "id": "entity-LINE-ITEM-2",
+     "label": "LINE-ITEM",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "PRODUCT",
+     "id": "entity-PRODUCT-3",
+     "label": "PRODUCT",
+     "alias": "",
+     "attributes": [
+      {
+       "type": "string",
+       "name": "sku",
+       "keys": [
+        "PK"
+       ],
+       "comment": ""
+      },
+      {
+       "type": "float",
+       "name": "price",
+       "keys": [],
+       "comment": ""
+      }
+     ]
+    },
+    {
+     "name": "DELIVERY-ADDRESS",
+     "id": "entity-DELIVERY-ADDRESS-4",
+     "label": "DELIVERY-ADDRESS",
+     "alias": "",
+     "attributes": []
+    }
+   ],
+   "relationships": [
+    {
+     "entityA": "entity-CUSTOMER-0",
+     "roleA": "places",
+     "entityB": "entity-ORDER-1",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-ORDER-1",
+     "roleA": "contains",
+     "entityB": "entity-LINE-ITEM-2",
+     "cardA": "ONE_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-PRODUCT-3",
+     "roleA": "ordered in",
+     "entityB": "entity-LINE-ITEM-2",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-CUSTOMER-0",
+     "roleA": "uses",
+     "entityB": "entity-DELIVERY-ADDRESS-4",
+     "cardA": "ONE_OR_MORE",
+     "cardB": "ONE_OR_MORE",
+     "relType": "NON_IDENTIFYING"
+    }
+   ],
+   "subgraphs": []
+  },
   "er/e2e--diagrams-er-diagram-pr-check-should-render-a-cyclical-er-diagram.mmd": {
    "direction": "TB",
    "entities": [
@@ -4382,6 +4562,92 @@
      "title": "orders",
      "nodes": [
       "ORDER"
+     ],
+     "dir": null
+    }
+   ]
+  },
+  "er/e2e--diagrams-er-diagram-pr-check-subgraph-containment-cycle.mmd": {
+   "direction": "TB",
+   "entities": [
+    {
+     "name": "A",
+     "id": "entity-A-0",
+     "label": "A",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "D",
+     "id": "entity-D-1",
+     "label": "D",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "E",
+     "id": "entity-E-2",
+     "label": "E",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "F",
+     "id": "entity-F-3",
+     "label": "F",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "C",
+     "id": "entity-C-4",
+     "label": "C",
+     "alias": "",
+     "attributes": []
+    }
+   ],
+   "relationships": [
+    {
+     "entityA": "entity-E-2",
+     "roleA": "has",
+     "entityB": "entity-F-3",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    }
+   ],
+   "subgraphs": [
+    {
+     "id": "B",
+     "title": "B",
+     "nodes": [
+      "A"
+     ],
+     "dir": null
+    },
+    {
+     "id": "A",
+     "title": "A",
+     "nodes": [
+      "B"
+     ],
+     "dir": null
+    },
+    {
+     "id": "C",
+     "title": "C",
+     "nodes": [
+      "D",
+      "E",
+      "F"
+     ],
+     "dir": null
+    },
+    {
+     "id": "D",
+     "title": "D",
+     "nodes": [
+      "C"
      ],
      "dir": null
     }
@@ -14557,6 +14823,66 @@
    ],
    "subgraphs": []
   },
+  "er/e2e--diagrams-grid-pr-check-05-er-authored-placement-ids.mmd": {
+   "direction": "TB",
+   "entities": [
+    {
+     "name": "CUSTOMER",
+     "id": "entity-CUSTOMER-0",
+     "label": "CUSTOMER",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "ORDER",
+     "id": "entity-ORDER-1",
+     "label": "ORDER",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "LINE_ITEM",
+     "id": "entity-LINE_ITEM-2",
+     "label": "LINE_ITEM",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "PAYMENT",
+     "id": "entity-PAYMENT-3",
+     "label": "PAYMENT",
+     "alias": "",
+     "attributes": []
+    }
+   ],
+   "relationships": [
+    {
+     "entityA": "entity-CUSTOMER-0",
+     "roleA": "places",
+     "entityB": "entity-ORDER-1",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-ORDER-1",
+     "roleA": "contains",
+     "entityB": "entity-LINE_ITEM-2",
+     "cardA": "ONE_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-ORDER-1",
+     "roleA": "has",
+     "entityB": "entity-PAYMENT-3",
+     "cardA": "ZERO_OR_ONE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    }
+   ],
+   "subgraphs": []
+  },
   "er/e2e--platform-dev-diagrams-tmp-v12-0-0-faulty-diags-should-render-a-simple-ER-diagram-2.mmd": {
    "direction": "TB",
    "entities": [
@@ -14693,6 +15019,140 @@
    ],
    "relationships": [],
    "subgraphs": []
+  },
+  "er/spec--er-erDb-containment-cycle--L31.mmd": {
+   "direction": "TB",
+   "entities": [
+    {
+     "name": "A",
+     "id": "entity-A-0",
+     "label": "A",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "B",
+     "id": "entity-B-1",
+     "label": "B",
+     "alias": "",
+     "attributes": []
+    }
+   ],
+   "relationships": [
+    {
+     "entityA": "entity-A-0",
+     "roleA": "has",
+     "entityB": "entity-B-1",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    }
+   ],
+   "subgraphs": [
+    {
+     "id": "A",
+     "title": "A",
+     "nodes": [
+      "A",
+      "B"
+     ],
+     "dir": null
+    }
+   ]
+  },
+  "er/spec--er-erDb-containment-cycle--L39.mmd": {
+   "direction": "TB",
+   "entities": [
+    {
+     "name": "A",
+     "id": "entity-A-0",
+     "label": "A",
+     "alias": "",
+     "attributes": []
+    }
+   ],
+   "relationships": [],
+   "subgraphs": [
+    {
+     "id": "B",
+     "title": "B",
+     "nodes": [
+      "A"
+     ],
+     "dir": null
+    },
+    {
+     "id": "A",
+     "title": "A",
+     "nodes": [
+      "B"
+     ],
+     "dir": null
+    }
+   ]
+  },
+  "er/spec--er-erDb-containment-cycle--L48.mmd": {
+   "direction": "TB",
+   "entities": [
+    {
+     "name": "D",
+     "id": "entity-D-0",
+     "label": "D",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "E",
+     "id": "entity-E-1",
+     "label": "E",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "F",
+     "id": "entity-F-2",
+     "label": "F",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "C",
+     "id": "entity-C-3",
+     "label": "C",
+     "alias": "",
+     "attributes": []
+    }
+   ],
+   "relationships": [
+    {
+     "entityA": "entity-E-1",
+     "roleA": "has",
+     "entityB": "entity-F-2",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    }
+   ],
+   "subgraphs": [
+    {
+     "id": "C",
+     "title": "C",
+     "nodes": [
+      "D",
+      "E",
+      "F"
+     ],
+     "dir": null
+    },
+    {
+     "id": "D",
+     "title": "D",
+     "nodes": [
+      "C"
+     ],
+     "dir": null
+    }
+   ]
   },
   "er/spec--er-parser-erDiagram--L1129.mmd": {
    "direction": "TB",
@@ -16935,6 +17395,51 @@
      "cardA": "ZERO_OR_MORE",
      "cardB": "ONLY_ONE",
      "relType": "NON_IDENTIFYING"
+    }
+   ],
+   "subgraphs": []
+  },
+  "er/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L47.mmd": {
+   "direction": "TB",
+   "entities": [
+    {
+     "name": "CUSTOMER",
+     "id": "entity-CUSTOMER-0",
+     "label": "CUSTOMER",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "ORDER",
+     "id": "entity-ORDER-1",
+     "label": "ORDER",
+     "alias": "",
+     "attributes": []
+    },
+    {
+     "name": "LINE-ITEM",
+     "id": "entity-LINE-ITEM-2",
+     "label": "LINE-ITEM",
+     "alias": "",
+     "attributes": []
+    }
+   ],
+   "relationships": [
+    {
+     "entityA": "entity-CUSTOMER-0",
+     "roleA": "places",
+     "entityB": "entity-ORDER-1",
+     "cardA": "ZERO_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
+    },
+    {
+     "entityA": "entity-ORDER-1",
+     "roleA": "contains",
+     "entityB": "entity-LINE-ITEM-2",
+     "cardA": "ONE_OR_MORE",
+     "cardB": "ONLY_ONE",
+     "relType": "IDENTIFYING"
     }
    ],
    "subgraphs": []

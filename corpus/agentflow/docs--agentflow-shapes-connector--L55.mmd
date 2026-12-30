@@ -1,0 +1,11 @@
+agentflow TB
+  connector github["GitHub"]
+  github@{ protocol: "mcp", url: "https://api.githubcopilot.com/mcp/" }
+
+  flow triage["Issue triage"]
+    read["Read issues"]@{ instruction: "List the open issues labelled bug." }
+    label["Label issues"]@{ instruction: "Add a priority label to each bug." }
+    read --> label
+    read -.- github
+    github -.- label
+  end

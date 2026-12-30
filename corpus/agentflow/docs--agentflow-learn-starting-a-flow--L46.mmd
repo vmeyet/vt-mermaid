@@ -1,0 +1,8 @@
+agentflow TB
+  launch[/"Launch day"/]@{ trigger: "schedule" }
+
+  flow announce["Announce"]
+    post["Post"]@{ instruction: "Post the launch announcement." }
+  end
+
+  launch --> announce

@@ -1,5 +1,5 @@
 {
- "mermaid": "12.3.0",
+ "mermaid": "12.4.1",
  "cases": {
   "sequence/docs--config-accessibility--L257.mmd": {
    "actors": [
@@ -24928,7 +24928,7 @@
    ],
    "boxes": []
   },
-  "sequence/spec--mermaidAPI--L1067.mmd": {
+  "sequence/spec--mermaidAPI--L1424.mmd": {
    "actors": [
     {
      "id": "Alice",
@@ -25013,7 +25013,7 @@
    ],
    "boxes": []
   },
-  "sequence/spec--mermaidAPI--L1074.mmd": {
+  "sequence/spec--mermaidAPI--L1431.mmd": {
    "actors": [
     {
      "id": "A1",

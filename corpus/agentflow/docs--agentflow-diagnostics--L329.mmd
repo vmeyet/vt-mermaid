@@ -1,0 +1,8 @@
+agentflow TB
+  flow team["Team"]
+    plan["Plan"]@{ instruction: "Split the work into two parts." }
+    flow writers["Writers"]
+      write["Write"]@{ instruction: "Write the first part." }
+    end
+    plan --> write
+  end

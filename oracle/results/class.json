@@ -1,5 +1,5 @@
 {
- "mermaid": "12.3.0",
+ "mermaid": "12.4.1",
  "cases": {
   "class/docs--config-accessibility--L159.mmd": {
    "direction": "TB",
@@ -265,7 +265,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L127.mmd": {
+  "class/docs--syntax-classDiagram--L129.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -312,7 +312,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L147.mmd": {
+  "class/docs--syntax-classDiagram--L149.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -350,43 +350,6 @@
      "id2": "Car",
      "type1": 1,
      "type2": "none",
-     "lineType": 0,
-     "title1": "none",
-     "title2": "none",
-     "title": null
-    }
-   ],
-   "notes": []
-  },
-  "class/docs--syntax-classDiagram--L159.mmd": {
-   "direction": "TB",
-   "classes": [
-    {
-     "id": "Animal",
-     "type": "",
-     "label": "Animal with a label",
-     "annotations": [],
-     "members": [],
-     "methods": [],
-     "parent": null
-    },
-    {
-     "id": "Car",
-     "type": "",
-     "label": "Car with *! symbols",
-     "annotations": [],
-     "members": [],
-     "methods": [],
-     "parent": null
-    }
-   ],
-   "namespaces": [],
-   "relations": [
-    {
-     "id1": "Animal",
-     "id2": "Car",
-     "type1": "none",
-     "type2": 3,
      "lineType": 0,
      "title1": "none",
      "title2": "none",
@@ -568,7 +531,44 @@
     }
    ]
   },
-  "class/docs--syntax-classDiagram--L168.mmd": {
+  "class/docs--syntax-classDiagram--L161.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "Animal",
+     "type": "",
+     "label": "Animal with a label",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Car",
+     "type": "",
+     "label": "Car with *! symbols",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    }
+   ],
+   "namespaces": [],
+   "relations": [
+    {
+     "id1": "Animal",
+     "id2": "Car",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    }
+   ],
+   "notes": []
+  },
+  "class/docs--syntax-classDiagram--L170.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -605,7 +605,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L185.mmd": {
+  "class/docs--syntax-classDiagram--L187.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -652,7 +652,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L196.mmd": {
+  "class/docs--syntax-classDiagram--L198.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -699,7 +699,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L210.mmd": {
+  "class/docs--syntax-classDiagram--L212.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -746,7 +746,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L226.mmd": {
+  "class/docs--syntax-classDiagram--L228.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -821,7 +821,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L280.mmd": {
+  "class/docs--syntax-classDiagram--L282.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1054,7 +1054,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L295.mmd": {
+  "class/docs--syntax-classDiagram--L297.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1287,7 +1287,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L316.mmd": {
+  "class/docs--syntax-classDiagram--L318.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1380,7 +1380,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L327.mmd": {
+  "class/docs--syntax-classDiagram--L329.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1417,7 +1417,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L367.mmd": {
+  "class/docs--syntax-classDiagram--L369.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1445,7 +1445,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L372.mmd": {
+  "class/docs--syntax-classDiagram--L374.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1518,7 +1518,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L388.mmd": {
+  "class/docs--syntax-classDiagram--L390.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1570,7 +1570,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L403.mmd": {
+  "class/docs--syntax-classDiagram--L405.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1612,7 +1612,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L421.mmd": {
+  "class/docs--syntax-classDiagram--L423.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1727,7 +1727,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L444.mmd": {
+  "class/docs--syntax-classDiagram--L446.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1849,7 +1849,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L475.mmd": {
+  "class/docs--syntax-classDiagram--L477.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -1964,7 +1964,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L523.mmd": {
+  "class/docs--syntax-classDiagram--L525.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2057,7 +2057,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L543.mmd": {
+  "class/docs--syntax-classDiagram--L545.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2076,7 +2076,124 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L55.mmd": {
+  "class/docs--syntax-classDiagram--L552.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "Shape",
+     "type": "",
+     "label": "Shape",
+     "annotations": [
+      "interface"
+     ],
+     "members": [
+      {
+       "visibility": "",
+       "id": "noOfVertices",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      }
+     ],
+     "methods": [
+      {
+       "visibility": "",
+       "id": "draw",
+       "classifier": "",
+       "parameters": "",
+       "returnType": ""
+      }
+     ],
+     "parent": null
+    }
+   ],
+   "namespaces": [],
+   "relations": [],
+   "notes": []
+  },
+  "class/docs--syntax-classDiagram--L562.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "Shape",
+     "type": "",
+     "label": "Shape",
+     "annotations": [
+      "interface"
+     ],
+     "members": [
+      {
+       "visibility": "",
+       "id": "noOfVertices",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      }
+     ],
+     "methods": [
+      {
+       "visibility": "",
+       "id": "draw",
+       "classifier": "",
+       "parameters": "",
+       "returnType": ""
+      }
+     ],
+     "parent": null
+    },
+    {
+     "id": "Color",
+     "type": "",
+     "label": "Color",
+     "annotations": [
+      "enumeration"
+     ],
+     "members": [
+      {
+       "visibility": "",
+       "id": "RED",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      },
+      {
+       "visibility": "",
+       "id": "BLUE",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      },
+      {
+       "visibility": "",
+       "id": "GREEN",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      },
+      {
+       "visibility": "",
+       "id": "WHITE",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      },
+      {
+       "visibility": "",
+       "id": "BLACK",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      }
+     ],
+     "methods": [],
+     "parent": null
+    }
+   ],
+   "namespaces": [],
+   "relations": [],
+   "notes": []
+  },
+  "class/docs--syntax-classDiagram--L57.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2207,7 +2324,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L550.mmd": {
+  "class/docs--syntax-classDiagram--L584.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2242,124 +2359,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L560.mmd": {
-   "direction": "TB",
-   "classes": [
-    {
-     "id": "Shape",
-     "type": "",
-     "label": "Shape",
-     "annotations": [
-      "interface"
-     ],
-     "members": [
-      {
-       "visibility": "",
-       "id": "noOfVertices",
-       "classifier": "",
-       "parameters": null,
-       "returnType": null
-      }
-     ],
-     "methods": [
-      {
-       "visibility": "",
-       "id": "draw",
-       "classifier": "",
-       "parameters": "",
-       "returnType": ""
-      }
-     ],
-     "parent": null
-    },
-    {
-     "id": "Color",
-     "type": "",
-     "label": "Color",
-     "annotations": [
-      "enumeration"
-     ],
-     "members": [
-      {
-       "visibility": "",
-       "id": "RED",
-       "classifier": "",
-       "parameters": null,
-       "returnType": null
-      },
-      {
-       "visibility": "",
-       "id": "BLUE",
-       "classifier": "",
-       "parameters": null,
-       "returnType": null
-      },
-      {
-       "visibility": "",
-       "id": "GREEN",
-       "classifier": "",
-       "parameters": null,
-       "returnType": null
-      },
-      {
-       "visibility": "",
-       "id": "WHITE",
-       "classifier": "",
-       "parameters": null,
-       "returnType": null
-      },
-      {
-       "visibility": "",
-       "id": "BLACK",
-       "classifier": "",
-       "parameters": null,
-       "returnType": null
-      }
-     ],
-     "methods": [],
-     "parent": null
-    }
-   ],
-   "namespaces": [],
-   "relations": [],
-   "notes": []
-  },
-  "class/docs--syntax-classDiagram--L582.mmd": {
-   "direction": "TB",
-   "classes": [
-    {
-     "id": "Shape",
-     "type": "",
-     "label": "Shape",
-     "annotations": [
-      "interface"
-     ],
-     "members": [
-      {
-       "visibility": "",
-       "id": "noOfVertices",
-       "classifier": "",
-       "parameters": null,
-       "returnType": null
-      }
-     ],
-     "methods": [
-      {
-       "visibility": "",
-       "id": "draw",
-       "classifier": "",
-       "parameters": "",
-       "returnType": ""
-      }
-     ],
-     "parent": null
-    }
-   ],
-   "namespaces": [],
-   "relations": [],
-   "notes": []
-  },
-  "class/docs--syntax-classDiagram--L596.mmd": {
+  "class/docs--syntax-classDiagram--L598.mmd": {
    "direction": "RL",
    "classes": [
     {
@@ -2453,7 +2453,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L638.mmd": {
+  "class/docs--syntax-classDiagram--L640.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2483,7 +2483,7 @@
     }
    ]
   },
-  "class/docs--syntax-classDiagram--L648.mmd": {
+  "class/docs--syntax-classDiagram--L650.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2509,7 +2509,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L658.mmd": {
+  "class/docs--syntax-classDiagram--L660.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2535,7 +2535,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L674.mmd": {
+  "class/docs--syntax-classDiagram--L676.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2579,7 +2579,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L740.mmd": {
+  "class/docs--syntax-classDiagram--L742.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2605,7 +2605,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L779.mmd": {
+  "class/docs--syntax-classDiagram--L781.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2622,7 +2622,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L787.mmd": {
+  "class/docs--syntax-classDiagram--L789.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2655,7 +2655,7 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L804.mmd": {
+  "class/docs--syntax-classDiagram--L806.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2681,7 +2681,24 @@
    "relations": [],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L83.mmd": {
+  "class/docs--syntax-classDiagram--L834.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "Animal",
+     "type": "",
+     "label": "Animal",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    }
+   ],
+   "namespaces": [],
+   "relations": [],
+   "notes": []
+  },
+  "class/docs--syntax-classDiagram--L85.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2812,24 +2829,7 @@
    ],
    "notes": []
   },
-  "class/docs--syntax-classDiagram--L832.mmd": {
-   "direction": "TB",
-   "classes": [
-    {
-     "id": "Animal",
-     "type": "",
-     "label": "Animal",
-     "annotations": [],
-     "members": [],
-     "methods": [],
-     "parent": null
-    }
-   ],
-   "namespaces": [],
-   "relations": [],
-   "notes": []
-  },
-  "class/docs--syntax-classDiagram--L853.mmd": {
+  "class/docs--syntax-classDiagram--L855.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -2844,6 +2844,91 @@
    ],
    "namespaces": [],
    "relations": [],
+   "notes": []
+  },
+  "class/docs--syntax-grid-layout--L64.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "Customer",
+     "type": "",
+     "label": "Customer",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Order",
+     "type": "",
+     "label": "Order",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Payment",
+     "type": "",
+     "label": "Payment",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Shipment",
+     "type": "",
+     "label": "Shipment",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    }
+   ],
+   "namespaces": [],
+   "relations": [
+    {
+     "id1": "Customer",
+     "id2": "Order",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": "places"
+    },
+    {
+     "id1": "Customer",
+     "id2": "Payment",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": "makes"
+    },
+    {
+     "id1": "Order",
+     "id2": "Payment",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": "pays with"
+    },
+    {
+     "id1": "Order",
+     "id2": "Shipment",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": "creates"
+    }
+   ],
    "notes": []
   },
   "class/e2e--diagrams-class-diagram-nightly-check-0-should-render-a-simple-class-diagram-2.mmd": {
@@ -18811,6 +18896,251 @@
    ],
    "notes": []
   },
+  "class/e2e--diagrams-class-diagram-pr-check-layout-layered-class.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "Order",
+     "type": "",
+     "label": "Order",
+     "annotations": [],
+     "members": [
+      {
+       "visibility": "+",
+       "id": "int id",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      }
+     ],
+     "methods": [
+      {
+       "visibility": "+",
+       "id": "place",
+       "classifier": "",
+       "parameters": "",
+       "returnType": ""
+      }
+     ],
+     "parent": "Shop"
+    },
+    {
+     "id": "LineItem",
+     "type": "",
+     "label": "LineItem",
+     "annotations": [],
+     "members": [
+      {
+       "visibility": "+",
+       "id": "int qty",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      }
+     ],
+     "methods": [],
+     "parent": "Shop"
+    },
+    {
+     "id": "Customer",
+     "type": "",
+     "label": "Customer",
+     "annotations": [],
+     "members": [
+      {
+       "visibility": "+",
+       "id": "String name",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      }
+     ],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Payment",
+     "type": "",
+     "label": "Payment",
+     "annotations": [],
+     "members": [],
+     "methods": [
+      {
+       "visibility": "+",
+       "id": "pay",
+       "classifier": "",
+       "parameters": "",
+       "returnType": ""
+      }
+     ],
+     "parent": null
+    },
+    {
+     "id": "CardPayment",
+     "type": "",
+     "label": "CardPayment",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    }
+   ],
+   "namespaces": [
+    {
+     "id": "Shop",
+     "label": "Shop",
+     "parent": null,
+     "classes": [
+      "Order",
+      "LineItem"
+     ],
+     "notes": []
+    }
+   ],
+   "relations": [
+    {
+     "id1": "Customer",
+     "id2": "Order",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "1",
+     "title2": "*",
+     "title": "places"
+    },
+    {
+     "id1": "Order",
+     "id2": "LineItem",
+     "type1": 2,
+     "type2": "none",
+     "lineType": 0,
+     "title1": "none",
+     "title2": "1..*",
+     "title": null
+    },
+    {
+     "id1": "Order",
+     "id2": "Payment",
+     "type1": 0,
+     "type2": "none",
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    },
+    {
+     "id1": "Payment",
+     "id2": "CardPayment",
+     "type1": 1,
+     "type2": "none",
+     "lineType": 1,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    },
+    {
+     "id1": "CardPayment",
+     "id2": "Customer",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 1,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    },
+    {
+     "id1": "interface0",
+     "id2": "Payment",
+     "type1": 4,
+     "type2": "none",
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    }
+   ],
+   "notes": [
+    {
+     "id": "note0",
+     "class": "Customer",
+     "text": "Registered users only",
+     "parent": null
+    }
+   ]
+  },
+  "class/e2e--diagrams-class-diagram-pr-check-namespace-same-name-as-class.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "A",
+     "type": "",
+     "label": "A",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": "A"
+    },
+    {
+     "id": "B",
+     "type": "",
+     "label": "B",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": "A"
+    },
+    {
+     "id": "C",
+     "type": "",
+     "label": "C",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": "C.D"
+    }
+   ],
+   "namespaces": [
+    {
+     "id": "A",
+     "label": "A",
+     "parent": null,
+     "classes": [
+      "A",
+      "B"
+     ],
+     "notes": []
+    },
+    {
+     "id": "C",
+     "label": "C",
+     "parent": null,
+     "classes": [],
+     "notes": []
+    },
+    {
+     "id": "C.D",
+     "label": "D",
+     "parent": "C",
+     "classes": [
+      "C"
+     ],
+     "notes": []
+    }
+   ],
+   "relations": [
+    {
+     "id1": "A",
+     "id2": "B",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    }
+   ],
+   "notes": []
+  },
   "class/e2e--diagrams-class-diagram-visual-check-dark-theme.mmd": {
    "direction": "TB",
    "classes": [
@@ -21837,6 +22167,91 @@
    ],
    "notes": []
   },
+  "class/e2e--diagrams-grid-pr-check-03-class-placement-map.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "Customer",
+     "type": "",
+     "label": "Customer",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Order",
+     "type": "",
+     "label": "Order",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Payment",
+     "type": "",
+     "label": "Payment",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Shipment",
+     "type": "",
+     "label": "Shipment",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    }
+   ],
+   "namespaces": [],
+   "relations": [
+    {
+     "id1": "Customer",
+     "id2": "Order",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": "places"
+    },
+    {
+     "id1": "Customer",
+     "id2": "Payment",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": "makes"
+    },
+    {
+     "id1": "Order",
+     "id2": "Payment",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": "pays with"
+    },
+    {
+     "id1": "Order",
+     "id2": "Shipment",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": "creates"
+    }
+   ],
+   "notes": []
+  },
   "class/e2e--platform-dev-diagrams-knsv-knsv2-10-class-elk.mmd": {
    "direction": "TB",
    "classes": [
@@ -22927,6 +23342,289 @@
      "parent": null
     }
    ]
+  },
+  "class/e2e--platform-dev-diagrams-layout-tests-layered-class.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "Order",
+     "type": "",
+     "label": "Order",
+     "annotations": [],
+     "members": [
+      {
+       "visibility": "+",
+       "id": "int id",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      }
+     ],
+     "methods": [
+      {
+       "visibility": "+",
+       "id": "place",
+       "classifier": "",
+       "parameters": "",
+       "returnType": ""
+      }
+     ],
+     "parent": "Shop"
+    },
+    {
+     "id": "LineItem",
+     "type": "",
+     "label": "LineItem",
+     "annotations": [],
+     "members": [
+      {
+       "visibility": "+",
+       "id": "int qty",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      }
+     ],
+     "methods": [],
+     "parent": "Shop"
+    },
+    {
+     "id": "Customer",
+     "type": "",
+     "label": "Customer",
+     "annotations": [],
+     "members": [
+      {
+       "visibility": "+",
+       "id": "String name",
+       "classifier": "",
+       "parameters": null,
+       "returnType": null
+      }
+     ],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Payment",
+     "type": "",
+     "label": "Payment",
+     "annotations": [
+      "interface"
+     ],
+     "members": [],
+     "methods": [
+      {
+       "visibility": "+",
+       "id": "pay",
+       "classifier": "",
+       "parameters": "",
+       "returnType": ""
+      }
+     ],
+     "parent": null
+    },
+    {
+     "id": "CardPayment",
+     "type": "",
+     "label": "CardPayment",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    }
+   ],
+   "namespaces": [
+    {
+     "id": "Shop",
+     "label": "Shop",
+     "parent": null,
+     "classes": [
+      "Order",
+      "LineItem"
+     ],
+     "notes": []
+    }
+   ],
+   "relations": [
+    {
+     "id1": "Customer",
+     "id2": "Order",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 0,
+     "title1": "1",
+     "title2": "*",
+     "title": "places"
+    },
+    {
+     "id1": "Order",
+     "id2": "LineItem",
+     "type1": 2,
+     "type2": "none",
+     "lineType": 0,
+     "title1": "none",
+     "title2": "1..*",
+     "title": null
+    },
+    {
+     "id1": "Order",
+     "id2": "Payment",
+     "type1": 0,
+     "type2": "none",
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    },
+    {
+     "id1": "Payment",
+     "id2": "CardPayment",
+     "type1": 1,
+     "type2": "none",
+     "lineType": 1,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    },
+    {
+     "id1": "CardPayment",
+     "id2": "Customer",
+     "type1": "none",
+     "type2": 3,
+     "lineType": 1,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    },
+    {
+     "id1": "interface0",
+     "id2": "Payment",
+     "type1": 4,
+     "type2": "none",
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    }
+   ],
+   "notes": [
+    {
+     "id": "note0",
+     "class": "Customer",
+     "text": "Registered users only",
+     "parent": null
+    }
+   ]
+  },
+  "class/spec--class-classDb-containment-cycle--L15.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "A",
+     "type": "",
+     "label": "A",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": "A"
+    },
+    {
+     "id": "B",
+     "type": "",
+     "label": "B",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": "A"
+    }
+   ],
+   "namespaces": [
+    {
+     "id": "A",
+     "label": "A",
+     "parent": null,
+     "classes": [
+      "A",
+      "B"
+     ],
+     "notes": []
+    }
+   ],
+   "relations": [],
+   "notes": []
+  },
+  "class/spec--class-classDb-containment-cycle--L28.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "A",
+     "type": "",
+     "label": "A",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": "A.B"
+    }
+   ],
+   "namespaces": [
+    {
+     "id": "A",
+     "label": "A",
+     "parent": null,
+     "classes": [],
+     "notes": []
+    },
+    {
+     "id": "A.B",
+     "label": "B",
+     "parent": "A",
+     "classes": [
+      "A"
+     ],
+     "notes": []
+    }
+   ],
+   "relations": [],
+   "notes": []
+  },
+  "class/spec--class-classDb-containment-cycle--L53.mmd": {
+   "direction": "TB",
+   "classes": [
+    {
+     "id": "A",
+     "type": "",
+     "label": "A",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": "interface0"
+    }
+   ],
+   "namespaces": [
+    {
+     "id": "interface0",
+     "label": "interface0",
+     "parent": null,
+     "classes": [
+      "A"
+     ],
+     "notes": []
+    }
+   ],
+   "relations": [
+    {
+     "id1": "interface0",
+     "id2": "A",
+     "type1": 4,
+     "type2": "none",
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    }
+   ],
+   "notes": []
   },
   "class/spec--class-classDiagram--L120.mmd": {
    "direction": "TB",
@@ -24914,7 +25612,7 @@
    "relations": [],
    "notes": []
   },
-  "class/spec--mermaidAPI--L1027.mmd": {
+  "class/spec--mermaidAPI--L1384.mmd": {
    "direction": "TB",
    "classes": [
     {
@@ -25008,7 +25706,7 @@
    ],
    "notes": []
   },
-  "class/spec--mermaidAPI--L1044.mmd": {
+  "class/spec--mermaidAPI--L1401.mmd": {
    "direction": "LR",
    "classes": [
     {
@@ -25385,6 +26083,62 @@
      "title1": "none",
      "title2": "none",
      "title": "delegates"
+    }
+   ],
+   "notes": []
+  },
+  "class/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L29.mmd": {
+   "direction": "RL",
+   "classes": [
+    {
+     "id": "Animal",
+     "type": "",
+     "label": "Animal",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Duck",
+     "type": "",
+     "label": "Duck",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    },
+    {
+     "id": "Fish",
+     "type": "",
+     "label": "Fish",
+     "annotations": [],
+     "members": [],
+     "methods": [],
+     "parent": null
+    }
+   ],
+   "namespaces": [],
+   "relations": [
+    {
+     "id1": "Animal",
+     "id2": "Duck",
+     "type1": 1,
+     "type2": "none",
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": null
+    },
+    {
+     "id1": "Animal",
+     "id2": "Fish",
+     "type1": 1,
+     "type2": "none",
+     "lineType": 0,
+     "title1": "none",
+     "title2": "none",
+     "title": null
     }
    ],
    "notes": []

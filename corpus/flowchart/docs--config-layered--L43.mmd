@@ -1,0 +1,14 @@
+---
+config:
+  layout: layered
+---
+flowchart LR
+  subgraph build [Build]
+    direction TB
+    compile --> test
+  end
+  subgraph release [Release]
+    tag --> publish
+  end
+  checkout --> build
+  build --> release

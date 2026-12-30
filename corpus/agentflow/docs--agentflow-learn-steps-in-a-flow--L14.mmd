@@ -1,0 +1,7 @@
+agentflow TB
+  flow blog["Blog post"]
+    research["Research"]@{ instruction: "Find three recent sources on the topic." }
+    outline["Outline"]@{ instruction: "Turn the sources into a five-point outline." }
+    draft["Draft"]@{ instruction: "Write a 600-word post from the outline." }
+    research --> outline --> draft
+  end

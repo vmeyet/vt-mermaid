@@ -1,10 +1,10 @@
 corpus/state/docs--syntax-stateDiagram--L15.mmd
-corpus/state/docs--syntax-stateDiagram--L161.mmd
-corpus/state/docs--syntax-stateDiagram--L227.mmd
-corpus/state/docs--syntax-stateDiagram--L240.mmd
-corpus/state/docs--syntax-stateDiagram--L275.mmd
-corpus/state/docs--syntax-stateDiagram--L299.mmd
-corpus/state/docs--syntax-stateDiagram--L466.mmd
+corpus/state/docs--syntax-stateDiagram--L163.mmd
+corpus/state/docs--syntax-stateDiagram--L229.mmd
+corpus/state/docs--syntax-stateDiagram--L242.mmd
+corpus/state/docs--syntax-stateDiagram--L277.mmd
+corpus/state/docs--syntax-stateDiagram--L301.mmd
+corpus/state/docs--syntax-stateDiagram--L468.mmd
 corpus/state/e2e--diagrams-state-diagram-pr-check-should-render-a-state-with-a-note-together-with-.mmd
 corpus/state/e2e--diagrams-state-diagram-pr-check-should-render-multiple-composit-states.mmd
 corpus/state/e2e--diagrams-state-diagram-v2-nightly-check-v2-should-handle-different-rendering-dir.mmd

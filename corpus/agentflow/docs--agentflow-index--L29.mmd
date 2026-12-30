@@ -1,0 +1,19 @@
+agentflow TB
+  weekday[/"Weekdays at 09:00"/]@{ trigger: "schedule", cron: "0 9 * * 1-5" }
+  connector github["GitHub"]
+  github@{ protocol: "mcp", url: "https://api.githubcopilot.com/mcp/" }
+
+  flow triage["Issue triage"]
+    read["Read new issues"]@{ instruction: "List the issues opened since yesterday." }
+    kind{"Bug or question?"}
+    label["Label the bug"]@{ instruction: "Add the bug label and a one-line summary." }
+    answer["Answer the question"]@{ instruction: "Reply with a short, helpful answer." }
+    read --> kind
+    kind -- bug --> label
+    kind -- question --> answer
+    read -.- github
+    label -.- github
+    answer -.- github
+  end
+
+  weekday --> triage
