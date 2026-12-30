@@ -23,8 +23,8 @@
       "100": {"status":"rendered","drawn":{"width":81,"rows":7,"area":567,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100}
     },
     "vt-mermaid": {
-      "80": {"status":"refused","reason":"the diagram does not parse: not a date: \"202-12-01\"","score":0},
-      "100": {"status":"refused","reason":"the diagram does not parse: not a date: \"202-12-01\"","score":0}
+      "80": {"status":"rendered","drawn":{"width":80,"rows":7,"area":560,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":1},"score":100},
+      "100": {"status":"rendered","drawn":{"width":100,"rows":7,"area":700,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
     }
   }
 }

@@ -1,0 +1,11 @@
+---
+source: src/gantt/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+           Schedule           
+                              
+Vacation                      
+  London                     ▕
+  London ▏                    
+         ┌────────────────────
+       12-01

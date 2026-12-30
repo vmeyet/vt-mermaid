@@ -12,21 +12,38 @@ multiline
   Future task2            ████
 Critical tasks                
 multiline                     
-  Completed tas⋯ ▊            
-  Implement par⋯  ▐█          
-  Create tests ⋯    ▕██       
-  Future task i⋯       ███▉   
-  Create tests ⋯          ▕█▍ 
+  Completed task ▊            
+  in the                      
+  critical line               
+  Implement       ▐█          
+  parser and                  
+  jison                       
+  Create tests      ▕██       
+  for parser                  
+  Future task in       ███▉   
+  critical line               
+  Create tests            ▕█▍ 
+  for renderer                
   Add to mermaid            ▐▏
 Documentation                 
 multiline                     
-  Describe gant⋯  ▐██▌        
-  Add gantt dia⋯     ▐▏       
-  Add another d⋯     ▐█       
+  Describe gantt  ▐██▌        
+  syntax                      
+  Add gantt          ▐▏       
+  diagram to                  
+  demo page                   
+  Add another        ▐█       
+  diagram to                  
+  demo page                   
 Last section                  
 multiline                     
-  Describe gant⋯       ██▍    
-  Add gantt dia⋯         ▐    
-  Add another d⋯          █▌  
-                 ┌────────────
-                06/01
+  Describe gantt       ██▍    
+  syntax                      
+  Add gantt              ▐    
+  diagram to                  
+  demo page                   
+  Add another             █▌  
+  diagram to                  
+  demo page                   
+                 ────┬────────
+                    12/01

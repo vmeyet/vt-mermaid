@@ -107,7 +107,7 @@ Another
                      01-05    01-12   01-19    01-26    02-02   02-09    02-16
 ```
 
-- **Gutter**: a section title on its own row, its tasks indented 2. The gutter is as wide as the widest name, up to 30 columns, cut with `⋯`.
+- **Gutter**: a section title on its own row, its tasks indented 2. The gutter is as wide as the widest name, up to half the width or 30 columns, where names wrap.
 - **Scale**: from the first start to the last `endTime` (as mermaid's domain), over the columns left, in eighths. A bar ends at `renderEndTime`, so trailing excluded days are not drawn.
 - **Milestone**: `⬥` (`Symbol::FilledDiamond`) on the middle of its span.
 - **`vert`**: a dashed vertical line `┆` through the task rows at its date, with its name under the axis labels.

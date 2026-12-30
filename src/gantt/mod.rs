@@ -16,14 +16,14 @@ use crate::source::Prepared;
 use diagram::Diagram;
 use layout::Form;
 
-/// Placements tried: names in a gutter cut to half the width or to 30 columns, whichever is more, then to 16, then each
-/// over its bar.
-const FORMS: [Form; 3] = [Form::Gutter { cut: 30 }, Form::Gutter { cut: 16 }, Form::Stacked];
+/// Placements tried: names in a gutter, wrapped to half the width or to 30 columns, whichever is more, then to 16, then
+/// each over its bar.
+const FORMS: [Form; 3] = [Form::Gutter { columns: 30 }, Form::Gutter { columns: 16 }, Form::Stacked];
 
 /// Draws `prepared` in the first form that fits.
 pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
     let diagram = Diagram::read(prepared)?;
-    let layout = first_fitting(FORMS.iter().map(|&form| layout::place(&diagram, form, settings.max_width)), settings.max_width)?;
+    let layout = first_fitting(FORMS.iter().map(|&form| layout::place(&diagram, form, settings)), settings.max_width)?;
     draw::draw(&layout, diagram.title.as_ref(), settings.max_width)
 }
 
@@ -114,19 +114,64 @@ mod tests {
     }
 
     #[test]
-    fn names_too_wide_for_the_gutter_are_cut_before_they_go_over_their_bars() {
-        let source = "gantt\n  axisFormat %d\n  a task named at length : 2014-01-01, 2d";
+    fn a_name_too_wide_for_the_gutter_wraps_beside_its_bar_which_stands_on_its_first_row() {
+        let source = "gantt\n  axisFormat %d\n  a task named at length : 2014-01-01, 2d\n  b : 2d";
 
-        assert_eq!(rows(source, 28)[0], "a task named at⋯ ███████████");
-        assert_eq!(rows(source, 26)[..2], ["a task named at length    ", "██████████████████████████"]);
+        assert_eq!(rows(source, 28)[..3], ["a task named at ██████      ", "length                      ", "b                     ██████"]);
     }
 
     #[test]
-    fn a_long_name_stays_whole_while_the_bars_keep_half_the_width() {
+    fn a_long_name_stays_on_one_row_while_the_bars_keep_half_the_width() {
         let source = "gantt\n  axisFormat %d\n  a task named at length past thirty : 2014-01-01, 2d";
 
         assert_eq!(rows(source, 69)[0], format!("a task named at length past thirty {}", "█".repeat(34)));
-        assert_eq!(rows(source, 68)[0], format!("a task named at length past thir⋯ {}", "█".repeat(34)));
+        assert_eq!(rows(source, 68)[1].trim(), "thirty");
+    }
+
+    #[test]
+    fn a_name_of_more_than_3_rows_beside_its_bar_goes_over_it() {
+        let named = |words: usize| rows(&format!("gantt\n  {} : 2014-01-01, 2d", ["twelve-chars"; 7][..words].join(" ")), 40);
+
+        assert_eq!(named(6)[..3].iter().map(|row| row[..25].trim()).collect::<Vec<_>>(), ["twelve-chars twelve-chars"; 3]);
+        assert_eq!(named(7)[3], "█".repeat(40));
+    }
+
+    #[test]
+    fn a_critical_task_is_named_in_bold() {
+        let canvas = render("gantt\n  a : crit, 2014-01-01, 1d\n  b : 1d", 40).unwrap();
+
+        let bold = |run: &vt_canvas::Run<Paint>| run.emphasis == vt_canvas::Emphasis::BOLD;
+        let names: Vec<bool> = canvas.rows(GlyphSet::Unicode).take(2).map(|row| bold(&row[0])).collect();
+        assert_eq!(names, [true, false]);
+    }
+
+    #[test]
+    fn a_section_title_runs_over_the_columns_of_the_bars() {
+        let source = "gantt\n  axisFormat %d\n  section   A long title<br>of two rows\n  a : 2014-01-01, 2d";
+
+        assert_eq!(rows(source, 20)[..3], ["A long title        ", "of two rows         ", "  a ████████████████"]);
+    }
+
+    #[test]
+    fn a_start_missing_a_digit_is_drawn_centuries_away_on_an_axis_with_years() {
+        let source = "gantt\n  axisFormat %m-%d\n  tickInterval 1week\n  a : 2024-12-01, 7d\n  b : 202-12-01, 7d";
+
+        assert_eq!(
+            rows(source, 40),
+            [
+                "a                                      ▕",
+                "b ▏                                     ",
+                "  ────────────────┬────────────────────┐",
+                "              1000-01-01      2000-01-01"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_names_of_vert_markers_share_a_row_where_they_fit() {
+        let source = "gantt\n  axisFormat %d\n  a : 2014-01-01, 4d\n  end : vert, 2014-01-05, 0d\n  one : vert, 2014-01-01, 0d\n  two : vert, 2014-01-02, 0d";
+
+        assert_eq!(rows(source, 18)[3..], [" one           end", "     two          "]);
     }
 
     #[test]

@@ -121,13 +121,17 @@ impl Label {
     /// it is no wider than the word `wrap` allows, then is broken over lines, or keeps one line the drawing cuts, as
     /// `wrap` says.
     pub(crate) fn wrapped_as(text: &str, markup: Markup, wrap: Wrap) -> Self {
+        Self::filling(&unwrapped(text, markup), wrap)
+    }
+
+    /// The lines of `marked`, wrapped as `wrap` says.
+    fn filling(marked: &Marked, wrap: Wrap) -> Self {
         let word = wrap.word.max(1);
         let whole = |piece: &str| vec![piece.to_owned()];
         let broken = |piece: &str| if wrap.long_words == LongWords::Break { pieces(piece, word) } else { whole(piece) };
-        let marked = unwrapped(text, markup);
         let lines: Vec<String> =
             explicit_lines(&marked.text).iter().flat_map(|line| filled(line.split(' ').flat_map(broken), wrap.columns)).collect();
-        Self::new(lines, word.max(wrap.columns), &marked)
+        Self::new(lines, word.max(wrap.columns), marked)
     }
 
     /// One line: the source's line breaks become spaces.
@@ -148,9 +152,19 @@ impl Label {
         Self::new(vec![marked.text.clone()], MAX_LINE_COLUMNS, &marked)
     }
 
-    /// A line for each piece a `<br>` ends, each as written, only its markup left out.
-    pub(crate) fn broken_as_written(text: &str, markup: Markup) -> Self {
-        Self::stacked(with_breaks_as_line_ends(text).split('\n').map(|line| Self::as_written(line, markup)))
+    /// One line as written, as wide as it is.
+    pub(crate) fn whole_line(text: &str) -> Self {
+        Self::new(vec![text.to_owned()], usize::MAX, &marked(text, Markup::None))
+    }
+
+    /// Text as written, markup, quotes and `<br>` included, its spaces collapsed, wrapped as `wrap` says.
+    pub(crate) fn wrapped_as_written(text: &str, wrap: Wrap) -> Self {
+        Self::filling(&marked(text, Markup::None), wrap)
+    }
+
+    /// The same with a line ended at each `<br>`.
+    pub(crate) fn broken_as_written(text: &str, wrap: Wrap) -> Self {
+        Self::wrapped_as_written(&with_breaks_as_line_ends(text), wrap)
     }
 
     /// The lines of `labels`, one label under the other.
@@ -485,8 +499,16 @@ mod tests {
     const BOLD: Mark = Mark { emphasis: Emphasis::BOLD, code: false };
 
     #[test]
-    fn a_label_broken_as_written_keeps_each_line_as_written() {
-        assert_eq!(Label::broken_as_written("`a`  b<br/>c", Markup::None).lines, ["`a`  b", "c"]);
+    fn a_label_wrapped_as_written_keeps_its_quotes_markup_and_break_tags_and_collapses_its_spaces() {
+        let wrap = Wrap::to(8, LongWords::Break).tight();
+
+        assert_eq!(Label::wrapped_as_written("\"`a`  **b**<br/>c\"", wrap).lines, ["\"`a`", "**b**<br", "/>c\""]);
+        assert_eq!(Label::broken_as_written(" `a`  b<br/>c", wrap).lines, ["`a` b", "c"]);
+    }
+
+    #[test]
+    fn a_whole_line_is_as_wide_as_its_text() {
+        assert_eq!(Label::whole_line(&"n".repeat(70)).width, 70);
     }
 
     #[test]
