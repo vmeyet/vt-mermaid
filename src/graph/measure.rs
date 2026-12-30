@@ -10,6 +10,8 @@ use super::diagram::{self, Diagram, GroupKind, Head};
 use super::route::{self, Route};
 use super::{Drawing, edge_label, holds, repeat};
 use crate::Paint;
+#[cfg(test)]
+use crate::error::Error;
 use crate::label::Label;
 
 /// How a drawing is laid out, counted on its own geometry.
@@ -211,6 +213,25 @@ pub(crate) fn emphasized(canvas: &Canvas<Paint>) -> Vec<String> {
 pub(crate) fn in_code(canvas: &Canvas<Paint>) -> Vec<String> {
     let runs = canvas.rows(GlyphSet::Unicode).flatten().filter(|run| run.role.role == crate::Role::Code);
     runs.map(|run| format!("`{}`", run.text)).collect()
+}
+
+/// The level C violations of each of `sources`, by its name, drawn within `max_width` columns; panics on one not read,
+/// not drawn, or wider.
+#[cfg(test)]
+pub(crate) fn violations_of(
+    sources: impl IntoIterator<Item = (String, String)>,
+    max_width: u16,
+    read: impl Fn(&str) -> Result<Diagram, Error>,
+    render: impl Fn(&str, u16) -> Result<Drawing, Error>,
+) -> Vec<String> {
+    let mut found = Vec::new();
+    for (name, source) in sources {
+        let drawing = render(&source, max_width).unwrap_or_else(|error| panic!("{name}: {error}"));
+        assert!(rows(&drawing.canvas).iter().all(|row| vt_canvas::text_width(row) <= usize::from(max_width)), "{name}");
+        let diagram = read(&source).unwrap().wrapped(drawing.wrap);
+        found.extend(violations(&diagram, &drawing).into_iter().map(|found| format!("{name}: {found}")));
+    }
+    found
 }
 
 /// The text of `rect`'s first row as drawn.

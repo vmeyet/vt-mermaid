@@ -34,7 +34,8 @@ mod tests {
 
     use super::*;
     use crate::error::{MAX_COLUMNS, MAX_NODES, MAX_WIDTH};
-    use crate::graph::measure::{emphasized, in_code, rows, violations};
+    use crate::graph::diagram::Diagram;
+    use crate::graph::measure::{emphasized, in_code, rows, violations_of};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -43,9 +44,8 @@ mod tests {
         graph::render_placed(&read_source(source)?, Settings::new(max_width))
     }
 
-    fn found_violations(name: &str, source: &str, drawing: &Drawing) -> Vec<String> {
-        let diagram = read_source(source).unwrap().diagram.wrapped(drawing.wrap);
-        violations(&diagram, drawing).into_iter().map(|found| format!("{name}: {found}")).collect()
+    fn diagram_of(source: &str) -> Result<Diagram, Error> {
+        read_source(source).map(|placed| placed.diagram)
     }
 
     #[test]
@@ -73,12 +73,7 @@ mod tests {
 
     #[test]
     fn listed_diagrams_keep_the_level_c_invariants() {
-        let found: Vec<String> = sources("tests/block/diagrams.txt")
-            .into_iter()
-            .flat_map(|(name, source)| found_violations(&name, &source, &render(&source, 100).unwrap()))
-            .collect();
-
-        assert_eq!(found, [""; 0]);
+        assert_eq!(violations_of(sources("tests/block/diagrams.txt"), 100, diagram_of, render), [""; 0]);
     }
 
     #[test]
@@ -92,15 +87,9 @@ mod tests {
     /// Every corpus block diagram mermaid accepts is drawn within 80 columns and keeps the level C invariants.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {
-        let mut found = Vec::new();
-        for (name, source) in sources("corpus/block") {
-            if read_source(&source).is_err() {
-                continue;
-            }
-            let drawing = render(&source, 80).unwrap_or_else(|error| panic!("{name}: {error}"));
-            assert!(rows(&drawing.canvas).iter().all(|row| vt_canvas::text_width(row) <= 80), "{name}");
-            found.extend(found_violations(&name, &source, &drawing));
-        }
+        let accepted = sources("corpus/block").into_iter().filter(|(_, source)| read_source(source).is_ok());
+
+        let found = violations_of(accepted, 80, diagram_of, render);
 
         assert_eq!(found, [""; 0]);
     }

@@ -28,7 +28,7 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
-    use crate::graph::measure::{emphasized, in_code, rows, violations};
+    use crate::graph::measure::{emphasized, in_code, rows, violations_of};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -54,17 +54,7 @@ mod tests {
 
     #[test]
     fn listed_diagrams_keep_the_level_c_invariants() {
-        let found: Vec<String> = sources("tests/er/diagrams.txt")
-            .into_iter()
-            .flat_map(|(name, source)| {
-                let drawing = render(&source, 100).unwrap();
-                violations(&read_source(&source).unwrap().wrapped(drawing.wrap), &drawing)
-                    .into_iter()
-                    .map(move |found| format!("{name}: {found}"))
-            })
-            .collect();
-
-        assert_eq!(found, [""; 0]);
+        assert_eq!(violations_of(sources("tests/er/diagrams.txt"), 100, read_source, render), [""; 0]);
     }
 
     #[test]
@@ -99,13 +89,9 @@ mod tests {
     /// which the measures miscount, break the level C invariants.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {
-        let mut found = Vec::new();
-        for (name, source) in sources("corpus/er") {
-            let Ok(read) = read_source(&source) else { continue };
-            let drawing = render(&source, 80).unwrap_or_else(|error| panic!("{name}: {error}"));
-            assert!(rows(&drawing.canvas).iter().all(|row| vt_canvas::text_width(row) <= 80), "{name}");
-            found.extend(violations(&read.wrapped(drawing.wrap), &drawing).into_iter().map(|found| format!("{name}: {found}")));
-        }
+        let accepted = sources("corpus/er").into_iter().filter(|(_, source)| read_source(source).is_ok());
+
+        let found = violations_of(accepted, 80, read_source, render);
 
         assert!(found.iter().all(|found| found.contains("unicode")), "{found:#?}");
     }

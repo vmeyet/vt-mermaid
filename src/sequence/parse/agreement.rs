@@ -1,79 +1,19 @@
 //! Agreement with mermaid itself on every corpus sequence diagram, from the oracle's committed results: level A
 //! (accepts and refuses the same sources) and level B (the same participants, messages and boxes).
-//!
-//! `cargo test --lib sequence::parse::agreement -- --nocapture` prints the scores and every disagreement.
-
-use std::fs;
-use std::path::Path;
 
 use serde_json::Value;
 
 use super::db::{Item, Placement, Sequence, Text};
 use super::lexer::Block;
 use super::{Limits, parse};
-use crate::agreement::sanitized;
+use crate::agreement::{assert_agrees, sanitized};
 
 /// Mermaid has no limit of its own on a sequence diagram.
 const MERMAID: Limits = Limits { bytes: usize::MAX, participants: usize::MAX, items: usize::MAX };
 
-#[derive(Debug)]
-struct Scores {
-    cases: usize,
-    level_a: usize,
-    compared: usize,
-    level_b: usize,
-    disagreements: Vec<String>,
-}
-
-/// Every case agrees today; a change that breaks one lists it.
 #[test]
 fn the_parser_agrees_with_mermaid_on_the_corpus() {
-    let scores = scores();
-
-    println!("level A: {}/{} cases", scores.level_a, scores.cases);
-    println!("level B: {}/{} cases both accept", scores.level_b, scores.compared);
-    assert!(scores.disagreements.is_empty(), "{}", scores.disagreements.join("\n"));
-}
-
-fn scores() -> Scores {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let verdicts = json(&root.join("oracle/results/parse.json"));
-    let meanings = json(&root.join("oracle/results/sequence.json"));
-    let mut scores = Scores { cases: 0, level_a: 0, compared: 0, level_b: 0, disagreements: Vec::new() };
-    for (path, verdict) in verdicts["cases"].as_object().unwrap().iter().filter(|(path, _)| path.starts_with("sequence/")) {
-        let source = fs::read_to_string(root.join("corpus").join(path)).unwrap();
-        let parsed = parse(&source, MERMAID);
-        let mermaid_accepts = verdict["accepted"].as_bool().unwrap();
-        scores.cases += 1;
-        if mermaid_accepts == parsed.is_ok() {
-            scores.level_a += 1;
-        } else {
-            scores.disagreements.push(format!(
-                "A {path}: mermaid {}, here {:?}",
-                if mermaid_accepts { "accepts" } else { "refuses" },
-                parsed.as_ref().err()
-            ));
-        }
-        if let (Some(meaning), Ok(sequence)) = (meanings["cases"].get(path), &parsed) {
-            scores.compared += 1;
-            let ours = meaning_of(sequence);
-            let theirs = comparable(meaning);
-            if ours == theirs {
-                scores.level_b += 1;
-            } else {
-                scores.disagreements.push(format!(
-                    "B {path}:\n  mermaid {}\n  here    {}",
-                    difference(&theirs, &ours),
-                    difference(&ours, &theirs)
-                ));
-            }
-        }
-    }
-    scores
-}
-
-fn json(path: &Path) -> Value {
-    serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
+    assert_agrees("sequence", |source| parse(source, MERMAID), meaning_of, comparable);
 }
 
 /// The oracle's meaning, each part one line, texts made comparable.
@@ -196,10 +136,4 @@ fn section_name(block: Block) -> &'static str {
         Block::Par | Block::ParOver => "PAR_AND",
         _ => "ALT_ELSE",
     }
-}
-
-/// The lines of `one` missing from `other`.
-fn difference(one: &[String], other: &[String]) -> String {
-    let missing: Vec<&str> = one.iter().filter(|line| !other.contains(line)).map(String::as_str).collect();
-    if missing.is_empty() { "(same lines, another order)".to_owned() } else { missing.join(" | ") }
 }

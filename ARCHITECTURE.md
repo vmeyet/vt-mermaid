@@ -108,8 +108,8 @@ Mindmaps do too, laid out and drawn by `outline`.
 | `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
 | `agreement` | Tests only: reads the corpus and the oracle's results, and lists where a kind's parser and mermaid differ |
 | `flowchart`, `state`, `class`, `er`, `requirement` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
-| `graph` | What the graph kinds share: `diagram`, `containment`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
-| `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
+| `graph` | What the graph kinds share: `diagram`, `containment`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `repeat`, `draw`, `measure` |
+| `sequence` | Sequence diagrams, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `mindmap` | Mindmaps' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the outline drawn |
@@ -247,7 +247,8 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_TOPICS` | 1000 | Topics of a mindmap, its root included |
 | `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, half the cells of each layout and an eighth of the places and links its ordering passes visit, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
-| `MAX_CLASSES` | 200 | Classes a flowchart or a state diagram defines (`classDef`), a name defined again counted once |
+| `MAX_COLUMNS` | 250 | Columns of a block diagram's grid, and columns one block spans |
+| `MAX_CLASSES` | 200 | Classes a flowchart, a state or a requirement diagram defines (`classDef`), a name defined again counted once |
 | `MAX_STYLED_IDS` | 200 | Ids one `classDef`, `class`, `style` or `linkStyle` statement lists |
 | `MAX_DECLARATIONS` | 100 | Declarations of one style |
 | `MAX_NODE_CLASSES` | 50 | Classes one node is given (`class`, `:::`), a class given twice counted twice |
@@ -259,7 +260,6 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 - A class diagram counts its classes, lollipops, notes and namespaces against `MAX_NODES`, its relations and the links of notes to classes against `MAX_EDGES`.
 - An ER diagram counts its entities and subgraphs against `MAX_NODES`, its relationships against `MAX_EDGES`.
 - A block diagram counts against `MAX_NODES` each block mermaid's db makes, composites and each column of a `space:<n>` included, so nesting is bounded too; its edges against `MAX_EDGES`.
-  A `columns` setting or a block's width over 250 (`MAX_COLUMNS`) is `Error::TooManyColumns`.
 - An architecture diagram counts its groups, services and junctions together against `MAX_NODES`, so groups nest at most that deep; its edges against `MAX_EDGES`.
 - A requirement diagram counts its requirements and elements together against `MAX_NODES`, its relations against `MAX_EDGES`.
 - The parser counts nodes and edges as it reads them, an `&` group's edges before it makes them, and stops at the first over a limit.
@@ -309,6 +309,9 @@ They share one shape, after the shared preparation:
   A rule looking past the token at hand reads what it looks for from an index built once, or keeps the end it found for the tokens after it, so a run of 64 KiB of any mark is read in linear time; `limits`' `hostile_mark` times the marks that were not.
   A line naming a `direction` is one token from anywhere on it before that name, whatever else it holds: `source::direction` finds those names once for flowcharts, class, state, ER and requirement diagrams.
 - Nesting (blocks, composite states) is a stack, so it never deepens the call stack.
+
+A test in `src/agreement.rs` fails until a new kind has its agreement test, its step count, its fuzz target and its entries in both benches.
+The scoreboard's `Kind` is an enum the compiler follows.
 
 `agreement` checks two levels on the corpus, and every case agrees today:
 
@@ -1300,7 +1303,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 ### Where things are
 
 - [`corpus/`](corpus/README.md): Mermaid inputs harvested from the mermaid repo at a pinned release, one file per case, grouped by diagram kind.
-- [`oracle/`](oracle/README.md): a Node script that records what the pinned `mermaid` accepts (level A) and its flowchart, sequence, state, class, ER and block dbs (level B), committed as JSON.
+- [`oracle/`](oracle/README.md): a Node script that records what the pinned `mermaid` accepts (level A) and the db of every kind drawn (level B), committed as JSON.
 - Snapshot lists, each an insta snapshot per diagram:
   - `tests/spike/flowcharts.txt`: the 22 flowcharts of the spike, 19 from the corpus, `tests/spike/cached.mmd`, `tests/spike/decisions.mmd` and `tests/spike/collect-turn.mmd`; each passes the level C checks of `measure` (every node and label drawn whole, every edge joining both ends, nothing overlapping).
   - `tests/sequence/diagrams.txt`: sequence diagrams from the corpus and `tests/sequence/checkout.mmd`, at 100 columns; every corpus diagram mermaid accepts is drawn within 80 columns but two, with eight and ten participants side by side.

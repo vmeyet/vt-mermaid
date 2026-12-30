@@ -43,7 +43,7 @@ mod tests {
     use super::*;
     use crate::Paint;
     use crate::error::{MAX_DECLARATIONS, MAX_NODE_CLASSES, MAX_SOURCE_BYTES};
-    use crate::graph::measure::{emphasized, in_code, rows, violations};
+    use crate::graph::measure::{emphasized, in_code, rows, violations_of};
     use crate::paint::{letter_at, painted};
     use crate::settings::{LongWords, Settings, Styles};
     use crate::source::listed;
@@ -65,17 +65,7 @@ mod tests {
 
     #[test]
     fn spike_flowcharts_keep_the_level_c_invariants() {
-        let found: Vec<String> = spike()
-            .into_iter()
-            .flat_map(|(name, source)| {
-                let drawing = render(&source, WIDTH).unwrap();
-                violations(&read_source(&source).unwrap().wrapped(drawing.wrap), &drawing)
-                    .into_iter()
-                    .map(move |found| format!("{name}: {found}"))
-            })
-            .collect();
-
-        assert_eq!(found, [""; 0]);
+        assert_eq!(violations_of(spike(), WIDTH, read_source, render), [""; 0]);
     }
 
     #[test]
