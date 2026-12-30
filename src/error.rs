@@ -238,7 +238,7 @@ impl fmt::Display for Error {
             Self::UrlTooLong { bytes } => write!(f, "a link's URL is {bytes} bytes, over the {MAX_URL_BYTES} byte limit"),
             Self::TooLarge { width, height, max_cells } => write!(f, "a {width}x{height} drawing is over the {max_cells} cell limit"),
             Self::TooWide { width, max_width } => write!(f, "the drawing needs {width} columns, more than the {max_width} allowed"),
-            Self::TooComplex => write!(f, "laying the diagram out and routing its edges took more steps than allowed"),
+            Self::TooComplex => write!(f, "drawing the diagram takes more steps than allowed"),
             Self::Unroutable { from, to } => write!(f, "no path joins {from} to {to}"),
         }
     }

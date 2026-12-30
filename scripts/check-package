@@ -3,15 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-metadata=$(cargo metadata --no-deps --format-version 1)
-target=$(jq -r '.target_directory' <<<"$metadata")
-crate="vt-mermaid-$(jq -r '.packages[] | select(.name == "vt-mermaid") | .version' <<<"$metadata")"
-cargo package "$@"
+crate="vt-mermaid-$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "vt-mermaid") | .version')"
 # Unpacked outside the repository, else cargo takes it for a member.
 unpacked=$(mktemp -d)
 trap 'rm -rf "$unpacked"' EXIT
+# Packed and tested in a target dir of its own: in the shared one, cargo takes what it built from a packed copy for the
+# working tree's, as packed files keep their times.
+target="$unpacked/target"
+cargo package --target-dir "$target" "$@"
 tar -xzf "$target/package/$crate.crate" -C "$unpacked"
 # The tests reading the corpus, the oracle or the listed diagrams stay in the repository.
-# Built in a target dir of its own: the unpacked files keep their packed times, so a shared one reuses a test binary
-# built from an earlier unpacked copy, whose snapshot paths are gone.
-cargo test --manifest-path "$unpacked/$crate/Cargo.toml" --target-dir "$unpacked/target" --lib --locked -- --skip corpus --skip listed --skip spike
+cargo test --manifest-path "$unpacked/$crate/Cargo.toml" --target-dir "$target" --lib --locked -- --skip corpus --skip listed --skip spike
