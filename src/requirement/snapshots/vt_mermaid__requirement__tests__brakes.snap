@@ -16,7 +16,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
        └──────────────────────────────┘               ╎ <<satisfies>>                      
                o                     o                ╎                                    
          <<contains>>          <<contains>>           ╎                                    
-               │                     └─┐              ▾                                    
+               │                     └─┐              ▼                                    
 ┌──────────────┴──────────────┐       ┌┴───────────────────────────────┐                   
 │  <<Interface Requirement>>  │       │  <<Performance Requirement>>   │                   
 │         stop_button         │       │         stop_distance          │                   

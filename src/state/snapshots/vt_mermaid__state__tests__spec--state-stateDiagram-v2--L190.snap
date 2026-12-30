@@ -7,13 +7,13 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │          ⬤                                             │
 │          │                                             │
 │          │                                             │
-│          ▾                                             │
+│          ▼                                             │
 │ ┌───────────────────┐                                  │
-│ │ NewValueSelection │◂───────┐                         │
+│ │ NewValueSelection │◄───────┐                         │
 │ └──────────┬────────┘        │                         │
-│            │       ▴───────┐ │                         │
+│            │       ▲───────┐ │                         │
 │       EvNewValue           │ │ EvNewValueSaved         │
-│            └─────────────▾ │ │ EvNewValueRejected      │
+│            └─────────────▼ │ │ EvNewValueRejected      │
 │                  ╭─ NewValuePreview ─╮                 │
 │                  │                   │                 │
 │                  │ ┌────────┐        │                 │
@@ -21,7 +21,7 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │                  │ └───┬────┘        │                 │
 │                  │     │             │                 │
 │                  │     │             │                 │
-│                  │     ▾             │                 │
+│                  │     ▼             │                 │
 │                  │ ┌────────┐        │                 │
 │                  │ │ State2 │        │                 │
 │                  │ └────────┘        │                 │

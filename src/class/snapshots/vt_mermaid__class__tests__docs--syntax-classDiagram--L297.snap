@@ -7,7 +7,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
  └───┬────┘  └───┬────┘  └───┬────┘  └───┬────┘  └───┬────┘  └───┬────┘  └───┬────┘  └───┬────┘ 
      │           │           │           │           │           ╎           ╎           ╎      
 Inheritance Composition Aggregation Association Link(Solid) Dependency  Realization Link(Dashed)
-     ▿           ⬥           ⬦           ▾           │           ▾           ▿           ╎      
+     ▽           ⬥           ⬦           ▼           │           ▼           ▽           ╎      
  ┌────────┐  ┌────────┐  ┌────────┐  ┌────────┐  ┌───┴────┐  ┌────────┐  ┌────────┐  ┌───┴────┐ 
  │ classB │  │ classD │  │ classF │  │ classH │  │ classJ │  │ classL │  │ classN │  │ classP │ 
  └────────┘  └────────┘  └────────┘  └────────┘  └────────┘  └────────┘  └────────┘  └────────┘

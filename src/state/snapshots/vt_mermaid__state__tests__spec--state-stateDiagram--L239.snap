@@ -5,25 +5,25 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
                                ⬤            
                                │            
                                │            
-                               ▾            
+                               ▼            
                            ┌────────┐       
                            │ State1 │       
                            └─┬┬─────┘       
                              │└──────┐      
                          Succeeded   │      
-                             ▾       │      
+                             ▼       │      
                           ┌────────┐ │      
                           │ State2 │ │      
                           └┬─────┬─┘ │      
                            │     │   │      
                     Succeeded    │   │      
-                           ▾     └─┬─┘      
+                           ▼     └─┬─┘      
      ╭─ State3 ───────────────────╮│        
      │                            ││        
      │             ⬤              ││        
      │            ┌┘              ││        
      │            │┌┐             ││        
-     │            ▾▾│ New Data    ││        
+     │            ▼▼│ New Data    ││        
      │ ┌────────────┴───────────┐ ││        
      │ │ Accumulate Enough Data │ ││        
      │ │    Long State Name     │ ││        
@@ -32,14 +32,14 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
      │ └──────────┬─────────────┘ ││ Aborted
      │            │               ││        
      │       Enough Data          ││        
-     │            ▾               ││        
+     │            ▼               ││        
      │      ┌─────────────┐       ││        
      │      │ ProcessData │       ││        
      │      └─────────────┘       ││        
      │                            ││        
      ╰─────┬───────┬──────────┬───╯│        
-           │       └▴ Failed  │    │        
+           │       └▲ Failed  │    │        
 Succeeded / Save Result    Aborted │        
-           └────────────────▾ │    │        
-                            ◉◂┴────┘        
+           └────────────────▼ │    │        
+                            ◉◄┴────┘        
                              Aborted

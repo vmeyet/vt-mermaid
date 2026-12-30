@@ -11,7 +11,7 @@ expression: "rows(&render(source, 60).unwrap().canvas).join(\"\\n\")"
 └─────────┬─────────┘
           │          
         rel r        
-          ▾          
+          ▼          
         ┌───┐        
         │ B │        
         └───┘

@@ -15,20 +15,23 @@ Each kind still gets its own check of mermaid's grammar and of our corpus before
 | # | Work | Why here |
 |---|---|---|
 | 1 | `requirement`, against mermaid 12.3.0 | Done. The largest undrawn kind other than agentflow and usecase, and it reuses the graph layout. |
-| 2 | Arrowheads `► ◄ ▲ ▼` in place of `▸ ◂ ▴ ▾` | Agreed. Its own PR, as it touches almost every snapshot. |
+| 2 | Arrowheads `► ◄ ▲ ▼` in place of `▸ ◂ ▴ ▾` | Done, with vt-canvas 0.3.0. Hollow heads are now `▻ ◅ △ ▽`. |
 | 3 | Sync corpus, oracle and parsers to mermaid 12.4.1 | Done: see [Sync](#sync-with-mermaid). |
 | 4 | mermaid 13's text output on the scoreboard | Shows where we lead and where we do not. |
 | 5 | `mindmap`, then `journey` | Small drawings with a clear target. |
 | 6 | Move to mermaid 13's rules one kind at a time, `block` last | `block` holds most of the recorded differences. |
 
 Arrowheads: `▲ ▼` are of ambiguous width in Unicode, but so are the box lines already drawn, so they add no new kind of breakage.
-The PR adds a README line sending terminals that draw such characters two columns wide to `GlyphSet::Ascii`, and checks the glyphs in a few common terminals.
+The README sends terminals that draw such characters two columns wide to `GlyphSet::Ascii`.
+The glyphs are still to be checked in a few common terminals.
 
 ## Drawing ideas per kind
 
 "Theirs" is the form D931 or [`ascii.md`](https://github.com/mermaid-js/mermaid/blob/mermaid%4013.0.0/v13/docs/ascii.md) describes.
 "For us" is a first guess, not checked against each grammar.
 Inputs are counted in our corpus, at mermaid 12.4.1.
+
+Before copying mermaid 13's own text drawing of a kind: those of mindmap, ishikawa, journey, packet, pie, radar and venn are good models, those of sankey, xychart, wardley and swimlane poor ones.
 
 ### Rows and outlines
 

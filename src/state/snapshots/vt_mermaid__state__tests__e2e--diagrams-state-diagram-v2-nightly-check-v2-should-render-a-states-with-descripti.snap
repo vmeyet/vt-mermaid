@@ -5,13 +5,13 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
                 ⬤                 
                 │                 
                 │                 
-                ▾                 
+                ▼                 
 ┌────────────────────────────────┐
 │ This a single line description │
 └───────────────┬────────────────┘
                 │                 
                 │                 
-                ▾                 
+                ▼                 
 ┌───────────────────────────────┐ 
 │ This a multi line description │ 
 ├───────────────────────────────┤ 
@@ -19,5 +19,5 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 └───────────────┬───────────────┘ 
                 │                 
                 │                 
-                ▾                 
+                ▼                 
                 ◉

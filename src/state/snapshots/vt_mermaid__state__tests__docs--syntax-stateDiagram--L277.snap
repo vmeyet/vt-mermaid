@@ -5,19 +5,19 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
                      ⬤                      
                      │                      
                      │                      
-                     ▾                      
+                     ▼                      
 ╭─ Active ─────────────────────────────────╮
 │                                          │
 │           ⬤                              │
 │           │                              │
 │           │                              │
-│           ▾                              │
+│           ▼                              │
 │     ┌────────────┐                       │
 │     │ NumLockOff │                       │
 │     └─────────┬──┘                       │
-│            ▴ EvNumLockPressed            │
+│            ▲ EvNumLockPressed            │
 │            │  │                          │
-│            │  ▾                          │
+│            │  ▼                          │
 │            │ ┌───────────┐               │
 │            └─┤ NumLockOn │               │
 │              └───────────┘               │
@@ -27,13 +27,13 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │           ⬤                              │
 │           │                              │
 │           │                              │
-│           ▾                              │
+│           ▼                              │
 │    ┌─────────────┐                       │
 │    │ CapsLockOff │                       │
 │    └──────────┬──┘                       │
-│            ▴ EvCapsLockPressed           │
+│            ▲ EvCapsLockPressed           │
 │            │  │                          │
-│            │  ▾                          │
+│            │  ▼                          │
 │            │ ┌────────────┐              │
 │            └─┤ CapsLockOn │              │
 │              └────────────┘              │
@@ -43,13 +43,13 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │          ⬤                               │
 │          │                               │
 │          │                               │
-│          ▾                               │
+│          ▼                               │
 │  ┌───────────────┐                       │
 │  │ ScrollLockOff │                       │
 │  └───────────┬───┘                       │
-│           ▴ EvScrollLockPressed          │
+│           ▲ EvScrollLockPressed          │
 │           │  │                           │
-│           │  ▾                           │
+│           │  ▼                           │
 │           │ ┌──────────────┐             │
 │           └─┤ ScrollLockOn │             │
 │             └──────────────┘             │

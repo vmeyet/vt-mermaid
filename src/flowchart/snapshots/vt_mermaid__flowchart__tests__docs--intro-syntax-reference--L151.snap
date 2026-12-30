@@ -7,13 +7,13 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
         └───┬───┘       
             │           
             │           
-            ▾           
+            ▼           
        ╱──────────╲     
        │ Decision │     
        ╲──┬──────┬╱     
           │      │      
          Yes    No      
-          ▾      ▾      
+          ▼      ▼      
 ┌──────────┐    ┌──────┐
 │ Continue │    │ Stop │
 └──────────┘    └──────┘

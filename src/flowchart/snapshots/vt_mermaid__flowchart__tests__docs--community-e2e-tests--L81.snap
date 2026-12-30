@@ -7,16 +7,16 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
                                                                                       │            ╲────────┬───┬───┬─────────╱                 │                                                             
                        ┌──────────────────────────────────────────────────────────────┼─────────────────────┘   │   └───────────────────────────┼─────────────────────────────────────┐                       
                  PR → develop                                                    PR → master    Push to develop (e.g. a PR merge)               │              Scheduled (daily) or manual 'simulated nightly'
-                       ▾                                                              ▾                         ▾                               ▾                                     ▾                       
+                       ▼                                                              ▼                         ▼                               ▼                                     ▼                       
                ╱────────────────╲                                           ╱────────────────────╲    ┌────────────────────┐    ┌────────────────────────────────┐    ┌────────────────────────────────┐      
                │ 'run pr tests' │                                           │ 'run release test' │    │ pr-check tier only │    │ pr-check + nightly-check tiers │    │ pr-check + nightly-check tiers │      
                │   label set?   │                                           │     label set?     │    └────────────────────┘    └────────────────────────────────┘    └────────────────────────────────┘      
                ╲┬───────┬───────╱                                           ╲┬───────────┬───────╱                                                                                                            
                 │       │                                                    │           │                                                                                                                    
  yes, or PR just opened │                                         yes, or PR just opened │                                                                                                                    
-                ▾      no                                                    ▾          no                                                                                                                    
+                ▼      no                                                    ▼          no                                                                                                                    
 ┌────────────────────┐  │ ┌──────────────────────┐    ┌────────────────────────────────┐ │  ┌──────────────────────┐                                                                                          
-│ pr-check tier only │  └▸│    e2e skipped —     │    │ pr-check + nightly-check tiers │ └─▸│    e2e skipped —     │                                                                                          
+│ pr-check tier only │  └►│    e2e skipped —     │    │ pr-check + nightly-check tiers │ └─►│    e2e skipped —     │                                                                                          
 └────────────────────┘    │ required check fails │    │  (visual-check excluded — see  │    │ required check fails │                                                                                          
                           └──────────────────────┘    │          Applitools)           │    └──────────────────────┘                                                                                          
                                                       └────────────────────────────────┘

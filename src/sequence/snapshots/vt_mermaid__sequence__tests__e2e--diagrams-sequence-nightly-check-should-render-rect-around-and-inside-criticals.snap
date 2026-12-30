@@ -7,7 +7,7 @@ expression: "rows(&render(&source, 100).unwrap(), GlyphSet::Unicode).join(\"\\n\
 └─┬─┘    └─┬─┘   └─┬─┘               
   │        │       │                 
   │   1    │       │                 
-  │───────▸│       │                 
+  │───────►│       │                 
   │        │       │                 
   │        │ ┌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
   │        │ ╎     │                ╎
@@ -15,7 +15,7 @@ expression: "rows(&render(&source, 100).unwrap(), GlyphSet::Unicode).join(\"\\n\
   │        │ ╎ │   │              │ ╎
   │        │ ╎ │   │ 1            │ ╎
   │        │ ╎ │   │──┐           │ ╎
-  │        │ ╎ │   │◂─┘           │ ╎
+  │        │ ╎ │   │◄─┘           │ ╎
   │        │ ╎ │   │              │ ╎
   │        │ ╎ ├╌ [no] ╌╌╌╌╌╌╌╌╌╌╌┤ ╎
   │        │ ╎ │   │              │ ╎
@@ -23,7 +23,7 @@ expression: "rows(&render(&source, 100).unwrap(), GlyphSet::Unicode).join(\"\\n\
   │        │ ╎ │ ╎ │     ╎        │ ╎
   │        │ ╎ │ ╎ │ 0   ╎        │ ╎
   │        │ ╎ │ ╎ │──┐  ╎        │ ╎
-  │        │ ╎ │ ╎ │◂─┘  ╎        │ ╎
+  │        │ ╎ │ ╎ │◄─┘  ╎        │ ╎
   │        │ ╎ │ ╎ │     ╎        │ ╎
   │        │ ╎ │ └╌╌╌╌╌╌╌┘        │ ╎
   │        │ ╎ │   │              │ ╎
@@ -32,7 +32,7 @@ expression: "rows(&render(&source, 100).unwrap(), GlyphSet::Unicode).join(\"\\n\
   │        │ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
   │        │       │                 
   │ Return │       │                 
-  │◂───────│       │                 
+  │◄───────│       │                 
   │        │       │                 
 ┌─┴─┐    ┌─┴─┐   ┌─┴─┐               
 │ A │    │ B │   │ C │               

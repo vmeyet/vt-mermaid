@@ -160,7 +160,7 @@ fn rules(page: &Page) -> String {
          |---|---|---|\n\
          | Labels | 50 × the share found | Node and edge labels together. A label is found when every word of it appears somewhere in the drawing, markup removed. Full points when mermaid expects no label. |\n\
          | Fits | 20 or 0 | The widest row is at most the columns asked for. |\n\
-         | Arrowheads | 15 × (1 − min(\\|drawn − expected\\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. {} count triangles and diamonds too. {} count none, so every drawing of them gets these 15 points. |\n\
+         | Arrowheads | 15 × (1 − min(\\|drawn − expected\\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. {} leave hollow heads out, as a block arrow draws them on its own sides. {} count triangles and diamonds too. {} count none, so every drawing of them gets these 15 points. |\n\
          | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In {} only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. {} count none, for every tool: they have no edges to cross, so a `┼` there is where two of their parts meet. |\n\n\
          - A refusal, a crash or a timeout scores 0.\n\
          - The mean is over the inputs where mermaid's meaning has at least one node: {}.\n\
@@ -170,6 +170,7 @@ fn rules(page: &Page) -> String {
          - mermaid-text, mermaid-ascii and beautiful-mermaid get the source without its front matter (`---` … `---`), which they refuse; termaid gets it whole, as vt-mermaid does.\n\
          - The full rules are in the [scoreboard's metrics](../scoreboard/README.md#metrics).\n",
         page.mermaid,
+        kinds_where(|kind| kind.heads() == Heads::Solid),
         kinds_where(|kind| kind.heads() == Heads::Class),
         kinds_where(|kind| kind.heads() == Heads::Uncounted),
         kinds_where(|kind| kind.crossings() == Crossings::JoinedAllRound),

@@ -13,7 +13,7 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
 │ ╰─────────┬───╯    ╰──┬──────────╯ │
 │           │           │            │
 │     via_AWSBatch  messages         │
-│           ▾           ▾            │
+│           ▼           ▼            │
 │        ╭─ container_Beta ─╮        │
 │        │                  │        │
 │        │ ┌───────────┐    │        │

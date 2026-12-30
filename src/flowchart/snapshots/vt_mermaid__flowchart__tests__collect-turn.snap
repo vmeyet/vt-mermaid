@@ -7,41 +7,41 @@ expression: "rows(&drawing.canvas).join(\"\\n\")"
                   ╰───────────┬────────────╯                                                    
                               │                                                                 
                               │                                                                 
-                              ▾                                                                 
+                              ▼                                                                 
                  ┌──────────────────────────┐                                                   
                  │         collect          │                                                   
                  │ the model reads the turn │                                                   
                  └────────────┬─────────────┘                                                   
-                            ▴ │                                                                 
+                            ▲ │                                                                 
                   ┌─────────┘ │                                                                 
-                  │           ▾                                                                 
+                  │           ▼                                                                 
                   │     ╱────────────╲                                                          
                   │     │ Tool call? │                                                          
                   │     ╲────┬─┬─────╱                                                          
         ┌─────────┼──────────┘ │                                                                
        yes        │            │                                                                
-        ▾   not complete       │                                                                
+        ▼   not complete       │                                                                
 ┌───────────────┐ │            │           ╱──────────────────╲                                 
-│     tools     │ │            └────no────▸│ Record complete? │                                 
+│     tools     │ │            └────no────►│ Record complete? │                                 
 │ record values │ │                        ╲────┬────────────┬╱                                 
 └────────┬──────┘ │                             │            │                                  
          │        │                             │           yes                                 
          │        │                             │            │                                  
-         ▾        │                             │            ▾                                  
+         ▼        │                             │            ▼                                  
         ╱─────────┴───────╲                     │  ╱───────────────────╲                        
         │ Record changed? │                     │  │ Card files differ │                        
         ╲──────┬──┬───────╱                     │  │   from Request?   │                        
                │  └──────────────────┐         no  ╲───────┬─┬─────────╱                        
            complete                  │          │          │ │                                  
                │                 no change      ├────no────┘ │ yes                              
-               ▾                     ▾          │            ▾                                  
+               ▼                     ▼          │            ▼                                  
      ┌────────────────────┐    ╭───────────╮    │ ┏━━━━━━━━━━━━━━━━━━━━━┓                       
      │ showSubmissionCard │    ( Turn ends )    │ ┃  checkRecordAgain   ┃                       
      │  card with files   │    ╰───────────╯    │ ┃ rules checked again ┃                       
      └────────────────────┘                     │ ┗━━━━━━━━┯━┯━┯━━━━━━━━┛                       
                                     ┌───────────┴──────────┘ │ └────────────────────┐           
                                     │      rule broken  rules pass            login needed      
-                                    ▾                        ▾                      ▾           
+                                    ▼                        ▼                      ▼           
                          ┌──────────────────────┐    ┏━━━━━━━━━━━━━━━━━━━━━┓    ┌──────────────┐
                          │        reply         │    ┃  showRefreshedCard  ┃    │ Connect card │
                          │ model text to Member │    ┃ new card, all files ┃    └──────────────┘

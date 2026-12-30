@@ -30,32 +30,32 @@ The path from source to cells, drawn by vt-mermaid itself:
                                            └───┬────┘
                                                │
                                                │
-                                               ▾
+                                               ▼
                                       ┌─────────────────┐
                                       │ source: prepare │
                                       └────────┬────────┘
                                                │
                                                │
-                                               ▾
+                                               ▼
                                             ╱──────╲
                                             │ kind │
                                             ╲┬─┬─┬─╱
                ┌─────────────────────────────┘ │ └──────────────────────────┐
   flowchart, state, class, ER…             sequence                     any other
-               ▾                               ▾                            ▾
+               ▼                               ▼                            ▼
        ┌────────────────┐         ┌──────────────────────────┐    ┌────────────────────┐
        │ parse, diagram │         │ sequence: parse, diagram │    │ Error::Unsupported │
        └───────┬────────┘         └────────────┬─────────────┘    └────────────────────┘
                │                               │
                │                               │
-               ▾                               ▾
+               ▼                               ▼
 ┌─────────────────────────────┐    ┌────────────────────────┐
 │ graph: layout, port, route, │ ┌──┤ sequence: layout, draw │
 │      edge_label, draw       ├┐│  └────────────────────────┘
 └─────────────────────────────┘││
                                ││
                                ││
-                               ▾▾
+                               ▼▼
                     ┌───────────────────────┐
                     │ Canvas of Paint cells │
                     └───────────────────────┘
@@ -573,7 +573,7 @@ What mermaid 12.4 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 - vt-canvas draws each outline (`Canvas::shape`), so every glyph follows the glyph set.
 - A node is its label plus a space and the shape's inset on each side.
 - A node is a figure (`graph::diagram::Figure`): an outline around its label, a box pointing out of some of its sides, a symbol on one cell (`Canvas::symbol`), a junction on one cell, or a heavy bar across the flow of its group, the last three without their label.
-  A pointing box draws a hollow head (`▹`, `▿`…) in the middle of each side it points out of, so it is not read as an edge's arrow; it is at least 5 columns wide, so a head on its top or bottom stands off the corners.
+  A pointing box draws a hollow head (`▻`, `▽`…) in the middle of each side it points out of, so it is not read as an edge's arrow; it is at least 5 columns wide, so a head on its top or bottom stands off the corners.
   Every edge joins a symbol's or a junction's cell, from any side, and a bar's cells each way across it.
   A junction is drawn as a dot (`⬤`, `*` in ASCII) on the cell its edges meet at, so it reads apart from two edges crossing (`┼`).
 - Compartments: a node may hold lines under its label, each list in a compartment below a rule (`├───┤`), from the left.
@@ -703,7 +703,7 @@ Each path is the cheapest on the grid, priced in steps:
 - Lines cross only at a right angle, never where one turns or ends, and never run on a node's border or along another line they do not share a trunk with.
   They keep a cell off a node they pass wherever going round costs less, and a free column beside the side of a node they leave or join before running up or down along it.
 - Two lines crossing draw `┼` (vt-canvas).
-- The arrow sits on the cell before the target; a line may turn there into `▾` or `▴`, never into `▸` or `◂`.
+- The arrow sits on the cell before the target; a line may turn there into `▼` or `▲`, never into `►` or `◄`.
 - An edge ending on tips (a class relation's head, a crow's foot) runs straight through as many cells next to that end as it has tips, never turning or crossing there, and no later edge crosses them.
   Ranks stand apart by the tips of an edge at both ends and one cell more.
   Tips of two cells or more at one end (crow's feet) keep a line cell beside them before a label or the other end's tips, so the line still shows whether it is dashed.
@@ -766,7 +766,7 @@ Each path is the cheapest on the grid, priced in steps:
 - Lifelines are light, heavy where the participant is active (`activate`, `+`), from the message that starts it to the one that ends it; they join their heads' borders.
 - A message, a block's border or divider and a note pass in front of a lifeline: the lifeline stops there instead of crossing.
 - Arrows: solid `─` or dotted `╌`.
-  A filled, open or half arrow head draws `▸`, an open one (`->`) none, a cross (`-x`) `╳`, and a two-way message has a head at each end.
+  A filled, open or half arrow head draws `►`, an open one (`->`) none, a cross (`-x`) `╳`, and a two-way message has a head at each end.
   A half arrow written head first (`/|-`) points back at the sender.
 - Boxes of participants frame their heads, with the box's name, and their feet; block frames are square, notes rounded, and `rect` dashed without a title.
 - A box's frame is in its colour, and so is a `rect`'s, with the messages inside it, those of a block in it included: a colour `style` reads (`Style::coloured`).
@@ -792,7 +792,7 @@ Each path is the cheapest on the grid, priced in steps:
 - Every column is as wide as the widest text, wrapped to an equal share of the width, 24 columns at most and 10 at least; columns are 2 apart.
 - Every column is also wide enough for each section's title to stand whole over its columns; a title too wide for the width makes the timeline too wide across, so it is drawn down, and is cut to its share only once words are fitted to their lines.
 - A section's title starts over its first column, with a rule after it to their end; an empty section takes a column, as mermaid gives it one.
-- The axis runs under every box and ends in `▸`.
+- The axis runs under every box and ends in `►`.
 
 ### Down
 
@@ -906,15 +906,15 @@ Bars take their state's role, the axis and the markers' lines `Edge`, names, lab
 - A namespace is a group framed with its label, a lollipop a stadium with its name, a note a rounded box linked to its class by a dashed line without heads.
 - A relation is an edge, dashed when written `..`, from its first class to its second, so the first ranks above.
   Its label goes on it as a flowchart edge's, and the texts in quotes at its ends stand beside each end.
-- Edges with a hollow head at one side of a class share it, so a parent's children hang from one `▵` on one trunk.
+- Edges with a hollow head at one side of a class share it, so a parent's children hang from one `△` on one trunk.
 - Heads stand on the cell next to the class, the line straight through it but for an arrow, which may stand where the line turns as a flowchart's does; none is East Asian ambiguous:
 
   | Written | Means | Drawn (ASCII) |
   |---|---|---|
-  | `<\|`, `\|>` | inheritance, realization when dotted | `▵ ▹ ▿ ◃` (`^ > v <`) pointing at the parent |
+  | `<\|`, `\|>` | inheritance, realization when dotted | `△ ▻ ▽ ◅` (`^ > v <`) pointing at the parent |
   | `*` | composition | `⬥` (`#`) |
   | `o` | aggregation | `⬦` (`o`) |
-  | `<`, `>` | dependency, association | `▴ ▸ ▾ ◂` (`^ > v <`), the flowchart arrow |
+  | `<`, `>` | dependency, association | `▲ ► ▼ ◄` (`^ > v <`), the flowchart arrow |
   | `()` | lollipop | `o` |
 
 ### ER diagrams

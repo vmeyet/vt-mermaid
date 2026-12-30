@@ -10,7 +10,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
    └──────────────┘        └──────┬───────┘        └──────┬───────┘        └──────┬───────┘   
           o                       ╎                       ╎                       ╎           
     <<contains>>             <<copies>>              <<derives>>            <<satisfies>>     
-          │                       ▾                       ▾                       ▾           
+          │                       ▼                       ▼                       ▼           
 ┌─────────┴──────────┐  ┌────────────────────┐  ┌────────────────────┐  ┌────────────────────┐
 │  <<Requirement>>   │  │  <<Requirement>>   │  │  <<Requirement>>   │  │  <<Requirement>>   │
 │       req_0        │  │       req_1        │  │       req_2        │  │       req_3        │
@@ -31,7 +31,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
    └──────┬───────┘        └──────┬───────┘        └──────┬───────┘                           
           ╎                       ╎                       ╎                                   
     <<verifies>>             <<refines>>             <<traces>>                               
-          ▾                       ▾                       ▾                                   
+          ▼                       ▼                       ▼                                   
 ┌────────────────────┐  ┌────────────────────┐  ┌────────────────────┐                        
 │  <<Requirement>>   │  │  <<Requirement>>   │  │  <<Requirement>>   │                        
 │       req_4        │  │       req_5        │  │       req_6        │                        

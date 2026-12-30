@@ -9,7 +9,7 @@ expression: "measure::rows(&crate::render(source, 60).unwrap()).join(\"\\n\")"
 ┌────┐ │         
 │ N1 ├─┤         
 └────┘ │    ┌───┐
-       ├───▸│ T │
+       ├───►│ T │
 ┌────┐ │    └───┘
 │ N2 ├─┤         
 └────┘ │         

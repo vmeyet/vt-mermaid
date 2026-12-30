@@ -184,8 +184,8 @@ mod tests {
     fn a_pointing_box_draws_a_hollow_head_in_the_middle_of_each_side_it_points_out_of() {
         let pointing = |ways: Ways| drawn(Figure::Pointing(ways), &Label::wrapped("Yes", Markup::None));
 
-        assert_eq!(pointing(Ways { right: true, ..Ways::default() }), ["┌─────┐", "│ Yes ▹", "└─────┘"]);
-        assert_eq!(pointing(Ways { up: true, down: true, left: true, ..Ways::default() }), ["┌──▵──┐", "◃ Yes │", "└──▿──┘"]);
+        assert_eq!(pointing(Ways { right: true, ..Ways::default() }), ["┌─────┐", "│ Yes ▻", "└─────┘"]);
+        assert_eq!(pointing(Ways { up: true, down: true, left: true, ..Ways::default() }), ["┌──△──┐", "◅ Yes │", "└──▽──┘"]);
     }
 
     #[test]

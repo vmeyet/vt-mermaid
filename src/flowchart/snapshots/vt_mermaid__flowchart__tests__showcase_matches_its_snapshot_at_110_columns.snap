@@ -7,14 +7,14 @@ expression: "rows(&render(include_str!(\"../../tests/spike/showcase.mmd\"),\n110
                                ╰────────────┬─────────────╯                                                   
                                             │                                                                 
                                             │                                                                 
-                                            ▾                                                                 
+                                            ▼                                                                 
                                ┌──────────────────────────┐                                                   
                                │         collect          │                                                   
-                       ┌──────▸│ the model reads the turn │                                                   
+                       ┌──────►│ the model reads the turn │                                                   
                        │       └────────────┬─────────────┘                                                   
                        │                    │                                                                 
                        │                    │                                                                 
-                       │                    ▾                                                                 
+                       │                    ▼                                                                 
                        │              ╱────────────╲                                                          
                        │              │ Tool call? │                                                          
                        │              ╲────┬─┬─────╱                                                          
@@ -22,14 +22,14 @@ expression: "rows(&render(include_str!(\"../../tests/spike/showcase.mmd\"),\n110
                        │         │                     │                                                      
                  not complete   yes                   no                                                      
                       ╭┼─────────┼─── ✓ Checks ────────┼─────────────╮                                        
-                      ││         ▾                     ▾             │                                        
+                      ││         ▼                     ▼             │                                        
                       ││ ┌───────────────┐      ╱──────────────────╲ │                                        
                       ││ │     tools     │      │ Record complete? │ │                                        
                       ││ │ record values │      ╲──────┬─┬─────────╱ │                                        
                       ││ └───────┬───────┘             │ │           │                                        
                       ││         │          ┌────no────┘ │ yes       │                                        
                       ││         │          │            │           │                                        
-                      ││         ▾          │            ▾           │                                        
+                      ││         ▼          │            ▼           │                                        
                       ││╱─────────────────╲ │  ╱───────────────────╲ │                                        
                       │└┤ Record changed? │ │  │ Card files differ │ │                                        
                       │ ╲──────┬─┬────────╱ │  │   from Request?   │ │                                        
@@ -38,14 +38,14 @@ expression: "rows(&render(include_str!(\"../../tests/spike/showcase.mmd\"),\n110
           │           ╰──────────┼──────────┼───┼────────────────────╯            │                           
       complete               no change      └┬──┘                                yes                          
           │                      │           │                                    │                           
-          ▾                      ▾           │                                    ▾                           
+          ▼                      ▼           │                                    ▼                           
 ┌────────────────────┐    ╭─────────────╮    │   ┌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐    ┏━━━━━━━━━━━━━━━━━━━━━┓                
 │ showSubmissionCard │    ( ⚑ Turn ends )    │   ╎ legacy flow v1 ╎    ┃  checkRecordAgain   ┃                
 │  card with files   │    ╰──────┬──────╯ no │   └╌╌╌╌╌╌╌┬╌╌╌╌╌╌╌╌┘    ┃ rules checked again ┃                
 └─────────┬──────────┘           │           │ ┌╌╌╌╌╌╌╌╌╌┘             ┗━┯━┯━━━━━━━━┯━━━━━━━━┛                
           └──────────────────────┴───────────┤ ╎        ┌────────────────┘ │        └───────────────┐         
                                              │ ╎   rule broken        rules pass              login needed    
-                                             ▾ ▾        ▾                  ▾                        ▾         
+                                             ▼ ▼        ▼                  ▼                        ▼         
                                     ┌──────────────────────┐    ┏━━━━━━━━━━━━━━━━━━━━━┓    ┌─────────────────┐
                                     │        reply         │    ┃  showRefreshedCard  ┃    │ 🔒 Connect card │
                                     │ model text to Member │    ┃ new card, all files ┃    └─────────────────┘
