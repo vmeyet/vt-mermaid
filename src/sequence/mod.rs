@@ -1,5 +1,6 @@
 //! Sequence diagrams: participants side by side, what happens between them from top to bottom.
 
+mod backdrop;
 mod diagram;
 mod draw;
 mod layout;
@@ -183,8 +184,24 @@ mod tests {
     const COLOURED: &str = "sequenceDiagram\n  box rgb(25, 113, 194) Our app\n    participant Enroll\n  end\n  participant Slack\n  Slack->>Enroll: click with trigger_id\n  rect rgba(47, 158, 68, 0.18)\n    Slack->>Enroll: view_submission\n  end";
 
     #[test]
-    fn a_box_and_a_rect_style_their_frames_and_the_messages_inside_in_their_colours() {
+    fn a_box_fills_its_area_and_a_faint_rect_only_takes_its_border() {
         insta::assert_snapshot!(painted(&render(COLOURED, 100).unwrap()));
+    }
+
+    #[test]
+    fn a_rect_fills_the_area_behind_what_it_holds_but_notes_and_an_inner_rect_fills_its_own() {
+        let source = "sequenceDiagram\n  rect rgb(200, 220, 255)\n    A->>+B: hi\n    Note over A: kept\n    rect rgb(30, 60, 120)\n      loop daily\n        B->>B: work\n      end\n    end\n    B-->>-A: done\n  end";
+
+        insta::assert_snapshot!(painted(&render(source, 60).unwrap()));
+    }
+
+    #[test]
+    fn a_faint_rect_keeps_the_fill_of_the_one_holding_it() {
+        let source = "sequenceDiagram\n  rect rgb(204, 221, 255)\n    rect rgba(255, 0, 0, 0.3)\n      A->>B: hi\n    end\n  end";
+        let canvas = render(source, 60).unwrap();
+
+        let label = canvas.rows(GlyphSet::Unicode).flatten().find(|run| run.text.contains("hi")).unwrap();
+        assert_eq!(label.role.fill.map(|fill| fill.to_string()).as_deref(), Some("#ccddff"));
     }
 
     #[test]

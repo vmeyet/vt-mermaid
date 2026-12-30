@@ -1,15 +1,18 @@
-//! Draws a placement on a canvas: lifelines, boxes of participants, block frames, heads, notes, then messages.
+//! Draws a placement on a canvas: the areas filled, lifelines, boxes of participants, block frames, heads, notes, then
+//! messages.
 //!
 //! A message, a frame's border or a note passes in front of a lifeline: the lifeline stops there instead of crossing.
+//! What stands on a filled area takes no colour of its own, so that the caller picks one that reads on the fill; heads
+//! and notes are not filled, as mermaid fills them with its theme's colours.
 
 use vt_canvas::{Canvas, Corner, Direction, LineKind, Point, Rect, Shape};
 
+use super::backdrop::{Backdrop, Filled};
 use super::diagram::Figure;
 use super::layout::{Area, Cell, Frame as Block, Head, Layout, Lifeline, Message};
 use super::parse::Tip;
 use crate::error::{Error, MAX_CELLS};
 use crate::label::Label;
-use crate::paint::Rgb;
 use crate::settings::Settings;
 use crate::style::Style;
 use crate::title::Titled;
@@ -33,15 +36,15 @@ pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> 
     };
     let size = |value: i32| u16::try_from(value).map_err(|_overflow| too_large());
     let Titled { canvas, top } = Titled::new(title, size(width)?, size(height)?, settings)?;
-    let mut pen = Pen { canvas, origin: (bounds.left, bounds.top - i32::from(top)) };
+    let mut pen = Pen::on(canvas, (bounds.left, bounds.top - i32::from(top)), layout);
     for lifeline in &layout.lifelines {
         pen.lifeline(lifeline);
     }
     for (x, y) in crossings(layout) {
-        pen.text(x, y, " ", Role::Plain.into());
+        pen.text(x, y, " ", pen.over_backdrop((x, y), Role::Plain.into()));
     }
     for group in &layout.groups {
-        pen.frame(group.area, LineKind::Light, Corner::Rounded, group.title.as_deref(), group.colour);
+        pen.frame(group.area, LineKind::Light, Corner::Rounded, group.title.as_deref(), group.style);
     }
     for block in &layout.frames {
         pen.block(block);
@@ -50,26 +53,47 @@ pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> 
         pen.head(head);
     }
     for note in &layout.notes {
-        pen.frame(note.area, LineKind::Light, Corner::Rounded, None, None);
+        pen.frame(note.area, LineKind::Light, Corner::Rounded, None, Style::default());
         pen.centred(&note.label, note.area.left + 2, note.area.top + 1, note.area.right - note.area.left - 3, Role::Label.into());
     }
     for message in &layout.messages {
         pen.message(message);
     }
     for cross in &layout.crosses {
-        pen.canvas.tip(pen.point(cross.x, cross.y), Direction::Right, vt_canvas::Tip::Cross, Role::Edge.into());
+        let paint = pen.over_backdrop((cross.x, cross.y), Role::Edge.into());
+        pen.canvas.tip(pen.point(cross.x, cross.y), Direction::Right, vt_canvas::Tip::Cross, paint);
     }
     Ok(pen.canvas)
 }
 
-/// The canvas and where the placement's origin falls on it.
+/// The canvas, where the placement's origin falls on it, and what fills it behind the drawing.
 #[derive(Debug)]
 struct Pen {
     canvas: Canvas<Paint>,
     origin: (i32, i32),
+    backdrop: Backdrop,
 }
 
 impl Pen {
+    /// A pen on an empty `canvas`, whose filled areas it paints.
+    fn on(canvas: Canvas<Paint>, origin: (i32, i32), layout: &Layout) -> Self {
+        let mut pen = Self { backdrop: Backdrop::default(), canvas, origin };
+        let areas = layout.groups.iter().map(|group| (group.area, group.style));
+        let outermost_first = areas.chain(layout.frames.iter().rev().map(|frame| (frame.area, frame.style)));
+        let filled: Vec<Filled> =
+            outermost_first.filter_map(|(area, style)| Some(Filled { border: pen.rect(area), fill: style.fill? })).collect();
+        let cards = layout.heads.iter().map(|head| head.area).chain(layout.notes.iter().map(|note| note.area));
+        let cards: Vec<Rect> = cards.map(|area| pen.rect(area)).collect();
+        pen.backdrop = Backdrop::new(pen.canvas.width(), pen.canvas.height(), &filled, &cards);
+        pen.backdrop.paint(&mut pen.canvas);
+        pen
+    }
+
+    /// `paint` on what fills the area at column `x`, row `y`.
+    fn over_backdrop(&self, (x, y): (i32, i32), paint: Paint) -> Paint {
+        Paint { fill: self.backdrop.at(self.point(x, y)), ..paint }
+    }
+
     fn point(&self, x: i32, y: i32) -> Point {
         let cell = |value: i32| u16::try_from(value).unwrap_or(u16::MAX);
         Point::new(cell(x - self.origin.0), cell(y - self.origin.1))
@@ -96,21 +120,34 @@ impl Pen {
         self.canvas.vertical(from.x, from.y, to.y, kind, paint);
     }
 
-    /// A frame with its title in the top border after `┌─ `, cut with an ellipsis to leave ` ─┐`, in `colour`.
-    fn frame(&mut self, area: Area, kind: LineKind, corner: Corner, title: Option<&str>, colour: Option<Rgb>) {
+    /// The same down a column that areas of different fills cross: each run of rows reaches the first row of the next,
+    /// which draws over it, so the line has no gap.
+    fn vertical_over_backdrop(&mut self, x: i32, from_y: i32, to_y: i32, kind: LineKind) {
+        let mut y = from_y;
+        while y < to_y {
+            let paint = self.over_backdrop((x, y), Role::Edge.into());
+            let next = (y + 1..to_y).find(|&row| self.over_backdrop((x, row), Role::Edge.into()) != paint).unwrap_or(to_y);
+            self.vertical(x, y, next, kind, paint);
+            y = next;
+        }
+    }
+
+    /// A frame in the border colour of `style`, with its title in the top border after `┌─ `, cut with an ellipsis to
+    /// leave ` ─┐`.
+    fn frame(&mut self, area: Area, kind: LineKind, corner: Corner, title: Option<&str>, style: Style) {
         let rect = self.rect(area);
-        let paint = Style::coloured(colour).lines(Role::Group);
-        self.canvas.frame(rect, kind, corner, paint);
+        let corner_at = (area.left, area.top);
+        self.canvas.frame(rect, kind, corner, self.over_backdrop(corner_at, style.lines(Role::Group)));
         if let Some(title) = title {
-            self.title(area, area.top, title, paint);
+            self.title(area, area.top, title, self.over_backdrop(corner_at, Role::Group.into()));
         }
     }
 
     /// A block's frame, square, dashed for a `rect`, and its dividers, dashed lines with their titles.
     fn block(&mut self, block: &Block) {
         let kind = if block.dashed { LineKind::Dashed } else { LineKind::Light };
-        self.frame(block.area, kind, Corner::Square, Some(block.title.as_str()), block.colour);
-        let paint = Style::coloured(block.colour).lines(Role::Group);
+        self.frame(block.area, kind, Corner::Square, Some(block.title.as_str()), block.style);
+        let paint = self.over_backdrop((block.area.left, block.area.top), Role::Group.into());
         for divider in &block.dividers {
             self.horizontal(divider.row, block.area.left, block.area.right, LineKind::Dashed, paint);
             self.title(block.area, divider.row, &divider.title, paint);
@@ -152,10 +189,10 @@ impl Pen {
         if lifeline.bottom <= lifeline.top {
             return;
         }
-        self.vertical(lifeline.x, lifeline.top, lifeline.bottom, LineKind::Light, Role::Edge.into());
+        self.vertical_over_backdrop(lifeline.x, lifeline.top, lifeline.bottom, LineKind::Light);
         for span in lifeline.active.iter().filter(|span| span.top < lifeline.bottom) {
             let (start, end) = (span.top.max(lifeline.top), span.bottom.max(span.top + 1).min(lifeline.bottom));
-            self.vertical(lifeline.x, start, end, LineKind::Heavy, Role::Edge.into());
+            self.vertical_over_backdrop(lifeline.x, start, end, LineKind::Heavy);
         }
     }
 
@@ -183,10 +220,9 @@ impl Pen {
         }
     }
 
-    /// The line, its tips and its label, in the colour of the block holding it.
+    /// The line, its tips and its label, on what fills the area holding it.
     fn message(&mut self, message: &Message) {
-        let style = Style::coloured(message.colour);
-        let (line, text) = (style.lines(Role::Edge), style.text());
+        let [line, text] = [Role::Edge, Role::Label].map(|role| self.over_backdrop((message.start, message.row), role.into()));
         let kind = if message.dotted { LineKind::Dashed } else { LineKind::Light };
         let (start, end, row) = (message.start, message.end, message.row);
         if message.to_itself {

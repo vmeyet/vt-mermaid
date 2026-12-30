@@ -198,9 +198,11 @@ impl Styling {
 }
 
 impl Style {
-    /// Lines and text in `colour`, without a fill, as a sequence diagram's `rect` and `box` draw what they hold.
-    pub(crate) const fn coloured(colour: Option<Rgb>) -> Self {
-        Self { stroke: colour, colour, fill: None, line: None }
+    /// An area of a sequence diagram, a `rect` or a `box`, filled with the CSS colour `value`, its border in the same colour.
+    pub(crate) fn area(value: &str) -> Self {
+        let Some((rgb, alpha)) = css_colour(value) else { return Self::default() };
+        let shown_from = |faintest| (alpha >= faintest).then_some(rgb);
+        Self { stroke: shown_from(FAINTEST), fill: shown_from(FAINTEST_FILL), ..Self::default() }
     }
 
     /// The line drawn where the part would draw `kind` without styles.
@@ -273,14 +275,6 @@ fn without_important(value: &str) -> &str {
         Some((before, after)) if after.trim().eq_ignore_ascii_case("important") => before.trim_end(),
         _ => value,
     }
-}
-
-/// A CSS colour as a line or text colour, none once fainter than [`FAINTEST`].
-///
-/// A terminal has no backdrop to blend a faint colour into, so the alpha only says whether the colour shows.
-pub(crate) fn colour(value: &str) -> Option<Rgb> {
-    let (rgb, alpha) = css_colour(value)?;
-    (alpha >= FAINTEST).then_some(rgb)
 }
 
 /// A CSS colour and its alpha, from 0 to 1: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(…)`, `rgba(…)`, `hsl(…)`,

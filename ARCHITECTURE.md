@@ -193,6 +193,8 @@ Each follows the grammar of the same name in mermaid 12.4.1.
 - **Requirement** (`requirementDiagram.jison`): boxes with their type over their name, dashed arrows named after the relation.
   `contains` is a solid line from a crossed ring, `⊕`.
 - **Sequence** (`sequenceDiagram.jison`): one event after the other, a row apart.
+  A `rect` and a `box` fill their area and border it; what stands on the fill takes no colour, so the caller picks one that reads there.
+  Heads and notes are not filled, as mermaid fills them with its theme's colours.
   A lifeline stops behind a message or a frame instead of crossing it, and is heavy while its participant is active.
 - **Mindmap** (`mindmap.jison`): an outline, not a picture, so a reader can tell each topic's parent; tests read the parents back from the drawing.
   A branch's series is on its lines and its first topic; topics under it keep the text colour, as colours of a palette read badly in long texts.

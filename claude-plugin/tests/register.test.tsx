@@ -54,6 +54,19 @@ test('text on a fill with no colour of its own is drawn black on a pale fill and
   await ui.unmount()
 })
 
+test('lines and texts in the filled area of a sequence diagram are drawn black on a pale fill and white on a dark one', async $ => {
+  const ui = await $.ui.mount(
+    closed('sequenceDiagram\n  rect rgb(200, 220, 255)\n    A->>B: pale\n  end\n  rect rgb(30, 60, 120)\n    A->>B: dark\n  end'),
+  )
+
+  const runs = await ui.findAll({ type: 'Text' })
+  const coloursOn = (fill: string) => [...new Set(runs.filter(run => run.props['backgroundColor'] === fill && run.text.trim() !== '').map(run => run.props['color']))]
+  expect(coloursOn('#c8dcff')).toEqual(['#000000'])
+  expect(coloursOn('#1e3c78')).toEqual(['#ffffff'])
+  expect(runs.some(run => run.text.includes('pale') && run.props['backgroundColor'] === '#c8dcff')).toBe(true)
+  await ui.unmount()
+})
+
 test('a label marked bold or italic is drawn bold or italic', async $ => {
   const ui = await $.ui.mount(closed('flowchart LR\n  A["<b>bold</b> <i>it</i> plain"]'))
 

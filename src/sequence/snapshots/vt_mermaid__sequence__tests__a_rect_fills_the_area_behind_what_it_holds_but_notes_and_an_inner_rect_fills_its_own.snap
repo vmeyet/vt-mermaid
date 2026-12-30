@@ -1,0 +1,39 @@
+---
+source: src/sequence/mod.rs
+expression: "painted(&render(source, 60).unwrap())"
+---
+   ┌───┐   ┌───┐                  │ ................................. │ .................................
+   │ A │   │ B │                  │ ................................. │ .................................
+   └─┬─┘   └─┬─┘                  │ ................................. │ .................................
+     │       │                    │ ................................. │ .................................
+┌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐ │ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa │ .................................
+╎    │       │                  ╎ │ a...............................a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎    │  hi   │                  ╎ │ a...............................a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎    │──────►╽                  ╎ │ a...............................a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎    │       ┃                  ╎ │ a...............................a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎ ╭──────╮   ┃                  ╎ │ a...............................a │ .a........aaaaaaaaaaaaaaaaaaaaaa.
+╎ │ kept │   ┃                  ╎ │ a...............................a │ .a........aaaaaaaaaaaaaaaaaaaaaa.
+╎ ╰──────╯   ┃                  ╎ │ a...............................a │ .a........aaaaaaaaaaaaaaaaaaaaaa.
+╎    │       ┃                  ╎ │ a...............................a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎    │   ┌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐ ╎ │ a........bbbbbbbbbbbbbbbbbbbbbb.a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎    │   ╎   ┃                ╎ ╎ │ a........b....................b.a │ .aaaaaaaaabbbbbbbbbbbbbbbbbbbbaa.
+╎    │   ╎ ┌─ loop [daily] ─┐ ╎ ╎ │ a........b....................b.a │ .aaaaaaaaabbbbbbbbbbbbbbbbbbbbaa.
+╎    │   ╎ │ ┃              │ ╎ ╎ │ a........b....................b.a │ .aaaaaaaaabbbbbbbbbbbbbbbbbbbbaa.
+╎    │   ╎ │ ┃ work         │ ╎ ╎ │ a........b....................b.a │ .aaaaaaaaabbbbbbbbbbbbbbbbbbbbaa.
+╎    │   ╎ │ ┃──┐           │ ╎ ╎ │ a........b....................b.a │ .aaaaaaaaabbbbbbbbbbbbbbbbbbbbaa.
+╎    │   ╎ │ ┃◄─┘           │ ╎ ╎ │ a........b....................b.a │ .aaaaaaaaabbbbbbbbbbbbbbbbbbbbaa.
+╎    │   ╎ │ ┃              │ ╎ ╎ │ a........b....................b.a │ .aaaaaaaaabbbbbbbbbbbbbbbbbbbbaa.
+╎    │   ╎ └────────────────┘ ╎ ╎ │ a........b....................b.a │ .aaaaaaaaabbbbbbbbbbbbbbbbbbbbaa.
+╎    │   ╎   ┃                ╎ ╎ │ a........b....................b.a │ .aaaaaaaaabbbbbbbbbbbbbbbbbbbbaa.
+╎    │   └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎ │ a........bbbbbbbbbbbbbbbbbbbbbb.a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎    │       ┃                  ╎ │ a...............................a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎    │ done  ┃                  ╎ │ a...............................a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎    │◄╌╌╌╌╌╌╿                  ╎ │ a...............................a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+╎    │       │                  ╎ │ a...............................a │ .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ │ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa │ .................................
+     │       │                    │ ................................. │ .................................
+   ┌─┴─┐   ┌─┴─┐                  │ ................................. │ .................................
+   │ A │   │ B │                  │ ................................. │ .................................
+   └───┘   └───┘                  │ ................................. │ .................................
+a #c8dcff
+b #1e3c78

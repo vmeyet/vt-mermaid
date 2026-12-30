@@ -12,6 +12,8 @@ pub struct Paint {
     /// The colour of the cell's character, as the source's styles set it.
     pub colour: Option<Rgb>,
     /// The colour behind the cell's character, as the source's styles set it.
+    ///
+    /// Where `colour` is none, the role's colour may not read on it: black or white, whichever contrasts more, does.
     pub fill: Option<Rgb>,
 }
 

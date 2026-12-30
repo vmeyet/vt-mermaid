@@ -18,7 +18,7 @@ The older `/plugin marketplace add vmeyet/vt-mermaid` still works.
 ## What you see
 
 - Each ` ```mermaid ` block is drawn as a diagram, as wide as the reply has room for.
-- Colours come from your theme, or from the diagram's own `classDef`, `style` and `linkStyle`.
+- Colours come from your theme, or from the diagram's own `classDef`, `style` and `linkStyle`, and the `rect` and `box` of a sequence diagram.
   A `stroke-width` of 3 or more draws heavy lines.
   Each branch of a git graph or of a mindmap has a colour of its own.
   On a `fill`, text and lines with no colour of their own are drawn black or white, whichever reads better.

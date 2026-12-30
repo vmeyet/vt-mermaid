@@ -7,7 +7,7 @@ use super::diagram::{Diagram, Event, Figure};
 use super::parse::{Arrow, Block, Placement, Tip};
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
-use crate::paint::Rgb;
+use crate::style::Style;
 
 /// Spaces between two participants' heads, loose then tight.
 pub(super) const LOOSE: i32 = 3;
@@ -110,8 +110,6 @@ pub(super) struct Message {
     pub(super) label: Label,
     /// Where the label's first line starts.
     pub(super) label_at: Cell,
-    /// The colour of the innermost block holding it that has one.
-    pub(super) colour: Option<Rgb>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -127,7 +125,7 @@ pub(super) struct Frame {
     pub(super) title: String,
     pub(super) dashed: bool,
     pub(super) dividers: Vec<Divider>,
-    pub(super) colour: Option<Rgb>,
+    pub(super) style: Style,
 }
 
 /// `else`, `and` or `option`: a dashed line across a block, with its title.
@@ -141,7 +139,7 @@ pub(super) struct Divider {
 pub(super) struct Titled {
     pub(super) area: Area,
     pub(super) title: Option<String>,
-    pub(super) colour: Option<Rgb>,
+    pub(super) style: Style,
 }
 
 /// Lays `diagram` out as tight as `fit` asks.
@@ -231,7 +229,7 @@ struct OpenFrame {
     title: String,
     dashed: bool,
     dividers: Vec<Divider>,
-    colour: Option<Rgb>,
+    style: Style,
 }
 
 impl<'a> Rows<'a> {
@@ -267,7 +265,7 @@ impl<'a> Rows<'a> {
             }
         }
         let bands = self.bands(top, tallest).into_iter().zip(&self.diagram.groups);
-        let bands = bands.map(|(area, group)| Titled { area, title: group.name.clone(), colour: group.colour });
+        let bands = bands.map(|(area, group)| Titled { area, title: group.name.clone(), style: group.style });
         self.layout.groups.extend(bands);
         self.cursor = top + tallest + i32::from(!self.diagram.groups.is_empty());
         self.mark = self.cursor - 1;
@@ -292,7 +290,7 @@ impl<'a> Rows<'a> {
                 Event::Message { from, to, arrow, .. } => self.message(index, from, to, arrow, label),
                 Event::Note { first, last, placement, .. } => self.note(index, first, last, placement, label),
                 Event::Activation { participant, start } => self.activate(participant, start),
-                Event::Open { block, ref title, colour } => self.open(index, block, title, colour),
+                Event::Open { block, ref title, style } => self.open(index, block, title, style),
                 Event::Section { ref title } => self.section(title),
                 Event::Close => self.close(index),
             }
@@ -303,9 +301,7 @@ impl<'a> Rows<'a> {
     fn message(&mut self, index: usize, from: usize, to: usize, arrow: Arrow, label: &Label) {
         self.cursor += 1;
         let placed = if from == to { self.looped(from, label) } else { self.between(index, from, to, label) };
-        let colour = self.open.iter().rev().find_map(|frame| frame.colour);
-        let message =
-            Message { dotted: arrow.is_dotted(), tip: self.tip(index, from, to, arrow), back_tip: arrow.back_tip(), colour, ..placed };
+        let message = Message { dotted: arrow.is_dotted(), tip: self.tip(index, from, to, arrow), back_tip: arrow.back_tip(), ..placed };
         self.extents[index] = Some(extent(&message));
         self.destroy(index, [from, to], message.row);
         self.mark = message.row + i32::from(message.to_itself);
@@ -351,7 +347,6 @@ impl<'a> Rows<'a> {
             back_tip: Tip::None,
             label: label.clone(),
             label_at: Cell { x: label_x, y: label_top },
-            colour: None,
         }
     }
 
@@ -370,7 +365,6 @@ impl<'a> Rows<'a> {
             back_tip: Tip::None,
             label: label.clone(),
             label_at: Cell { x: x + 2, y: row - label_rows(label) },
-            colour: None,
         }
     }
 
@@ -407,10 +401,10 @@ impl<'a> Rows<'a> {
         }
     }
 
-    fn open(&mut self, index: usize, block: Block, title: &str, colour: Option<Rgb>) {
+    fn open(&mut self, index: usize, block: Block, title: &str, style: Style) {
         self.cursor += 1;
         let dashed = block == Block::Rect;
-        let frame = OpenFrame { top: self.cursor, event: index, title: title.to_owned(), dashed, dividers: Vec::new(), colour };
+        let frame = OpenFrame { top: self.cursor, event: index, title: title.to_owned(), dashed, dividers: Vec::new(), style };
         self.open.push(frame);
         self.cursor += 1;
     }
@@ -452,7 +446,7 @@ impl<'a> Rows<'a> {
         let area = Area { left, top: open.top, right, bottom: self.cursor };
         self.extents[open.event] = Some((left, right));
         self.extents[index] = Some((left, right));
-        self.layout.frames.push(Frame { area, title: open.title, dashed: open.dashed, dividers: open.dividers, colour: open.colour });
+        self.layout.frames.push(Frame { area, title: open.title, dashed: open.dashed, dividers: open.dividers, style: open.style });
         self.cursor += 1;
     }
 
@@ -475,7 +469,7 @@ impl<'a> Rows<'a> {
             tallest = tallest.max(head.height());
         }
         let bands = self.bands(top, tallest).into_iter().zip(&self.diagram.groups);
-        let bands = bands.map(|(area, group)| Titled { area, title: None, colour: group.colour });
+        let bands = bands.map(|(area, group)| Titled { area, title: None, style: group.style });
         self.layout.groups.extend(bands);
         self.layout
     }
@@ -520,15 +514,6 @@ mod tests {
             &Diagram::read_source(&format!("sequenceDiagram\n{body}")).unwrap(),
             Fit { wrap: Wrap::wide(LongWords::Break), gap: LOOSE, padding: PADDED },
         )
-    }
-
-    #[test]
-    fn a_message_takes_the_colour_of_the_innermost_block_holding_it_that_has_one() {
-        let layout = placed("A->>B: out\nrect rgb(255, 0, 0)\nloop always\nA->>B: in\nend\nend");
-
-        let red = Some(Rgb::new(255, 0, 0));
-        assert_eq!(layout.messages.iter().map(|message| message.colour).collect::<Vec<_>>(), [None, red]);
-        assert_eq!(layout.frames.iter().map(|frame| frame.colour).collect::<Vec<_>>(), [None, red]);
     }
 
     #[test]
