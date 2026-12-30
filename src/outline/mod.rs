@@ -32,6 +32,8 @@ pub(crate) struct Item {
     /// Where its parent is among the items, always before it.
     pub(crate) parent: Option<usize>,
     pub(crate) text: String,
+    /// The branch it is part of, drawn on its lines and on the name the branch starts with; none for a root.
+    pub(crate) branch: Option<Role>,
 }
 
 /// Draws `outline` in the first fit no wider than the settings allow: words kept whole, then broken over lines, each
@@ -47,15 +49,15 @@ pub(crate) fn render(outline: &Outline, settings: Settings) -> Result<Canvas<Pai
 /// Draws the lines of `layout`, `top` rows down, then its texts over them.
 fn draw(canvas: &mut Canvas<Paint>, layout: &Layout, top: u16) {
     for trunk in &layout.trunks {
-        canvas.vertical(trunk.x, trunk.from_y + top, trunk.to_y + top, LineKind::Light, Role::Edge.into());
+        canvas.vertical(trunk.x, trunk.from_y + top, trunk.to_y + top, LineKind::Light, trunk.role.into());
     }
     for branch in &layout.branches {
-        canvas.horizontal(branch.y + top, branch.from_x, branch.to_x, LineKind::Light, Role::Edge.into());
+        canvas.horizontal(branch.y + top, branch.from_x, branch.to_x, LineKind::Light, branch.role.into());
         canvas.text(Point::new(branch.to_x, branch.y + top), " ", Paint::default());
     }
     for text in &layout.texts {
         for (y, line) in (text.at.y + top..).zip(text.label.styled_lines()) {
-            line.write(canvas, Point::new(text.at.x, y), text.label.width, Role::Label.into());
+            line.write(canvas, Point::new(text.at.x, y), text.label.width, text.role.into());
         }
     }
 }
@@ -71,7 +73,7 @@ mod tests {
 
     /// An outline of `items`, each a text and where its parent is.
     fn outline(items: &[(Option<usize>, &str)]) -> Outline {
-        let items = items.iter().map(|&(parent, text)| Item { parent, text: text.to_owned() }).collect();
+        let items = items.iter().map(|&(parent, text)| Item { parent, text: text.to_owned(), branch: None }).collect();
         Outline { title: None, items, markup: Markup::None }
     }
 
@@ -207,6 +209,29 @@ mod tests {
                 ("    ".to_owned(), Role::Plain)
             ]
         );
+    }
+
+    #[test]
+    fn a_branch_takes_its_role_on_its_lines_and_on_the_name_it_starts_with_and_leaves_the_line_of_its_siblings() {
+        let mut coloured = tree();
+        for (item, branch) in coloured.items.iter_mut().zip([None, Some(0), Some(0), Some(1), Some(1), Some(1)]) {
+            item.branch = branch.map(Role::Series);
+        }
+
+        let canvas = render(&coloured, Settings::new(80)).unwrap();
+
+        let drawn = |run: vt_canvas::Run<Paint>| (run.role.role != Role::Plain).then_some((run.text, run.role.role));
+        let rows: Vec<Vec<(String, Role)>> =
+            canvas.rows(GlyphSet::Unicode).map(|row| row.into_iter().filter_map(drawn).collect()).collect();
+        let expected: [&[(&str, Role)]; 6] = [
+            &[("Plan", Role::Label)],
+            &[("├", Role::Edge), ("──", Role::Series(0)), ("Build", Role::Series(0))],
+            &[("│", Role::Edge), ("└──", Role::Series(0)), ("Cost", Role::Label)],
+            &[("└──", Role::Series(1)), ("Run", Role::Series(1))],
+            &[("├──", Role::Series(1)), ("Cost", Role::Label)],
+            &[("└──", Role::Series(1)), ("Staff", Role::Label)],
+        ];
+        assert_eq!(rows, expected.map(|row| row.iter().map(|&(text, role)| (text.to_owned(), role)).collect::<Vec<_>>()));
     }
 
     #[test]

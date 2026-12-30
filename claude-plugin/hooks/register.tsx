@@ -5,6 +5,7 @@ import { initSync, render } from '../vt.js'
 type Run = {
   text: string
   role: string
+  series?: number
   colour?: string
   fill?: string
   bold?: boolean
@@ -33,6 +34,10 @@ const COLOURS: Readonly<Record<string, Color>> = {
   active: 'permission',
   critical: 'error',
 }
+
+// A colour for each branch of a git graph or of a mindmap, started over past the last: six that also differ in the
+// themes for 16-colour terminals.
+const SERIES_COLOURS: readonly Color[] = ['permission', 'success', 'warning', 'bashBorder', 'planMode', 'claude']
 
 // Code keeps the label's colour on the theme's own slight shift of the terminal's background, as a user message has.
 // `userMessageBackground` is not in the public `ThemeKey` union, so no type checks it: it is the key the host draws its
@@ -119,7 +124,11 @@ function textColour(run: Run): Color | undefined {
     return run.colour
   }
 
-  return run.fill === undefined ? COLOURS[run.role] : textColourOn(run.fill)
+  return run.fill === undefined ? roleColour(run) : textColourOn(run.fill)
+}
+
+function roleColour(run: Run): Color | undefined {
+  return run.series === undefined ? COLOURS[run.role] : SERIES_COLOURS[run.series % SERIES_COLOURS.length]
 }
 
 // Black and white stand out equally against a colour of relative luminance 0.179, as WCAG measures contrast.

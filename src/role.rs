@@ -21,16 +21,50 @@ pub enum Role {
     Active,
     /// A gantt chart's bar for a critical task, whatever else it is.
     Critical,
+    /// One of several parts a diagram tells apart by number: a git graph's branch, with its line, its commits and its
+    /// name, or a branch of a mindmap, with its lines and the name it starts with.
+    ///
+    /// Numbered from 0 in the order drawn, and always under [`Role::MAX_SERIES`]: past the number of colours mermaid
+    /// has for the kind, 8 in a git graph and 11 in a mindmap, it starts over at 0.
+    /// A caller with fewer colours takes the number modulo its own; one with none for it draws it as [`Label`](Self::Label),
+    /// since it holds names as well as lines, and nothing is told by its colour alone.
+    Series(u8),
+}
+
+impl Role {
+    /// How many numbers [`Role::Series`] takes at most, whatever the kind.
+    pub const MAX_SERIES: u8 = 12;
+
+    /// The series at `index`, starting over after `colours`, the number mermaid's theme has for the kind.
+    pub(crate) fn series(index: usize, colours: u8) -> Self {
+        let colours = colours.clamp(1, Self::MAX_SERIES);
+        Self::Series(u8::try_from(index % usize::from(colours)).unwrap_or(0))
+    }
 }
 
 impl vt_canvas::Role for Role {
-    /// Filled cells take `#`, a bar done `x`, under way `*` and critical `@` in ASCII, so states differ without colour.
+    /// Filled cells take `#`, a bar done `x`, under way `*` and critical `@` in ASCII, so states differ without colour, and a
+    /// series the one of its number.
     fn texture(self) -> u8 {
         match self {
             Self::Done => 5,
             Self::Active => 2,
             Self::Critical => 4,
+            Self::Series(number) => number,
             Self::Plain | Self::Node | Self::Edge | Self::Label | Self::Group | Self::Code => 0,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn series_start_over_after_the_colours_of_their_kind_and_never_pass_the_most() {
+        let numbered = |colours| [0, 1, 7, 8, 12, 13].map(|index| Role::series(index, colours));
+
+        assert_eq!(numbered(8), [0, 1, 7, 0, 4, 5].map(Role::Series));
+        assert_eq!(numbered(u8::MAX), [0, 1, 7, 8, 0, 1].map(Role::Series));
     }
 }

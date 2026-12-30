@@ -2,22 +2,24 @@
 
 use vt_canvas::{Canvas, Direction, Point, Symbol, Tip};
 
-use super::layout::Layout;
+use super::layout::{Layout, Mark};
 use super::parse::CommitType;
+use crate::Paint;
 use crate::error::Error;
 use crate::settings::Settings;
 use crate::title::Titled;
-use crate::{Paint, Role};
 
 /// Draws `layout` under `title`, wrapped as `settings` say.
 pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> Result<Canvas<Paint>, Error> {
     let Titled { mut canvas, top } = Titled::new(title, layout.width, layout.height, settings)?;
     let below = |at: Point| Point::new(at.x, at.y + top);
     for route in &layout.routes {
-        canvas.path(&route.points.map(below), route.kind, Role::Edge.into()).unwrap_or_default();
+        for (stretch, role) in route.points.map(below).windows(2).zip(route.roles) {
+            canvas.path(stretch, route.kind, role.into()).unwrap_or_default();
+        }
     }
     for commit in &layout.commits {
-        figure(&mut canvas, below(commit.at), commit.kind);
+        figure(&mut canvas, below(commit.at), *commit);
     }
     for text in &layout.texts {
         if let Some(line) = text.label.first_line() {
@@ -27,12 +29,13 @@ pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> 
     Ok(canvas)
 }
 
-/// A commit of `kind` at `at`: a dot, a ringed dot for a merge, a diamond highlighted, a cross reversed.
-fn figure(canvas: &mut Canvas<Paint>, at: Point, kind: CommitType) {
-    match kind {
-        CommitType::Normal | CommitType::CherryPick => canvas.symbol(at, Symbol::Dot, Role::Node.into()),
-        CommitType::Merge => canvas.symbol(at, Symbol::RingedDot, Role::Node.into()),
-        CommitType::Highlight => canvas.symbol(at, Symbol::FilledDiamond, Role::Node.into()),
-        CommitType::Reverse => canvas.tip(at, Direction::Right, Tip::Cross, Role::Node.into()),
+/// `commit` at `at`: a dot, a ringed dot for a merge, a diamond highlighted, a cross reversed.
+fn figure(canvas: &mut Canvas<Paint>, at: Point, commit: Mark) {
+    let paint = commit.role.into();
+    match commit.kind {
+        CommitType::Normal | CommitType::CherryPick => canvas.symbol(at, Symbol::Dot, paint),
+        CommitType::Merge => canvas.symbol(at, Symbol::RingedDot, paint),
+        CommitType::Highlight => canvas.symbol(at, Symbol::FilledDiamond, paint),
+        CommitType::Reverse => canvas.tip(at, Direction::Right, Tip::Cross, paint),
     }
 }

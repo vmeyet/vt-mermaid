@@ -49,6 +49,7 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
+    use crate::Role;
     use crate::error::{MAX_BRANCHES, MAX_COMMITS};
     use crate::source::{self, listed};
 
@@ -75,6 +76,39 @@ mod tests {
                       merge dev tag: \"v1\"";
 
         insta::assert_snapshot!(render(source, 40).unwrap().lines(GlyphSet::Ascii).collect::<Vec<_>>().join("\n"));
+    }
+
+    /// `rows`, each over the number of the branch each of its cells is part of, `.` where there is none.
+    fn branches(source: &str, max_width: u16) -> Vec<String> {
+        let digit = |role| if let Role::Series(number) = role { number.to_string() } else { ".".to_owned() };
+        let row = |runs: Vec<vt_canvas::Run<Paint>>| -> [String; 2] {
+            let cells = |run: &vt_canvas::Run<Paint>| digit(run.role.role).repeat(run.text.chars().count());
+            [runs.iter().map(|run| run.text.as_str()).collect(), runs.iter().map(cells).collect()]
+        };
+        render(source, max_width).unwrap().rows(GlyphSet::Unicode).flat_map(row).collect()
+    }
+
+    #[test]
+    fn a_line_its_commits_and_its_name_are_part_of_their_branch_and_a_link_of_the_branch_it_starts_or_merges() {
+        let source = "gitGraph\n  commit id: \"a\"\n  branch dev\n  commit tag: \"t\"\n  checkout main\n  commit\n  merge dev";
+
+        insta::assert_snapshot!(branches(source, 80).join("\n"));
+        insta::assert_snapshot!(branches(&source.replace("gitGraph", "gitGraph TB:"), 80).join("\n"));
+    }
+
+    #[test]
+    fn a_cherry_pick_s_link_is_part_of_the_branch_it_goes_to() {
+        let source = "gitGraph\n  commit\n  branch dev\n  commit id: \"x\"\n  checkout main\n  commit\n  cherry-pick id: \"x\"";
+
+        insta::assert_snapshot!(branches(source, 80).join("\n"));
+    }
+
+    #[test]
+    fn the_ninth_branch_takes_the_number_of_the_first() {
+        let source: String = (1..9).map(|index| format!("  branch b{index}\n")).collect();
+
+        let names = branches(&format!("gitGraph\n{source}"), 80);
+        assert_eq!([&names[1], &names[29], &names[33]], ["0000", "77..", "00.."]);
     }
 
     /// Mermaid draws a git graph's texts as SVG text, which shows tags and Markdown as written.

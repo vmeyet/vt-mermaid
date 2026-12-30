@@ -24,6 +24,8 @@ const MAX_NAME: u16 = 20;
 const LANE: u16 = 3;
 /// Rows between two commits down.
 const ROW: u16 = 2;
+/// Branches drawn before their colours start over: mermaid's `git0` to `git7`.
+const COLOURS: u8 = 8;
 
 /// A way to place a git graph.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,12 +51,16 @@ pub(super) struct Layout {
 pub(super) struct Mark {
     pub(super) at: Point,
     pub(super) kind: CommitType,
+    pub(super) role: Role,
 }
 
 /// Where a link from a parent to its commit goes, turning at the points between its ends.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Route {
     pub(super) points: [Point; 4],
+    /// What each stretch from a point to the next is part of: along a lane its branch, from lane to lane the branch
+    /// that starts or is merged.
+    pub(super) roles: [Role; 3],
     pub(super) kind: LineKind,
 }
 
@@ -120,7 +126,8 @@ fn across(diagram: &Diagram, max_width: u16, texts: Texts) -> Result<Layout, Err
         Some(cell(at))
     });
     let grid = Grid { axis: Axis::Across, start: cell(gutter), along: along.collect(), lanes: rows(diagram) };
-    let names = diagram.branches.iter().zip(&grid.lanes).map(|(name, &row)| Text::new(name, Point::new(0, row), max_name, Role::Group));
+    let lanes = diagram.branches.iter().zip(&grid.lanes).enumerate();
+    let names = lanes.map(|(branch, (name, &row))| Text::new(name, Point::new(0, row), max_name, role(branch)));
     let commits = commit_texts(diagram, &grid, cell(cut_to));
     grid.placed(diagram, names.chain(commits).collect()).within(max_width)
 }
@@ -192,7 +199,7 @@ fn first_commits(diagram: &Diagram) -> Vec<Option<usize>> {
 fn names_without_commits(diagram: &Diagram, grid: &Grid, branches: &[usize], max_width: u16) -> Vec<Text> {
     let named = (0..).zip(branches).map(|(row, &branch)| {
         let at = Point::new(grid.lanes[branch], row);
-        Text::new(&branch_name(&diagram.branches[branch]), at, max_width.saturating_sub(at.x), Role::Group)
+        Text::new(&branch_name(&diagram.branches[branch]), at, max_width.saturating_sub(at.x), role(branch))
     });
     named.collect()
 }
@@ -206,7 +213,7 @@ fn row_texts(diagram: &Diagram, grid: &Grid, first: &[Option<usize>], index: usi
     let tags = commit.tags.iter().map(|tag| (tag, Role::Label));
     let mut at = Point::new(left, grid.commit(index, commit.branch).y);
     let mut texts = Vec::new();
-    for (label, role) in ids.chain(name.iter().map(|name| (name, Role::Group))).chain(tags) {
+    for (label, role) in ids.chain(name.iter().map(|name| (name, role(commit.branch)))).chain(tags) {
         let room = max_width.saturating_sub(at.x);
         if room == 0 {
             break;
@@ -251,8 +258,11 @@ impl Grid {
     /// Every commit, every link and `texts`, as wide and as tall as they are; a cherry-pick's dashed links first, so the
     /// solid ones drawn after them keep a lane they share whole.
     fn placed(&self, diagram: &Diagram, texts: Vec<Text>) -> Layout {
-        let commits =
-            diagram.commits.iter().enumerate().map(|(index, commit)| Mark { at: self.commit(index, commit.branch), kind: commit.kind });
+        let commits = diagram.commits.iter().enumerate().map(|(index, commit)| Mark {
+            at: self.commit(index, commit.branch),
+            kind: commit.kind,
+            role: role(commit.branch),
+        });
         let routes = diagram.commits.iter().enumerate().flat_map(|(index, commit)| {
             commit.links.iter().map(move |link| {
                 let parent = &diagram.commits[link.parent];
@@ -265,6 +275,7 @@ impl Grid {
                         self.at(turn, commit.branch),
                         self.at(to, commit.branch),
                     ],
+                    roles: [parent.branch, if link.merges { parent.branch } else { commit.branch }, commit.branch].map(role),
                     kind: link.kind,
                 }
             })
@@ -318,6 +329,11 @@ impl Text {
     }
 }
 
+/// What a branch's line, commits and name are drawn for.
+fn role(branch: usize) -> Role {
+    Role::series(branch, COLOURS)
+}
+
 /// A branch's name as a commit names it down: `(name)`.
 fn branch_name(name: &Label) -> Label {
     Label::as_written(&format!("({})", name.lines.join(" ")), Markup::None)
@@ -342,9 +358,17 @@ mod tests {
         Diagram::read(&source::prepare(source)).unwrap()
     }
 
-    fn shown(layout: &Layout, role: Role) -> Vec<(String, Point)> {
+    fn names(layout: &Layout) -> Vec<(String, Point)> {
+        shown(layout, |role| matches!(role, Role::Series(_)))
+    }
+
+    fn ids_and_tags(layout: &Layout) -> Vec<(String, Point)> {
+        shown(layout, |role| role == Role::Label)
+    }
+
+    fn shown(layout: &Layout, keeps: impl Fn(Role) -> bool) -> Vec<(String, Point)> {
         let cut = |text: &Text| text.label.lines[0].chars().take(usize::from(text.width)).collect();
-        layout.texts.iter().filter(|text| text.role == role).map(|text| (cut(text), text.at)).collect()
+        layout.texts.iter().filter(|text| keeps(text.role)).map(|text| (cut(text), text.at)).collect()
     }
 
     #[test]
@@ -362,8 +386,8 @@ mod tests {
     fn lanes_follow_the_branches_order() {
         let layout = place(&diagram("gitGraph\n  branch a order: 2\n  commit\n  branch b order: 1\n  commit"), ACROSS, 80).unwrap();
 
-        let names: Vec<(String, u16)> = shown(&layout, Role::Group).into_iter().map(|(name, at)| (name, at.y)).collect();
-        assert_eq!(names, [("main".to_owned(), 0), ("b".to_owned(), 2), ("a".to_owned(), 4)]);
+        let rows: Vec<(String, u16)> = names(&layout).into_iter().map(|(name, at)| (name, at.y)).collect();
+        assert_eq!(rows, [("main".to_owned(), 0), ("b".to_owned(), 2), ("a".to_owned(), 4)]);
         assert_eq!(layout.commits.iter().map(|commit| commit.at.y).collect::<Vec<_>>(), [4, 2]);
     }
 
@@ -373,7 +397,7 @@ mod tests {
 
         assert_eq!(layout.commits[0].at, Point::new(6, 2));
         assert_eq!(
-            shown(&layout, Role::Label),
+            ids_and_tags(&layout),
             [("[t1]".to_owned(), Point::new(6, 0)), ("[t2]".to_owned(), Point::new(6, 1)), ("a".to_owned(), Point::new(6, 3))]
         );
     }
@@ -381,7 +405,7 @@ mod tests {
     #[test]
     fn across_ids_are_whole_or_refused() {
         let source = "gitGraph\n  commit id: \"a long commit id\"\n  commit id: \"b\"";
-        let at = |max_width| place(&diagram(source), ACROSS, max_width).map(|layout| shown(&layout, Role::Label));
+        let at = |max_width| place(&diagram(source), ACROSS, max_width).map(|layout| ids_and_tags(&layout));
 
         assert_eq!(at(26).unwrap()[0].0, "a long commit id");
         assert_eq!(at(25), Err(Error::TooWide { width: 26, max_width: 25 }));
@@ -390,7 +414,7 @@ mod tests {
     #[test]
     fn across_cut_ids_are_cut_to_the_columns_that_fit_down_to_four() {
         let source = "gitGraph\n  commit id: \"a long commit id\"\n  commit id: \"b\"";
-        let at = |max_width| place(&diagram(source), Form::Across(Texts::Cut), max_width).map(|layout| shown(&layout, Role::Label));
+        let at = |max_width| place(&diagram(source), Form::Across(Texts::Cut), max_width).map(|layout| ids_and_tags(&layout));
 
         assert_eq!(at(80).unwrap()[0].0, "a long commit id");
         assert_eq!(at(20).unwrap()[0].0, "a long com");
@@ -415,7 +439,7 @@ mod tests {
             [Point::new(0, 2), Point::new(6, 4), Point::new(6, 6)]
         );
         assert_eq!(
-            shown(&layout, Role::Group),
+            names(&layout),
             [("(empty)".to_owned(), Point::new(3, 0)), ("(main)".to_owned(), Point::new(11, 2)), ("(b)".to_owned(), Point::new(9, 4))]
         );
     }

@@ -105,6 +105,29 @@ test('a gantt chart draws its bars done, under way and critical in theme colours
   await ui.unmount()
 })
 
+test('each branch of a git graph has a theme colour of its own, its line and its name alike, ids in the text colour', async $ => {
+  const ui = await $.ui.mount(closed('gitGraph\n  commit id: "a"\n  branch dev\n  commit id: "b"'))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  const colourOf = (text: string) => runs.find(run => run.text === text)?.props['color']
+  expect(colourOf('main')).toBe('permission')
+  expect(colourOf('dev')).toBe('success')
+  expect(colourOf('a')).toBe('text')
+  expect(runs.filter(run => run.text.endsWith('⬤')).some(run => run.props['color'] === 'success')).toBe(true)
+  await ui.unmount()
+})
+
+test('the branches of a mindmap take turns past the last theme colour', async $ => {
+  const ui = await $.ui.mount(closed('mindmap\n  root\n    A\n    B\n    C\n    D\n    E\n    F\n    G'))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  const colours = ['root', 'A', 'B', 'C', 'D', 'E', 'F', 'G'].map(text => runs.find(run => run.text === text)?.props['color'])
+  expect(new Set(colours.slice(1, 7)).size).toBe(6)
+  expect(colours[0]).toBe('text')
+  expect(colours[7]).toBe(colours[1])
+  await ui.unmount()
+})
+
 test('a node a click links to a URL is drawn inside a hyperlink to it, and no other is, once links are on', { options: { links: true } }, async $ => {
   const ui = await $.ui.mount(closed('flowchart LR\n  A --> B\n  click B "https://b.example"'))
 
