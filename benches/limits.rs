@@ -298,6 +298,26 @@ fn mindmap_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
 }
 
 #[divan::bench]
+fn first_renewal() -> Result<Canvas<Paint>, Error> {
+    render(include_str!("../tests/journey/first-renewal.mmd"))
+}
+
+/// The task limit and nearly the source's: 1000 tasks of about 64 bytes, every ten in a section, too wide for a table.
+#[divan::bench(sample_count = 10)]
+fn journey_at_the_limits() -> Result<Canvas<Paint>, Error> {
+    let section = |index: usize| if index.is_multiple_of(10) { "section some words\n" } else { "" };
+    let task = |index: usize| format!("{}task {index:03} {}: 5: one actor, another, a third\n", section(index), "words ".repeat(3));
+    vt_mermaid::render(black_box(&format!("journey\n{}", (0..MAX_TASKS).map(task).collect::<String>())), 40)
+}
+
+/// 64 KiB of text in one task's name, and of actors in another's.
+#[divan::bench(sample_count = 10)]
+fn journey_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
+    let words = "some words ".repeat(MAX_SOURCE_BYTES / 2 / 11 - 2);
+    vt_mermaid::render(black_box(&format!("journey\n{words}: 5: Me\n a: 5: {}", "me,".repeat(MAX_SOURCE_BYTES / 2 / 3 - 10))), 80)
+}
+
+#[divan::bench]
 fn releases() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/timeline/releases.mmd"))
 }
@@ -375,7 +395,7 @@ impl fmt::Display for Hostile {
 
 /// Marks a scanner looks ahead from, the first an ordinary letter to compare with: searching again from each mark took
 /// 0.1 to 10 s, so any of them far over the first grows faster than its source again.
-const HOSTILE: [Hostile; 16] = [
+const HOSTILE: [Hostile; 17] = [
     Hostile { before: "flowchart TD\n  a[\"", mark: "x", after: "\"]\n" },
     Hostile { before: "flowchart TD\n  a[\"", mark: "&", after: "\"]\n" },
     Hostile { before: "flowchart TD\n  a[\"", mark: "<", after: "\"]\n" },
@@ -385,6 +405,7 @@ const HOSTILE: [Hostile; 16] = [
     Hostile { before: "flowchart TD\n  a -. x", mark: ".", after: "x .-> b\n" },
     Hostile { before: "stateDiagram-v2\n  A --> A : ", mark: "<b>x</b> y ", after: "\n" },
     Hostile { before: "mindmap\n  a[", mark: "<", after: "]\n" },
+    Hostile { before: "journey\n  a: 5: ", mark: "a,", after: "\n" },
     Hostile { before: "sequenceDiagram\n  A->>B: ", mark: "a b", after: "\n" },
     Hostile { before: "classDiagram\n  A : ", mark: ":", after: "\n" },
     Hostile { before: "classDiagram\n  class A {\n    ", mark: "~", after: "\n  }\n" },

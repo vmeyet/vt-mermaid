@@ -7,7 +7,9 @@ use crate::graph::Placed;
 use crate::graph::diagram::Diagram;
 use crate::settings::{Settings, Styles};
 use crate::source::{self, Prepared};
-use crate::{Paint, architecture, block, class, er, flowchart, gantt, git, graph, mindmap, requirement, sequence, state, timeline};
+use crate::{
+    Paint, architecture, block, class, er, flowchart, gantt, git, graph, journey, mindmap, requirement, sequence, state, timeline,
+};
 
 /// How a kind drawn here is drawn.
 #[derive(Debug, Clone, Copy)]
@@ -44,7 +46,7 @@ const HEADERS: [Header; 39] = [
     drawn("stateDiagram", Kind::Graph(state::read)),
     drawn("classDiagram", Kind::Graph(class::read)),
     drawn("erDiagram", Kind::Graph(er::read)),
-    not_drawn("journey"),
+    drawn("journey", Kind::Own(journey::render_with)),
     drawn("gantt", Kind::Own(gantt::render_with)),
     not_drawn("pie"),
     not_drawn("quadrantChart"),
@@ -124,7 +126,7 @@ mod tests {
     fn a_diagram_of_another_kind_is_unsupported_and_text_without_a_header_invalid() {
         let of = |source: &str| Kind::of(&source::prepare(source)).map(|_| ());
 
-        assert_eq!(of("journey\n  title A day"), Err(Error::Unsupported { kind: "journey".to_owned() }));
+        assert_eq!(of("pie\n  \"a\": 1"), Err(Error::Unsupported { kind: "pie".to_owned() }));
         assert!(matches!(of("not a diagram"), Err(Error::Invalid { .. })));
     }
 
@@ -147,6 +149,7 @@ mod tests {
             "gantt",
             "requirement",
             "mindmap",
+            "journey",
         ];
         let unfenced = "radar/e2e--platform-dev-diagrams-knsv-knsv2-03-radar.mmd";
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));

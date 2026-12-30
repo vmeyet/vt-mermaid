@@ -74,6 +74,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "parse_journey"
+path = "fuzz_targets/parse_journey.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "parse_timeline"
 path = "fuzz_targets/parse_timeline.rs"
 test = false

@@ -17,7 +17,6 @@ mod flowchart;
 mod gantt;
 mod git;
 mod graph;
-#[cfg(test)]
 mod journey;
 mod kind;
 mod label;
@@ -64,6 +63,7 @@ pub use {
     gantt::{Counts as GanttCounts, counts as read_gantt},
     git::{Counts as GitCounts, counts as read_git},
     graph::Counts as GraphCounts,
+    journey::{Counts as JourneyCounts, counts as read_journey},
     mindmap::{Counts as MindmapCounts, counts as read_mindmap},
     requirement::counts as read_requirement,
     sequence::{Counts as SequenceCounts, counts as read_sequence},

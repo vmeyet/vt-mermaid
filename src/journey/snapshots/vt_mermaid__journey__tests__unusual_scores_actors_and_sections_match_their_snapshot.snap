@@ -1,0 +1,29 @@
+---
+source: src/journey/mod.rs
+expression: "rows(UNUSUAL, 80).join(\"\\n\")"
+---
+                Score               Actors  
+  before            4  ⬤ ⬤ ⬤ ⬤      Ann     
+                                            
+Scores                                      
+  zero              0               Ann     
+  below            -2               Ann     
+  over              7  ⬤ ⬤ ⬤ ⬤ ⬤ +  Ann     
+  half            3.5  ⬤ ⬤ ⬤ ⬤      Ann     
+  text          great               Ann     
+  left out          0               Ann     
+  nobody            3  ⬤ ⬤ ⬤                
+  trailing          3  ⬤ ⬤ ⬤        Ann     
+  twice             3  ⬤ ⬤ ⬤        Ann, Ann
+                                            
+  unnamed           2  ⬤ ⬤          Bo      
+                                            
+日本語                                      
+  お茶を入れる      5  ⬤ ⬤ ⬤ ⬤ ⬤    猫, 犬  
+  a                 2  ⬤ ⬤          x y     
+    b                                       
+                                            
+Empty                                       
+                                            
+Scores                                      
+  again             1  ⬤            Ann

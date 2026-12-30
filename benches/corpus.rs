@@ -29,6 +29,7 @@ fn main() -> std::io::Result<()> {
         ("architecture", "architecture diagrams"),
         ("requirement", "requirement diagrams"),
         ("mindmap", "mindmaps"),
+        ("journey", "user journeys"),
         ("timeline", "timelines"),
         ("git", "git graphs"),
         ("gantt", "gantt charts"),

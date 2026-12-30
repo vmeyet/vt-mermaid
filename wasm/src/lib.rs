@@ -33,8 +33,8 @@
 //! - `invalid`: the source does not parse;
 //! - `too-wide`: the drawing does not fit the width;
 //! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages, timeline events, git
-//!   commits or branches, gantt tasks, mindmap topics, block columns or a link's URL, or the work to lay it out and route
-//!   it, kept to 800000 steps here, 0.15 to 0.35 s;
+//!   commits or branches, gantt or journey tasks, mindmap topics, block columns or a link's URL, or the work to lay it
+//!   out and route it, kept to 800000 steps here, 0.15 to 0.35 s;
 //! - `unroutable`: two nodes have no path between them;
 //! - `other`: a refusal newer than this list.
 //!
@@ -334,6 +334,13 @@ mod tests {
     #[test]
     fn a_mindmap_over_the_topic_limit_is_a_limit() {
         let source = format!("mindmap\nroot\n{}", " topic\n".repeat(MAX_TOPICS));
+
+        assert_eq!(rendered(&source, 80)["error"], "limit");
+    }
+
+    #[test]
+    fn a_journey_over_the_task_limit_is_a_limit() {
+        let source = format!("journey\n{}", " task: 5: Me\n".repeat(MAX_TASKS + 1));
 
         assert_eq!(rendered(&source, 80)["error"], "limit");
     }

@@ -14,6 +14,7 @@ When a module or a boundary changes, change this page in the same change.
 - [Step 3, sequence diagrams: lay out and draw](#step-3-sequence-diagrams-lay-out-and-draw)
 - [Step 3, timelines: lay out and draw](#step-3-timelines-lay-out-and-draw)
 - [Step 3, mindmaps: lay out and draw](#step-3-mindmaps-lay-out-and-draw)
+- [Step 3, journeys: lay out and draw](#step-3-journeys-lay-out-and-draw)
 - [Step 3, git graphs: lay out and draw](#step-3-git-graphs-lay-out-and-draw)
 - [Step 3, gantt charts: lay out and draw](#step-3-gantt-charts-lay-out-and-draw)
 - [How each graph kind is drawn](#how-each-graph-kind-is-drawn)
@@ -64,18 +65,19 @@ The path from source to cells, drawn by vt-mermaid itself:
 
 Block diagrams take the graph path, their blocks placed by `block::layout` where the source puts them instead of by `graph::layout`.
 Architecture diagrams take it too, their services placed by `graph::layout` on a grid, past the sides their edges name.
-Timelines, git graphs and gantt charts take the sequence path: their own parse, diagram, layout and draw.
+User journeys, timelines, git graphs and gantt charts take the sequence path: their own parse, diagram, layout and draw.
 Mindmaps do too, laid out and drawn by `outline`.
 
 ### What the crate owns
 
-- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block, architecture and requirement diagrams, mindmaps, timelines, git graphs and gantt charts today.
+- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block, architecture and requirement diagrams, mindmaps, user journeys, timelines, git graphs and gantt charts today.
 - Laying a graph (a flowchart, a state, class, ER or requirement diagram) out in layers on the grid, then routing its edges on the grid.
 - Placing a block diagram's blocks on the grid its source lays out, then routing its edges as a graph's.
 - Placing an architecture diagram's services on a grid from the sides its edges name, then routing each edge through those sides.
 - Laying a sequence diagram out: each participant's column, then each event on rows of its own.
 - Laying a timeline out: its periods side by side in columns over their events, or one under the other along an axis.
 - Laying a mindmap out: an outline, each topic on lines of its own under its parent.
+- Laying a user journey out: a row per task under its section, its score and actors in columns, or under its name.
 - Laying a git graph out: a lane per branch, its commits along the lanes in the order made, across or one per row.
 - Laying a gantt chart out: each task's bar on a time axis, to an eighth of a column, its name beside it or over it.
 - Chart kinds (xychart, pie, sankey…) are planned to go to vt-graph, a crate not published yet; today they are `Error::Unsupported`.
@@ -111,7 +113,7 @@ Mindmaps do too, laid out and drawn by `outline`.
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `mindmap` | Mindmaps' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the outline drawn |
 | `outline` | A tree of texts drawn as an outline, end to end: `layout` and its draw; it knows no diagram kind |
-| `journey` | User journeys, not drawn yet: `parse` (and its `agreement` test), `diagram`, `layout` |
+| `journey` | User journeys, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `gantt` | Gantt charts, end to end: `parse` (and its `agreement` test), their dates in `time` (`date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, `date_text`, dates read as `new Date` reads them, and `excludes`, days a task skips), `diagram`, `axis`, `layout`, `draw` |
@@ -190,6 +192,14 @@ That is at most four placements, each one pass over the events; one still too wi
 
 That is at most four placements, each one pass over the topics; one still too wide is `Error::TooWide`, with the narrowest width tried, which fits.
 
+**Journeys.**
+
+1. A table, a word up to 30 columns kept whole, unless the names or the actors would wrap to under 16 columns.
+2. Each name on rows of its own over its score and actors, the same word kept whole.
+3. The same, every word wider than its lines broken or cut as `long_words` says, one up to 10 columns kept whole.
+
+That is at most three placements, each a few passes over the tasks; one still too wide is `Error::TooWide`, with the narrowest width tried, which fits.
+
 **Git graphs.**
 
 1. Across, every text whole.
@@ -213,7 +223,7 @@ Each needs 10 columns of bars at least: that is at most three placements, each o
 - The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block, architecture and requirement diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
-  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block`, `read_architecture` and `read_requirement` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_mindmap` returns `MindmapCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`; `read_gantt` returns `GanttCounts`.
+  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block`, `read_architecture` and `read_requirement` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_mindmap` returns `MindmapCounts`; `read_journey` returns `JourneyCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`; `read_gantt` returns `GanttCounts`.
   No feature turns them on, so they are no part of the API; `scripts/check` lints them with `cargo clippy --lib -- --cfg fuzzing`.
 
 ## Limits and how work is bounded
@@ -271,7 +281,7 @@ The limits bound the layout before it runs:
 - `kind` holds one table of every header mermaid knows, each a prefix of that word, with the kind it names:
   - a graph kind gives the function reading the prepared text into the graph drawn, which `graph` lays out, routes and draws;
   - a block diagram gives the function reading it into a graph and the way its blocks are placed (`graph::Placed`), which `graph` routes and draws;
-  - a sequence diagram, a mindmap, a timeline, a git graph and a gantt chart draw their own way;
+  - a sequence diagram, a mindmap, a user journey, a timeline, a git graph and a gantt chart draw their own way;
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
@@ -581,7 +591,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A Font Awesome icon (`fa:fa-car`, `fab:` `fak:` `fal:` `far:` `fas:` alike) in a label that reads tags is drawn as its symbol from `label::icon`, as mermaid's `createText` turns it into an icon in an HTML label.
   An icon without a symbol is left out, as a browser shows mermaid's `<i class="fa fa-…">` without Font Awesome; the spaces around it collapse.
   A symbol is one column with no emoji form, else an emoji always two columns wide.
-  Sequence, architecture and timeline labels show icons as written, as mermaid draws them as plain text.
+  Sequence, architecture, journey and timeline labels show icons as written, as mermaid draws them as plain text.
   Class members do too, as they read no tags, though mermaid draws their icons.
 - Entities (`#quot;`, `&amp;`) are shown as the character they name.
 
@@ -605,6 +615,7 @@ What mermaid 12.4 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 | Requirement | Title | As written | As written |
 | Mindmap | Topics | Emphasis | Emphasis |
 | Mindmap | Title | As written | As written |
+| Journey | Title, sections, tasks, actors | As written | As written |
 | Timeline | Title, sections, periods, events | As written | As written |
 | Git graph | Title, branch names, ids, tags | As written | As written |
 | Gantt | Title, sections, task names, `vert` names | As written | As written |
@@ -904,6 +915,31 @@ A reader must be able to tell each topic's parent, its place among its siblings,
 
 Topics and the title take `Role::Label`, connectors `Edge`.
 
+## Step 3, journeys: lay out and draw
+
+| Module | Step |
+|---|---|
+| `journey::diagram` | Turns the db into what is drawn: the title, then the sections in order, each with its tasks, their scores as text and marks, and their actors, decoded |
+| `journey::layout` | Where each part goes, in a table or stacked (`Layout`): texts and dots |
+| `journey::draw` | The title (`title::Titled`), then texts and dots, on a `Canvas` |
+
+A reader must be able to tell each task's section, score and actors, and which of two tasks scores higher without reading the numbers.
+`journey::reader`, built for tests only, reads a drawing back from its rows alone; every corpus journey reads back the same at 30 to 120 columns, each text whole.
+
+- A section's name stands over its tasks, set in 2 columns; a blank row parts two sections.
+  A section without a name keeps its tasks apart under that row, and one without tasks keeps its name.
+- In a table, `Score` and `Actors` head their columns on the first row, beside the first section's name.
+  Names and actors take what they need, and share the width when they need more; a name's further lines stand in, so that none reads as another task.
+- Stacked, a task's score and actors go on the row under its name.
+- Actors wrap between two of them where a line can hold them, so a line that ends in a comma goes on; an actor without a name is left out.
+- A score is drawn as written, right against its dots: mermaid shows only a face, but its number is what the source says.
+  - A dot (`Symbol::Dot`) stands for each point up to 5, mermaid's scale, a fraction rounded to the nearest; a `+` follows for a score over it.
+  - A score of 0 or less, or that is no number, has no dot, where mermaid 13 draws `-2` as 0, `7` as 5 and `great` as 3.
+  - A dot takes every other column: a font without `⬤` borrows one nearly two columns wide, and two side by side would overlap.
+- mermaid's colour for each actor and section comes from its theme, not from the source, so none is drawn.
+
+Section names take `Role::Group`, dots `Node`, and every other text `Label`.
+
 ## Step 3, git graphs: lay out and draw
 
 | Module | Step |
@@ -1078,12 +1114,12 @@ Bars take their state's role, the axis and the markers' lines `Edge`, names, lab
 - A relation is an edge from what it leaves to what it reaches, whichever way it is written, its type on it (`<<satisfies>>`).
   `contains` is a solid line from a crossed ring `⊕` (`o`) at what contains, as mermaid draws; any other is dashed and points at its target.
 - A box's style is each class `class` and `:::` give it in turn, then its own `style`; mermaid applies them in the order written instead.
-- The front matter's `title` stands over the drawing: `source` reads it for every kind (`Prepared::title`), only its own top-level key, but this kind, mindmaps and gantt charts alone draw it today.
+- The front matter's `title` stands over the drawing: `source` reads it for every kind (`Prepared::title`), only its own top-level key, but this kind, mindmaps, user journeys and gantt charts alone draw it today.
 
 ## Time
 
 Measured on an Apple M5 in a release build with `cargo bench --bench limits` and `cargo bench --bench corpus`, the fastest of a few runs on a shared machine.
-Mindmaps were timed while other builds ran, which took the other kinds two to three times as long as written here.
+Mindmaps and user journeys were timed while other builds ran, which took the other kinds two to three times as long as written here.
 The layout takes microseconds; the grid routing takes nearly all the time, more with every placement tried.
 The scoreboard times the corpus again on each full run, in [`docs/comparison.md`](docs/comparison.md#speed).
 
@@ -1100,6 +1136,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | Architecture | 58 | 14 µs | 0.24 ms | 2.8 ms | 2.8 ms |
 | Requirement | 190 | 31 µs | 0.28 ms | 0.36 ms | 0.38 ms |
 | Mindmap | 95 | 11 µs | 0.1 ms | 0.12 ms | 0.12 ms |
+| Journey | 24 | 30 µs | 59 µs | 60 µs | 74 µs |
 | Timeline | 55 | 16 µs | 35 µs | 60 µs | 85 µs |
 | Git graph | 258 | 7.9 µs | 21 µs | 29 µs | 30 µs |
 | Gantt | 75 | 18 µs | 53 µs | 54 µs | 67 µs |
@@ -1115,6 +1152,7 @@ The slowest of each:
 - Architecture: `e2e--diagrams-architecture-pr-check-should-render-with-randomize-true-without-errors`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
 - Requirement: `e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-`, five boxes and five relations; `tests/requirement/brakes.mmd` takes 0.14 ms.
 - Mindmap: `e2e--diagrams-mindmap-nightly-check-all-shapes-neo-look-redux-theme`, 29 topics; `tests/mindmap/launch.mmd` takes 0.1 ms.
+- Journey: `e2e--diagrams-journey-nightly-check-legend-diagram-spacing-long-labels`, eight tasks, one actor wrapped to three lines; `tests/journey/first-renewal.mmd` takes 70 µs.
 - Timeline: `e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l`, eleven periods, too many to stand across 100 columns, so drawn down after two placements; `tests/timeline/releases.mmd` takes 21 µs.
 - Git graph: `e2e--diagrams-git-nightly-check-64-should-render-commits-for-more-than-8-branches-ver`, ten lanes down, each branch merged back; `tests/git/release.mmd` takes 19 µs.
 - Gantt: `docs--syntax-gantt--L38`, 21 tasks in four sections, weekends excluded; `tests/gantt/plan.mmd` takes 51 µs, its ticks sought over 1000 columns.
@@ -1151,6 +1189,8 @@ The slowest of each:
 | 360 topics nested one in the other, 64 KiB of indents | Drawn with short connectors | 2.3 ms |
 | The same at 80 columns | Every placement tried, all too wide | 2.5 ms |
 | 64 KiB of text in one topic, over 800 rows | Drawn | 8.0 ms |
+| 1000 tasks in 100 sections, too wide for a table at 40 columns | Drawn stacked | 7.4 ms |
+| 64 KiB of text, half in a task's name and half in another's actors | Drawn | 12 ms |
 | 38 periods across of 25 events each, 948 by 79 | Drawn | 2.2 ms |
 | 500 periods of one event, too wide across | Drawn down | 1.4 ms |
 | 1000 commits on 50 branches, tagged commits merged into `main` in turn, too wide across | Drawn down | 2.9 ms |
@@ -1184,13 +1224,13 @@ A call gets 800000 steps (`max_steps`): the corpus's costliest drawing, `elk-leg
 
 ### Fuzzing
 
-`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/requirement`, `corpus/mindmap`, `corpus/timeline`, `corpus/git` and `corpus/gantt` for those kinds.
+`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/requirement`, `corpus/mindmap`, `corpus/journey`, `corpus/timeline`, `corpus/git` and `corpus/gantt` for those kinds.
 
 | Target | Feeds | Checks |
 |---|---|---|
 | `render` | Any source to `render` | It never panics and every row fits |
 | `parse` | The flowchart parser alone, through `read_flowchart` | It never panics and keeps the limits |
-| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_requirement`, `parse_mindmap`, `parse_timeline`, `parse_git`, `parse_gantt` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_requirement`, `read_mindmap`, `read_timeline`, `read_git` and `read_gantt` | The same |
+| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_requirement`, `parse_mindmap`, `parse_journey`, `parse_timeline`, `parse_git`, `parse_gantt` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_requirement`, `read_mindmap`, `read_journey`, `read_timeline`, `read_git` and `read_gantt` | The same |
 
 Run one with `cargo +nightly fuzz run <target>`.
 On stable, build a target with `cargo build --release --target <host>` and the sanitizer-coverage `RUSTFLAGS` cargo-fuzz passes, then run the binary.
@@ -1217,6 +1257,8 @@ Runs so far:
 | `render`, seeded with requirement diagrams | 5 min | 0.38 million | None |
 | Mindmap parser | 5 min | 2.5 million | None |
 | `render`, seeded with mindmaps | 5 min | 1.1 million | None |
+| Journey parser | 5 min | 5.8 million | None |
+| `render`, seeded with user journeys | 5 min | 2.8 million | None |
 | Timeline parser | 10 min | 11.2 million | None |
 | Git graph parser | 5 min | 8.6 million | None |
 | Gantt parser | 5 min | 3.4 million | A name read in a date, holding a sign below `0`, overflowed in `date_format` within seconds: mended before the run |
@@ -1242,6 +1284,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
   - `tests/requirement/diagrams.txt`: requirement diagrams from the corpus and `tests/requirement/brakes.mmd`, at 100 columns; every corpus diagram is drawn within 80 columns and keeps the level C invariants.
   - `tests/mindmap/diagrams.txt`: mindmaps from the corpus and `tests/mindmap/launch.mmd`, at 30 and 80 columns; every corpus mindmap mermaid accepts is drawn within 30 to 120 columns and reads back as the same tree.
+  - `tests/journey/diagrams.txt`: user journeys from the corpus and `tests/journey/first-renewal.mmd`, at 40 and 80 columns; every corpus journey is drawn within 30 to 120 columns and reads back with every task, score and actor.
   - `tests/timeline/diagrams.txt`: timelines from the corpus and `tests/timeline/releases.mmd`, at 40, 80 and 120 columns; every corpus timeline is drawn within 40 and within 80 columns.
   - `tests/git/diagrams.txt`: git graphs from the corpus and `tests/git/release.mmd`, at 40, 80 and 120 columns; every corpus git graph mermaid accepts is drawn within 40 and within 80 columns.
   - `tests/gantt/diagrams.txt`: gantt charts from the corpus and `tests/gantt/plan.mmd`, at 30, 80 and 120 columns; every corpus gantt chart mermaid draws is drawn within 20 to 120 columns, with no glyph from Symbols for Legacy Computing.
