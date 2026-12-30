@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Packs the published crate and runs its own tests as a user gets it; arguments go to `cargo package`.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+metadata=$(cargo metadata --no-deps --format-version 1)
+target=$(jq -r '.target_directory' <<<"$metadata")
+crate="vt-mermaid-$(jq -r '.packages[] | select(.name == "vt-mermaid") | .version' <<<"$metadata")"
+cargo package "$@"
+# Unpacked outside the repository, else cargo takes it for a member.
+unpacked=$(mktemp -d)
+trap 'rm -rf "$unpacked"' EXIT
+tar -xzf "$target/package/$crate.crate" -C "$unpacked"
+# The tests reading the corpus, the oracle or the listed diagrams stay in the repository.
+# Built in a target dir of its own: the unpacked files keep their packed times, so a shared one reuses a test binary
+# built from an earlier unpacked copy, whose snapshot paths are gone.
+cargo test --manifest-path "$unpacked/$crate/Cargo.toml" --target-dir "$unpacked/target" --lib --locked -- --skip corpus --skip listed --skip spike
