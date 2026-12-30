@@ -1,5 +1,5 @@
 // Parses every corpus input with mermaid and writes what it accepts (level A) and, for flowchart, sequence, state,
-// class, er, block, architecture, timeline, git, gantt, requirement and mindmap, the diagram db (level B) to
+// class, er, block, architecture, timeline, git, gantt, requirement, mindmap and journey, the diagram db (level B) to
 // oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
 // Usage: node oracle/oracle.mjs <corpus-dir> <results-dir>
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -27,6 +27,7 @@ const MEANINGS = {
   gantt: ganttMeaning,
   requirement: requirementMeaning,
   mindmap: mindmapMeaning,
+  journey: journeyMeaning,
 };
 const parse = {};
 const meanings = Object.fromEntries(Object.keys(MEANINGS).map((kind) => [kind, {}]));
@@ -324,6 +325,15 @@ function mindmapMeaning(db) {
   const root = db.getMindmap();
   if (root) add(root, null);
   return { topics };
+}
+
+// A score is written as text: it may be NaN or infinite, which JSON does not hold.
+function journeyMeaning(db) {
+  return {
+    title: db.getDiagramTitle(),
+    sections: db.getSections().slice(),
+    tasks: db.getTasks().map(({ section, task, score, people }) => ({ section, name: task, score: String(score), actors: people })),
+  };
 }
 
 function summary(error) {

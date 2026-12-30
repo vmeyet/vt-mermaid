@@ -17,6 +17,8 @@ mod flowchart;
 mod gantt;
 mod git;
 mod graph;
+#[cfg(test)]
+mod journey;
 mod kind;
 mod label;
 mod markup;

@@ -231,7 +231,7 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_EVENTS` | 1000 | Sections, periods and events of a timeline together |
 | `MAX_COMMITS` | 1000 | Commits a git graph makes, merges and cherry-picks included |
 | `MAX_BRANCHES` | 50 | Branches of a git graph, `main` included |
-| `MAX_TASKS` | 1000 | Tasks of a gantt chart, `vert` markers included |
+| `MAX_TASKS` | 1000 | Tasks of a gantt chart, `vert` markers included, or of a user journey |
 | `MAX_TOPICS` | 1000 | Topics of a mindmap, its root included |
 | `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, half the cells of each layout and an eighth of the places and links its ordering passes visit, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
@@ -311,6 +311,7 @@ They share one shape, after the shared preparation:
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 | Requirement | 190 | 189: direction, requirements (name, type, id, text, risk, verification), elements (name, type, document) and relations (type, ends) |
 | Mindmap | 95 | 93: topics in order (id, text, shape, parent, icon, class) |
+| Journey | 24 | 24: title, sections in order, and tasks (section, name, score, actors) |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
 | Git graph | 258 | 234: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
 | Gantt | 75 | 75: title, axis format, tick interval, weekday, sections, and tasks (id, name, section, start, end, end drawn, tags) |
@@ -445,6 +446,21 @@ They share one shape, after the shared preparation:
   - an `::icon(…)` and a `:::` go to the last topic written, the last of each counting.
 - The topics it may still put one under are a stack, so a topic is placed in constant time over the whole source, where mermaid looks back through all of them.
 - Tried against mermaid itself on 39983 inputs mutated from the corpus, it differs only on the 2337 whose front matter mermaid refuses to read, and in the text of 113 with an unclosed tag, which mermaid's sanitizer cuts there.
+
+### Journey parser
+
+- `lexer` follows `journey.jison`, case-insensitive; every character is read by some rule, so the lexer never fails.
+  A task's name runs to its first `:`, and its data from there to a `#`, a `;` or a line end; a `;` is no token the grammar takes, so a line ending in one is refused.
+  `journey` is the header wherever a token starts, so a task named `Journey home` is refused, as mermaid does.
+  A `%` not before a brace starts a comment where a token starts, `%%{` included once no directive is left.
+- `grammar` takes the header, then titles, sections and tasks, each a name with its data; accessibility statements are read and left out.
+- `db` does what `journeyDb.js` does:
+  - a task belongs to the last section written before it, none before the first;
+  - its data is a score, then actors between commas after a `:`; what follows another `:` is left out;
+  - the last `title` counts.
+- `score` reads a score as JavaScript's `Number` does, which mermaid calls on it: nothing is 0, `3.5`, `-2`, `0x4` and `Infinity` are numbers, and any other text, such as an actor's name written without a score, is NaN, which mermaid accepts.
+  The text written is kept too, as the drawing shows it.
+- Tried against mermaid itself on 79989 inputs mutated from the corpus, it differs only on the 10591 whose front matter mermaid's YAML reader refuses, in the title of 30 with an unclosed `<script>`, which mermaid's sanitizer cuts there, and on one with a U+2028 before a comment line, which the shared preparation does not take for a line start.
 
 ### Timeline parser
 
