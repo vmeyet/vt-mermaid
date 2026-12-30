@@ -78,7 +78,7 @@ pub use {
 pub fn measure(source: &str, max_width: u16) -> Result<Measures, Error> {
     let prepared = source::prepared(source)?;
     match Kind::of(&prepared)? {
-        Kind::Graph(read) => graph::measured(&read(&prepared, Styles::Drawn)?, max_width),
+        Kind::Graph(read) | Kind::Untitled(read) => graph::measured(&read(&prepared, Styles::Drawn)?, max_width),
         Kind::Placed(read) => graph::measured_placed(&read(&prepared)?, max_width),
         Kind::Own(_) => Err(Error::Unsupported { kind: source::header(&prepared.text) }),
     }

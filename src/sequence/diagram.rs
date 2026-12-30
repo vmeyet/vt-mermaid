@@ -1,4 +1,4 @@
-//! What a sequence diagram draws: its participants side by side, then what happens between them, top to bottom.
+//! What a sequence diagram draws: its title, its participants side by side, then what happens between them, top to bottom.
 
 use super::parse::{self, Arrow, Block, Item, Limits, Placement, Sequence};
 use crate::error::Error;
@@ -10,6 +10,7 @@ use crate::style;
 /// A sequence diagram as it is drawn: texts shown as a browser shows them, participants by their place.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Diagram {
+    pub(super) title: Option<String>,
     pub(super) participants: Vec<Participant>,
     pub(super) events: Vec<Event>,
     pub(super) groups: Vec<Group>,
@@ -79,7 +80,8 @@ pub(super) enum Event {
 impl Diagram {
     /// The diagram in `prepared`, read within the limits `render` draws.
     pub(super) fn read(prepared: &Prepared) -> Result<Self, Error> {
-        parse::read(prepared, Limits::DRAWN).map(|sequence| Self::from(&sequence))
+        let sequence = parse::read(prepared, Limits::DRAWN)?;
+        Ok(Self::new(&sequence, prepared.drawn_title(sequence.title.as_deref())))
     }
 
     /// The same with its colours, or with none where `styles` ignores them.
@@ -108,8 +110,8 @@ impl Diagram {
     }
 }
 
-impl From<&Sequence> for Diagram {
-    fn from(sequence: &Sequence) -> Self {
+impl Diagram {
+    fn new(sequence: &Sequence, title: Option<String>) -> Self {
         let place = |id: &str| sequence.participants.iter().position(|participant| participant.id == id);
         let mut numbers = Numbers { next: 1.0, step: 1.0, visible: false };
         let mut events = Vec::new();
@@ -149,7 +151,7 @@ impl From<&Sequence> for Diagram {
                 colour: group.colour.as_deref().and_then(style::colour),
             })
             .collect();
-        Self { participants, events, groups }
+        Self { title, participants, events, groups }
     }
 }
 

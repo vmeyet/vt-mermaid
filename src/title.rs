@@ -2,8 +2,18 @@ use vt_canvas::{Canvas, Point, Rect, text_width};
 
 use crate::cell::cell;
 use crate::error::{Error, MAX_CELLS};
-use crate::label::Label;
+use crate::label::{Label, Wrap};
+use crate::markup::Markup;
+use crate::settings::{LongWords, Settings};
 use crate::{Paint, Role};
+
+/// Widest line of a title, however wide the drawing may be: a longer one is hard to read.
+const MAX_COLUMNS: u16 = 80;
+
+/// A title as written, a line ended at each `<br>`, wrapped to a drawing `max_width` wide.
+pub(crate) fn label(title: &str, max_width: u16, long_words: LongWords) -> Label {
+    Label::broken_as_written(title, Markup::None, Wrap::to(usize::from(max_width.min(MAX_COLUMNS)), long_words).tight())
+}
 
 /// A diagram's title over its drawing: its lines in the middle of the drawing, cut to the width allowed, and a row between
 /// them and the drawing.
@@ -44,10 +54,10 @@ pub(crate) struct Titled {
 }
 
 impl Titled {
-    /// A canvas for a drawing `width` by `height` under `title`, no wider than `max_width`; too large over
-    /// [`MAX_CELLS`].
-    pub(crate) fn new(title: Option<&Label>, width: u16, height: u16, max_width: u16) -> Result<Self, Error> {
-        let title = title.map(|title| Title::over(title, Rect::new(0, 0, width, height), max_width));
+    /// A canvas for a drawing `width` by `height` under `title`, wrapped as `settings` say; too large over [`MAX_CELLS`].
+    pub(crate) fn new(title: Option<&str>, width: u16, height: u16, settings: Settings) -> Result<Self, Error> {
+        let label = title.map(|title| label(title, settings.max_width, settings.long_words));
+        let title = label.as_ref().map(|label| Title::over(label, Rect::new(0, 0, width, height), settings.max_width));
         let top = title.map_or(0, |title| title.rows);
         let (width, height) = (title.map_or(width, |title| title.width), height.saturating_add(top));
         let too_large = || Error::TooLarge { width: usize::from(width), height: usize::from(height), max_cells: MAX_CELLS };
@@ -83,11 +93,19 @@ mod tests {
 
     #[test]
     fn each_line_of_a_title_sits_in_the_middle() {
-        let label = Label::wrapped("A long<br>title", Markup::None);
-        let Titled { canvas, top } = Titled::new(Some(&label), 11, 1, 80).unwrap();
+        let Titled { canvas, top } = Titled::new(Some("A long<br>title"), 11, 1, Settings::new(80)).unwrap();
 
         assert_eq!(top, 3);
         assert_eq!(canvas.lines(GlyphSet::Unicode).collect::<Vec<_>>(), ["  A long   ", "   title   ", "           ", "           "]);
+    }
+
+    #[test]
+    fn a_title_wraps_to_the_width_allowed_and_to_80_columns_at_most() {
+        let lines = |title: &str, max_width| label(title, max_width, LongWords::Break).lines;
+        let two_words = |columns: usize| format!("{} b", "a".repeat(columns - 2));
+
+        assert_eq!(lines("The plan for next year", 13), ["The plan for", "next year"]);
+        assert_eq!((lines(&two_words(80), 200).len(), lines(&two_words(81), 200).len()), (1, 2));
     }
 
     #[test]

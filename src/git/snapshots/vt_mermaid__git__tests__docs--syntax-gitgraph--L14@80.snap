@@ -2,6 +2,8 @@
 source: src/git/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
+    Example Git diagram     
+                            
 main     ⬤──⬤─┬─────┬◉──⬤──⬤
               │     │       
 develop       └⬤──⬤─┘

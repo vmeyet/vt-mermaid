@@ -61,7 +61,8 @@ impl Parser<'_> {
     /// A line of a document that neither opens nor closes a block.
     fn line(&mut self) -> Result<(), Invalid> {
         match self.cursor.peek() {
-            Kind::Newline | Kind::Invalid | Kind::Title | Kind::AccDescrMultilineValue => {
+            Kind::Title => self.title(),
+            Kind::Newline | Kind::Invalid | Kind::AccDescrMultilineValue => {
                 self.cursor.advance();
                 Ok(())
             }
@@ -83,6 +84,14 @@ impl Parser<'_> {
             Kind::AccDescr => self.advance_then(Kind::AccDescrValue),
             _ => Err(self.unexpected()),
         }
+    }
+
+    /// `title text` or `title: text`, in one token.
+    fn title(&mut self) -> Result<(), Invalid> {
+        let after = self.cursor.expect(Kind::Title)?.get("title".len()..).unwrap_or_default();
+        let text = after.strip_prefix(':').unwrap_or(after).trim_matches(is_space).to_owned();
+        self.statements.push(Statement::Title { text });
+        Ok(())
     }
 
     fn advance_then(&mut self, kind: Kind) -> Result<(), Invalid> {

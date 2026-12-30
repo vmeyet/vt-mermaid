@@ -1,6 +1,6 @@
 {
   "input": "flowchart/e2e--diagrams-flowchart-nightly-check-v2-07-should-wrap-edge-labels-markdownautowrap-.mmd",
-  "expected": {"node_labels":3,"edge_labels":2,"arrows":2},
+  "expected": {"node_labels":4,"edge_labels":2,"arrows":2},
   "tools": {
     "beautiful-mermaid": {
       "80": {"status":"rendered","drawn":{"width":114,"rows":27,"area":3078,"fits":false,"node_labels":2,"edge_labels":1,"arrows":2,"crossings":0,"bends":0},"score":60},
@@ -23,8 +23,8 @@
       "100": {"status":"rendered","drawn":{"width":92,"rows":24,"area":2208,"fits":true,"node_labels":3,"edge_labels":2,"arrows":2,"crossings":0,"bends":0},"score":100}
     },
     "vt-mermaid": {
-      "80": {"status":"rendered","drawn":{"width":60,"rows":20,"area":1200,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":0,"bends":0},"score":90,"exact":{"crossings":0,"bends":0,"edge_cells":8,"beside_nodes":0,"violations":["edge 0 A → B label is not drawn whole","edge 1 B → C label is not drawn whole"]}},
-      "100": {"status":"rendered","drawn":{"width":60,"rows":20,"area":1200,"fits":true,"node_labels":3,"edge_labels":1,"arrows":2,"crossings":0,"bends":0},"score":90,"exact":{"crossings":0,"bends":0,"edge_cells":8,"beside_nodes":0,"violations":["edge 0 A → B label is not drawn whole","edge 1 B → C label is not drawn whole"]}}
+      "80": {"status":"rendered","drawn":{"width":60,"rows":22,"area":1320,"fits":true,"node_labels":4,"edge_labels":1,"arrows":2,"crossings":0,"bends":0},"score":92,"exact":{"crossings":0,"bends":0,"edge_cells":8,"beside_nodes":0,"violations":["edge 0 A → B label is not drawn whole","edge 1 B → C label is not drawn whole"]}},
+      "100": {"status":"rendered","drawn":{"width":60,"rows":22,"area":1320,"fits":true,"node_labels":4,"edge_labels":1,"arrows":2,"crossings":0,"bends":0},"score":92,"exact":{"crossings":0,"bends":0,"edge_cells":8,"beside_nodes":0,"violations":["edge 0 A → B label is not drawn whole","edge 1 B → C label is not drawn whole"]}}
     }
   }
 }

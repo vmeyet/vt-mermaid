@@ -20,13 +20,12 @@ const MARKUP: Markup = Markup::TagsAndMarkdown;
 /// Reads `prepared`, refusing anything but a requirement diagram within the limits `render` draws, its styles drawn or
 /// not as `styles` says.
 pub(crate) fn read(prepared: &Prepared, styles: Styles) -> Result<Diagram, Error> {
-    let title = prepared.title.as_deref().and_then(|title| Label::on_edge(&entity::decoded(title), Markup::None));
-    Ok(graph(&parse::read(prepared, Limits::DRAWN)?, title, styles))
+    Ok(graph(&parse::read(prepared, Limits::DRAWN)?, styles))
 }
 
 /// Requirements first, then elements, each in the order written. Mermaid draws one box per name, so an element replaces
 /// the requirement it shares its name with, and a relation to a name nothing has is left out.
-fn graph(diagram: &RequirementDiagram, title: Option<Label>, styles: Styles) -> Diagram {
+fn graph(diagram: &RequirementDiagram, styles: Styles) -> Diagram {
     let style = |styling| styles.drawn(|| diagram.style(styling));
     let element_names: HashSet<&str> = diagram.elements.iter().map(|element| element.name.as_str()).collect();
     let requirements = diagram
@@ -47,7 +46,7 @@ fn graph(diagram: &RequirementDiagram, title: Option<Label>, styles: Styles) -> 
         flow: direction(diagram.direction),
         wrap: Wrap::wide(LongWords::Break),
         layout: Layout::Layered,
-        title,
+        title: None,
     }
 }
 
@@ -182,12 +181,5 @@ mod tests {
 
         let drawn = Style { fill: Some(Rgb::new(255, 0, 0)), colour: Some(Rgb::new(0, 0, 255)), ..Style::default() };
         assert_eq!((style(Styles::Drawn), style(Styles::Ignored)), (drawn, Style::default()));
-    }
-
-    #[test]
-    fn the_front_matter_s_title_is_kept_as_written() {
-        let title = read_source("---\ntitle: Ship *it*\n---\nrequirementDiagram\n").unwrap().title;
-
-        assert_eq!(title.map(|title| title.lines), Some(vec!["Ship *it*".to_owned()]));
     }
 }

@@ -104,7 +104,7 @@ Mindmaps do too, laid out and drawn by `outline`.
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces, or a list between its items; each line written with its emphasis; `label/icon` draws Font Awesome icons, and those CSS classes name, as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
-| `title` | `Title`, a diagram's title over its drawing: each line centred, a row between them and the drawing, cut to the width allowed |
+| `title` | A diagram's title over its drawing: `label` wraps it, `Title` centres each line, a row between them and the drawing, and `Titled` is the canvas a kind drawn its own way draws on, under its title |
 | `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
 | `flowchart`, `state`, `class`, `er`, `requirement` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `containment`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
@@ -354,6 +354,7 @@ They share one shape, after the shared preparation:
   - a later `participant` sets its alias and type again in its first place;
   - an `@{ … }` block's `type` and `alias` count;
   - a box keeps its participants and names itself after its first word unless that word is a CSS colour (`colour`), which it keeps as its colour;
+  - the last `title` counts, and an empty one draws none;
   - a participant in two boxes, a `create` of one already there, a message after `create` or `destroy` that does not involve it, and a deactivation of one not active are refused.
 - `arrow` says how mermaid writes each arrow, its name in the db, and what its ends are drawn with.
 - mermaid-rs-renderer's parser accepts and refuses 79% of them as mermaid does.
@@ -586,7 +587,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A node's label breaks at `<br>`, in any case and with spaces before an optional `/`, as mermaid's `lineBreakRegex` reads it, and at the line ends of a quoted or Markdown string.
 - It wraps at spaces past 30 columns, or past 20 or 14 when the drawing is too wide; a word of up to 30 columns then keeps its line.
 - A longer word is broken after the last of `. / - _ : , = &` in the second half of a line, else at 30 columns; with `LongWords::Cut` it keeps one line cut with `⋯`.
-- An edge label or a group title is one line of at most 60 columns, cut with `⋯`; a gantt chart's title takes lines as wide as the drawing may be.
+- An edge label or a group title is one line of at most 60 columns, cut with `⋯`; a diagram's title takes lines as wide as the drawing may be, up to 80 columns.
 - The parser leaves out the quotes and backticks around a label.
 - Emphasis markup is left out and its text drawn bold, italic, struck through or underlined where mermaid shows it so, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
 - A Font Awesome icon (`fa:fa-car`, `fab:` `fak:` `fal:` `far:` `fas:` alike) in a label that reads tags is drawn as its symbol from `label::icon`, as mermaid's `createText` turns it into an icon in an HTML label.
@@ -596,12 +597,23 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
   Class members do too, as they read no tags, though mermaid draws their icons.
 - Entities (`#quot;`, `&amp;`) are shown as the character they name.
 
+### Titles
+
+- The front matter's `title`, its own top-level key, stands over every kind mermaid draws it on, in the middle, a row above the drawing; one with nothing under it is drawn alone.
+  mermaid sets it before it parses, so a `title` statement wins (`Prepared::drawn_title`).
+- `kind` hands it to every kind drawn by `graph` (`Kind::Graph`); a kind drawn its own way asks for it with its statement's title and draws on a `title::Titled` canvas.
+  A test in `kind` draws every header with a title, so a new kind that forgets its own fails.
+- mermaid 12.4 and 13 draw none over a block or an architecture diagram, so neither does this crate (`Kind::Untitled`), but for an architecture diagram's own `title` statement.
+- mermaid 12 leaves the front matter's title out of timelines, and any title out of mindmaps; mermaid 13 draws them, and so does this crate.
+- It breaks at `<br>`, then wraps at spaces to the width allowed, 80 columns at most, its markup as written.
+
 ### Emphasis markup
 
 What mermaid 12.4 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<strike>`, `<u>` and `<ins>` (tags) and of `**bold**`, `__bold__`, `*italic*` and `_italic_` (Markdown) in each label, read from its renderers and checked on their SVG:
 
 | Kind | Labels | Tags | Markdown |
 |---|---|---|---|
+| Every kind | The diagram's title | As written | As written |
 | Flowchart | Nodes, edge labels, subgraph titles | Emphasis | Emphasis in a Markdown string only |
 | Sequence | Participants, messages, notes | As written | As written |
 | State | States, descriptions, transitions, notes | Emphasis | Emphasis |
@@ -613,9 +625,7 @@ What mermaid 12.4 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 | Block | Blocks, composite titles, edge labels | Emphasis | As written |
 | Architecture | Services, groups, edge titles | As written | Emphasis |
 | Requirement | Names, fields | Emphasis | Emphasis |
-| Requirement | Title | As written | As written |
 | Mindmap | Topics | Emphasis | Emphasis |
-| Mindmap | Title | As written | As written |
 | Journey | Title, sections, tasks, actors | As written | As written |
 | Timeline | Title, sections, periods, events | As written | As written |
 | Git graph | Title, branch names, ids, tags | As written | As written |
@@ -927,7 +937,6 @@ A reader must be able to tell each topic's parent, its place among its siblings,
 - A text breaks at `<br>` and at its line ends, then wraps at spaces to the width its depth leaves, 80 columns at most.
 - An `::icon(…)` is drawn before the text as its symbol from `label::icon` (`fa fa-book`, `mdi mdi-star-outline`, `mdi:fire`), and left out when it has none.
 - A topic's shape and class are not drawn: a shape is decoration in mermaid's mindmaps, and a class is styled by the page's CSS, which a source does not hold.
-- mermaid 12 draws no title on a mindmap; the front matter's is drawn here, as mermaid 13 does, wrapped rather than cut.
 
 Topics and the title take `Role::Label`, connectors `Edge`.
 
@@ -1005,7 +1014,6 @@ Commits take `Role::Node` (`⬤`, a merge `◉`, `HIGHLIGHT` `⬥`, `REVERSE` `�
 ### Diagram
 
 - Tasks are drawn in the order written, a section's title on a row of its own before its first task, a line for each `<br>` in it, as mermaid draws it.
-  The title is the last `title` written, else the front matter's, wrapped to the width allowed.
   A task before any section has no title over it.
 - A `vert` marker takes no row: a dashed line goes down the rows at its start, its name under the axis, on the first row with room for it.
 - A bar ends at the end mermaid draws (`renderEndTime`), so excluded days at its end are not drawn.
@@ -1118,7 +1126,7 @@ Bars take their state's role, the axis and the markers' lines `Edge`, names, lab
 - A junction is the cell its edges meet at, without a label.
 - A group is a frame titled with its icon's name in brackets and its title, held by its parent.
 - An edge is light, an arrow at each end written with one, its title on it as a flowchart edge's label.
-- The diagram's `title` is one line over the drawing (`Diagram::title`, drawn by `title::Title`), in its middle, a row above it, cut with `⋯` past 60 columns or the width allowed; a diagram with only a title draws it alone.
+- Only the diagram's own `title` statement stands over the drawing (see [Titles](#titles)); a diagram with only a title draws it alone.
   A `{group}` end joins the frame of the group holding its node.
 - An alignment is an invisible link from each member to the next (`Invisible::sides`), `align row` from its right side to the next one's left, `align column` from its bottom to the next one's top.
   So it places the members no edge places, and lines them up as an edge does; as hints, they give at most `MAX_EDGES` links, the rest left out.
@@ -1130,7 +1138,6 @@ Bars take their state's role, the axis and the markers' lines `Edge`, names, lab
 - A relation is an edge from what it leaves to what it reaches, whichever way it is written, its type on it (`<<satisfies>>`).
   `contains` is a solid line from a crossed ring `⊕` (`o`) at what contains, as mermaid draws; any other is dashed and points at its target.
 - A box's style is each class `class` and `:::` give it in turn, then its own `style`; mermaid applies them in the order written instead.
-- The front matter's `title` stands over the drawing: `source` reads it for every kind (`Prepared::title`), only its own top-level key, but this kind, mindmaps, user journeys and gantt charts alone draw it today.
 
 ## Time
 

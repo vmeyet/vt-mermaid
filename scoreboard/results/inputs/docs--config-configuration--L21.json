@@ -1,6 +1,6 @@
 {
   "input": "flowchart/docs--config-configuration--L21.mmd",
-  "expected": {"node_labels":2,"edge_labels":0,"arrows":1},
+  "expected": {"node_labels":3,"edge_labels":0,"arrows":1},
   "tools": {
     "beautiful-mermaid": {
       "80": {"status":"refused","reason":"Invalid mermaid header: \"flowchart\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
@@ -23,8 +23,8 @@
       "100": {"status":"rendered","drawn":{"width":11,"rows":13,"area":143,"fits":true,"node_labels":2,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100}
     },
     "vt-mermaid": {
-      "80": {"status":"rendered","drawn":{"width":9,"rows":9,"area":81,"fits":true,"node_labels":2,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}},
-      "100": {"status":"rendered","drawn":{"width":9,"rows":9,"area":81,"fits":true,"node_labels":2,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}}
+      "80": {"status":"rendered","drawn":{"width":11,"rows":11,"area":121,"fits":true,"node_labels":3,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":11,"rows":11,"area":121,"fits":true,"node_labels":3,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}}
     }
   }
 }

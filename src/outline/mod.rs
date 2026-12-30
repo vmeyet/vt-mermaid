@@ -8,14 +8,13 @@ pub(crate) mod reader;
 use vt_canvas::{Canvas, LineKind, Point};
 
 use crate::error::{Error, first_fitting};
-use crate::label::{Label, Wrap};
 use crate::markup::Markup;
 use crate::settings::Settings;
 use crate::title::Titled;
 use crate::{Paint, Role};
 use layout::{Fit, Layout};
 
-/// Widest line of a text or of the title, however wide the drawing may be: a longer one is hard to read.
+/// Widest line of a text, however wide the drawing may be: a longer one is hard to read.
 const MAX_COLUMNS: u16 = 80;
 
 /// A tree of texts, its title over it.
@@ -40,11 +39,7 @@ pub(crate) struct Item {
 pub(crate) fn render(outline: &Outline, settings: Settings) -> Result<Canvas<Paint>, Error> {
     let max_width = settings.max_width;
     let layout = first_fitting(Fit::ALL.into_iter().map(|fit| Layout::new(outline, fit, settings)), max_width)?;
-    let title = outline.title.as_ref().map(|title| {
-        let wrap = Wrap::to(usize::from(max_width.min(MAX_COLUMNS)), settings.long_words).tight();
-        Label::broken_as_written(title, Markup::None, wrap)
-    });
-    let Titled { mut canvas, top } = Titled::new(title.as_ref(), layout.width, layout.height, max_width)?;
+    let Titled { mut canvas, top } = Titled::new(outline.title.as_deref(), layout.width, layout.height, settings)?;
     draw(&mut canvas, &layout, top);
     Ok(canvas)
 }

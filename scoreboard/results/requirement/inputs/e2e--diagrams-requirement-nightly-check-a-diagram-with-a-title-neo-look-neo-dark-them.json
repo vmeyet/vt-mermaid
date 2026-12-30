@@ -1,6 +1,6 @@
 {
   "input": "requirement/e2e--diagrams-requirement-nightly-check-a-diagram-with-a-title-neo-look-neo-dark-them.mmd",
-  "expected": {"node_labels":5,"edge_labels":1,"arrows":1},
+  "expected": {"node_labels":6,"edge_labels":1,"arrows":1},
   "tools": {
     "beautiful-mermaid": {
       "80": {"status":"refused","reason":"Invalid mermaid header: \"requirementDiagram\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
@@ -23,8 +23,8 @@
       "100": {"status":"refused","reason":"Error: termaid does not draw requirement diagrams.","score":0}
     },
     "vt-mermaid": {
-      "80": {"status":"rendered","drawn":{"width":25,"rows":20,"area":500,"fits":true,"node_labels":5,"edge_labels":1,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}},
-      "100": {"status":"rendered","drawn":{"width":25,"rows":20,"area":500,"fits":true,"node_labels":5,"edge_labels":1,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}}
+      "80": {"status":"rendered","drawn":{"width":25,"rows":20,"area":500,"fits":true,"node_labels":6,"edge_labels":1,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":25,"rows":20,"area":500,"fits":true,"node_labels":6,"edge_labels":1,"arrows":1,"crossings":0,"bends":0},"score":100,"exact":{"crossings":0,"bends":0,"edge_cells":4,"beside_nodes":0,"violations":[]}}
     }
   }
 }

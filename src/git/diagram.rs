@@ -12,7 +12,7 @@ use crate::source::{Prepared, entity};
 /// A git graph as it is drawn. Mermaid draws its texts as SVG text, which shows markup as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Diagram {
-    pub(super) title: Option<Label>,
+    pub(super) title: Option<String>,
     pub(super) direction: Direction,
     /// Branch names, in the order their lanes are drawn.
     pub(super) branches: Vec<Label>,
@@ -41,14 +41,14 @@ pub(super) struct Link {
 
 impl Diagram {
     pub(super) fn read(prepared: &Prepared) -> Result<Self, Error> {
-        parse::read(prepared, Limits::DRAWN).map(Self::from)
+        let graph = parse::read(prepared, Limits::DRAWN)?;
+        let title = prepared.drawn_title(graph.title.as_deref());
+        Ok(Self::new(graph, title))
     }
-}
 
-impl From<GitGraph> for Diagram {
-    fn from(graph: GitGraph) -> Self {
+    fn new(graph: GitGraph, title: Option<String>) -> Self {
         Self {
-            title: graph.title.as_deref().map(label),
+            title,
             direction: graph.direction,
             branches: graph.branches.iter().map(|name| label(name)).collect(),
             commits: graph.commits.into_iter().map(Commit::from).collect(),

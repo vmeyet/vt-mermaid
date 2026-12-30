@@ -16,9 +16,12 @@ use crate::{
 pub(crate) enum Kind {
     /// Read into a graph, then laid out, routed and drawn as every graph is.
     Graph(fn(&Prepared, Styles) -> Result<Diagram, Error>),
-    /// Read into a graph whose blocks stand where its source puts them, then routed and drawn as every graph is.
+    /// Read and drawn the same, but mermaid draws no front matter's title over it.
+    Untitled(fn(&Prepared, Styles) -> Result<Diagram, Error>),
+    /// Read into a graph whose blocks stand where its source puts them, then routed and drawn as every graph is; mermaid draws
+    /// no title over it.
     Placed(fn(&Prepared) -> Result<Placed, Error>),
-    /// Drawn its own way.
+    /// Drawn its own way, on a [`Titled`](crate::title::Titled) canvas.
     Own(fn(&Prepared, Settings) -> Result<Canvas<Paint>, Error>),
 }
 
@@ -65,7 +68,7 @@ const HEADERS: [Header; 39] = [
     drawn("block", Kind::Placed(block::read)),
     not_drawn("packet"),
     not_drawn("kanban"),
-    drawn("architecture", Kind::Graph(architecture::read)),
+    drawn("architecture", Kind::Untitled(architecture::read)),
     not_drawn("radar"),
     not_drawn("treemap"),
     not_drawn("info"),
@@ -95,7 +98,11 @@ impl Kind {
     /// Draws `prepared`, a diagram of this kind, as `settings` say.
     pub(crate) fn render(self, prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
         match self {
-            Self::Graph(read) => graph::render(&read(prepared, settings.styles)?, settings).map(|drawing| drawing.canvas),
+            Self::Graph(read) => {
+                let diagram = Diagram { title: prepared.drawn_title(None), ..read(prepared, settings.styles)? };
+                graph::render(&diagram, settings).map(|drawing| drawing.canvas)
+            }
+            Self::Untitled(read) => graph::render(&read(prepared, settings.styles)?, settings).map(|drawing| drawing.canvas),
             Self::Placed(read) => graph::render_placed(&read(prepared)?, settings).map(|drawing| drawing.canvas),
             Self::Own(render) => render(prepared, settings),
         }
@@ -108,6 +115,7 @@ mod tests {
     use std::path::Path;
 
     use serde_json::Value;
+    use vt_canvas::GlyphSet;
 
     use super::*;
 
@@ -128,6 +136,37 @@ mod tests {
 
         assert_eq!(of("pie\n  \"a\": 1"), Err(Error::Unsupported { kind: "pie".to_owned() }));
         assert!(matches!(of("not a diagram"), Err(Error::Invalid { .. })));
+    }
+
+    /// What a source holding a diagram of the kind `word` names says after its header.
+    fn body(word: &str) -> &'static str {
+        match word {
+            "graph" | "flowchart" => " TD\n  a",
+            "sequenceDiagram" => "\n  participant a",
+            "stateDiagram" | "mindmap" => "\n  a",
+            "classDiagram" => "\n  class a",
+            "erDiagram" => "\n  a",
+            "gantt" => "\n  a : 2020-01-01, 1d",
+            "requirementDiagram" => "\n  element a {\n  }",
+            "gitGraph" => "\n  commit",
+            "journey" => "\n  a: 5",
+            "timeline" => "\n  2002 : a",
+            "block" => "\n  a",
+            "architecture" => "-beta\n  service a",
+            _ => panic!("no body for {word}: write one, so its title is checked"),
+        }
+    }
+
+    #[test]
+    fn every_kind_draws_the_front_matter_s_title_but_the_two_mermaid_draws_without() {
+        let titled = |word: &str| {
+            let source = format!("---\ntitle: The title\n---\n{word}{}", body(word));
+            let rows: Vec<String> = crate::render(&source, 80).unwrap().lines(GlyphSet::Unicode).collect();
+            rows[0].contains("The title") && rows[1].trim().is_empty()
+        };
+        let drawn = HEADERS.iter().filter(|header| header.kind.is_some()).map(|header| header.word);
+
+        assert_eq!(drawn.filter(|word| !titled(word)).collect::<Vec<_>>(), ["block", "architecture"]);
     }
 
     /// Every kind mermaid accepts in the corpus but those drawn here is told apart from text that is no diagram; only a

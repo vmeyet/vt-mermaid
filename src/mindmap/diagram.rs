@@ -12,7 +12,7 @@ use crate::source::{Prepared, entity};
 pub(super) fn read(prepared: &Prepared) -> Result<Outline, Error> {
     let topics = parse::read(prepared, Limits::DRAWN)?;
     let items = topics.iter().map(|topic| Item { parent: topic.parent, text: text(topic) }).collect();
-    Ok(Outline { title: prepared.title.clone(), items, markup: Markup::TagsAndMarkdown })
+    Ok(Outline { title: prepared.drawn_title(None), items, markup: Markup::TagsAndMarkdown })
 }
 
 /// The topic's text after its icon's symbol, if it has one that draws.

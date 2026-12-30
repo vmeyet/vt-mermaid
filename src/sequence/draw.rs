@@ -10,14 +10,17 @@ use super::parse::Tip;
 use crate::error::{Error, MAX_CELLS};
 use crate::label::Label;
 use crate::paint::Rgb;
+use crate::settings::Settings;
 use crate::style::Style;
+use crate::title::Titled;
 use crate::{Paint, Role};
 
 /// The stick figure of an `actor`, over its name.
 const PERSON: [&str; 3] = [" o ", "/|\\", "/ \\"];
 
-/// Draws `layout`, refused when wider than `max_width`.
-pub(super) fn draw(layout: &Layout, max_width: u16) -> Result<Canvas<Paint>, Error> {
+/// Draws `layout` under `title`, refused when wider than `settings` allow.
+pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> Result<Canvas<Paint>, Error> {
+    let max_width = settings.max_width;
     let bounds = bounds(layout);
     let (width, height) = (bounds.right - bounds.left + 1, bounds.bottom - bounds.top + 1);
     if width > i32::from(max_width) {
@@ -29,8 +32,8 @@ pub(super) fn draw(layout: &Layout, max_width: u16) -> Result<Canvas<Paint>, Err
         max_cells: MAX_CELLS,
     };
     let size = |value: i32| u16::try_from(value).map_err(|_overflow| too_large());
-    let canvas = Canvas::new(size(width)?, size(height)?).map_err(|_canvas_error| too_large())?;
-    let mut pen = Pen { canvas, origin: (bounds.left, bounds.top) };
+    let Titled { canvas, top } = Titled::new(title, size(width)?, size(height)?, settings)?;
+    let mut pen = Pen { canvas, origin: (bounds.left, bounds.top - i32::from(top)) };
     for lifeline in &layout.lifelines {
         pen.lifeline(lifeline);
     }

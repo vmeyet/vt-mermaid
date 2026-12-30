@@ -556,6 +556,12 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
 }
 
 impl Expected {
+    /// The same with the words of `title` as one more node label, where the diagram has a node to draw under it.
+    pub(crate) fn under(self, title: Option<String>) -> Self {
+        let title = title.filter(|_| !self.node_labels.is_empty()).map(|title| words(&title));
+        Self { node_labels: self.node_labels.into_iter().chain(title).collect(), ..self }
+    }
+
     /// Messages and notes are what happens: a block's text is left out, as tools draw blocks their own way.
     fn of_sequence(case: &Sequence) -> Self {
         let said = case.messages.iter().filter(|message| message.kind == "NOTE" || sequence_arrowheads(&message.kind).is_some());
@@ -911,6 +917,16 @@ mod tests {
 
         assert_eq!(expected.node_labels, [vec!["A", "label"]]);
         assert_eq!((expected.edge_labels, expected.arrows), (vec![vec!["go".to_owned()]], 2));
+    }
+
+    #[test]
+    fn a_title_is_one_more_label_over_a_diagram_with_a_node_only() {
+        let labels = |node_labels: Vec<Vec<String>>| {
+            Expected { node_labels, edge_labels: Vec::new(), arrows: 0 }.under(Some("My **plan**".to_owned())).node_labels
+        };
+
+        assert_eq!(labels(vec![words("a")]), [words("a"), words("My plan")]);
+        assert_eq!(labels(Vec::new()), Vec::<Vec<String>>::new());
     }
 
     #[test]

@@ -40,7 +40,7 @@ mod tests {
     #[test]
     fn listed_diagrams_match_their_snapshots_at_100_columns() {
         for (name, source) in sources("tests/requirement/diagrams.txt") {
-            insta::assert_snapshot!(name, rows(&render(&source, 100).unwrap().canvas).join("\n"));
+            insta::assert_snapshot!(name, rows(&crate::render(&source, 100).unwrap()).join("\n"));
         }
     }
 
