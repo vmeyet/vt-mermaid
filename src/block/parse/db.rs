@@ -7,6 +7,7 @@ use super::lexer::Direction;
 use super::{Invalid, Limits};
 use crate::error::Error;
 use crate::source::is_space;
+use crate::style::{self, Classes, Declarations, Style, Styling};
 
 /// A block diagram as mermaid's db holds it once the source is read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,6 +17,16 @@ pub(in crate::block) struct BlockDiagram {
     /// The blocks the diagram holds, in the order the source first names them.
     pub(in crate::block) blocks: Vec<Block>,
     pub(in crate::block) edges: Vec<Edge>,
+    pub(super) classes: Classes,
+}
+
+impl BlockDiagram {
+    /// The style of `block`: each class it is given in turn, or `classDef default` when it is given none, then its own
+    /// `style`.
+    pub(in crate::block) fn style(&self, block: &Block) -> Style {
+        let Styling { classes, own } = &block.styling;
+        if classes.is_empty() { self.classes.style([""; 0], *own) } else { self.classes.style_without_default(classes, *own) }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -32,6 +43,7 @@ pub(in crate::block) struct Block {
     pub(in crate::block) directions: Vec<Direction>,
     /// A composite's blocks.
     pub(in crate::block) children: Vec<Block>,
+    pub(super) styling: Styling,
 }
 
 /// A block's `type` in mermaid's db.
@@ -171,12 +183,19 @@ pub(super) enum Statement {
     /// A composite opens: named by its header, or not.
     Open(Option<Node>),
     Close,
-    /// `class`: the ids it names, as written.
-    Class(String),
-    /// `style`: the ids it names, as written, and whether it sets any style.
+    ClassDef {
+        class: String,
+        css: String,
+    },
+    /// `class`: the ids it names, as written, and the class it gives them.
+    Class {
+        ids: String,
+        class: String,
+    },
+    /// `style`: the ids it names, as written, and what it sets.
     Style {
         ids: String,
-        styled: bool,
+        css: String,
     },
 }
 
@@ -189,6 +208,7 @@ pub(super) fn apply(statements: Vec<Statement>, limits: Limits) -> Result<BlockD
         index: HashMap::new(),
         open: vec![Open { entry: 0, added: false }],
         edges: Vec::new(),
+        classes: Classes::default(),
         blocks: 0,
         generated: 0,
     };
@@ -208,7 +228,10 @@ struct Entry {
 impl Entry {
     fn of(node: Node, label: String) -> Self {
         let Node { id, shape, directions, width, .. } = node;
-        Self { block: Block { id, label, shape, width, columns: None, directions, children: Vec::new() }, children: Vec::new() }
+        Self {
+            block: Block { id, label, shape, width, columns: None, directions, children: Vec::new(), styling: Styling::default() },
+            children: Vec::new(),
+        }
     }
 }
 
@@ -229,6 +252,7 @@ struct Db {
     index: HashMap<String, usize>,
     open: Vec<Open>,
     edges: Vec<Edge>,
+    classes: Classes,
     /// Blocks counted towards the limit.
     blocks: usize,
     /// Ids made for composites without a name and for spaces.
@@ -270,9 +294,10 @@ impl Db {
                 }
                 Ok(())
             }
-            Statement::Class(ids) => self.add_classed(&ids),
-            Statement::Style { ids, styled } if styled && !self.index.contains_key(&ids) => Err(Invalid::Unstyled { id: ids }.into()),
-            Statement::Style { .. } => Ok(()),
+            Statement::ClassDef { class, css } => self.classes.define(&class, Declarations::read(&css)?),
+            Statement::Class { ids, class } => self.add_classed(&ids, &class),
+            Statement::Style { css, .. } if css.is_empty() => Ok(()),
+            Statement::Style { ids, css } => self.restyle(ids, &css),
         }
     }
 
@@ -340,15 +365,31 @@ impl Db {
 
     /// `setCssClass`: an id not named before makes a block outside the hierarchy, so a block named after it never
     /// shows; an id after a comma is looked up with its spaces and made without them.
-    fn add_classed(&mut self, ids: &str) -> Result<(), Error> {
-        for written in ids.split(',') {
-            if !self.index.contains_key(written) {
-                let id = written.trim_matches(is_space);
-                self.index.insert(id.to_owned(), self.entries.len());
-                self.entries.push(Entry::of(Node::named(id), id.to_owned()));
-                self.count(1)?;
-            }
+    fn add_classed(&mut self, ids: &str, class: &str) -> Result<(), Error> {
+        for written in style::split_styled_ids(ids)? {
+            let entry = match self.index.get(written) {
+                Some(&entry) => entry,
+                None => self.hidden(written.trim_matches(is_space))?,
+            };
+            self.entries[entry].block.styling.give(&[class])?;
         }
+        Ok(())
+    }
+
+    /// A new block named `id`, outside the hierarchy.
+    fn hidden(&mut self, id: &str) -> Result<usize, Error> {
+        let entry = self.entries.len();
+        self.index.insert(id.to_owned(), entry);
+        self.entries.push(Entry::of(Node::named(id), id.to_owned()));
+        self.count(1)?;
+        Ok(entry)
+    }
+
+    /// `addStyle2Node`: what an earlier `style` of the same block set is dropped.
+    fn restyle(&mut self, id: String, css: &str) -> Result<(), Error> {
+        let declarations = Declarations::read(css)?;
+        let Some(&entry) = self.index.get(&id) else { return Err(Invalid::Unstyled { id }.into()) };
+        self.entries[entry].block.styling.own = declarations;
         Ok(())
     }
 
@@ -378,7 +419,7 @@ impl Db {
         }
         let root = blocks.into_iter().next().flatten();
         let (columns, blocks) = root.map_or((None, Vec::new()), |root| (root.columns, root.children));
-        BlockDiagram { columns, blocks, edges: self.edges }
+        BlockDiagram { columns, blocks, edges: self.edges, classes: self.classes }
     }
 }
 
@@ -386,6 +427,7 @@ impl Db {
 mod tests {
     use super::super::parse;
     use super::*;
+    use crate::error::MAX_NODE_CLASSES;
 
     fn read(source: &str) -> BlockDiagram {
         parse(source, Limits::DRAWN).unwrap()
@@ -438,6 +480,42 @@ mod tests {
     #[test]
     fn a_style_looks_its_ids_up_as_one() {
         assert!(matches!(parse("block\n  a b\n  style a,b fill:#f00\n", Limits::DRAWN), Err(Error::Invalid { .. })));
+    }
+
+    fn first_style(body: &str) -> Style {
+        let diagram = read(&format!("block\n{body}\n"));
+        diagram.style(&diagram.blocks[0])
+    }
+
+    fn style(css: &str) -> Style {
+        Declarations::read(css).unwrap().style()
+    }
+
+    #[test]
+    fn a_block_takes_its_classes_in_the_order_given_under_its_own_style() {
+        let classes = "classDef cold fill:#00f,stroke:#00f\nclassDef hot fill:#f00,stroke:#f00,color:#f00";
+
+        assert_eq!(first_style(&format!("a\n{classes}\nclass a hot\nclass a cold")), style("fill:#00f,stroke:#00f,color:#f00"));
+        assert_eq!(first_style(&format!("a\nstyle a fill:#0f0\n{classes}\nclass a hot")), style("fill:#0f0,stroke:#f00,color:#f00"));
+    }
+
+    #[test]
+    fn a_block_takes_the_default_class_only_while_it_is_given_none() {
+        assert_eq!(first_style("a\nclassDef default fill:#0f0"), style("fill:#0f0"));
+        assert_eq!(first_style("a\nclassDef default fill:#0f0\nclass a hot"), Style::default());
+    }
+
+    #[test]
+    fn a_second_style_drops_what_the_first_set() {
+        assert_eq!(first_style("a\nstyle a fill:#0f0\nstyle a stroke:#00f"), style("stroke:#00f"));
+    }
+
+    #[test]
+    fn a_block_given_classes_up_to_the_limit_is_read_and_one_over_refused() {
+        let given = |count: usize| parse(&format!("block\n  a\n{}", "  class a hot\n".repeat(count)), Limits::DRAWN).map(|_| ());
+
+        assert_eq!(given(MAX_NODE_CLASSES), Ok(()));
+        assert_eq!(given(MAX_NODE_CLASSES + 1), Err(Error::TooManyNodeClasses { classes: MAX_NODE_CLASSES + 1 }));
     }
 
     #[test]

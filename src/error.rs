@@ -139,7 +139,7 @@ pub enum Error {
         /// The columns written, or [`usize::MAX`] for a number past it.
         columns: usize,
     },
-    /// The flowchart, state, class, ER, or requirement diagram defines more than [`MAX_CLASSES`] classes.
+    /// The flowchart, state, class, ER, requirement or block diagram defines more than [`MAX_CLASSES`] classes.
     #[non_exhaustive]
     TooManyClasses {
         /// Classes read when reading stopped, at the first over the limit.

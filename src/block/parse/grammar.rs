@@ -77,27 +77,29 @@ impl<'a> Parser<'a> {
             }
             Kind::ClassDef => {
                 self.cursor.advance();
-                self.cursor.expect(Kind::ClassDefId)?;
-                self.cursor.expect(Kind::StyleData)?;
-                return Ok(());
+                let class = self.cursor.expect(Kind::ClassDefId)?.trim_matches(is_space).to_owned();
+                Statement::ClassDef { class, css: self.style_data()? }
             }
             Kind::Class => {
                 self.cursor.advance();
                 let ids = self.cursor.expect(Kind::EntityIds)?.to_owned();
-                self.cursor.expect(Kind::StyleData)?;
-                Statement::Class(ids)
+                Statement::Class { ids, class: self.style_data()? }
             }
             Kind::Style => {
                 self.cursor.advance();
                 let ids = self.cursor.expect(Kind::EntityIds)?.to_owned();
-                let styled = !self.cursor.expect(Kind::StyleData)?.trim_matches(is_space).is_empty();
-                Statement::Style { ids, styled }
+                Statement::Style { ids, css: self.style_data()? }
             }
             Kind::NodeId => self.node_statement()?,
             _ => return Err(self.unexpected()),
         };
         self.statements.push(statement);
         Ok(())
+    }
+
+    /// What a styling statement ends with: the declarations it sets, or the class it gives.
+    fn style_data(&mut self) -> Result<String, Invalid> {
+        Ok(self.cursor.expect(Kind::StyleData)?.trim_matches(is_space).to_owned())
     }
 
     /// `node SIZE?`, or `node SIZE? link node`: the first block of a link loses its width.

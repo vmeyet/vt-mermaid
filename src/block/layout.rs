@@ -312,9 +312,10 @@ mod tests {
     use super::*;
     use crate::block::diagram::{Cell, graph};
     use crate::block::parse::{Limits, parse};
+    use crate::settings::Styles;
 
     fn placed(source: &str, fit: Fit) -> (Diagram, Placement) {
-        let (diagram, grid) = graph(&parse(source, Limits::DRAWN).unwrap());
+        let (diagram, grid) = graph(&parse(source, Limits::DRAWN).unwrap(), Styles::Drawn);
         let placement = place(&grid, &diagram, fit);
         (diagram, placement)
     }
