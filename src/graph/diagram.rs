@@ -239,17 +239,22 @@ impl Diagram {
     /// The direction ranks go in the innermost group holding both ends, which is where an edge between them is
     /// laid out.
     pub(crate) fn flow_between(&self, from: End, to: End) -> Direction {
-        let around_to = self.holders(to);
-        self.holders(from).into_iter().find(|group| around_to.contains(group)).map_or(self.flow, |group| self.groups[group].flow)
+        let around_to: Vec<usize> = self.holders(to).collect();
+        self.holders(from).find(|group| around_to.contains(group)).map_or(self.flow, |group| self.groups[group].flow)
+    }
+
+    /// Whether `group` holds `end`, at any depth.
+    pub(crate) fn holds(&self, group: usize, end: End) -> bool {
+        self.holders(end).any(|holder| holder == group)
     }
 
     /// The groups holding `end`, the innermost first.
-    fn holders(&self, end: End) -> Vec<usize> {
+    fn holders(&self, end: End) -> impl Iterator<Item = usize> {
         let container = match end {
             End::Node(node) => self.nodes[node].group,
             End::Group(group) => self.groups[group].parent,
         };
-        std::iter::successors(container, |&group| self.groups[group].parent).take(self.groups.len() + 1).collect()
+        std::iter::successors(container, |&group| self.groups[group].parent).take(self.groups.len() + 1)
     }
 
     pub(crate) fn name(&self, end: End) -> &str {

@@ -1,6 +1,6 @@
 //! One edge's cheapest path on the grid, paying for each bend and crossing.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::ops::Range;
 
 use vt_canvas::{Direction, Point, Rect};
@@ -35,9 +35,9 @@ const STRAY: u32 = 15;
 const HUG: u32 = 5 * STEP / 2;
 /// Passing behind a frame's title, on top of crossing the frame.
 const BEHIND_A_TITLE: u32 = 4 * STEP;
-/// Leaving the label an earlier drawing lost without its room: for its edge, reaching the target or a trunk into it
-/// without having run through that room, and for another one, a cell of it.
-const LOST_LABEL: u32 = 30 * STEP;
+/// Leaving a label without the room held for it: for its edge, reaching the target or a trunk into it without having
+/// run through that room, and for another one, a cell of it.
+const OUT_OF_ROOM: u32 = 30 * STEP;
 const HEADINGS: [Direction; 4] = [Direction::Up, Direction::Right, Direction::Down, Direction::Left];
 
 /// A route and the cells of it no earlier route laid: the others are its trunk's.
@@ -71,10 +71,10 @@ pub(super) struct Search<'a> {
     pub(super) routes: &'a [Option<Route>],
     pub(super) straight: Straight,
     pub(super) labelled: bool,
-    /// The room kept for its label when an earlier drawing lost it: it goes through there before it joins a trunk.
+    /// The room held for its label: it goes through there before it joins a trunk.
     pub(super) room: Option<Rect>,
-    /// The edges whose label an earlier drawing lost.
-    pub(super) lost: &'a [usize],
+    /// The edges whose label has its room held.
+    pub(super) held: &'a BTreeSet<usize>,
     /// Whether the edge names its sides: it then leaves and joins through the sides of its joins only.
     pub(super) named: bool,
 }
@@ -102,7 +102,7 @@ impl Search<'_> {
                 break;
             }
             let (cell, heading, through) = self.cell_of(state);
-            let past_the_room = if through { 0 } else { LOST_LABEL };
+            let past_the_room = if through { 0 } else { OUT_OF_ROOM };
             for direction in HEADINGS {
                 let Some(next) = neighbour(cell, direction).filter(|_| direction != opposite(heading)) else { continue };
                 let finish = match joining.get(&next) {
@@ -210,7 +210,7 @@ impl Search<'_> {
         let entering = match self.grid.get(next) {
             Use::Free => STEP,
             Use::Kept { edge, horizontal: line } if edge == self.edge && line == horizontal => STEP,
-            Use::Kept { edge, .. } if edge != self.edge && self.lost.contains(&usize::from(edge)) => STEP + LOST_LABEL,
+            Use::Kept { edge, .. } if edge != self.edge && self.held.contains(&usize::from(edge)) => STEP + OUT_OF_ROOM,
             Use::Kept { .. } if !self.labelled => STEP + KEPT_UNLABELLED,
             Use::Kept { .. } => STEP + KEPT,
             Use::Line { horizontal: line } | Use::Trunk { horizontal: line } if line != horizontal => STEP + CROSSING,
@@ -364,7 +364,7 @@ impl Towards {
         let cell = Rect::new(cell.x, cell.y, 1, 1);
         let straight = STEP * apart(cell, self.target);
         match self.room.filter(|_| !through) {
-            Some(room) => (STEP * (apart(cell, room) + apart(room, self.target))).min(LOST_LABEL + straight),
+            Some(room) => (STEP * (apart(cell, room) + apart(room, self.target))).min(OUT_OF_ROOM + straight),
             None => straight,
         }
     }
@@ -395,6 +395,8 @@ fn directions_at(route: &Route, position: usize) -> Option<(Direction, Direction
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    static NONE: BTreeSet<usize> = BTreeSet::new();
 
     #[test]
     fn a_bar_is_left_both_ways_across_and_a_single_cell_every_way() {
@@ -448,7 +450,7 @@ mod tests {
             straight: Straight::default(),
             labelled: false,
             room: None,
-            lost: &[],
+            held: &NONE,
             named: false,
         }
     }
@@ -520,26 +522,27 @@ mod tests {
     }
 
     #[test]
-    fn an_edge_whose_label_was_lost_goes_out_of_its_way_through_the_room_kept_for_it() {
+    fn an_edge_goes_out_of_its_way_through_the_room_held_for_its_label() {
         let room = Rect::new(10, 5, 4, 1);
         let mut grid = grid(&[TOP, BOTTOM]);
         grid.fill(room, Use::Kept { edge: 0, horizontal: false });
 
         let straight = route_of(&Search { labelled: true, ..down(&grid, TOP, BOTTOM) }).unwrap();
-        let through = route_of(&Search { labelled: true, room: Some(room), lost: &[0], ..down(&grid, TOP, BOTTOM) }).unwrap();
+        let through =
+            route_of(&Search { labelled: true, room: Some(room), held: &BTreeSet::from([0]), ..down(&grid, TOP, BOTTOM) }).unwrap();
 
         assert!(!straight.cells.iter().any(|cell| holds(room, *cell)));
         assert!(through.cells.windows(2).any(|cells| holds(room, cells[1]) && cells[0].x == cells[1].x), "{:?}", through.cells);
     }
 
     #[test]
-    fn an_edge_goes_round_the_room_kept_for_a_label_lost_before() {
+    fn an_edge_goes_round_the_room_held_for_the_label_of_another() {
         let mut grid = grid(&[TOP, BOTTOM]);
         let room = Rect::new(0, 5, 10, 1);
         grid.fill(room, Use::Kept { edge: 1, horizontal: false });
 
         let across = route_of(&Search { labelled: true, ..down(&grid, TOP, BOTTOM) }).unwrap();
-        let round = route_of(&Search { labelled: true, lost: &[1], ..down(&grid, TOP, BOTTOM) }).unwrap();
+        let round = route_of(&Search { labelled: true, held: &BTreeSet::from([1]), ..down(&grid, TOP, BOTTOM) }).unwrap();
 
         assert!(across.cells.iter().any(|cell| holds(room, *cell)));
         assert!(!round.cells.iter().any(|cell| holds(room, *cell)));

@@ -43,9 +43,10 @@ fn graph(diagram: &ErDiagram) -> Diagram {
         .map(|(order, entity)| Node { order, ..table(entity, holder_of.get(entity.name.as_str()).copied()) })
         .collect();
     let by_name: HashMap<&str, usize> = nodes.iter().enumerate().map(|(index, node)| (node.id.as_str(), index)).collect();
-    let by_id: HashMap<&str, usize> =
-        diagram.entities.iter().filter_map(|entity| Some((entity.id.as_str(), *by_name.get(entity.name.as_str())?))).collect();
-    let end = |id: &str| by_id.get(id).map(|&node| End::Node(node)).or_else(|| group_index.get(id).map(|&group| End::Group(group)));
+    let named =
+        |name: &str| by_name.get(name).map(|&node| End::Node(node)).or_else(|| group_index.get(name).map(|&group| End::Group(group)));
+    let by_id: HashMap<&str, End> = diagram.entities.iter().filter_map(|entity| Some((entity.id.as_str(), named(&entity.name)?))).collect();
+    let end = |id: &str| by_id.get(id).copied().or_else(|| named(id));
     let edges = diagram
         .relationships
         .iter()

@@ -68,6 +68,26 @@ mod tests {
     }
 
     #[test]
+    fn a_relationship_naming_the_subgraph_an_entity_shares_its_name_with_joins_that_subgraph() {
+        let drawing = render("erDiagram\n  subgraph Shop\n    Shop ||--o{ Order : has\n  end", 80).unwrap();
+
+        assert_eq!(
+            rows(&drawing.canvas),
+            [
+                "╭─ Shop ──────╮        ",
+                "│             │        ",
+                "│             │┼┼─┐    ",
+                "│  ┌───────┐  │   │ has",
+                "│  │ Order │>o┼───┘    ",
+                "│  └───────┘  │        ",
+                "│             │        ",
+                "│             │        ",
+                "╰─────────────╯        "
+            ]
+        );
+    }
+
+    #[test]
     fn a_diagram_draws_in_ascii_too() {
         let drawing = render("erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER }|..|| INVOICE : \"billed in\"", 60).unwrap();
 

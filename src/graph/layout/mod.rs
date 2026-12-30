@@ -3,6 +3,7 @@
 mod acyclic;
 mod coordinate;
 mod grid;
+mod inward;
 mod layered;
 mod loops;
 mod order;
@@ -33,7 +34,7 @@ pub(crate) struct Placement {
     pub(crate) groups: Vec<Rect>,
     /// The room kept for each edge's label, when it has one.
     pub(crate) labels: Vec<Option<Rect>>,
-    /// The column of each edge running down or up on a line of its own beside another between the same blocks.
+    /// The column of each edge laid out on a line of its own: one of a pair, or beside the group it goes into.
     pub(crate) lines: Vec<Option<u16>>,
     /// Each edge from a block back to itself laid out beside it: none for the others, nor for one the router finds a way.
     pub(crate) loops: Vec<Option<Loop>>,
@@ -189,12 +190,16 @@ pub(super) fn place(diagram: &Diagram, fit: Fit) -> Placement {
     for &edge in &root.turned {
         placement.sides[edge] = placement.sides[edge].map(grid::turned);
     }
-    placement.dividers = dividers(diagram, &placement.groups);
-    placement.loops = loops::laid(diagram, |end| match end {
+    let rect = |end: End| match end {
         End::Node(index) => placement.nodes[index],
         End::Group(index) => placement.groups[index],
-    });
-    placement
+    };
+    let (loops, inward) = (loops::laid(diagram, rect), inward::kept(diagram, rect));
+    for kept in inward {
+        placement.labels[kept.edge] = Some(kept.label);
+        placement.lines[kept.edge] = Some(kept.line);
+    }
+    Placement { dividers: dividers(diagram, &placement.groups), loops, ..placement }
 }
 
 /// A line between each two concurrent regions of a frame, in the middle of the ranks' gap between them, from one side
@@ -335,16 +340,12 @@ fn items(diagram: &Diagram, container: Option<usize>) -> Vec<Item> {
     let first_named = |item: Item| match item {
         Item::Node(index) => diagram.nodes[index].order,
         Item::Group(group) => {
-            diagram.nodes.iter().filter(|node| holds(diagram, group, node.group)).map(|node| node.order).min().unwrap_or(usize::MAX)
+            let held = (0..diagram.nodes.len()).filter(|&node| diagram.holds(group, End::Node(node)));
+            held.map(|node| diagram.nodes[node].order).min().unwrap_or(usize::MAX)
         }
     };
     items.sort_by_key(|&item| first_named(item));
     items
-}
-
-/// Whether `group` is `inner` or holds it, at any depth.
-fn holds(diagram: &Diagram, group: usize, inner: Option<usize>) -> bool {
-    std::iter::successors(inner, |&index| diagram.groups[index].parent).take(diagram.groups.len() + 1).any(|index| index == group)
 }
 
 fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> Looped {
@@ -362,7 +363,8 @@ fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> Looped {
             Extent { width, height: content.height + 2 * padding }
         }
     };
-    loops::sized(diagram, item.end(), pairs::widened(diagram, item.end(), own))
+    let looped = loops::sized(diagram, item.end(), pairs::widened(diagram, item.end(), own));
+    inward::sized(diagram, item.end(), looped)
 }
 
 /// Cells between a block's sides and what it holds: a frame keeps one more than an edge's tips take at one end, so

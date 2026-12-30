@@ -670,6 +670,7 @@ A container at a time, the innermost first:
 | `layered` | Runs them and gives every link a dummy on each layer it passes |
 | `loops` | Lays the edges from a block back to itself beside it, each with its label, and grows the block to hold them |
 | `pairs` | Makes two edges between the same two blocks one link with room for both lines and both labels |
+| `inward` | Keeps room right of a frame for the labels of the edges between a group and what it holds |
 
 - Weights: a link from one rank to the next weighs 8, a long link 16 between its dummies and 1 at its ends, a link closing a cycle 1.
   So a chain of blocks is one line, and a long link bends at its ends.
@@ -693,6 +694,9 @@ A container at a time, the innermost first:
   The first line is the edge that goes with the ranks, so the arrow down is on the left and the one back up on the right.
   Each block grows to 5 columns, or 9 when it has other edges, so every line leaves clear of its corners.
   Three edges or more, a flow going sideways, an edge naming its sides and a packed layout have no pair.
+- An inward edge joins a group and something the group holds.
+  When it has a label, the block of the group keeps columns right of its frame for its line and its label, past the group's loops.
+  It then leaves and joins through the right sides, as a loop does.
 - A group has 4 columns fewer than its parent.
   Its frame keeps 2 cells around what it holds, or one more than an edge's tips take at one end, so the edge turns before it crosses the frame; it is wide enough for its title.
 - The grid keeps 3 empty cells around everything.
@@ -748,7 +752,7 @@ Each path is the cheapest on the grid, priced in steps:
 | A cell right beside the border of a node the edge does not join, or beside the left or right side of one it joins, running up or down | 2.5 |
 | Joining a trunk before the leg it is best joined at, per cell along the trunk up to that leg | 1 |
 | Passing behind a frame's title, on top of crossing the frame | 4 |
-| On the second try for lost labels: reaching the target or a trunk into it without running through the room kept for its own label, or a cell of another lost label's room | 30 |
+| With the room of a label held: for its edge, reaching the target or a trunk into it without running through that room, and for another edge, a cell of it | 30 |
 
 - Less than a step tells equal paths apart: where they turn, right after the source.
   An edge sharing its way in and not its way out turns a cell further, after a stub, so edges from blocks side by side meet on one line clear of their borders.
@@ -756,8 +760,9 @@ Each path is the cheapest on the grid, priced in steps:
   It may also join one earlier, where their ways meet, paying for the cells along the trunk up to its last legs, so it never goes out of its way to meet it but no longer runs beside it to meet it there.
   Each edge leaves before any joins, so no line reads as going from one source to another's target; twin edges are one line.
 - An edge left without a path goes first on another try, three times at most.
+- The rooms of a pair's labels and of the inward edges' are held from the start.
 - A label is lost when it found no room, or when it stands only on or beside a line its edge shares with one between other blocks, so it reads as naming both.
-  When a lost label has a room kept by the layout, every edge is routed a second time: the edges that lost theirs run through their room, leaving a trunk before it and joining one after it, and the others keep off it.
+  When a lost label has a room kept by the layout, every edge is routed a second time: the rooms of the lost labels are held too, so their edges leave a trunk before the room and join one after it, and the others keep off it.
   The second drawing is kept when it loses fewer labels, and given up once the steps run out; a drawing that loses none is routed once.
 - Lines cross only at a right angle, never where one turns or ends, and never run on a node's border or along another line they do not share a trunk with.
   They keep a cell off a node they pass wherever going round costs less, and a free column beside the side of a node they leave or join before running up or down along it.
