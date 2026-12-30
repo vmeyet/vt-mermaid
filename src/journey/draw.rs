@@ -4,7 +4,6 @@ use vt_canvas::{Canvas, Point};
 
 use super::layout::{Layout, Text};
 use crate::Paint;
-use crate::cell::cell;
 use crate::error::Error;
 use crate::settings::Settings;
 use crate::title::Titled;
@@ -23,9 +22,7 @@ pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> 
 
 /// Each line of `text`, `top` rows down.
 fn write(canvas: &mut Canvas<Paint>, text: &Text, top: u16) {
-    for (row, line) in text.label.styled_lines().enumerate() {
-        let hang = if row == 0 { 0 } else { text.hang };
-        let at = Point::new(text.at.x + hang, text.at.y + top + cell(row));
-        line.write(canvas, at, text.label.width, text.role.into());
+    for (y, line) in (text.at.y + top..).zip(text.label.styled_lines()) {
+        line.write(canvas, Point::new(text.at.x, y), text.label.width, text.role.into());
     }
 }

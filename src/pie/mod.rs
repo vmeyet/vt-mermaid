@@ -1,5 +1,9 @@
-//! Pie charts, read as mermaid reads them; not drawn yet.
+//! Pie charts, read as mermaid reads them and laid out; not drawn yet.
 
+#[cfg(test)]
+mod diagram;
+#[cfg(test)]
+mod layout;
 mod parse;
 
 #[cfg(fuzzing)]

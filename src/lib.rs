@@ -32,6 +32,8 @@
 #[cfg(test)]
 mod agreement;
 mod architecture;
+#[cfg(test)]
+mod bar;
 mod block;
 mod cell;
 mod class;
