@@ -6,4 +6,4 @@ expression: "rows(&source, width).join(\"\\n\")"
 │                                       
 ╳  Reverse Commit with tag [RC_1]       
 │                                       
-⬤  Normal Commit with tag (main) [v1.0.⋯
+●  Normal Commit with tag (main) [v1.0.⋯

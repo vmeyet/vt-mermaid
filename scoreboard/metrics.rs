@@ -216,7 +216,7 @@ mod tests {
 
     #[test]
     fn a_git_link_crossing_another_lane_is_a_crossing() {
-        let text = "⬤        main\n├──┐\n│  ⬤     dev\n├──┼──┐\n│  │  ⬤  fix";
+        let text = "●        main\n├──┐\n│  ●     dev\n├──┼──┐\n│  │  ●  fix";
 
         assert_eq!(Drawn::of(text, 80, Some(&expected(&["main"], 0)), Kind::Git).crossings, 1);
     }

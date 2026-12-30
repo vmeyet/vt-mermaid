@@ -2,38 +2,38 @@
 source: src/git/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-⬤                             1-abcdefg (main)    
+●                             1-abcdefg (main)    
 ├──┐                                              
-│  ⬤                          2-abcdefg (branch1) 
+│  ●                          2-abcdefg (branch1) 
 ├──┘                                              
 ◉                                                 
 ├─────┐                                           
-│     ⬤                       3-abcdefg (branch2) 
+│     ●                       3-abcdefg (branch2) 
 ├─────┘                                           
 ◉                                                 
 ├────────┐                                        
-│        ⬤                    4-abcdefg (branch3) 
+│        ●                    4-abcdefg (branch3) 
 ├────────┘                                        
 ◉                                                 
 ├───────────┐                                     
-│           ⬤                 5-abcdefg (branch4) 
+│           ●                 5-abcdefg (branch4) 
 ├───────────┘                                     
 ◉                                                 
 ├──────────────┐                                  
-│              ⬤              6-abcdefg (branch5) 
+│              ●              6-abcdefg (branch5) 
 ├──────────────┘                                  
 ◉                                                 
 ├─────────────────┐                               
-│                 ⬤           7-abcdefg (branch6) 
+│                 ●           7-abcdefg (branch6) 
 ├─────────────────┘                               
 ◉                                                 
 ├────────────────────┐                            
-│                    ⬤        8-abcdefg (branch7) 
+│                    ●        8-abcdefg (branch7) 
 ├────────────────────┘                            
 ◉                                                 
 ├───────────────────────┐                         
-│                       ⬤     9-abcdefg (branch8) 
+│                       ●     9-abcdefg (branch8) 
 ├───────────────────────┘                         
 ◉                                                 
 └──────────────────────────┐                      
-                           ⬤  10-abcdefg (branch9)
+                           ●  10-abcdefg (branch9)

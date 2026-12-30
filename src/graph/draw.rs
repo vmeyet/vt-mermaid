@@ -74,7 +74,7 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
         draw_edge(&mut canvas, edge, route, &shared);
     }
     for (node, rect) in diagram.nodes.iter().zip(&parts.nodes).filter(|(node, _)| node.figure == Figure::Junction) {
-        canvas.symbol(Point::new(rect.x, rect.y), Symbol::Dot, node.style.lines(Role::Node));
+        canvas.symbol(Point::new(rect.x, rect.y), Symbol::SmallDot, node.style.lines(Role::Node));
     }
     for (group, at) in diagram.groups.iter().zip(&parts.titles) {
         if group.title.lines.first().is_some_and(|title| !title.is_empty()) {
