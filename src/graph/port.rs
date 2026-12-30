@@ -36,6 +36,13 @@ struct Waiting {
     towards: u16,
 }
 
+/// The ends on one side of a block: those waiting for a cell, and the columns of those on a line of their own.
+#[derive(Debug, Clone, Default)]
+struct Ends {
+    waiting: Vec<Waiting>,
+    lines: Vec<u16>,
+}
+
 /// The joins of every edge, in the edges' order.
 pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
     let rect = |end: End| match end {
@@ -43,7 +50,7 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
         End::Group(index) => placement.groups[index],
     };
     let mut joins: Vec<Joins> = Vec::with_capacity(diagram.edges.len());
-    let mut sides: BTreeMap<(usize, usize, usize), Vec<Waiting>> = BTreeMap::new();
+    let mut sides: BTreeMap<(usize, usize, usize), Ends> = BTreeMap::new();
     for (index, edge) in diagram.edges.iter().enumerate() {
         let (from, to) = (rect(edge.from), rect(edge.to));
         let flow = diagram.flow_between(edge.from, edge.to);
@@ -60,25 +67,38 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
             exit: Join { heading: exit, cell: middle(from, exit), trunk: None },
             entry: Join { heading: entry, cell: middle(to, opposite(entry)), trunk: None },
         });
-        if edge.from != edge.to {
-            sides.entry(key(edge.from, exit)).or_default().push(Waiting { edge: index, leaves: true, towards: along(exit, centre(to)) });
-            sides.entry(key(edge.to, opposite(entry))).or_default().push(Waiting {
-                edge: index,
-                leaves: false,
-                towards: along(entry, centre(from)),
-            });
+        if edge.from == edge.to {
+            continue;
+        }
+        let ends = [
+            (Waiting { edge: index, leaves: true, towards: along(exit, centre(to)) }, edge.from, Side { rect: from, side: exit }),
+            (
+                Waiting { edge: index, leaves: false, towards: along(entry, centre(from)) },
+                edge.to,
+                Side { rect: to, side: opposite(entry) },
+            ),
+        ];
+        for (waiting, block, side) in ends {
+            let ends = sides.entry(key(block, side.side)).or_default();
+            if let Some(cell) = placement.lines[index].and_then(|line| on_the_line(line, side)) {
+                ends.lines.push(cell.x);
+                let join = if waiting.leaves { &mut joins[index].exit } else { &mut joins[index].entry };
+                join.cell = cell;
+            } else {
+                ends.waiting.push(waiting);
+            }
         }
     }
     let mut trunks = 0;
-    for ((.., side), waiting) in sides {
+    for ((.., side), Ends { mut waiting, lines }) in sides {
         let side = SIDES[side];
-        let mut waiting = waiting;
         waiting.sort_by_key(|end| (end.towards, end.edge));
         let block = |end: &Waiting| if end.leaves { rect(diagram.edges[end.edge].from) } else { rect(diagram.edges[end.edge].to) };
-        let Some(block) = waiting.first().map(block) else { continue };
-        let units = units(diagram, &waiting, Side { rect: block, side }, placement.shares_ways);
+        let Some(side) = waiting.first().map(block).map(|rect| Side { rect, side }) else { continue };
+        let units = units(diagram, &waiting, side, placement.shares_ways);
         let towards: Vec<u16> = units.iter().map(|unit| unit.towards).collect();
-        for (unit, cell) in units.iter().zip(cells(Side { rect: block, side }, &towards)) {
+        let bound_for: Vec<u16> = units.iter().map(|unit| unit.bound_for(side, placement)).collect();
+        for (unit, cell) in units.iter().zip(clear_of(&lines, cells(side, &towards), &bound_for, side)) {
             let trunk = (unit.ends.len() > 1).then_some(trunks);
             trunks += u16::from(trunk.is_some());
             for end in &unit.ends {
@@ -88,6 +108,33 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
         }
     }
     in_line_with_labels(joins, diagram, placement)
+}
+
+/// The cell of `side` on column `line`, `None` when it has none there.
+fn on_the_line(line: u16, side: Side) -> Option<Point> {
+    let (_, first, last) = side.room();
+    let vertical = matches!(side.side, Direction::Down | Direction::Up);
+    (vertical && (first..=last).contains(&i32::from(line))).then(|| on(side, i32::from(line)))
+}
+
+/// `cells` of `side`, each of a unit `bound_for` a place along it, moved off the `lines` running through it: to the
+/// nearest cell on the side of the lines it is bound for, with a free one between it and the others when there is room.
+fn clear_of(lines: &[u16], cells: Vec<Point>, bound_for: &[u16], side: Side) -> Vec<Point> {
+    if lines.is_empty() {
+        return cells;
+    }
+    let (_, first, last) = side.room();
+    let mut taken: Vec<i32> = lines.iter().map(|&x| i32::from(x)).collect();
+    let moved = cells.into_iter().zip(bound_for).map(|(cell, &bound_for)| {
+        let place = i32::from(along(side.side, cell));
+        let past = |candidate: i32| lines.iter().filter(|&&line| (bound_for < line) != (candidate < i32::from(line))).count();
+        let crowded = |candidate: i32| taken.iter().any(|taken| taken.abs_diff(candidate) <= 1);
+        let free = (first..=last).filter(|candidate| !taken.contains(candidate));
+        let place = free.min_by_key(|&candidate| (past(candidate), crowded(candidate), candidate.abs_diff(place))).unwrap_or(place);
+        taken.push(place);
+        on(side, place)
+    });
+    moved.collect()
 }
 
 /// The joins of an edge leaving `rect` through `side` and coming back through it: on the cells each side of its
@@ -121,7 +168,8 @@ fn in_line_with_labels(joins: Vec<Joins>, diagram: &Diagram, placement: &Placeme
         let Some(room) = placement.labels[index] else { continue };
         for (block, leaves) in [(rect(edge.from), true), (rect(edge.to), false)] {
             let join = if leaves { moved[index].exit } else { moved[index].entry };
-            if join.trunk.is_some() || matches!(join.heading, Direction::Left | Direction::Right) {
+            let on_its_line = placement.lines[index] == Some(join.cell.x);
+            if on_its_line || join.trunk.is_some() || matches!(join.heading, Direction::Left | Direction::Right) {
                 continue;
             }
             let end = EndCell { edge: index, leaves, cell: join.cell };
@@ -167,7 +215,7 @@ fn under_label(end: EndCell, room: Rect, side: Range<u16>, others: &[EndCell], d
     };
     let other_side = |other: &EndCell| {
         let x = if other.cell.x > x { x.checked_sub(2) } else { x.checked_add(2) };
-        x.filter(|x| free(x, other)).map(|x| EndCell { cell: at(x), ..*other })
+        x.filter(|x| placement.lines[other.edge] != Some(other.cell.x) && free(x, other)).map(|x| EndCell { cell: at(x), ..*other })
     };
     let pushed = others.iter().filter(|other| would_cross(other, x)).filter_map(other_side);
     std::iter::once(EndCell { cell: at(x), ..end }).chain(pushed).collect()
@@ -212,6 +260,14 @@ impl Side {
 struct Unit {
     ends: Vec<Waiting>,
     towards: u16,
+}
+
+impl Unit {
+    /// Where it heads from `side`: an end alone to the room kept for its label, else towards the other ends.
+    fn bound_for(&self, side: Side, placement: &Placement) -> u16 {
+        let room = if let [end] = self.ends.as_slice() { placement.labels[end.edge] } else { None };
+        room.map_or(self.towards, |room| along(side.side, centre(room)))
+    }
 }
 
 /// Each end a unit while the side has a cell for each and the layout does not ask them to share; else the ends that draw alike, all leaving
@@ -457,7 +513,7 @@ mod tests {
 
     #[test]
     fn labelled_edges_between_two_blocks_each_join_them_in_line_with_their_label() {
-        let source = "flowchart TB\n  A[A first node wide enough for two labels] -->|the first label| B[Another node just as wide as the first]\n  A -->|the second label| B";
+        let source = "flowchart TB\n  A[A first node wide enough for all three labels] -->|label one| B[Another node just as wide as the first one]\n  A -->|label two| B\n  A -->|label three| B";
         let diagram = flowchart::read_source(source).unwrap();
         let placement = layout::place(&diagram, Fit::Loose);
 
@@ -467,7 +523,20 @@ mod tests {
             let under = room.unwrap().x..room.unwrap().x + room.unwrap().width;
             assert!(under.contains(&joins.exit.cell.x) && joins.exit.cell.x == joins.entry.cell.x, "{joins:?} {room:?}");
         }
-        assert!(joins[0].entry.cell.x + 10 < joins[1].entry.cell.x, "{joins:?}");
+    }
+
+    #[test]
+    fn a_pair_of_edges_joins_both_blocks_on_its_two_lines() {
+        let diagram = flowchart::read_source("flowchart TB\n  A -->|there| B\n  B -->|back| A\n  A --> C\n  B --> C").unwrap();
+        let placement = layout::place(&diagram, Fit::Loose);
+
+        let joins = joins(&diagram, &placement);
+
+        for edge in 0..2 {
+            let ends = [joins[edge].exit.cell.x, joins[edge].entry.cell.x].map(Some);
+            assert_eq!(ends, [placement.lines[edge]; 2], "{joins:?}");
+        }
+        assert_eq!(joins[0].exit.cell.x + 2, joins[1].entry.cell.x);
     }
 
     #[test]

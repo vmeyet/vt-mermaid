@@ -38,12 +38,26 @@ pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, placement:
         if kept.is_some() {
             grid.release(index);
         }
+        if let Some(rect) = kept.zip(placement.lines[index]).and_then(|(kept, line)| off_the_line(grid, &routes[index], kept, line)) {
+            block(grid, rect);
+            return Some(rect);
+        }
         let rect = spot(grid, &routes[index], width, kept, reach)?;
         block(grid, rect);
         Some(rect)
     };
     let near: Vec<Option<Rect>> = (0..routes.len()).map(|index| place_one(&mut grid, index, kept[index], Reach::Near)).collect();
     near.into_iter().enumerate().map(|(index, rect)| rect.or_else(|| place_one(&mut grid, index, None, Reach::Far))).collect()
+}
+
+/// The room `kept` for the label of an edge but for its `line` and the cell beside it, when the edge does run down or up
+/// that line there and nothing else took the room.
+fn off_the_line(grid: &Grid, route: &Route, kept: Rect, line: u16) -> Option<Rect> {
+    let x = if line == kept.x { kept.x + 2 } else { kept.x };
+    let rect = Rect { x, width: kept.width.saturating_sub(2), ..kept };
+    let runs = route.straight().any(|(cell, sideways)| cell == Point::new(line, kept.y) && !sideways);
+    let free = padded(rect).is_some_and(|padded| cells(padded).all(|cell| grid.get(cell) == Use::Free));
+    (runs && free).then_some(rect)
 }
 
 /// The edges whose label names no edge for sure: it found no room, or it stands only on or beside cells its edge shares

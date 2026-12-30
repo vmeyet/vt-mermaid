@@ -52,7 +52,7 @@ mod tests {
     use super::*;
 
     fn links(pairs: &[(usize, usize)]) -> Vec<Link> {
-        pairs.iter().map(|&(from, to)| Link { from, to, label: None, from_port: 0, to_port: 0 }).collect()
+        pairs.iter().map(|&(from, to)| Link { from, to, label: None, breadth: 1, from_port: 0, to_port: 0 }).collect()
     }
 
     #[test]

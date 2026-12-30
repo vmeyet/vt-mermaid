@@ -405,10 +405,10 @@ impl Grid<'_> {
         let sideways = |side: Direction| matches!(side, Direction::Left | Direction::Right);
         if row == to_row && column.abs_diff(to_column) == 1 && sideways(link.sides.from) && sideways(link.sides.to) {
             let (start, gap) = self.columns.gap_after(column.min(to_column));
-            Some(Kept { edge, x: start + (gap - width) / 2, y: corner.y + (size.height - 1) / 2, width })
+            Some(Kept { edge, x: start + (gap - width) / 2, y: corner.y + (size.height - 1) / 2, width, line: None })
         } else if column == to_column && row.abs_diff(to_row) == 1 && !sideways(link.sides.from) && !sideways(link.sides.to) {
             let (start, gap) = self.rows.gap_after(row.min(to_row));
-            Some(Kept { edge, x: (corner.x + (size.width - 1) / 2 - (width - 1) / 2).max(0), y: start + gap / 2, width })
+            Some(Kept { edge, x: (corner.x + (size.width - 1) / 2 - (width - 1) / 2).max(0), y: start + gap / 2, width, line: None })
         } else {
             None
         }
@@ -593,7 +593,7 @@ mod tests {
         let placed = placed(&[BOX, BOX], &[labelled], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 
         assert_eq!(corners(&placed), [(0, 0), (23, 0)]);
-        assert_eq!(placed.labels, [Kept { edge: 0, x: 11, y: 1, width: 10 }]);
+        assert_eq!(placed.labels, [Kept { edge: 0, x: 11, y: 1, width: 10, line: None }]);
     }
 
     #[test]
@@ -602,6 +602,6 @@ mod tests {
 
         let placed = placed(&[BOX, BOX], &[labelled], Gaps { columns: 4, rows: 3 }, Sideways::Beside);
 
-        assert_eq!(placed.labels, [Kept { edge: 0, x: 2, y: 4, width: 5 }]);
+        assert_eq!(placed.labels, [Kept { edge: 0, x: 2, y: 4, width: 5, line: None }]);
     }
 }

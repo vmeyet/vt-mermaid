@@ -669,6 +669,7 @@ A container at a time, the innermost first:
 | `coordinate` | Gives each layer the places closest to what its vertices ask (the middle of their neighbours) that keep their order and their distance; 8 sweeps down and up, then up to 8 passes pulling each layer towards both neighbours; keeps the placement with the straightest links and the best centred blocks |
 | `layered` | Runs them and gives every link a dummy on each layer it passes |
 | `loops` | Lays the edges from a block back to itself beside it, each with its label, and grows the block to hold them |
+| `pairs` | Makes two edges between the same two blocks one link with room for both lines and both labels |
 
 - Weights: a link from one rank to the next weighs 8, a long link 16 between its dummies and 1 at its ends, a link closing a cycle 1.
   So a chain of blocks is one line, and a long link bends at its ends.
@@ -687,6 +688,11 @@ A container at a time, the innermost first:
   The loops of a block follow one another along that side, and the block grows until each has its two cells, off the rules of its compartments.
   No other edge passes between a block and its loop.
   A block of one cell, an edge naming its sides and a block diagram, whose source places the blocks, leave their loops to the router.
+- A pair, two edges alone in joining the same two blocks, at least one with a label, is one link going down or up, 3 cells wide.
+  Both lines run straight, a free column between them, each label on the outer side of its own.
+  The first line is the edge that goes with the ranks, so the arrow down is on the left and the one back up on the right.
+  Each block grows to 5 columns, or 9 when it has other edges, so every line leaves clear of its corners.
+  Three edges or more, a flow going sideways, an edge naming its sides and a packed layout have no pair.
 - A group has 4 columns fewer than its parent.
   Its frame keeps 2 cells around what it holds, or one more than an edge's tips take at one end, so the edge turns before it crosses the frame; it is wide enough for its title.
 - The grid keeps 3 empty cells around everything.
@@ -720,6 +726,7 @@ A diagram whose edges name the side of each end they leave and join (`Edge::side
   Edges from one block keep a cell each, so their labels stay on their own lines.
 - Edges leaving a side next to each other, to different blocks and drawing alike, share one cell and one trunk when the side has no room to keep a free cell between them, so they leave as one line and part below it.
 - An edge going down or up through the room kept for its label joins both blocks under that room, as near its middle as each side has a free cell, so labels side by side each stand on their edge.
+  A pair joins both blocks at its two lines, and the other edges of the side make room for it.
   An edge leaving there keeps a free cell from the other edges leaving the side; one it moves past that goes the other way moves to its other side, so the two do not cross.
 
 ### Route
@@ -767,7 +774,7 @@ Each path is the cheapest on the grid, priced in steps:
 
 ### Edge labels
 
-- Edge labels go across the straight run through the room the layout kept.
+- Edge labels go across the straight run through the room the layout kept; a pair's go beside their lines.
 - Else across the longest run that has room, centred, or slid sideways on a vertical run as long as the line stays off the label's first and last cell.
 - Else beside the run; else the same anywhere along a run, the nearest to its middle first.
 - Else across a vertical run with the line under any of the label's cells.
