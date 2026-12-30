@@ -1,5 +1,5 @@
 //! Reads a journey back from the rows of its drawing alone, for the tests: each section's name, then each task's name,
-//! score, marks and actors, from the columns they stand in.
+//! score and actors, from the columns they stand in.
 
 use vt_canvas::text_width;
 
@@ -17,9 +17,8 @@ pub(super) struct Section {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(super) struct Task {
     pub(super) name: String,
+    /// The text after its marks, else how many steps they reach; nothing for a score left out.
     pub(super) score: String,
-    /// The steps of the scale, reached or not, then the `+` of a score over the scale.
-    pub(super) marks: String,
     pub(super) actors: String,
 }
 
@@ -29,51 +28,56 @@ pub(super) fn read(rows: &[String], named: bool) -> Vec<Section> {
     let mut sections = vec![Section::default()];
     let mut in_name = false;
     let head = rows.first().and_then(|row| Head::read(row));
+    let opening = if named { INDENT } else { 0 };
+    let score_x = head.as_ref().map_or(opening + INDENT, |head| head.score_x);
     for (index, row) in rows.iter().enumerate() {
         let parts = parts(row);
         let Some(&(start, _)) = parts.first() else {
             sections.push(Section::default());
             continue;
         };
-        let opens = |start: usize| start == if named { INDENT } else { 0 };
         let section = sections.last_mut().unwrap();
         match &head {
             Some(head) if index == 0 => section.name = head.before.clone(),
             _ if named && start == 0 => section.name += &unspaced(row),
-            Some(head) => {
-                let (name, rest): (Vec<_>, Vec<_>) = parts.into_iter().partition(|&(start, _)| start < head.score_x);
-                if opens(start) {
+            Some(_) => {
+                let (name, rest): (Vec<_>, Vec<_>) = parts.into_iter().partition(|&(start, _)| start < score_x);
+                if start == opening {
                     section.tasks.push(Task::default());
                 }
-                section.tasks.last_mut().unwrap().add(&name, &rest);
+                section.tasks.last_mut().unwrap().add(&name, &rest, score_x);
             }
-            None if opens(start) => {
+            None if start == opening => {
                 if !in_name {
                     section.tasks.push(Task::default());
                 }
-                section.tasks.last_mut().unwrap().add(&parts, &[]);
+                section.tasks.last_mut().unwrap().add(&parts, &[], score_x);
             }
-            None => section.tasks.last_mut().unwrap().add(&[], &parts),
+            None => section.tasks.last_mut().unwrap().add(&[], &parts, score_x),
         }
-        in_name = opens(start);
+        in_name = start == opening;
     }
     sections.retain(|section| *section != Section::default());
     sections
 }
 
 impl Task {
-    fn add(&mut self, name: &[(usize, &str)], rest: &[(usize, &str)]) {
+    /// The parts of a row: those of the name, then the score, which starts on `score_x`, and the actors.
+    fn add(&mut self, name: &[(usize, &str)], rest: &[(usize, &str)], score_x: usize) {
         self.name.extend(name.iter().map(|(_, part)| unspaced(part)));
-        for (_, part) in rest {
-            if self.score.is_empty() {
-                self.score = unspaced(part);
-            } else if part.starts_with(MARKS) {
-                self.marks += &unspaced(part);
-            } else {
-                self.actors += &unspaced(part);
-            }
+        for &(start, part) in rest {
+            if start == score_x { self.score += &score(part) } else { self.actors += &unspaced(part) }
         }
     }
+}
+
+/// What a score drawn as `part` is: the text after its marks, else the steps they reach.
+fn score(part: &str) -> String {
+    let text = part.trim_start_matches(MARKS);
+    if text.is_empty() {
+        return part.matches(MARKS[0]).count().to_string();
+    }
+    unspaced(text.strip_prefix('+').filter(|_| text.len() < part.len()).unwrap_or(text))
 }
 
 /// The first row of a table: the first section's name, then where the scores stand.

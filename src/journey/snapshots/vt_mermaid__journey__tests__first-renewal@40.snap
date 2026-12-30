@@ -7,23 +7,22 @@ expression: "rows(&source, width).join(\"\\n\")"
                                        
 Discover                               
   Read a comparison                    
-    4  ●●●●○  Visitor                  
+    ●●●●○  Visitor                     
   Ask for a demo of what the team cares
   about most                           
-    3  ●●●○○  Visitor, Sales engineer, 
-              Account manager          
+    ●●●○○  Visitor, Sales engineer,    
+           Account manager             
                                        
 Onboarding                             
   Import the data of the previous tool 
-    1  ●○○○○  Administrator,           
-              Support engineer,        
-              Data team,               
-              Security officer         
+    ●○○○○  Administrator,              
+           Support engineer, Data team,
+           Security officer            
   Invite the team                      
-    5  ●●●●●  Administrator            
+    ●●●●●  Administrator               
   Read the welcome mail                
-    0  ○○○○○                           
+    ○○○○○                              
                                        
 Renewal                                
   Review the invoice                   
-    2  ●●○○○  Administrator, Finance
+    ●●○○○  Administrator, Finance

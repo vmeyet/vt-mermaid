@@ -3,7 +3,8 @@
 
 use vt_canvas::{Point, text_width};
 
-use super::diagram::{Diagram, Marks, TOP_SCORE, Task};
+use super::diagram::{Diagram, Score, Task};
+use super::marks::Marks;
 use crate::Role;
 use crate::cell::cell;
 use crate::error::Error;
@@ -13,12 +14,14 @@ use crate::settings::Settings;
 
 /// Widest line of a text, however wide the drawing may be: a longer one is hard to read.
 const MAX_COLUMNS: u16 = 80;
-/// Widest line of a score: a number is a few digits, and any other text wraps.
+/// Widest line of a score's text: a number is a few digits, and any other text wraps.
 const SCORE_COLUMNS: u16 = 10;
 /// Narrowest column the names or the actors wrap to beside each other.
 const MIN_COLUMN: u16 = 16;
-/// Columns between two columns, and between a score's text and its scale.
+/// Columns between two columns.
 const GAP: u16 = 2;
+/// Columns between a score's marks and its text.
+const SCORE_GAP: u16 = 1;
 /// Columns a task stands in from its section's name, a name's further lines from its first in a table, and a score from
 /// the name over it.
 const INDENT: u16 = 2;
@@ -98,7 +101,7 @@ impl Layout {
 
     /// The same as wide as its parts, refused over `max_width`.
     fn within(self, max_width: u16) -> Result<Self, Error> {
-        let scales = self.scales.iter().map(|scale| scale.at.x.saturating_add(marks_width(scale.marks)));
+        let scales = self.scales.iter().map(|scale| scale.at.x.saturating_add(scale.marks.width()));
         let width = self.texts.iter().map(Text::right).chain(scales).max().unwrap_or(0);
         if width > max_width { Err(too_wide(width, max_width)) } else { Ok(Self { width, ..self }) }
     }
@@ -134,8 +137,9 @@ impl Texts {
         Name { label: self.wrapped(&task.name, columns.saturating_sub(INDENT)), hang: INDENT }
     }
 
-    fn score(self, task: &Task) -> Label {
-        self.wrapped(&task.score.text, SCORE_COLUMNS)
+    fn score(self, score: &Score) -> PlacedScore {
+        let text = score.text.as_deref().map(|text| self.wrapped(text, SCORE_COLUMNS)).unwrap_or_default();
+        PlacedScore { marks: score.marks, text }
     }
 
     /// A task's actors in the order written, a line ending between two of them where it can.
@@ -157,6 +161,29 @@ impl Name {
     }
 }
 
+/// A score's marks, then its text wrapped.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct PlacedScore {
+    marks: Option<Marks>,
+    text: Label,
+}
+
+impl PlacedScore {
+    /// Columns from the score's first to its text.
+    fn text_x(&self) -> u16 {
+        self.marks.map_or(0, |marks| marks.width() + SCORE_GAP)
+    }
+
+    fn width(&self) -> u16 {
+        let marks = self.marks.map_or(0, Marks::width);
+        if self.text.width > 0 { self.text_x() + self.text.width } else { marks }
+    }
+
+    fn height(&self) -> u16 {
+        self.text.height().max(u16::from(self.marks.is_some()))
+    }
+}
+
 /// Where each column starts, and how wide the texts in it may be.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Columns {
@@ -165,7 +192,6 @@ struct Columns {
     indent: u16,
     names: u16,
     score_x: u16,
-    scores: Scores,
     actors_x: u16,
 }
 
@@ -176,10 +202,9 @@ impl Columns {
     fn side_by_side(diagram: &Diagram, texts: Texts) -> Result<Self, Error> {
         let max_width = texts.settings.max_width;
         let indent = indent(diagram);
-        let scores = Scores::of(diagram, texts);
-        let scores_width = scores.width().max(head_width(SCORE_HEAD));
+        let scores = scores_width(diagram, texts).max(head_width(SCORE_HEAD));
         let (names, actors) = (names_width(diagram, texts, MAX_COLUMNS), actors_width(diagram, texts));
-        let taken = indent + GAP + scores_width + if actors > 0 { GAP } else { 0 };
+        let taken = indent + GAP + scores + if actors > 0 { GAP } else { 0 };
         let room = max_width.saturating_sub(taken);
         let share = |own: u16, other: u16| own.min(room.saturating_sub(other).max(room / 2));
         let (least_names, least_actors) = (names.min(MIN_COLUMN), actors.min(MIN_COLUMN));
@@ -188,13 +213,12 @@ impl Columns {
         }
         let names = share(names, actors);
         let score_x = indent + names_width(diagram, texts, names) + GAP;
-        Ok(Self { texts, form: Form::Table, indent, names, score_x, scores, actors_x: score_x + scores_width + GAP })
+        Ok(Self { texts, form: Form::Table, indent, names, score_x, actors_x: score_x + scores + GAP })
     }
 
     /// Names over the whole width, their scores and actors under them.
     fn stacked(diagram: &Diagram, texts: Texts) -> Self {
         let indent = indent(diagram);
-        let scores = Scores::of(diagram, texts);
         let score_x = indent + INDENT;
         Self {
             texts,
@@ -202,8 +226,7 @@ impl Columns {
             indent,
             names: texts.settings.max_width.saturating_sub(indent),
             score_x,
-            scores,
-            actors_x: score_x + scores.width() + GAP,
+            actors_x: score_x + scores_width(diagram, texts) + GAP,
         }
     }
 
@@ -250,38 +273,18 @@ impl Columns {
         };
         let under_name = top.saturating_add(label.height());
         let row = if self.form == Form::Stacked { under_name } else { top };
-        let score = self.texts.score(task);
-        let score_x = self.score_x + self.scores.text.saturating_sub(score.width);
+        let score = self.texts.score(&task.score);
         let actors = self.texts.actors(task, self.texts.settings.max_width.saturating_sub(self.actors_x));
         let height = under_name.max(row.saturating_add(score.height().max(actors.height())));
+        let score_text_x = self.score_x + score.text_x();
+        let score_at = Point::new(self.score_x, row);
+        let scales = score.marks.map(|marks| Scale { at: score_at, marks }).into_iter().collect();
         let texts = vec![
             Text { hang, ..Text::new(label, Point::new(self.indent, top), Role::Label) },
-            Text::new(score, Point::new(score_x, row), Role::Label),
+            Text::new(score.text, Point::new(score_text_x, row), Role::Label),
             Text::new(actors, Point::new(self.actors_x, row), Role::Label),
         ];
-        let scale_at = Point::new(self.score_x + self.scores.text + GAP, row);
-        let scales = task.score.marks.map(|marks| Scale { at: scale_at, marks }).into_iter().collect();
         Layout { height, texts, scales, ..Layout::default() }
-    }
-}
-
-/// The columns the scores take: the widest text, each right against its scale, then the widest scale.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Scores {
-    text: u16,
-    scale: u16,
-}
-
-impl Scores {
-    fn of(diagram: &Diagram, texts: Texts) -> Self {
-        Self {
-            text: tasks(diagram).map(|task| texts.score(task).width).max().unwrap_or(0),
-            scale: tasks(diagram).filter_map(|task| task.score.marks).map(marks_width).max().unwrap_or(0),
-        }
-    }
-
-    fn width(self) -> u16 {
-        if self.scale > 0 { self.text + GAP + self.scale } else { self.text }
     }
 }
 
@@ -303,6 +306,11 @@ fn names_width(diagram: &Diagram, texts: Texts, columns: u16) -> u16 {
     tasks(diagram).map(|task| texts.hanging_name(task, columns).width()).fold(section, u16::max)
 }
 
+/// Columns of the widest score, its marks and its text.
+fn scores_width(diagram: &Diagram, texts: Texts) -> u16 {
+    tasks(diagram).map(|task| texts.score(&task.score).width()).max().unwrap_or(0)
+}
+
 /// Columns of the widest actors and of their head, none in a journey without actors.
 fn actors_width(diagram: &Diagram, texts: Texts) -> u16 {
     let widest = tasks(diagram).map(|task| texts.actors(task, MAX_COLUMNS).width).max().unwrap_or(0);
@@ -313,11 +321,6 @@ fn actors_width(diagram: &Diagram, texts: Texts) -> u16 {
 fn hanging_width(label: &Label, hang: u16) -> u16 {
     let line = |(row, line): (usize, &String)| cell(text_width(line)).min(label.width) + if row == 0 { 0 } else { hang };
     label.lines.iter().enumerate().map(line).max().unwrap_or(0)
-}
-
-/// Columns `marks` take: one for each step of the scale, reached or not, and one for its `+`.
-fn marks_width(marks: Marks) -> u16 {
-    TOP_SCORE + u16::from(marks.over)
 }
 
 fn head_width(head: &str) -> u16 {
@@ -351,8 +354,11 @@ mod tests {
         let body = "section Work\n Make tea: 5: Me";
         let (table, stacked) = (placed(body, TABLE, 80).unwrap(), placed(body, STACKED, 80).unwrap());
 
-        assert_eq!([at(&table, "Make tea"), at(&table, "5"), at(&table, "Me")], [Point::new(2, 1), Point::new(12, 1), Point::new(22, 1)]);
-        assert_eq!([at(&stacked, "Make tea"), at(&stacked, "5")], [Point::new(2, 1), Point::new(4, 2)]);
+        assert_eq!(
+            [at(&table, "Make tea"), table.scales[0].at, at(&table, "Me")],
+            [Point::new(2, 1), Point::new(12, 1), Point::new(19, 1)]
+        );
+        assert_eq!([at(&stacked, "Make tea"), stacked.scales[0].at], [Point::new(2, 1), Point::new(4, 2)]);
         assert_eq!((table.height, stacked.height), (2, 3));
     }
 
@@ -362,14 +368,14 @@ mod tests {
         let layout = placed(&body, TABLE, 60).unwrap();
 
         assert!(layout.width <= 60);
-        assert_eq!(at(&layout, "actor").x, at(&layout, "5").x + 10);
-        assert!(at(&layout, "5").x >= 20, "{layout:?}");
+        assert_eq!(at(&layout, "actor").x, layout.scales[0].at.x + 7);
+        assert!(layout.scales[0].at.x >= 20, "{layout:?}");
     }
 
     #[test]
     fn a_table_leaves_neither_names_nor_actors_under_their_least_columns() {
         let body = format!("{}: 5: {}", "name ".repeat(20), "actor ".repeat(20));
-        let least = 2 * MIN_COLUMN + 2 * GAP + 8;
+        let least = 2 * MIN_COLUMN + 2 * GAP + 5;
 
         assert!(placed(&body, TABLE, least).is_ok());
         assert_eq!(placed(&body, TABLE, least - 1), Err(too_wide(least, least - 1)));
@@ -379,14 +385,14 @@ mod tests {
     fn a_long_word_is_kept_whole_until_the_tightest_fit() {
         let body = format!("a: 5: {}", "x".repeat(30));
 
-        assert!(matches!(placed(&body, STACKED, 40), Err(Error::TooWide { .. })));
-        assert!(placed(&body, TIGHT, 40).is_ok());
+        assert!(matches!(placed(&body, STACKED, 38), Err(Error::TooWide { .. })));
+        assert!(placed(&body, TIGHT, 38).is_ok());
     }
 
     #[test]
-    fn scales_are_as_wide_whatever_the_score_but_for_the_plus_of_one_over() {
-        let width = |reached: u16, over: bool| marks_width(Marks { reached, over });
+    fn a_score_is_as_wide_as_its_marks_and_a_blank_and_its_text_after_them() {
+        let width = |body: &str| scores_width(&read(body), Texts { word: 30, settings: Settings::new(80) });
 
-        assert_eq!([width(0, false), width(3, false), width(5, false), width(5, true)], [5, 5, 5, 6]);
+        assert_eq!(["a: 3", "a: 3.5", "a: 7", "a: great", "a:: Me"].map(width), [5, 9, 8, 5, 0]);
     }
 }

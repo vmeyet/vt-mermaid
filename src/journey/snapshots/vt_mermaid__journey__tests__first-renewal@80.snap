@@ -2,18 +2,18 @@
 source: src/journey/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-                  From the first visit to the first renewal                  
-                                                                             
-Discover                           Score     Actors                          
-  Read a comparison                4  ●●●●○  Visitor                         
-  Ask for a demo of what the team  3  ●●●○○  Visitor, Sales engineer,        
-    cares about most                         Account manager                 
-                                                                             
-Onboarding                                                                   
-  Import the data of the previous  1  ●○○○○  Administrator, Support engineer,
-    tool                                     Data team, Security officer     
-  Invite the team                  5  ●●●●●  Administrator                   
-  Read the welcome mail            0  ○○○○○                                  
-                                                                             
-Renewal                                                                      
-  Review the invoice               2  ●●○○○  Administrator, Finance
+                From the first visit to the first renewal                 
+                                                                          
+Discover                           Score  Actors                          
+  Read a comparison                ●●●●○  Visitor                         
+  Ask for a demo of what the team  ●●●○○  Visitor, Sales engineer,        
+    cares about most                      Account manager                 
+                                                                          
+Onboarding                                                                
+  Import the data of the previous  ●○○○○  Administrator, Support engineer,
+    tool                                  Data team, Security officer     
+  Invite the team                  ●●●●●  Administrator                   
+  Read the welcome mail            ○○○○○                                  
+                                                                          
+Renewal                                                                   
+  Review the invoice               ●●○○○  Administrator, Finance

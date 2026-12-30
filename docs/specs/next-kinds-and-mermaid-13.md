@@ -39,15 +39,15 @@ Before copying mermaid 13's own text drawing of a kind: those of mindmap, ishika
 |---|--:|---|---|---|
 | mindmap | 95 | Outline with branch connectors, siblings in order | Tell two nodes of the same name apart by their path | Done: their form, plus icons, emphasis and lines up to 80 columns |
 | ishikawa | 18 | The effect in a box, its causes as an outline below, no fishbone | Follow a cause up to the effect | Small, shares mindmap's outline |
-| journey | 24 | A heading per section, a row per task: score, dots, actors | Read each task's score and who took part | Done: their form, plus column heads, aligned actors, and scores off the scale shown as written |
+| journey | 24 | A heading per section, a row per task: score, dots, actors | Read each task's score and who took part | Done: their form, plus column heads, aligned actors, and a number only for a score its marks cannot say |
 | pie | 66 | A bar per slice on one scale, with its percentage | Compare slices, zero and tiny ones included | Small |
 | radar | 36 | A row per axis, a column per curve, value and bar | Find the best curve on each axis | Small |
 | venn | 48 | A column per set, a row per declared set or overlap | See which sets an overlap joins | Small |
 
 ```text
-Plan                          Onboarding   Score         Actors
-├── Build                     Sign up      2  ●●         Lia
-│   └── Cost                  First run    4  ●●●●       Lia, Bo
+Plan                          Onboarding   Score  Actors
+├── Build                     Sign up      ●●○○○  Lia
+│   └── Cost                  First run    ●●●●○  Lia, Bo
 └── Run
     └── Cost
 ```
