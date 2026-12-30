@@ -157,13 +157,9 @@ pub(crate) enum Head {
 }
 
 impl Head {
-    /// Cells next to the node the edge runs straight through, so its tips stand on a straight line: none for an
-    /// arrow, which may stand where the line turns.
+    /// Cells next to the node the edge runs straight through, so its tips stand on a straight line.
     pub(crate) fn straight(self) -> u16 {
-        match self {
-            Self::Tips(tips) => u16::try_from(tips.len()).unwrap_or(u16::MAX),
-            Self::None | Self::Arrow => 0,
-        }
+        u16::try_from(self.tips().len()).unwrap_or(u16::MAX)
     }
 
     /// What it draws on the cells next to the node, the nearest first.

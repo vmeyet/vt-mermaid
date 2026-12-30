@@ -16,7 +16,7 @@ use self::coordinate::Apart;
 use self::layered::{Fold, Gaps, Link, Position, Room, Span};
 use self::loops::{Loop, Looped};
 use self::pairs::{Edges, Joining};
-use super::diagram::{Diagram, End, GroupKind, Layout, Sides};
+use super::diagram::{Diagram, End, GroupKind, Head, Layout, Sides};
 use super::shape::{self, Size};
 use crate::label::Label;
 
@@ -406,7 +406,7 @@ fn gaps(vertical: bool, fit: Fit, tips: Tips) -> Gaps {
     Gaps { rank: gaps.rank.max(rank), around_label: gaps.around_label.max(around_label), ..gaps }
 }
 
-/// The most cells an edge's tips take at its two ends together, and at one end.
+/// The most cells an edge's tips take at its two ends together, and at one end, an arrow left out: every gap holds one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Tips {
     pub(crate) both: i32,
@@ -414,7 +414,8 @@ pub(crate) struct Tips {
 }
 
 pub(crate) fn tips(diagram: &Diagram) -> Tips {
-    let ends = diagram.edges.iter().map(|edge| (i32::from(edge.start.straight()), i32::from(edge.end.straight())));
+    let cells = |head: Head| if head == Head::Arrow { 0 } else { i32::from(head.straight()) };
+    let ends = diagram.edges.iter().map(|edge| (cells(edge.start), cells(edge.end)));
     ends.fold(Tips { both: 0, one_end: 0 }, |most, (start, end)| Tips {
         both: most.both.max(start + end),
         one_end: most.one_end.max(start.max(end)),

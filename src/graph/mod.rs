@@ -476,6 +476,24 @@ mod tests {
     }
 
     #[test]
+    fn a_head_at_either_end_has_its_line_straight_behind_it() {
+        let source = "flowchart TD\n  W[Web app] -->|request| A[API]\n  A -->|response| W\n  A <-->|read and write| D[(Database)]\n  A -->|publish| Q[Queue]\n  Q -->|deliver| A";
+
+        assert_eq!(
+            rows(&render(source, 80).unwrap().canvas).iter().map(|row| row.trim_end()).collect::<Vec<_>>()[5..12],
+            [
+                "                         ▼ │",
+                "                      ┌────┴──┐",
+                "       ┌─────────────►┤  API  │",
+                "       │              └──┬────┘",
+                "read and write           │ ▲",
+                "       │         publish │ │ deliver",
+                "       ▼                 ▼ │",
+            ]
+        );
+    }
+
+    #[test]
     fn a_folded_drawing_still_too_wide_is_folded_narrower() {
         let source = "flowchart TB\n  A[Start] --> B[First option] & C[Second option] & D[Third option]";
 
@@ -511,7 +529,7 @@ mod tests {
         let source =
             include_str!("../../corpus/flowchart/e2e--diagrams-flowchart-visual-check-7-should-render-a-flowchart-full-of-icons.mmd");
 
-        assert_eq!(Weight::of(&render(source, 100).unwrap()), Weight { crossings: 7, rows: 93 });
+        assert_eq!(Weight::of(&render(source, 100).unwrap()), Weight { crossings: 6, rows: 93 });
     }
 
     #[test]

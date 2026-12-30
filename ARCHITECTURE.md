@@ -787,7 +787,7 @@ Each path is the cheapest on the grid, priced in steps:
 | Crossing another line | 6 |
 | Leaving or joining through another cell of the side than the edge's own, per cell away | 2 |
 | Leaving or joining through another side than the one facing the other end, for an edge not naming its sides | 12, plus 1 per cell off its middle |
-| Turning on the arrow's cell, on top of the bend | 3 |
+| Turning on the last cell of an edge without a head there, on top of the bend | 3 |
 | Running through the room kept for another edge's label | 3 |
 | The same for an edge without a label, which the layout gave a place beside that room | 14 |
 | Leaving or joining a trunk where it runs straight | 3 |
@@ -809,8 +809,9 @@ Each path is the cheapest on the grid, priced in steps:
 - Lines cross only at a right angle, never where one turns or ends, and never run on a node's border or along another line they do not share a trunk with.
   They keep a cell off a node they pass wherever going round costs less, and a free column beside the side of a node they leave or join before running up or down along it.
 - Two lines crossing draw `┼` (vt-canvas).
-- The arrow sits on the cell before the target; a line may turn there into `▼` or `▲`, never into `►` or `◄`.
-- An edge ending on tips (a class relation's head, a crow's foot) runs straight through as many cells next to that end as it has tips, never turning or crossing there, and no later edge crosses them.
+- An arrow sits on the cell next to its block, at either end.
+  Its line runs straight through that cell, so the cell behind it always shows a line leading to it: `──┐` over `▼`, never `──▼`.
+- As an arrow, longer tips (a class relation's head, a crow's foot) stand on a straight line: an edge runs straight through as many cells next to that end as it has tips, never turning or crossing there, and no later edge crosses them.
   Ranks stand apart by the tips of an edge at both ends and one cell more.
   Tips of two cells or more at one end (crow's feet) keep a line cell beside them before a label or the other end's tips, so the line still shows whether it is dashed.
 
@@ -1063,7 +1064,7 @@ Bars take their state's role, the axis and the markers' lines `Edge`, names, lab
 - A relation is an edge, dashed when written `..`, from its first class to its second, so the first ranks above.
   Its label goes on it as a flowchart edge's, and the texts in quotes at its ends stand beside each end.
 - Edges with a hollow head at one side of a class share it, so a parent's children hang from one `△` on one trunk.
-- Heads stand on the cell next to the class, the line straight through it but for an arrow, which may stand where the line turns as a flowchart's does; none is East Asian ambiguous:
+- Heads stand on the cell next to the class, the line straight through it; none is East Asian ambiguous:
 
   | Written | Means | Drawn (ASCII) |
   |---|---|---|
