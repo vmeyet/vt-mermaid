@@ -99,13 +99,14 @@ Timelines, git graphs and gantt charts take the sequence path: their own parse, 
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
-| `title` | `Title`, a diagram's title over its drawing: centred, a row above it, cut to the width allowed |
+| `title` | `Title`, a diagram's title over its drawing: each line centred, a row between them and the drawing, cut to the width allowed |
 | `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
 | `flowchart`, `state`, `class`, `er`, `requirement` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `containment`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
+| `outline` | A tree of texts drawn as an outline, end to end: `layout` and its draw; it knows no diagram kind |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `gantt` | Gantt charts, end to end: `parse` (and its `agreement` test), their dates in `time` (`date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, `date_text`, dates read as `new Date` reads them, and `excludes`, days a task skips), `diagram`, `axis`, `layout`, `draw` |
@@ -543,7 +544,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A node's label breaks at `<br>`, in any case and with spaces before an optional `/`, as mermaid's `lineBreakRegex` reads it, and at the line ends of a quoted or Markdown string.
 - It wraps at spaces past 30 columns, or past 20 or 14 when the drawing is too wide; a word of up to 30 columns then keeps its line.
 - A longer word is broken after the last of `. / - _ : , = &` in the second half of a line, else at 30 columns; with `LongWords::Cut` it keeps one line cut with `⋯`.
-- An edge label or a group title is one line of at most 60 columns, cut with `⋯`; a gantt chart's title is as wide as the drawing may be.
+- An edge label or a group title is one line of at most 60 columns, cut with `⋯`; a gantt chart's title takes lines as wide as the drawing may be.
 - The parser leaves out the quotes and backticks around a label.
 - Emphasis markup is left out and its text drawn bold, italic, struck through or underlined where mermaid shows it so, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
 - A Font Awesome icon (`fa:fa-car`, `fab:` `fak:` `fal:` `far:` `fas:` alike) in a label that reads tags is drawn as its symbol from `label::icon`, as mermaid's `createText` turns it into an icon in an HTML label.
@@ -875,7 +876,7 @@ Commits take `Role::Node` (`⬤`, a merge `◉`, `HIGHLIGHT` `⬥`, `REVERSE` `�
 ### Diagram
 
 - Tasks are drawn in the order written, a section's title on a row of its own before its first task, a line for each `<br>` in it, as mermaid draws it.
-  The title is the last `title` written, else the front matter's.
+  The title is the last `title` written, else the front matter's, wrapped to the width allowed.
   A task before any section has no title over it.
 - A `vert` marker takes no row: a dashed line goes down the rows at its start, its name under the axis, on the first row with room for it.
 - A bar ends at the end mermaid draws (`renderEndTime`), so excluded days at its end are not drawn.

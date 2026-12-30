@@ -162,9 +162,9 @@ impl Label {
         Self::filling(&marked(text, Markup::None), wrap)
     }
 
-    /// The same with a line ended at each `<br>`.
-    pub(crate) fn broken_as_written(text: &str, wrap: Wrap) -> Self {
-        Self::wrapped_as_written(&with_breaks_as_line_ends(text), wrap)
+    /// The same with a line ended at each `<br>` and the emphasis `markup` writes read.
+    pub(crate) fn broken_as_written(text: &str, markup: Markup, wrap: Wrap) -> Self {
+        Self::filling(&marked(&with_breaks_as_line_ends(text), markup), wrap)
     }
 
     /// The lines of `labels`, one label under the other.
@@ -491,6 +491,11 @@ mod tests {
     }
 
     #[test]
+    fn a_label_broken_as_written_keeps_the_quotes_around_it() {
+        assert_eq!(Label::broken_as_written("\"a b\"", Markup::None, Wrap::to(2, LongWords::Break)).lines, ["\"a", "b\""]);
+    }
+
+    #[test]
     fn the_backticks_around_a_markdown_string_are_left_out() {
         assert_eq!(Label::wrapped("\"`The dog in **the** hog`\"", Markup::None).lines, ["The dog in **the** hog"]);
         assert_eq!(Label::single_line("`The dog`", Markup::None).lines, ["The dog"]);
@@ -503,7 +508,7 @@ mod tests {
         let wrap = Wrap::to(8, LongWords::Break).tight();
 
         assert_eq!(Label::wrapped_as_written("\"`a`  **b**<br/>c\"", wrap).lines, ["\"`a`", "**b**<br", "/>c\""]);
-        assert_eq!(Label::broken_as_written(" `a`  b<br/>c", wrap).lines, ["`a` b", "c"]);
+        assert_eq!(Label::broken_as_written(" `a`  b<br/>c", Markup::None, wrap).lines, ["`a` b", "c"]);
     }
 
     #[test]

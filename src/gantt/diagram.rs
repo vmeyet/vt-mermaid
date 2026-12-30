@@ -13,11 +13,11 @@ use crate::source::{Prepared, entity};
 const AXIS_FORMAT: &str = "%Y-%m-%d";
 const DAY_AXIS_FORMAT: &str = "%d";
 
-/// A gantt chart as it is drawn, its rows' texts still to wrap. Mermaid draws its texts as SVG text, which shows markup
-/// as written.
+/// A gantt chart as it is drawn, its title and its rows' texts still to wrap. Mermaid draws its texts as SVG text,
+/// which shows markup as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Diagram {
-    pub(super) title: Option<Label>,
+    pub(super) title: Option<String>,
     pub(super) rows: Vec<Row>,
     pub(super) verts: Vec<Vert>,
     pub(super) axis: Axis,
@@ -62,7 +62,7 @@ impl From<Gantt> for Diagram {
     fn from(gantt: Gantt) -> Self {
         let span = gantt.tasks.iter().map(|task| task.start).min().zip(gantt.tasks.iter().map(|task| task.end).max());
         Self {
-            title: gantt.title.as_deref().map(line),
+            title: gantt.title.as_deref().map(entity::decoded),
             rows: rows(&gantt),
             verts: gantt.tasks.iter().filter(|task| task.tags.vert).map(|task| Vert { name: line(&task.name), at: task.start }).collect(),
             axis: Axis {
@@ -157,12 +157,10 @@ mod tests {
 
     #[test]
     fn the_front_matter_s_title_is_drawn_unless_a_statement_sets_one() {
-        let title = |statement: &str| {
-            read(&format!("---\ntitle: Matter\n---\ngantt\n{statement}  a : 2014-01-01, 1d")).title.map(|title| title.lines)
-        };
+        let title = |statement: &str| read(&format!("---\ntitle: Matter\n---\ngantt\n{statement}  a : 2014-01-01, 1d")).title;
 
-        assert_eq!(title(""), Some(vec!["Matter".to_owned()]));
-        assert_eq!(title("  title Chart\n"), Some(vec!["Chart".to_owned()]));
+        assert_eq!(title(""), Some("Matter".to_owned()));
+        assert_eq!(title("  title Chart\n"), Some("Chart".to_owned()));
     }
 
     #[test]

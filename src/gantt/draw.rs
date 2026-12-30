@@ -4,13 +4,16 @@ use vt_canvas::{Canvas, Point, Symbol};
 
 use super::layout::{Figure, Layout};
 use crate::error::Error;
-use crate::label::Label;
+use crate::label::{Label, Wrap};
+use crate::settings::Settings;
 use crate::title::Titled;
 use crate::{Paint, Role};
 
-/// Draws `layout` under `title`, cut to `max_width`.
-pub(super) fn draw(layout: &Layout, title: Option<&Label>, max_width: u16) -> Result<Canvas<Paint>, Error> {
-    let Titled { mut canvas, top } = Titled::new(title, layout.width, layout.height, max_width)?;
+/// Draws `layout` under `title`, wrapped to the widest drawing `settings` allow.
+pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> Result<Canvas<Paint>, Error> {
+    let wrap = Wrap::to(usize::from(settings.max_width), settings.long_words).tight();
+    let title = title.map(|title| Label::wrapped_as_written(title, wrap));
+    let Titled { mut canvas, top } = Titled::new(title.as_ref(), layout.width, layout.height, settings.max_width)?;
     let below = |at: Point| Point::new(at.x, at.y + top);
     for line in &layout.lines {
         canvas.path(&[below(line.from), below(line.to)], line.kind, Role::Edge.into()).unwrap_or_default();

@@ -2,7 +2,8 @@
 source: src/gantt/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-Adding GANTT diagram function⋯
+     Adding GANTT diagram     
+   functionality to mermaid   
                               
 A section                     
   Completed task █▏           

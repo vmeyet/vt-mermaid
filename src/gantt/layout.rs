@@ -10,6 +10,7 @@ use super::diagram::{Diagram, Row, Task, Vert};
 use crate::Role;
 use crate::error::Error;
 use crate::label::{Label, Wrap};
+use crate::markup::Markup;
 use crate::settings::Settings;
 
 /// Narrowest room the bars may take.
@@ -121,7 +122,7 @@ fn labelled(diagram: &Diagram, columns: u16, settings: Settings) -> Vec<Labelled
         .rows
         .iter()
         .map(|row| match row {
-            Row::Section(title) => Labelled::Section(Label::broken_as_written(title, wrap(settings.max_width))),
+            Row::Section(title) => Labelled::Section(Label::broken_as_written(title, Markup::None, wrap(settings.max_width))),
             Row::Task(task) => {
                 let indent = if task.in_section { INDENT } else { 0 };
                 let name = Label::wrapped_as_written(&task.name, wrap(columns.saturating_sub(indent)));

@@ -2,7 +2,8 @@
 source: src/gantt/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-GANTT diagram with multiline ⋯
+ GANTT diagram with multiline 
+        section titles        
                               
 A section                     
 multiline                     
