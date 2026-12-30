@@ -21,7 +21,7 @@ use crate::{Paint, Role};
 pub(super) struct Parts {
     pub(super) nodes: Vec<Rect>,
     pub(super) groups: Vec<Rect>,
-    /// Where each group's title goes on its frame, a line cell and a space each side of it included.
+    /// Where each group's title goes on its frame, the room around it included.
     pub(super) titles: Vec<Rect>,
     pub(super) dividers: Vec<Divider>,
     pub(super) routes: Vec<Route>,
@@ -79,7 +79,8 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     for (group, at) in diagram.groups.iter().zip(&parts.titles) {
         if group.title.lines.first().is_some_and(|title| !title.is_empty()) {
             let title = group.title.padded();
-            write_first_line(&mut canvas, &title, Rect::new(at.x + 1, at.y, title.width, 1), Role::Group.into());
+            let start = at.x + (at.width - title.width) / 2;
+            write_first_line(&mut canvas, &title, Rect::new(start, at.y, title.width, 1), Role::Group.into());
         }
     }
     for (edge, ends) in diagram.edges.iter().zip(&parts.end_labels) {

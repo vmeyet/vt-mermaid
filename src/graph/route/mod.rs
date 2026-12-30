@@ -79,7 +79,7 @@ pub(super) fn crossings(routes: &[Route]) -> usize {
 pub(super) struct Routed {
     pub(super) routes: Vec<Route>,
     pub(super) grid: Grid,
-    /// The cells of each frame's top side its title takes with the line cell and the space on each side of it.
+    /// The cells of each frame's top side its title takes, the room around it included.
     pub(super) titles: Vec<Rect>,
 }
 
@@ -182,8 +182,12 @@ fn twins(diagram: &Diagram, joins: &[Joins], edge: usize, other: usize) -> bool 
         && same_trunk(joins[edge].entry, joins[other].entry)
 }
 
+/// Cells a title takes on its frame besides its text, the most first: a space and a line cell each side, or only a space.
+const ROOM_AROUND_A_TITLE: [u16; 2] = [4, 2];
+
 /// Where each group's title goes on the top side of its frame: after the corner, or further along when an edge is
-/// best drawn straight down through there into a block of the group, or up out of one.
+/// best drawn straight down through there into a block of the group, or up out of one, with less room around it when no
+/// slot between such edges is as wide.
 fn titles(diagram: &Diagram, placement: &Placement, joins: &[Joins]) -> Vec<Rect> {
     let rect = |end: End| match end {
         End::Node(index) => placement.nodes[index],
@@ -215,11 +219,15 @@ fn titles(diagram: &Diagram, placement: &Placement, joins: &[Joins]) -> Vec<Rect
         .iter()
         .zip(&placement.groups)
         .map(|(group, &frame)| {
-            let width = group.title.width + 4;
             let wanted = through_the_top(frame);
-            let free = |start: &u16| !wanted.iter().any(|x| (*start..start + width).contains(x));
-            let start = (frame.x + 1..(frame.x + frame.width).saturating_sub(width)).find(free).unwrap_or(frame.x + 1);
-            Rect::new(start, frame.y, width, 1)
+            let slot = |room: u16| {
+                let width = group.title.width + room;
+                let free = |start: &u16| !wanted.iter().any(|x| (*start..start + width).contains(x));
+                let start = (frame.x + 1..(frame.x + frame.width).saturating_sub(width)).find(free)?;
+                Some(Rect::new(start, frame.y, width, 1))
+            };
+            let behind = || Rect::new(frame.x + 1, frame.y, group.title.width + ROOM_AROUND_A_TITLE[0], 1);
+            ROOM_AROUND_A_TITLE.into_iter().find_map(slot).unwrap_or_else(behind)
         })
         .collect()
 }
@@ -362,6 +370,20 @@ mod tests {
 
         assert_eq!(rows[6], "╭─ Title ────────┼────────────────╮");
         assert_eq!(routed.titles, [Rect::new(4, 9, 9, 1)]);
+    }
+
+    #[test]
+    fn a_title_between_two_edges_too_close_for_the_room_around_it_keeps_a_space_each_side() {
+        let titled = |title: &str| {
+            let source = format!(
+                "flowchart TB\n  A[Source A] --> C[Target C]\n  B[Source B] --> D[Target D]\n  subgraph G [{title}]\n    C\n    D\n  end"
+            );
+            routed(&source).1.into_iter().find(|row| row.contains(title)).unwrap()
+        };
+
+        assert_eq!(titled("Eleven cols"), "╭──────┼─ Eleven cols ─┼───────╮");
+        assert_eq!(titled("Thirteen cols"), "╭──────┼ Thirteen cols ┼───────╮");
+        assert_eq!(titled("Fourteen cols."), "╭─ Fourteen cols. ─────┼───────╮");
     }
 
     #[test]

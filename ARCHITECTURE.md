@@ -826,7 +826,7 @@ Each path is the cheapest on the grid, priced in steps:
 
 #### Groups and titles
 
-- A group's title moves along its frame off the column an edge comes straight down through; when the frame is no wider than its title, the edge passes behind it.
+- A group's title moves along its frame off the column an edge comes straight down through; between two edges close to each other it keeps only a space each side, and when it fits nowhere, the edge passes behind it.
 - An edge that ends on a group may join its frame under the title: the arrow stands above it.
 
 ### Edge labels
