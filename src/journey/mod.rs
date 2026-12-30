@@ -51,7 +51,7 @@ mod tests {
     use crate::source::{self, listed};
 
     /// A score of each sort, texts of wide characters, an actor without a name, and sections empty, unnamed and named alike.
-    const UNUSUAL: &str = "journey\n before: 4: Ann\n section Scores\n zero: 0: Ann\n below: -2: Ann\n over: 7: Ann\n half: 3.5: Ann\n \
+    const UNUSUAL: &str = "journey\n before: 4: Ann\n section Scores\n zero: 0: Ann\n below: -2: Ann\n over: 7: Ann\n half: 3.5: Ann\n between: 3.7: Ann\n \
                            text: great: Ann\n left out:: Ann\n nobody: 3\n trailing: 3: Ann,\n twice: 3: Ann, Ann\n section  \n unnamed: 2: Bo\n \
                            section 日本語\n お茶を入れる: 5: 猫, 犬\n a<br/>b: 2: x<br>y\n section Empty\n section Scores\n again: 1: Ann";
 
@@ -164,8 +164,11 @@ mod tests {
     }
 
     #[test]
-    fn a_score_under_the_scale_reaches_no_step_and_a_half_reaches_the_next() {
-        assert_eq!(drawn("a: 0\nb: -2\nc: 3.5\nd: 3.4", 80)[1..], ["a  ○○○○○", "b  ○○○○○ -2", "c  ●●●●○ 3.5", "d  ●●●○○ 3.4"]);
+    fn a_score_under_the_scale_reaches_no_step_and_one_between_two_halves_keeps_its_number() {
+        assert_eq!(
+            drawn("a: 0\nb: -2\nc: 3.5\nd: 3.7\ne: 5.5", 80)[1..],
+            ["a  ○○○○○", "b  ○○○○○ -2", "c  ●●●◐○", "d  ●●●◐○ 3.7", "e  ●●●●●+ 5.5"]
+        );
     }
 
     #[test]

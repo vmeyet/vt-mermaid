@@ -88,11 +88,11 @@ mod tests {
 
     #[test]
     fn a_score_is_written_after_its_marks_only_when_they_do_not_say_it() {
-        let sections = read("whole: 3\nother: 0x3\nhalf: 3.5\ntext: great\nleft out:: Me").sections;
+        let sections = read("whole: 3\nother: 0x3\nhalf: 3.5\nbetween: 3.7\ntext: great\nleft out:: Me").sections;
         let scores: Vec<(bool, Option<&str>)> =
             sections[0].tasks.iter().map(|task| (task.score.marks.is_some(), task.score.text.as_deref())).collect();
 
-        assert_eq!(scores, [(true, None), (true, None), (true, Some("3.5")), (false, Some("great")), (false, None)]);
+        assert_eq!(scores, [(true, None), (true, None), (true, None), (true, Some("3.7")), (false, Some("great")), (false, None)]);
     }
 
     #[test]

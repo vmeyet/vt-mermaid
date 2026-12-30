@@ -393,6 +393,6 @@ mod tests {
     fn a_score_is_as_wide_as_its_marks_and_a_blank_and_its_text_after_them() {
         let width = |body: &str| scores_width(&read(body), Texts { word: 30, settings: Settings::new(80) });
 
-        assert_eq!(["a: 3", "a: 3.5", "a: 7", "a: great", "a:: Me"].map(width), [5, 9, 8, 5, 0]);
+        assert_eq!(["a: 3", "a: 3.5", "a: 3.7", "a: 7", "a: great", "a:: Me"].map(width), [5, 5, 9, 8, 5, 0]);
     }
 }

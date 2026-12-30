@@ -165,7 +165,7 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
 - **Styles** draw `stroke`, `color`, `fill`, `stroke-width` from 3px (heavy) and `stroke-dasharray` (dashed); a cell shared by edges of different styles takes no colour.
 - **Font Awesome icons** in a label that reads tags are drawn as symbols from `label::icon`, and left out when there is none.
 - **Glyphs** should be one column wide everywhere, so a symbol of ambiguous width in Unicode is avoided where another reads as well (`⬤ ◉ ⬥`, not `◇`).
-  The heads `▲ ▼ △ ▽`, the ring `⊕` and a journey's `● ○` are ambiguous, but so are box lines; `GlyphSet::Ascii` is the way out.
+  The heads `▲ ▼ △ ▽`, the ring `⊕` and a journey's `● ◐ ○` are ambiguous, but so are box lines; `GlyphSet::Ascii` is the way out.
 - **Nothing is told by colour alone**: a gantt bar's state has its own ASCII fill, and a critical task's name is bold.
 - **A role is added only where a caller would paint it differently**: a chart's `Role::Grid` is fainter than an `Edge`, on which its axis is drawn.
 - **Parts told apart by number** share one role, `Role::Series(n)`, whatever the kind: the caller gives `n` a colour.
@@ -194,7 +194,8 @@ Each follows the grammar of the same name in mermaid 12.4.1.
 - **Mindmap** (`mindmap.jison`): an outline, not a picture, so a reader can tell each topic's parent; tests read the parents back from the drawing.
   A branch's series is on its lines and its first topic; topics under it keep the text colour, as colours of a palette read badly in long texts.
 - **Journey** (`journey.jison`): one row per task, its score as five marks, `●●●○○`, as mermaid draws a face and no number.
-  The number follows only when the marks do not say it: `●●●●○ 3.5`, `●●●●●+ 7`, `○○○○○ -2`.
+  A half has a mark of its own, `●●●◐○` for 3.5, and any other fraction is drawn at its nearest half.
+  The number follows only when the marks do not say it: `●●●◐○ 3.7`, `●●●●●+ 7`, `○○○○○ -2`.
   A score that is no number is its text alone, and one left out is blank, though mermaid reads it as 0.
 - **Timeline** (`timeline.jison`): periods side by side over their events, or down an axis.
 - **Git graph** (`gitGraph.langium`): a lane per branch; an `LR` graph too wide goes down like `git log --graph`.
