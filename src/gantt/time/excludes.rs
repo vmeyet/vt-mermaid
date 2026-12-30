@@ -39,7 +39,7 @@ pub(crate) struct Excludes {
 pub(crate) struct Pushed {
     pub(crate) end: Time,
     pub(crate) drawn_end: Option<Time>,
-    /// Days walked, each a step of [`MAX_STEPS`](crate::MAX_STEPS).
+    /// Days walked, each a step of `max_steps`.
     pub(crate) steps: usize,
 }
 

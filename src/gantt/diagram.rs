@@ -51,8 +51,9 @@ pub(super) struct Vert {
 }
 
 impl Diagram {
-    pub(super) fn read(prepared: &Prepared) -> Result<Self, Error> {
-        let gantt = parse::read(prepared, Limits::DRAWN)?;
+    /// The gantt chart in `prepared`, refused once its excluded days take more than `max_steps` steps to walk.
+    pub(super) fn read(prepared: &Prepared, max_steps: usize) -> Result<Self, Error> {
+        let gantt = parse::read(prepared, Limits { steps: max_steps, ..Limits::DRAWN })?;
         Ok(Self::new(&gantt, prepared.drawn_title(gantt.title.as_deref())))
     }
 
@@ -127,7 +128,7 @@ mod tests {
     use crate::source;
 
     fn read(source: &str) -> Diagram {
-        Diagram::read(&source::prepare(source)).unwrap()
+        Diagram::read(&source::prepare(source), Limits::DRAWN.steps).unwrap()
     }
 
     fn tasks(diagram: &Diagram) -> Vec<&Task> {

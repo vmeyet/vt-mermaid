@@ -44,8 +44,8 @@ pub struct Settings {
     pub max_width: u16,
     /// What becomes of a word longer than a line of a node's label.
     pub long_words: LongWords,
-    /// The most steps a graph's layout and routing may take, as [`MAX_STEPS`] counts them, before the
-    /// drawing is refused as [`TooComplex`](crate::Error::TooComplex); over [`MAX_STEPS`], [`MAX_STEPS`].
+    /// The most steps a graph's layout and routing, or a gantt chart's walk over excluded days, may take, as
+    /// [`MAX_STEPS`] counts them, before the drawing is refused as [`TooComplex`](crate::Error::TooComplex); over [`MAX_STEPS`], [`MAX_STEPS`].
     ///
     /// A host that cannot interrupt a call sets it lower to bound how long the call takes.
     pub max_steps: usize,
@@ -70,7 +70,7 @@ impl Settings {
         Self { styles, ..self }
     }
 
-    /// The same refused once its layout and routing take `max_steps` steps, and never more than [`MAX_STEPS`].
+    /// The same refused once it takes over `max_steps` steps, and never more than [`MAX_STEPS`].
     pub const fn max_steps(self, max_steps: usize) -> Self {
         Self { max_steps, ..self }.clamped()
     }
