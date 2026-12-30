@@ -1,5 +1,5 @@
 // Parses every corpus input with mermaid and writes what it accepts (level A) and, for flowchart, sequence, state,
-// class, er, block, architecture, timeline, git, gantt and requirement, the diagram db (level B) to
+// class, er, block, architecture, timeline, git, gantt, requirement and mindmap, the diagram db (level B) to
 // oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
 // Usage: node oracle/oracle.mjs <corpus-dir> <results-dir>
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -26,6 +26,7 @@ const MEANINGS = {
   git: gitMeaning,
   gantt: ganttMeaning,
   requirement: requirementMeaning,
+  mindmap: mindmapMeaning,
 };
 const parse = {};
 const meanings = Object.fromEntries(Object.keys(MEANINGS).map((kind) => [kind, {}]));
@@ -302,6 +303,27 @@ function requirementMeaning(db) {
     elements: [...db.getElements().values()].map(({ name, type, docRef }) => ({ name, type, docRef })),
     relations: db.getRelationships().map(({ type, src, dst }) => ({ type, src, dst })),
   };
+}
+
+// The topics of mermaid's mindmap db, each after its parent and in order among its siblings, which is the order written;
+// a parent is an index in that list.
+function mindmapMeaning(db) {
+  const topics = [];
+  const add = (node, parent) => {
+    const index = topics.length;
+    topics.push({
+      id: node.nodeId,
+      text: node.descr,
+      shape: db.type2Str(node.type),
+      parent,
+      icon: node.icon ?? null,
+      class: node.class ?? null,
+    });
+    for (const child of node.children) add(child, index);
+  };
+  const root = db.getMindmap();
+  if (root) add(root, null);
+  return { topics };
 }
 
 function summary(error) {

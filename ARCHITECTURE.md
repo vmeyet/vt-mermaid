@@ -218,6 +218,7 @@ Every limit is an `Error` the caller can match, and `Error::is_limit` tells it f
 | `MAX_COMMITS` | 1000 | Commits a git graph makes, merges and cherry-picks included |
 | `MAX_BRANCHES` | 50 | Branches of a git graph, `main` included |
 | `MAX_TASKS` | 1000 | Tasks of a gantt chart, `vert` markers included |
+| `MAX_TOPICS` | 1000 | Topics of a mindmap, its root included |
 | `MAX_STEPS` | 6000000 | Cells the path searches take off their queues, half the cells of each layout and an eighth of the places and links its ordering passes visit, over every placement tried; the most `max_steps` may be |
 | `MAX_WIDTH` | 1000 | Columns; a wider `max_width` counts as this |
 | `MAX_CLASSES` | 200 | Classes a flowchart or a state diagram defines (`classDef`), a name defined again counted once |
@@ -293,6 +294,7 @@ They share one shape, after the shared preparation:
 | Block | 121 | 121: blocks (id, label, shape, width, columns, directions, nesting) and edges (ends, label, heads, stroke) |
 | Architecture | 58 | 50: groups, services, junctions (id, icon, title, group), edges (each end's side, arrow and `{group}`, title) and alignments |
 | Requirement | 190 | 189: direction, requirements (name, type, id, text, risk, verification), elements (name, type, document) and relations (type, ends) |
+| Mindmap | 95 | 93: topics in order (id, text, shape, parent, icon, class) |
 | Timeline | 55 | 55: direction, title, sections, and periods (section, text, events) |
 | Git graph | 258 | 234: direction, title, branches in order, and commits (id, written message, branch, parents, type, tags) |
 | Gantt | 75 | 75: title, axis format, tick interval, weekday, sections, and tasks (id, name, section, start, end, end drawn, tags) |
@@ -412,6 +414,22 @@ They share one shape, after the shared preparation:
   - a `class`, a `:::` or a `style` changes only what is there already, a requirement before an element, and a `style` stops at the first name nothing has.
 - The oracle holds no title: the front matter's is no part of the grammar, as mermaid hands it to the db only when it renders.
 - Tried against mermaid itself on 30000 inputs mutated from the corpus, it accepts, refuses and reads every one alike.
+
+### Mindmap parser
+
+- A topic is what mermaid's grammar calls a node.
+- `lexer` follows `mindmap.jison`, case-insensitive.
+  Line ends and indents are tokens, and a mark counts only where a token starts: `a:::b` and `a %% b` are texts, while a line starting with the word `mindmap` is refused.
+  Blank lines are one token, up to the last line end.
+  A quote counts only where the text of an outline starts, `` "` `` opening a Markdown string; any mark closes any outline.
+- `grammar` reads statements, each ended by a line end, blank lines or the end of the text.
+  Blank lines are a statement too where one may start, and nothing ends it, so a topic after a blank line under the header is refused, as mermaid does.
+- `db` does what `mindmapDb.ts` does:
+  - a topic goes under the last one written less indented, a tab counting as one space, so one indented between two levels is the deeper one's sibling;
+  - a topic no more indented than the root is a second root, refused, as is an icon or a class before any topic;
+  - an `::icon(…)` and a `:::` go to the last topic written, the last of each counting.
+- The topics it may still put one under are a stack, so a topic is placed in constant time over the whole source, where mermaid looks back through all of them.
+- Tried against mermaid itself on 39983 inputs mutated from the corpus, it differs only on the 2337 whose front matter mermaid refuses to read, and in the text of 113 with an unclosed tag, which mermaid's sanitizer cuts there.
 
 ### Timeline parser
 

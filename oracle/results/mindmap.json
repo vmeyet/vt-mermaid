@@ -1,0 +1,4505 @@
+{
+ "mermaid": "12.4.1",
+ "cases": {
+  "mindmap/docs--community-intro--L16.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Contributing",
+     "shape": "cloud",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Development",
+     "text": "Development",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Solving issues",
+     "text": "Solving issues",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Adding new diagrams",
+     "text": "Adding new diagrams",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Handling pull requests",
+     "text": "Handling pull requests",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Updating tooling",
+     "text": "Updating tooling",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Testing",
+     "text": "Testing",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Verification of fixed issues",
+     "text": "Verification of fixed issues",
+     "shape": "no-border",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Regression testing in connection with releases",
+     "text": "Regression testing in connection with releases",
+     "shape": "no-border",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Testing pull requests",
+     "text": "Testing pull requests",
+     "shape": "no-border",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Management",
+     "text": "Management",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Coordinating the work",
+     "text": "Coordinating the work",
+     "shape": "no-border",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Classification and monitoring of incoming issues",
+     "text": "Classification and monitoring of incoming issues",
+     "shape": "no-border",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--config-tidy-tree--L18.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap is a long thing",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "C",
+     "text": "C",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "D",
+     "text": "D",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--config-tidy-tree--L31.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Origins",
+     "text": "Origins",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Long history",
+     "text": "Long history",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": "fa fa-book",
+     "class": null
+    },
+    {
+     "id": "Popularisation",
+     "text": "Popularisation",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "British popular psychology author Tony Buzan",
+     "text": "British popular psychology author Tony Buzan",
+     "shape": "no-border",
+     "parent": 3,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Research",
+     "text": "Research",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "On effectiveness<br>and features",
+     "text": "On effectiveness<br>and features",
+     "shape": "no-border",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "On Automatic creation",
+     "text": "On Automatic creation",
+     "shape": "no-border",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Uses",
+     "text": "Uses",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Creative techniques",
+     "text": "Creative techniques",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Strategic planning",
+     "text": "Strategic planning",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Argument mapping",
+     "text": "Argument mapping",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-grid-layout--L156.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Release",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Plan",
+     "text": "Plan",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Build",
+     "text": "Build",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Test",
+     "text": "Test",
+     "shape": "no-border",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Deploy",
+     "text": "Deploy",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-grid-layout--L251.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Services",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "service",
+     "text": "API",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "service",
+     "text": "Worker",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "service",
+     "text": "Automatically placed",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L102.mmd": {
+   "topics": [
+    {
+     "id": "id",
+     "text": "I am a hexagon",
+     "shape": "hexgon",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L109.mmd": {
+   "topics": [
+    {
+     "id": "I am the default shape",
+     "text": "I am the default shape",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L12.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Origins",
+     "text": "Origins",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Long history",
+     "text": "Long history",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": "fa fa-book",
+     "class": null
+    },
+    {
+     "id": "Popularisation",
+     "text": "Popularisation",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "British popular psychology author Tony Buzan",
+     "text": "British popular psychology author Tony Buzan",
+     "shape": "no-border",
+     "parent": 3,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Research",
+     "text": "Research",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "On effectiveness<br>and features",
+     "text": "On effectiveness<br>and features",
+     "shape": "no-border",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "On Automatic creation",
+     "text": "On Automatic creation",
+     "shape": "no-border",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Uses",
+     "text": "Uses",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Creative techniques",
+     "text": "Creative techniques",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Strategic planning",
+     "text": "Strategic planning",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Argument mapping",
+     "text": "Argument mapping",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Tools",
+     "text": "Tools",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Pen and paper",
+     "text": "Pen and paper",
+     "shape": "no-border",
+     "parent": 12,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Mermaid",
+     "text": "Mermaid",
+     "shape": "no-border",
+     "parent": 12,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L120.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "origins",
+     "text": "Origins",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "history",
+     "text": "Long history",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Popularisation",
+     "text": "Popularisation",
+     "shape": "no-border",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "British popular psychology author Tony Buzan",
+     "text": "British popular psychology author Tony Buzan",
+     "shape": "no-border",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "research",
+     "text": "Research",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "uses",
+     "text": "Uses",
+     "shape": "rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Creative techniques",
+     "text": "Creative techniques",
+     "shape": "no-border",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L143.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "origins",
+     "text": "Origins",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "history",
+     "text": "Long history",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Popularisation",
+     "text": "Popularisation",
+     "shape": "no-border",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "British popular psychology author Tony Buzan",
+     "text": "British popular psychology author Tony Buzan",
+     "shape": "no-border",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "research",
+     "text": "Research",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "uses",
+     "text": "Uses",
+     "shape": "rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Creative techniques",
+     "text": "Creative techniques",
+     "shape": "no-border",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L186.mmd": {
+   "topics": [
+    {
+     "id": "Root",
+     "text": "Root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": "fa fa-book",
+     "class": null
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": "mdi mdi-skull-outline",
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L199.mmd": {
+   "topics": [
+    {
+     "id": "Root",
+     "text": "Root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": "urgent large"
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "C",
+     "text": "C",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L224.mmd": {
+   "topics": [
+    {
+     "id": "Root",
+     "text": "Root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "C",
+     "text": "C",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L236.mmd": {
+   "topics": [
+    {
+     "id": "id1",
+     "text": "**Root** with\na second line\nUnicode works too: 🤓",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "id2",
+     "text": "The dog in **the** hog... a *very long text* that wraps to a new line",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "id3",
+     "text": "Regular labels still works",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L49.mmd": {
+   "topics": [
+    {
+     "id": "Root",
+     "text": "Root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "C",
+     "text": "C",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L67.mmd": {
+   "topics": [
+    {
+     "id": "id",
+     "text": "I am a square",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L74.mmd": {
+   "topics": [
+    {
+     "id": "id",
+     "text": "I am a rounded square",
+     "shape": "rounded-rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L81.mmd": {
+   "topics": [
+    {
+     "id": "id",
+     "text": "I am a circle",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L88.mmd": {
+   "topics": [
+    {
+     "id": "id",
+     "text": "I am a bang",
+     "shape": "bang",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/docs--syntax-mindmap--L95.mmd": {
+   "topics": [
+    {
+     "id": "id",
+     "text": "I am a cloud",
+     "shape": "cloud",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-grid-nightly-check-10-mindmap-authored-placement-ids.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Release",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Plan",
+     "text": "Plan",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Build",
+     "text": "Build",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Test",
+     "text": "Test",
+     "shape": "no-border",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Deploy",
+     "text": "Deploy",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-grid-nightly-check-27-mindmap-occurrence-indexed-placement.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Services",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "service",
+     "text": "First occurrence",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "service",
+     "text": "Second occurrence",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "service",
+     "text": "Automatically placed",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-a-root-with-a-shape.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-a-root-with-an-icon.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "rect",
+     "parent": null,
+     "icon": "mdi mdi-fire",
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-a-root-with-wrapping-text-and-a-shape.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "A root with a long text that wraps to keep the node size in check",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-a-root-with-wrapping-text-and-long-words-that-exc.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "A few smaller words but then averylongsetofcharacterswithoutwhitespacetoseparate that we expect to wrapontonextlinesandnotexceedwidthparameters",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-adding-children.mmd": {
+   "topics": [
+    {
+     "id": "The root",
+     "text": "The root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child1",
+     "text": "child1",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child2",
+     "text": "child2",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-adding-grand-children.mmd": {
+   "topics": [
+    {
+     "id": "The root",
+     "text": "The root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child1",
+     "text": "child1",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child2",
+     "text": "child2",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child3",
+     "text": "child3",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-all-shapes-neo-look-neo-dark-theme.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "All Shapes",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Square Branch",
+     "text": "Square Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq",
+     "text": "Square Node",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq1",
+     "text": "Nested Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq2",
+     "text": "Another Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Rounded Branch",
+     "text": "Rounded Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd",
+     "text": "Rounded Node",
+     "shape": "rounded-rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd1",
+     "text": "Nested Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd2",
+     "text": "Another Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Circle Branch",
+     "text": "Circle Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci",
+     "text": "Circle Node",
+     "shape": "circle",
+     "parent": 9,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci1",
+     "text": "Nested Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci2",
+     "text": "Another Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Bang Branch",
+     "text": "Bang Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg",
+     "text": "Bang Node",
+     "shape": "bang",
+     "parent": 13,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg1",
+     "text": "Nested Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg2",
+     "text": "Another Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Cloud Branch",
+     "text": "Cloud Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl",
+     "text": "Cloud Node",
+     "shape": "cloud",
+     "parent": 17,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl1",
+     "text": "Nested Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl2",
+     "text": "Another Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Hexagon Branch",
+     "text": "Hexagon Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx",
+     "text": "Hexagon Node",
+     "shape": "hexgon",
+     "parent": 21,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx1",
+     "text": "Nested Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx2",
+     "text": "Another Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Default Branch",
+     "text": "Default Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df Default Node",
+     "text": "df Default Node",
+     "shape": "no-border",
+     "parent": 25,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df1 Nested Default",
+     "text": "df1 Nested Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df2 Another Default",
+     "text": "df2 Another Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-all-shapes-neo-look-neo-theme.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "All Shapes",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Square Branch",
+     "text": "Square Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq",
+     "text": "Square Node",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq1",
+     "text": "Nested Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq2",
+     "text": "Another Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Rounded Branch",
+     "text": "Rounded Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd",
+     "text": "Rounded Node",
+     "shape": "rounded-rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd1",
+     "text": "Nested Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd2",
+     "text": "Another Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Circle Branch",
+     "text": "Circle Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci",
+     "text": "Circle Node",
+     "shape": "circle",
+     "parent": 9,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci1",
+     "text": "Nested Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci2",
+     "text": "Another Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Bang Branch",
+     "text": "Bang Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg",
+     "text": "Bang Node",
+     "shape": "bang",
+     "parent": 13,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg1",
+     "text": "Nested Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg2",
+     "text": "Another Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Cloud Branch",
+     "text": "Cloud Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl",
+     "text": "Cloud Node",
+     "shape": "cloud",
+     "parent": 17,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl1",
+     "text": "Nested Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl2",
+     "text": "Another Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Hexagon Branch",
+     "text": "Hexagon Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx",
+     "text": "Hexagon Node",
+     "shape": "hexgon",
+     "parent": 21,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx1",
+     "text": "Nested Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx2",
+     "text": "Another Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Default Branch",
+     "text": "Default Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df Default Node",
+     "text": "df Default Node",
+     "shape": "no-border",
+     "parent": 25,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df1 Nested Default",
+     "text": "df1 Nested Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df2 Another Default",
+     "text": "df2 Another Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-all-shapes-neo-look-redux-color-theme.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "All Shapes",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Square Branch",
+     "text": "Square Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq",
+     "text": "Square Node",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq1",
+     "text": "Nested Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq2",
+     "text": "Another Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Rounded Branch",
+     "text": "Rounded Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd",
+     "text": "Rounded Node",
+     "shape": "rounded-rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd1",
+     "text": "Nested Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd2",
+     "text": "Another Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Circle Branch",
+     "text": "Circle Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci",
+     "text": "Circle Node",
+     "shape": "circle",
+     "parent": 9,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci1",
+     "text": "Nested Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci2",
+     "text": "Another Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Bang Branch",
+     "text": "Bang Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg",
+     "text": "Bang Node",
+     "shape": "bang",
+     "parent": 13,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg1",
+     "text": "Nested Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg2",
+     "text": "Another Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Cloud Branch",
+     "text": "Cloud Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl",
+     "text": "Cloud Node",
+     "shape": "cloud",
+     "parent": 17,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl1",
+     "text": "Nested Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl2",
+     "text": "Another Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Hexagon Branch",
+     "text": "Hexagon Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx",
+     "text": "Hexagon Node",
+     "shape": "hexgon",
+     "parent": 21,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx1",
+     "text": "Nested Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx2",
+     "text": "Another Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Default Branch",
+     "text": "Default Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df Default Node",
+     "text": "df Default Node",
+     "shape": "no-border",
+     "parent": 25,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df1 Nested Default",
+     "text": "df1 Nested Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df2 Another Default",
+     "text": "df2 Another Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-all-shapes-neo-look-redux-dark-color-theme.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "All Shapes",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Square Branch",
+     "text": "Square Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq",
+     "text": "Square Node",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq1",
+     "text": "Nested Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq2",
+     "text": "Another Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Rounded Branch",
+     "text": "Rounded Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd",
+     "text": "Rounded Node",
+     "shape": "rounded-rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd1",
+     "text": "Nested Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd2",
+     "text": "Another Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Circle Branch",
+     "text": "Circle Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci",
+     "text": "Circle Node",
+     "shape": "circle",
+     "parent": 9,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci1",
+     "text": "Nested Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci2",
+     "text": "Another Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Bang Branch",
+     "text": "Bang Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg",
+     "text": "Bang Node",
+     "shape": "bang",
+     "parent": 13,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg1",
+     "text": "Nested Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg2",
+     "text": "Another Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Cloud Branch",
+     "text": "Cloud Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl",
+     "text": "Cloud Node",
+     "shape": "cloud",
+     "parent": 17,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl1",
+     "text": "Nested Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl2",
+     "text": "Another Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Hexagon Branch",
+     "text": "Hexagon Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx",
+     "text": "Hexagon Node",
+     "shape": "hexgon",
+     "parent": 21,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx1",
+     "text": "Nested Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx2",
+     "text": "Another Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Default Branch",
+     "text": "Default Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df Default Node",
+     "text": "df Default Node",
+     "shape": "no-border",
+     "parent": 25,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df1 Nested Default",
+     "text": "df1 Nested Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df2 Another Default",
+     "text": "df2 Another Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-all-shapes-neo-look-redux-dark-theme.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "All Shapes",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Square Branch",
+     "text": "Square Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq",
+     "text": "Square Node",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq1",
+     "text": "Nested Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq2",
+     "text": "Another Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Rounded Branch",
+     "text": "Rounded Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd",
+     "text": "Rounded Node",
+     "shape": "rounded-rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd1",
+     "text": "Nested Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd2",
+     "text": "Another Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Circle Branch",
+     "text": "Circle Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci",
+     "text": "Circle Node",
+     "shape": "circle",
+     "parent": 9,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci1",
+     "text": "Nested Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci2",
+     "text": "Another Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Bang Branch",
+     "text": "Bang Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg",
+     "text": "Bang Node",
+     "shape": "bang",
+     "parent": 13,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg1",
+     "text": "Nested Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg2",
+     "text": "Another Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Cloud Branch",
+     "text": "Cloud Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl",
+     "text": "Cloud Node",
+     "shape": "cloud",
+     "parent": 17,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl1",
+     "text": "Nested Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl2",
+     "text": "Another Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Hexagon Branch",
+     "text": "Hexagon Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx",
+     "text": "Hexagon Node",
+     "shape": "hexgon",
+     "parent": 21,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx1",
+     "text": "Nested Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx2",
+     "text": "Another Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Default Branch",
+     "text": "Default Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df Default Node",
+     "text": "df Default Node",
+     "shape": "no-border",
+     "parent": 25,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df1 Nested Default",
+     "text": "df1 Nested Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df2 Another Default",
+     "text": "df2 Another Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-all-shapes-neo-look-redux-theme.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "All Shapes",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Square Branch",
+     "text": "Square Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq",
+     "text": "Square Node",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq1",
+     "text": "Nested Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "sq2",
+     "text": "Another Square",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Rounded Branch",
+     "text": "Rounded Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd",
+     "text": "Rounded Node",
+     "shape": "rounded-rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd1",
+     "text": "Nested Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "rd2",
+     "text": "Another Rounded",
+     "shape": "rounded-rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Circle Branch",
+     "text": "Circle Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci",
+     "text": "Circle Node",
+     "shape": "circle",
+     "parent": 9,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci1",
+     "text": "Nested Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ci2",
+     "text": "Another Circle",
+     "shape": "circle",
+     "parent": 10,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Bang Branch",
+     "text": "Bang Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg",
+     "text": "Bang Node",
+     "shape": "bang",
+     "parent": 13,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg1",
+     "text": "Nested Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "bg2",
+     "text": "Another Bang",
+     "shape": "bang",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Cloud Branch",
+     "text": "Cloud Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl",
+     "text": "Cloud Node",
+     "shape": "cloud",
+     "parent": 17,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl1",
+     "text": "Nested Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cl2",
+     "text": "Another Cloud",
+     "shape": "cloud",
+     "parent": 18,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Hexagon Branch",
+     "text": "Hexagon Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx",
+     "text": "Hexagon Node",
+     "shape": "hexgon",
+     "parent": 21,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx1",
+     "text": "Nested Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "hx2",
+     "text": "Another Hexagon",
+     "shape": "hexgon",
+     "parent": 22,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Default Branch",
+     "text": "Default Branch",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df Default Node",
+     "text": "df Default Node",
+     "shape": "no-border",
+     "parent": 25,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df1 Nested Default",
+     "text": "df1 Nested Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "df2 Another Default",
+     "text": "df2 Another Default",
+     "shape": "no-border",
+     "parent": 26,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-all-shapes-with-mdi-fire-icon.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "MindMap",
+     "shape": "circle",
+     "parent": null,
+     "icon": "mdi:fire",
+     "class": null
+    },
+    {
+     "id": "square",
+     "text": "I am a square",
+     "shape": "rect",
+     "parent": 0,
+     "icon": "mdi:fire",
+     "class": null
+    },
+    {
+     "id": "rounded",
+     "text": "I am a rounded square",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": "mdi:fire",
+     "class": null
+    },
+    {
+     "id": "circle",
+     "text": "I am a circle",
+     "shape": "circle",
+     "parent": 0,
+     "icon": "mdi:fire",
+     "class": null
+    },
+    {
+     "id": "bang",
+     "text": "I am a bang",
+     "shape": "bang",
+     "parent": 0,
+     "icon": "mdi:fire",
+     "class": null
+    },
+    {
+     "id": "cloud",
+     "text": "I am a cloud",
+     "shape": "cloud",
+     "parent": 0,
+     "icon": "mdi:fire",
+     "class": null
+    },
+    {
+     "id": "hex",
+     "text": "I am a hexagon",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": "mdi:fire",
+     "class": null
+    },
+    {
+     "id": "I am the default shape",
+     "text": "I am the default shape",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": "mdi:fire",
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-bang-and-cloud-shape-with-icons.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "bang",
+     "shape": "bang",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "a",
+     "text": "Another bang",
+     "shape": "bang",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "a",
+     "text": "A cloud",
+     "shape": "cloud",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-bang-and-cloud-shape.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "bang",
+     "shape": "bang",
+     "parent": null,
+     "icon": "mdi mdi-fire",
+     "class": null
+    },
+    {
+     "id": "a",
+     "text": "Another bang",
+     "shape": "bang",
+     "parent": 0,
+     "icon": "mdi mdi-fire",
+     "class": null
+    },
+    {
+     "id": "a",
+     "text": "A cloud",
+     "shape": "cloud",
+     "parent": 0,
+     "icon": "mdi mdi-fire",
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-branches-with-shapes-and-labels.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child1",
+     "text": "Circle",
+     "shape": "circle",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 1",
+     "text": "grandchild 1",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 2",
+     "text": "grandchild 2",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child2",
+     "text": "Round rectangle",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 3",
+     "text": "grandchild 3",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 4",
+     "text": "grandchild 4",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child3",
+     "text": "Square",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 5",
+     "text": "grandchild 5",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": "mdi mdi-fire",
+     "class": null
+    },
+    {
+     "id": "gc6",
+     "text": "grand<br>child 6",
+     "shape": "circle",
+     "parent": 7,
+     "icon": "mdi mdi-fire",
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-branches.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child1",
+     "text": "child1",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 1",
+     "text": "grandchild 1",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 2",
+     "text": "grandchild 2",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child2",
+     "text": "child2",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 3",
+     "text": "grandchild 3",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 4",
+     "text": "grandchild 4",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child3",
+     "text": "child3",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 5",
+     "text": "grandchild 5",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 6",
+     "text": "grandchild 6",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-circle-shape.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "\n      The root\n    ",
+     "shape": "rounded-rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-default-shape.mmd": {
+   "topics": [
+    {
+     "id": "The root",
+     "text": "The root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-level-2-nodes-exceeding-11.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node1",
+     "text": "Node1",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node2",
+     "text": "Node2",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node3",
+     "text": "Node3",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node4",
+     "text": "Node4",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node5",
+     "text": "Node5",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node6",
+     "text": "Node6",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node7",
+     "text": "Node7",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node8",
+     "text": "Node8",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node9",
+     "text": "Node9",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node10",
+     "text": "Node10",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node11",
+     "text": "Node11",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node12",
+     "text": "Node12",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node13",
+     "text": "Node13",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node14",
+     "text": "Node14",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Node15",
+     "text": "Node15",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-only-a-root.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-rounded-rect-shape.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "\n      The root\n    ",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-square-shape.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "\n      The root\n    ",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-nightly-check-text-should-wrap-with-icon.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Child3",
+     "text": "A node with an icon and with a long text that wraps to keep the node size in check",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-1-tidy-tree-should-render-a-simple-mindmap-without-chi.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-2-tidy-tree-should-render-a-simple-mindmap.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap is a long thing",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "C",
+     "text": "C",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "D",
+     "text": "D",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-3-tidy-tree-should-render-a-mindmap-with-different-sha.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Origins",
+     "text": "Origins",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Long history",
+     "text": "Long history",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": "fa fa-book",
+     "class": null
+    },
+    {
+     "id": "Popularisation",
+     "text": "Popularisation",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "British popular psychology author Tony Buzan",
+     "text": "British popular psychology author Tony Buzan",
+     "shape": "no-border",
+     "parent": 3,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Research",
+     "text": "Research",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "On effectiveness&lt;br/>and features",
+     "text": "On effectiveness&lt;br/>and features",
+     "shape": "no-border",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "On Automatic creation",
+     "text": "On Automatic creation",
+     "shape": "no-border",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Uses",
+     "text": "Uses",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Creative techniques",
+     "text": "Creative techniques",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Strategic planning",
+     "text": "Strategic planning",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Argument mapping",
+     "text": "Argument mapping",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Tools",
+     "text": "Tools",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "id",
+     "text": "I am a cloud",
+     "shape": "cloud",
+     "parent": 12,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "id",
+     "text": "I am a bang",
+     "shape": "bang",
+     "parent": 13,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Tools",
+     "text": "Tools",
+     "shape": "no-border",
+     "parent": 14,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-4-tidy-tree-should-render-a-mindmap-with-children.mmd": {
+   "topics": [
+    {
+     "id": "This is a mindmap",
+     "text": "This is a mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child1",
+     "text": "child1",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 1",
+     "text": "grandchild 1",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 2",
+     "text": "grandchild 2",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child2",
+     "text": "child2",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 3",
+     "text": "grandchild 3",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 4",
+     "text": "grandchild 4",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child3",
+     "text": "child3",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 5",
+     "text": "grandchild 5",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "grandchild 6",
+     "text": "grandchild 6",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-5-tidy-tree-should-keep-root-edges-connected-to-a-rect.mmd": {
+   "topics": [
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "C",
+     "text": "C",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "D",
+     "text": "D",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "E",
+     "text": "E",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "F",
+     "text": "F",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "G",
+     "text": "G",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-6-should-centre-svg-text-labels-in-all-node-shapes-iss.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Cell",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "a",
+     "text": "Square",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "b",
+     "text": "Rounded",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "c",
+     "text": "Hexagon",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "d",
+     "text": "Cloud",
+     "shape": "cloud",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "e",
+     "text": "Bang",
+     "shape": "bang",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Default",
+     "text": "Default",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-depth-colors.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "origins",
+     "text": "Origins",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "history",
+     "text": "Long history",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "popularisation",
+     "text": "Popularisation",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "British popular psychology author Tony Buzan",
+     "text": "British popular psychology author Tony Buzan",
+     "shape": "no-border",
+     "parent": 3,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "research",
+     "text": "Research",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "effectiveness",
+     "text": "On effectiveness and features",
+     "shape": "rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "creation",
+     "text": "On Automatic creation",
+     "shape": "rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "uses",
+     "text": "Uses",
+     "shape": "rect",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Creative techniques",
+     "text": "Creative techniques",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Strategic planning",
+     "text": "Strategic planning",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Argument mapping",
+     "text": "Argument mapping",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "tools",
+     "text": "Tools",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Pen and paper",
+     "text": "Pen and paper",
+     "shape": "no-border",
+     "parent": 12,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Mermaid",
+     "text": "Mermaid",
+     "shape": "no-border",
+     "parent": 12,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-formatted-label-with-linebreak-and-a-wrapping-label-an.mmd": {
+   "topics": [
+    {
+     "id": "id1",
+     "text": "`**Start** with\n  a second line 😎`",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "id2",
+     "text": "`The dog in **the** hog... a *very long text* about it Word!`",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-layout-layered-mindmap.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Layout",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Layered",
+     "text": "Layered",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Ranks",
+     "text": "Ranks",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Ordering",
+     "text": "Ordering",
+     "shape": "rounded-rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Routing",
+     "text": "Routing",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "curved",
+     "text": "curved",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "stepped",
+     "text": "stepped",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Force",
+     "text": "Force",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "cose-bilkent",
+     "text": "cose-bilkent",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Tree",
+     "text": "Tree",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "tidy tree",
+     "text": "tidy tree",
+     "shape": "hexgon",
+     "parent": 9,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--diagrams-mindmap-pr-check-simple-mindmap.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Photograph",
+     "text": "Photograph",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Waterfall",
+     "text": "Waterfall",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Landscape",
+     "text": "Landscape",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Geography",
+     "text": "Geography",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Mountains",
+     "text": "Mountains",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Rocks",
+     "text": "Rocks",
+     "shape": "no-border",
+     "parent": 4,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/e2e--platform-dev-diagrams-knsv-knsv2-16-mindmap-tidy-tree.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Origins",
+     "text": "Origins",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Long history",
+     "text": "Long history",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": "fa fa-book",
+     "class": null
+    },
+    {
+     "id": "Popularisation",
+     "text": "Popularisation",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "British popular psychology author Tony Buzan",
+     "text": "British popular psychology author Tony Buzan",
+     "shape": "no-border",
+     "parent": 3,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Research",
+     "text": "Research",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "On effectiveness<br>and features",
+     "text": "On effectiveness<br>and features",
+     "shape": "no-border",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "On Automatic creation",
+     "text": "On Automatic creation",
+     "shape": "no-border",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Uses",
+     "text": "Uses",
+     "shape": "no-border",
+     "parent": 7,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Creative techniques",
+     "text": "Creative techniques",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Strategic planning",
+     "text": "Strategic planning",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Argument mapping",
+     "text": "Argument mapping",
+     "shape": "no-border",
+     "parent": 8,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Tools",
+     "text": "Tools",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Pen and paper",
+     "text": "Pen and paper",
+     "shape": "no-border",
+     "parent": 12,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Mermaid",
+     "text": "Mermaid",
+     "shape": "no-border",
+     "parent": 12,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--config-appearance--L42.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "mindmap",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--diagram-api-diagram-orchestration--L70.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Photograph",
+     "text": "Photograph",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Waterfall",
+     "text": "Waterfall",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L107.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "theId",
+     "text": "child1",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L121.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "the root",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L133.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "the root",
+     "shape": "cloud",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L144.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "the root",
+     "shape": "bang",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L15.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L156.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "the root",
+     "shape": "hexgon",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L169.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "The root",
+     "shape": "rect",
+     "parent": null,
+     "icon": "bomb",
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L183.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "The root",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": "m-4 p-8"
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L197.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "The root",
+     "shape": "rect",
+     "parent": null,
+     "icon": "bomb",
+     "class": "m-4 p-8"
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L213.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "The root",
+     "shape": "rect",
+     "parent": null,
+     "icon": "bomb",
+     "class": "m-4 p-8"
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L23.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child1",
+     "text": "child1",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child2",
+     "text": "child2",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L231.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "String containing []",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L240.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "String containing []",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child1",
+     "text": "String containing ()",
+     "shape": "rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L252.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Root",
+     "shape": "rounded-rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Child",
+     "text": "Child",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": "hot"
+    },
+    {
+     "id": "a",
+     "text": "a",
+     "shape": "rounded-rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "b",
+     "text": "New Stuff",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L272.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Root",
+     "shape": "rounded-rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Child",
+     "text": "Child",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "a",
+     "text": "a",
+     "shape": "rounded-rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "b",
+     "text": "New Stuff",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L291.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Root",
+     "shape": "rounded-rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Child",
+     "text": "Child",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "a",
+     "text": "a",
+     "shape": "rounded-rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "b",
+     "text": "New Stuff",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L312.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Root",
+     "shape": "rounded-rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "Child",
+     "text": "Child",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "a",
+     "text": "a",
+     "shape": "rounded-rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "b",
+     "text": "New Stuff",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L330.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L38.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "rounded-rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L47.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child1",
+     "text": "child1",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "leaf1",
+     "text": "leaf1",
+     "shape": "no-border",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "child2",
+     "text": "child2",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L82.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "The root",
+     "shape": "rect",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmap--L93.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "theId",
+     "text": "child1",
+     "shape": "rounded-rect",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapColors--L120.mmd": {
+   "topics": [
+    {
+     "id": "Root",
+     "text": "Root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapColors--L33.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Root",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ownerA",
+     "text": "Owner A",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "repoA",
+     "text": "Repo A",
+     "shape": "rect",
+     "parent": 1,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "leafA",
+     "text": "Leaf A",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "leafB",
+     "text": "Leaf B",
+     "shape": "rect",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "ownerB",
+     "text": "Owner B",
+     "shape": "hexgon",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "repoB",
+     "text": "Repo B",
+     "shape": "rect",
+     "parent": 5,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "leafC",
+     "text": "Leaf C",
+     "shape": "rect",
+     "parent": 6,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapColors--L94.mmd": {
+   "topics": [
+    {
+     "id": "Root",
+     "text": "Root",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": "custom-root"
+    },
+    {
+     "id": "Child",
+     "text": "Child",
+     "shape": "rect",
+     "parent": 0,
+     "icon": "mdi:fire",
+     "class": "custom-child"
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapDb-getData--L145.mmd": {
+   "topics": [
+    {
+     "id": "-node section-root section--1 custom-class",
+     "text": "-node section-root section--1 custom-class",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapDb-getData--L207.mmd": {
+   "topics": [
+    {
+     "id": "-node section-root section--1",
+     "text": "-node section-root section--1",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapDb-getData--L265.mmd": {
+   "topics": [
+    {
+     "id": "-node section-0",
+     "text": "-node section-0",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapDb-getData--L267.mmd": {
+   "topics": [
+    {
+     "id": "-node section-1",
+     "text": "-node section-1",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapDb-getData--L269.mmd": {
+   "topics": [
+    {
+     "id": "-node section-2",
+     "text": "-node section-2",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapDb-getData--L290.mmd": {
+   "topics": [
+    {
+     "id": "-node section-root section--1 custom-root-class",
+     "text": "-node section-root section--1 custom-root-class",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapDb-getData--L291.mmd": {
+   "topics": [
+    {
+     "id": "-node section-0 custom-child-class",
+     "text": "-node section-0 custom-child-class",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--mindmap-mindmapDb-getData--L397.mmd": {
+   "topics": [
+    {
+     "id": "-node section-3",
+     "text": "-node section-3",
+     "shape": "no-border",
+     "parent": null,
+     "icon": null,
+     "class": null
+    }
+   ]
+  },
+  "mindmap/spec--rendering-util-layout-algorithms-ddlt-parseToLayoutData--L77.mmd": {
+   "topics": [
+    {
+     "id": "root",
+     "text": "Root",
+     "shape": "circle",
+     "parent": null,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "A",
+     "text": "A",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "B",
+     "text": "B",
+     "shape": "no-border",
+     "parent": 0,
+     "icon": null,
+     "class": null
+    },
+    {
+     "id": "C",
+     "text": "C",
+     "shape": "no-border",
+     "parent": 2,
+     "icon": null,
+     "class": null
+    }
+   ]
+  }
+ }
+}

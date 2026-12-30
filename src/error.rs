@@ -32,6 +32,8 @@ pub const MAX_COMMITS: usize = 1_000;
 pub const MAX_BRANCHES: usize = 50;
 /// Most tasks a gantt chart may have, `vert` markers included.
 pub const MAX_TASKS: usize = 1_000;
+/// Most topics a mindmap may have, its root included.
+pub const MAX_TOPICS: usize = 1_000;
 /// Most columns a block diagram's grid may have, and a block may span: a block one character wide takes 4 columns
 /// with its border and the gap to the next, and [`MAX_WIDTH`] holds 250 of those.
 pub const MAX_COLUMNS: usize = 250;
@@ -123,6 +125,12 @@ pub enum Error {
         /// Tasks read when reading stopped, at the first over the limit: a lower bound of what the source holds.
         tasks: usize,
     },
+    /// The mindmap has more than [`MAX_TOPICS`] topics.
+    #[non_exhaustive]
+    TooManyTopics {
+        /// Topics read when reading stopped, at the first over the limit: a lower bound of what the source holds.
+        topics: usize,
+    },
     /// The block diagram has a grid of more than [`MAX_COLUMNS`] columns, or a block spanning more.
     #[non_exhaustive]
     TooManyColumns {
@@ -213,6 +221,7 @@ impl fmt::Display for Error {
                 write!(f, "the git graph has over {MAX_BRANCHES} branches: reading stopped at {branches}")
             }
             Self::TooManyTasks { tasks } => write!(f, "the gantt chart has over {MAX_TASKS} tasks: reading stopped at {tasks}"),
+            Self::TooManyTopics { topics } => write!(f, "the mindmap has over {MAX_TOPICS} topics: reading stopped at {topics}"),
             Self::TooManyColumns { columns } => {
                 write!(f, "the block diagram asks for {columns} columns, over the {MAX_COLUMNS} column limit")
             }
@@ -247,6 +256,7 @@ impl Error {
             | Self::TooManyCommits { .. }
             | Self::TooManyBranches { .. }
             | Self::TooManyTasks { .. }
+            | Self::TooManyTopics { .. }
             | Self::TooManyColumns { .. }
             | Self::TooManyClasses { .. }
             | Self::TooManyStyledIds { .. }
@@ -291,6 +301,7 @@ mod tests {
             Error::TooManyCommits { commits: MAX_COMMITS + 1 },
             Error::TooManyBranches { branches: MAX_BRANCHES + 1 },
             Error::TooManyTasks { tasks: MAX_TASKS + 1 },
+            Error::TooManyTopics { topics: MAX_TOPICS + 1 },
             Error::TooManyColumns { columns: MAX_COLUMNS + 1 },
             Error::TooManyClasses { classes: MAX_CLASSES + 1 },
             Error::TooManyStyledIds { ids: MAX_STYLED_IDS + 1 },
