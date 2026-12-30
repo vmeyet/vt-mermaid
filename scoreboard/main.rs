@@ -16,6 +16,7 @@ mod others;
 mod page;
 mod results;
 mod speed;
+mod title;
 mod tool;
 
 use std::collections::BTreeMap;
@@ -109,7 +110,11 @@ fn comparison(options: &Options, path: &Path) -> Result<(), Box<dyn Error>> {
 fn board(kind: Kind, options: &Options, gallery: &Path) -> Result<Board, Box<dyn Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let inputs = inputs(&root.join("corpus").join(kind.name()), kind, options.sample)?;
-    let expected = expected::read(&root.join(format!("oracle/results/{}.json", kind.name())), kind)?;
+    let mut meanings = expected::read(&root.join(format!("oracle/results/{}.json", kind.name())), kind)?;
+    let expected: BTreeMap<&str, Expected> = inputs
+        .iter()
+        .filter_map(|input| Some((input.path.as_str(), meanings.remove(&input.path)?.under(title::expected(&input.source, kind)))))
+        .collect();
     let tools = installed(&options.tools);
     let done = run_all(&inputs, &tools, kind)?;
     let results_folder = root.join("scoreboard/results").join(kind.results());
@@ -119,7 +124,7 @@ fn board(kind: Kind, options: &Options, gallery: &Path) -> Result<Board, Box<dyn
         .iter()
         .enumerate()
         .map(|(index, input)| {
-            let expected = expected.get(&input.path);
+            let expected = expected.get(input.path.as_str());
             InputResult::merged(&folder, &input.path, expected.map(Counts::of), fresh_metrics(&done, index, expected, kind))
         })
         .collect::<io::Result<Vec<_>>>()?;

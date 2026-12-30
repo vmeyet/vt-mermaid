@@ -123,6 +123,9 @@ The mean is only over inputs whose oracle meaning has a node label, which leaves
   Three of the 24 have no task, so no score.
 - In git graphs every `┼` counts, as in flowcharts: a link from one lane to another that runs over a lane between them crosses it.
 - vt-mermaid has no exact measures of a sequence diagram: its rows are read from the text like every other tool's.
+- The front matter's title is one more node label, of every tool alike, on each kind mermaid draws it over: all but block and architecture.
+  It is not expected over a diagram without a node label, nor where a `title` statement is drawn instead, which is not counted.
+  mermaid-text, mermaid-ascii and beautiful-mermaid refuse a front matter, so they never show it.
 
 ### Markup
 
