@@ -323,7 +323,8 @@ Other kinds, such as `pie`, `xychart` and `sankey`, are not drawn yet: they retu
 - **Text styles**: `<b>`, `<i>`, `<s>`, `<u>`, `**bold**` and `*italic*` where mermaid shows them so, and `<code>` as a [role](#colours).
 - **Icons**: Font Awesome icons (`fa:fa-check`, `fa:fa-user`…) are drawn as symbols (`✓`, `☻`).
 - **Links**: `click A "https://…"` gives the cells of node `A` the URL, for you to write as a terminal hyperlink.
-- **Mermaid styles**: `classDef`, `class`, `:::`, `style` and `linkStyle` set colours, heavy lines (`┏━┓`) and dashed lines (`╌ ╎`).
+- **Mermaid styles**: `classDef`, `class`, `cssClass`, `:::`, `style` and `linkStyle` set colours, heavy lines (`┏━┓`) and dashed lines (`╌ ╎`).
+  They work in flowcharts and in state, class, ER and requirement diagrams.
 
 ## How it compares
 

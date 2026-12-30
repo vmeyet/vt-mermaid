@@ -90,6 +90,21 @@ impl<'a, K: TokenKind> Cursor<'a, K> {
         (self.peek() == kind).then(|| self.advance())
     }
 
+    /// Items apart by `comma`, each one or more tokens `is_piece` accepts, with their commas and without what the lexer skips.
+    pub(crate) fn joined(&mut self, is_piece: impl Fn(K) -> bool, comma: K) -> Result<String, Unexpected> {
+        let mut joined = String::new();
+        loop {
+            if !is_piece(self.peek()) {
+                return Err(self.unexpected());
+            }
+            while is_piece(self.peek()) {
+                joined.push_str(self.advance());
+            }
+            let Some(comma) = self.optional(comma) else { return Ok(joined) };
+            joined.push_str(comma);
+        }
+    }
+
     /// The text read since `mark`, from the token at hand there to the end of the last token read.
     pub(crate) fn since(&self, mark: Self) -> &'a str {
         let start = mark.token().start;

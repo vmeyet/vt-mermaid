@@ -7,6 +7,7 @@ mod db;
 mod grammar;
 mod lexer;
 mod member;
+mod styling;
 
 use std::fmt;
 

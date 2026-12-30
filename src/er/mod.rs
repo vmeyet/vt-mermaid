@@ -30,6 +30,7 @@ mod tests {
     use super::*;
     use crate::graph::measure::{emphasized, in_code, rows, violations_of};
     use crate::graph::{self, Drawing};
+    use crate::paint::painted;
     use crate::settings::Settings;
     use crate::source::listed as sources;
 
@@ -101,5 +102,12 @@ mod tests {
         let source = "erDiagram\n  A[\"<code>a</code>\"] {\n    int id PK \"<code>x</code> y\"\n  }";
 
         assert_eq!(in_code(&render(source, 60).unwrap().canvas), ["`a`", "`x`"]);
+    }
+
+    #[test]
+    fn an_entity_and_a_subgraph_take_their_styles_and_a_relationship_none() {
+        let source = "erDiagram\n  subgraph Sales\n    ORDER:::hot {\n      int id\n    }\n  end\n  ORDER ||--o{ ITEM : holds\n  style Sales stroke:#2f9e44,color:#2f9e44\n  classDef hot fill:#fff3bf,stroke:#f08c00";
+
+        insta::assert_snapshot!(painted(&render(source, 60).unwrap().canvas));
     }
 }

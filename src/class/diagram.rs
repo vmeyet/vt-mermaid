@@ -10,19 +10,19 @@ use crate::error::Error;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node};
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
-use crate::settings::LongWords;
-use crate::settings::Styles;
+use crate::settings::{LongWords, Styles};
 use crate::source::Prepared;
 use crate::source::entity;
 use crate::style::Style;
 
-/// Reads `prepared`, refusing anything but a class diagram within the limits `render` draws.
-pub(crate) fn read(prepared: &Prepared, _styles: Styles) -> Result<Diagram, Error> {
-    Ok(graph(&parse::read(prepared, Limits::DRAWN)?))
+/// Reads `prepared`, refusing anything but a class diagram within the limits `render` draws, its styles drawn or not as
+/// `styles` says.
+pub(crate) fn read(prepared: &Prepared, styles: Styles) -> Result<Diagram, Error> {
+    Ok(graph(&parse::read(prepared, Limits::DRAWN)?, styles))
 }
 
-/// Classes first, then lollipops, then notes, each in the order the source names them.
-fn graph(diagram: &ClassDiagram) -> Diagram {
+/// Classes first, then lollipops, then notes, each in the order the source names them; only classes can be styled.
+fn graph(diagram: &ClassDiagram, styles: Styles) -> Diagram {
     let flow = diagram.direction.flow();
     let group_index: HashMap<&str, usize> =
         diagram.namespaces.iter().enumerate().map(|(index, namespace)| (namespace.id.as_str(), index)).collect();
@@ -36,9 +36,13 @@ fn graph(diagram: &ClassDiagram) -> Diagram {
             parent: group_of(namespace.parent.as_deref()),
             flow,
             kind: GroupKind::Framed,
+            style: Style::default(),
         })
         .collect();
-    let classes = diagram.classes.iter().map(|class| class_node(class, group_of(class.namespace.as_deref())));
+    let classes = diagram
+        .classes
+        .iter()
+        .map(|class| Node { style: styles.drawn(|| class.styling.style()), ..class_node(class, group_of(class.namespace.as_deref())) });
     let interfaces = diagram.interfaces.iter().map(|interface| node(&interface.id, &interface.label, Shape::Stadium, None));
     let notes = diagram.notes.iter().map(|note| node(&note.id, &note.text, Shape::RoundedRectangle, group_of(note.namespace.as_deref())));
     let nodes: Vec<Node> = classes.chain(interfaces).chain(notes).enumerate().map(|(order, node)| Node { order, ..node }).collect();
@@ -114,6 +118,7 @@ fn head(end: Option<RelationType>) -> Head {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Rgb;
     use crate::class::read_source as read;
 
     fn node<'a>(diagram: &'a Diagram, id: &str) -> &'a Node {
@@ -174,6 +179,19 @@ mod tests {
         assert_eq!((class.edges[0].from, class.groups[0].parent), (End::Node(0), None));
         assert_eq!((node(&nested, "A").group, nested.groups[1].parent), (Some(1), Some(0)));
         assert_eq!((node(&lollipop, "interface0").group, node(&lollipop, "A").group), (None, Some(0)));
+    }
+
+    #[test]
+    fn a_class_is_drawn_in_its_styles_and_a_lollipop_and_a_note_without() {
+        let source =
+            "classDiagram\n  class A:::hot\n  note for A \"n\"\n  Foo ()-- A\n  classDef default stroke:#00f\n  classDef hot fill:#f00";
+        let styled = |styles| -> Vec<Style> {
+            super::read(&crate::source::prepare(source), styles).unwrap().nodes.iter().map(|node| node.style).collect()
+        };
+
+        let drawn = Style { stroke: Some(Rgb::new(0, 0, 255)), fill: Some(Rgb::new(255, 0, 0)), ..Style::default() };
+        assert_eq!(styled(Styles::Drawn), [drawn, Style::default(), Style::default()]);
+        assert_eq!(styled(Styles::Ignored), [Style::default(); 3]);
     }
 
     #[test]

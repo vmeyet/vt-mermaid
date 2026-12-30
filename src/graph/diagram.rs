@@ -100,6 +100,8 @@ pub(crate) struct Group {
     /// The way its ranks go: its own direction, else its parent's.
     pub(crate) flow: Direction,
     pub(crate) kind: GroupKind,
+    /// What the source's styles ask for its frame and its title.
+    pub(crate) style: Style,
 }
 
 /// How a group shows what it holds.

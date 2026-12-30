@@ -72,24 +72,27 @@ impl<'a> Parser<'a> {
             Kind::Callback | Kind::Link | Kind::Click => self.click()?,
             Kind::Style => {
                 self.cursor.advance();
-                self.cursor.expect(Kind::Alpha)?;
-                self.styles()?;
+                let class = self.cursor.expect(Kind::Alpha)?;
+                let css = self.css()?;
+                self.db.style_class(class, &css)?;
             }
             Kind::CssClass => {
                 self.cursor.advance();
-                self.cursor.expect(Kind::Str)?;
-                self.cursor.expect(Kind::Alpha)?;
+                let classes = self.cursor.expect(Kind::Str)?;
+                let style_class = self.cursor.expect(Kind::Alpha)?;
+                self.db.give_style_class(classes, style_class)?;
             }
             Kind::NoteFor | Kind::Note => {
                 self.note()?;
             }
             Kind::ClassDef => {
                 self.cursor.advance();
-                self.cursor.expect(Kind::Alpha)?;
+                let mut style_classes = vec![self.cursor.expect(Kind::Alpha)?];
                 while self.cursor.optional(Kind::Comma).is_some() {
-                    self.cursor.expect(Kind::Alpha)?;
+                    style_classes.push(self.cursor.expect(Kind::Alpha)?);
                 }
-                self.styles()?;
+                let css = self.css()?;
+                self.db.define_style_classes(&style_classes, &css)?;
             }
             kind if starts_class_name(kind) => self.relation_or_member()?,
             _ => return Err(self.unexpected().into()),
@@ -186,7 +189,8 @@ impl<'a> Parser<'a> {
         match self.cursor.peek() {
             Kind::StyleSeparator => {
                 self.cursor.advance();
-                self.alpha_num()?;
+                let style_class = self.alpha_num()?;
+                self.db.give_style_class(&name, style_class)?;
                 if self.cursor.optional(Kind::StructStart).is_some() {
                     let members = self.members()?;
                     self.cursor.expect(Kind::StructStop)?;
@@ -318,18 +322,8 @@ impl<'a> Parser<'a> {
     }
 
     /// `stylesOpt`: styles apart by commas, each one or more pieces.
-    fn styles(&mut self) -> Result<(), Invalid> {
-        loop {
-            if !is_style_piece(self.cursor.peek()) {
-                return Err(self.unexpected());
-            }
-            while is_style_piece(self.cursor.peek()) {
-                self.cursor.advance();
-            }
-            if self.cursor.optional(Kind::Comma).is_none() {
-                return Ok(());
-            }
-        }
+    fn css(&mut self) -> Result<String, Invalid> {
+        Ok(self.cursor.joined(is_style_piece, Kind::Comma)?)
     }
 }
 

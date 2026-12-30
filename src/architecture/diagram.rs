@@ -36,6 +36,7 @@ fn graph(diagram: &ArchitectureDiagram) -> Diagram {
             parent: in_group(group.parent.as_ref()),
             flow: Direction::Down,
             kind: GroupKind::Framed,
+            style: Style::default(),
         })
         .collect();
     let nodes: Vec<Node> =

@@ -139,6 +139,7 @@ fn frame(block: &Block, parent: Option<usize>) -> Group {
         parent,
         flow: Direction::Down,
         kind: GroupKind::Framed,
+        style: Style::default(),
     }
 }
 

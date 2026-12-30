@@ -163,6 +163,8 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
 
 - **Code** has its own role, since every cell is already in a monospace font.
 - **Styles** draw `stroke`, `color`, `fill`, `stroke-width` from 3px (heavy) and `stroke-dasharray` (dashed); a cell shared by edges of different styles takes no colour.
+  Flowcharts, state, class, ER and requirement diagrams share them; each parser keeps mermaid's order of precedence for its kind.
+  A class or an entity with a style draws it whole; an ER subgraph takes the border and the title's colour, not the fill.
 - **Font Awesome icons** in a label that reads tags are drawn as symbols from `label::icon`, and left out when there is none.
 - **Glyphs** should be one column wide everywhere, so a symbol of ambiguous width in Unicode is avoided where another reads as well (`◉`, not `◎`).
   The heads `▲ ▼ △ ▽`, the diamonds `◆ ◇`, the ring `⊕` and the dots `● ◐ ○` are ambiguous, but so are box lines; `GlyphSet::Ascii` is the way out.
@@ -239,6 +241,8 @@ Drawing:
   `columns 0`, on which mermaid fails, is one row.
 - Architecture: alignments give at most 150 links, the rest are left out.
 - Requirement: a box takes its classes, then its own `style`, where mermaid applies them in the order written.
+- Class: a `classDef` written before the class is given draws, as in mermaid 13, where mermaid 12 loses it.
+  A class is told by its whole name, where mermaid also takes a name that holds it: `hot` for `hotter`.
 - Mindmap: a topic's shape and class are not drawn, as the shape is decoration and the class is styled by the page.
 - Journey: mermaid's colours for actors and sections come from its theme, so they are not drawn.
 - Journey: mermaid 13 draws `-2` as 0, `7` as 5 and text as 3; we show what was written.

@@ -7,6 +7,7 @@ use super::lexer::Cardinality;
 use crate::error::Error;
 use crate::source::direction::Direction;
 use crate::source::is_space;
+use crate::style::{self, Classes, Declarations, Style, Styling};
 
 /// An ER diagram as mermaid's db holds it once the source is read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,6 +18,19 @@ pub(in crate::er) struct ErDiagram {
     pub(in crate::er) relationships: Vec<Relationship>,
     /// In the order they close: an inner one before the one holding it.
     pub(in crate::er) subgraphs: Vec<Subgraph>,
+    pub(super) classes: Classes,
+}
+
+impl ErDiagram {
+    /// The style of `entity`: `classDef default`, each class it is given in turn, then its own `style`.
+    pub(in crate::er) fn entity_style(&self, entity: &Entity) -> Style {
+        self.classes.style(&entity.styling.classes, entity.styling.own)
+    }
+
+    /// The style of `subgraph`, as an entity's but without the default class.
+    pub(in crate::er) fn subgraph_style(&self, subgraph: &Subgraph) -> Style {
+        self.classes.style_without_default(&subgraph.styling.classes, subgraph.styling.own)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +40,7 @@ pub(in crate::er) struct Entity {
     pub(in crate::er) id: String,
     pub(in crate::er) alias: String,
     pub(in crate::er) attributes: Vec<Attribute>,
+    pub(super) styling: Styling,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -56,6 +71,7 @@ pub(in crate::er) struct Subgraph {
     /// What it holds and no subgraph closed before holds: entities' and inner subgraphs' names.
     pub(in crate::er) nodes: Vec<String>,
     pub(in crate::er) direction: Option<Direction>,
+    pub(super) styling: Styling,
 }
 
 /// What a statement of a subgraph's document hands it: a name, or a direction.
@@ -75,7 +91,13 @@ pub(super) struct Db {
 
 impl Db {
     pub(super) fn new(limits: Limits) -> Self {
-        let diagram = ErDiagram { direction: Direction::TB, entities: Vec::new(), relationships: Vec::new(), subgraphs: Vec::new() };
+        let diagram = ErDiagram {
+            direction: Direction::TB,
+            entities: Vec::new(),
+            relationships: Vec::new(),
+            subgraphs: Vec::new(),
+            classes: Classes::default(),
+        };
         Self { diagram, entity_index: HashMap::new(), limits }
     }
 
@@ -103,6 +125,7 @@ impl Db {
             id: format!("entity-{name}-{index}"),
             alias: alias.to_owned(),
             attributes: Vec::new(),
+            styling: Styling::default(),
         });
         let nodes = self.diagram.entities.len() + self.diagram.subgraphs.len();
         if nodes > self.limits.nodes { Err(Error::TooManyNodes { nodes }) } else { Ok(index) }
@@ -157,9 +180,40 @@ impl Db {
         }
         nodes.retain(|node| !taken.contains(&node.as_str()));
         let id = id.trim_matches(is_space).to_owned();
-        self.diagram.subgraphs.push(Subgraph { id: id.clone(), title: title.trim_matches(is_space).to_owned(), nodes, direction });
+        let title = title.trim_matches(is_space).to_owned();
+        self.diagram.subgraphs.push(Subgraph { id: id.clone(), title, nodes, direction, styling: Styling::default() });
         let nodes = self.diagram.entities.len() + self.diagram.subgraphs.len();
         if nodes > self.limits.nodes { Err(Error::TooManyNodes { nodes }) } else { Ok(id) }
+    }
+
+    /// `addClass`.
+    pub(super) fn define(&mut self, classes: &[&str], css: &str) -> Result<(), Error> {
+        style::check_styled_ids(classes.len())?;
+        let declarations = Declarations::read(css)?;
+        classes.iter().try_for_each(|class| self.diagram.classes.define(class, declarations))
+    }
+
+    /// `setClass`: a name nothing has yet is left out.
+    pub(super) fn give(&mut self, names: &[&str], classes: &[&str]) -> Result<(), Error> {
+        style::check_styled_ids(names.len())?;
+        names.iter().try_for_each(|name| self.stylings(name).try_for_each(|styling| styling.give(classes)))
+    }
+
+    /// `addCssStyles`: a name nothing has yet is left out.
+    pub(super) fn add_styles(&mut self, names: &[&str], css: &str) -> Result<(), Error> {
+        style::check_styled_ids(names.len())?;
+        let declarations = Declarations::read(css)?;
+        for name in names {
+            self.stylings(name).for_each(|styling| styling.set(declarations));
+        }
+        Ok(())
+    }
+
+    /// The styles of the entity `name` and of the subgraph closed last under that name.
+    fn stylings(&mut self, name: &str) -> impl Iterator<Item = &mut Styling> {
+        let entity = self.entity_index.get(name).and_then(|&index| self.diagram.entities.get_mut(index));
+        let subgraph = self.diagram.subgraphs.iter_mut().rfind(|subgraph| subgraph.id == name);
+        entity.map(|entity| &mut entity.styling).into_iter().chain(subgraph.map(|subgraph| &mut subgraph.styling))
     }
 }
 
@@ -173,7 +227,9 @@ pub(super) struct Ends {
 
 #[cfg(test)]
 mod tests {
+    use super::super::parse;
     use super::*;
+    use crate::error::{MAX_NODE_CLASSES, MAX_STYLED_IDS};
 
     #[test]
     fn an_alias_given_later_counts_only_while_the_entity_has_none() {
@@ -221,5 +277,46 @@ mod tests {
             subgraphs,
             [(vec!["A".to_owned(), "B".to_owned()], Some(Direction::LR)), (vec!["inner".to_owned(), "C".to_owned()], None)]
         );
+    }
+
+    fn read(statements: &str) -> Result<ErDiagram, Error> {
+        parse(&format!("erDiagram\n{statements}\n"), Limits::DRAWN)
+    }
+
+    fn style(css: &str) -> Style {
+        Declarations::read(css).unwrap().style()
+    }
+
+    #[test]
+    fn an_entity_takes_the_default_class_its_classes_as_given_then_its_own_style() {
+        let classes = "classDef cold fill:#00f,stroke:#00f\nclassDef hot fill:#f00\nclassDef default color:#111,fill:#111";
+        let diagram = read(&format!("A:::cold,hot\n{classes}\nstyle A stroke:#0f0")).unwrap();
+
+        assert_eq!(diagram.entity_style(&diagram.entities[0]), style("color:#111,fill:#f00,stroke:#0f0"));
+    }
+
+    #[test]
+    fn a_subgraph_takes_its_styles_without_the_default_class() {
+        let diagram = read("subgraph S\nA\nend\nclassDef default fill:#111\nclassDef hot stroke:#f00\nclass S hot").unwrap();
+
+        assert_eq!(diagram.subgraph_style(&diagram.subgraphs[0]), style("stroke:#f00"));
+    }
+
+    #[test]
+    fn an_entity_given_classes_up_to_the_limit_is_read_and_one_over_refused() {
+        let given = |count: usize| read(&format!("A:::{}", vec!["x"; count].join(","))).map(|_| ());
+
+        assert_eq!(given(MAX_NODE_CLASSES), Ok(()));
+        assert_eq!(given(MAX_NODE_CLASSES + 1), Err(Error::TooManyNodeClasses { classes: MAX_NODE_CLASSES + 1 }));
+    }
+
+    #[test]
+    fn a_styling_statement_names_as_many_entities_as_the_limit_and_one_over_is_refused() {
+        for (statement, end) in [("style", "fill:red"), ("classDef", "fill:red"), ("class", "x")] {
+            let named = |count: usize| read(&format!("{statement} {} {end}", vec!["A"; count].join(","))).map(|_| ());
+
+            assert_eq!(named(MAX_STYLED_IDS), Ok(()), "{statement}");
+            assert_eq!(named(MAX_STYLED_IDS + 1), Err(Error::TooManyStyledIds { ids: MAX_STYLED_IDS + 1 }), "{statement}");
+        }
     }
 }

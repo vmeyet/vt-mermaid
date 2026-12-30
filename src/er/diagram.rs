@@ -11,35 +11,38 @@ use crate::graph::containment::{Listing, holders};
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node};
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
-use crate::settings::LongWords;
-use crate::settings::Styles;
+use crate::settings::{LongWords, Styles};
 use crate::source::{Prepared, direction, entity};
 use crate::style::Style;
 
 /// An ER diagram's labels read both tags and Markdown, as mermaid draws them.
 const MARKUP: Markup = Markup::TagsAndMarkdown;
 
-/// Reads `prepared`, refusing anything but an ER diagram within the limits `render` draws.
-pub(crate) fn read(prepared: &Prepared, _styles: Styles) -> Result<Diagram, Error> {
-    Ok(graph(&parse::read(prepared, Limits::DRAWN)?))
+/// Reads `prepared`, refusing anything but an ER diagram within the limits `render` draws, its styles drawn or not as
+/// `styles` says.
+pub(crate) fn read(prepared: &Prepared, styles: Styles) -> Result<Diagram, Error> {
+    Ok(graph(&parse::read(prepared, Limits::DRAWN)?, styles))
 }
 
 /// An entity named like a subgraph is that subgraph, as mermaid draws it; [`holders`] says
 /// which subgraph a subgraph or an entity belongs to.
-fn graph(diagram: &ErDiagram) -> Diagram {
+fn graph(diagram: &ErDiagram, styles: Styles) -> Diagram {
     let flow = diagram.direction.flow();
     let group_index: HashMap<&str, usize> =
         diagram.subgraphs.iter().enumerate().map(|(index, subgraph)| (subgraph.id.as_str(), index)).collect();
     let listings: Vec<Listing<'_>> =
         diagram.subgraphs.iter().map(|subgraph| Listing { id: &subgraph.id, members: &subgraph.nodes }).collect();
     let holder_of = holders(&listings);
-    let groups = groups(diagram, &holder_of, flow);
+    let groups = groups(diagram, &holder_of, flow, styles);
     let nodes: Vec<Node> = diagram
         .entities
         .iter()
         .filter(|entity| !group_index.contains_key(entity.name.as_str()))
         .enumerate()
-        .map(|(order, entity)| Node { order, ..table(entity, holder_of.get(entity.name.as_str()).copied()) })
+        .map(|(order, entity)| {
+            let style = styles.drawn(|| diagram.entity_style(entity));
+            Node { order, style, ..table(entity, holder_of.get(entity.name.as_str()).copied()) }
+        })
         .collect();
     let by_name: HashMap<&str, usize> = nodes.iter().enumerate().map(|(index, node)| (node.id.as_str(), index)).collect();
     let named =
@@ -55,7 +58,7 @@ fn graph(diagram: &ErDiagram) -> Diagram {
 }
 
 /// Each subgraph framed with its title.
-fn groups(diagram: &ErDiagram, holder_of: &HashMap<&str, usize>, flow: Direction) -> Vec<Group> {
+fn groups(diagram: &ErDiagram, holder_of: &HashMap<&str, usize>, flow: Direction, styles: Styles) -> Vec<Group> {
     let parents: Vec<Option<usize>> = diagram.subgraphs.iter().map(|subgraph| holder_of.get(subgraph.id.as_str()).copied()).collect();
     let flows = flows(diagram, &parents, flow);
     diagram
@@ -68,6 +71,7 @@ fn groups(diagram: &ErDiagram, holder_of: &HashMap<&str, usize>, flow: Direction
             parent,
             flow,
             kind: GroupKind::Framed,
+            style: styles.drawn(|| diagram.subgraph_style(subgraph)),
         })
         .collect()
 }
@@ -161,6 +165,7 @@ fn crow(cardinality: Cardinality) -> Head {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Rgb;
     use crate::er::read_source as read;
 
     fn node<'a>(diagram: &'a Diagram, id: &str) -> &'a Node {
@@ -189,6 +194,20 @@ mod tests {
         let customer = node(&diagram, "CUSTOMER");
         assert_eq!(customer.label.lines, ["Customer"]);
         assert_eq!(customer.compartments[0].lines, ["string  name   PK  full name", "int     age", "string  email  UK"]);
+    }
+
+    #[test]
+    fn an_entity_and_a_subgraph_are_drawn_in_their_classes_under_their_own_style() {
+        let source = "erDiagram\n  subgraph S\n    A:::hot,cold\n  end\n  classDef cold fill:#00f\n  classDef hot fill:#f00,stroke:#f00\n  classDef default color:#fff\n  class S hot\n  style A,S stroke:#0f0";
+        let styled = |styles| {
+            let diagram = super::read(&crate::source::prepare(source), styles).unwrap();
+            (diagram.nodes[0].style, diagram.groups[0].style)
+        };
+
+        let (red, green, blue, white) = (Rgb::new(255, 0, 0), Rgb::new(0, 255, 0), Rgb::new(0, 0, 255), Rgb::new(255, 255, 255));
+        let entity = Style { fill: Some(blue), stroke: Some(green), colour: Some(white), line: None };
+        assert_eq!(styled(Styles::Drawn), (entity, Style { fill: Some(red), stroke: Some(green), ..Style::default() }));
+        assert_eq!(styled(Styles::Ignored), (Style::default(), Style::default()));
     }
 
     #[test]

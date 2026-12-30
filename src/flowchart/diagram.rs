@@ -84,6 +84,7 @@ fn groups(subgraphs: &[&parse::Subgraph], holder_of: &HashMap<&str, usize>, flow
             parent: parents[index],
             flow: flow_of(index),
             kind: GroupKind::Framed,
+            style: Style::default(),
         })
         .collect()
 }

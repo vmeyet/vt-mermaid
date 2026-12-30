@@ -31,6 +31,7 @@ mod tests {
     use super::*;
     use crate::graph::measure::{emphasized, in_code, rows, violations_of};
     use crate::graph::{self, Drawing};
+    use crate::paint::painted;
     use crate::settings::Settings;
     use crate::source::listed as sources;
 
@@ -107,5 +108,12 @@ mod tests {
         let source = "classDiagram\n  class A[\"<code>Lab</code>\"]\n  A --> B : <code>rel</code>";
 
         assert_eq!(in_code(&render(source, 60).unwrap().canvas), ["`Lab`", "`rel`"]);
+    }
+
+    #[test]
+    fn a_class_takes_its_classes_and_its_own_style_and_its_note_and_relation_none() {
+        let source = "classDiagram\n  class Order:::hot {\n    +int id\n  }\n  Order --> Item : holds\n  note for Order \"kept\"\n  style Item stroke:#0b7285,stroke-width:4px\n  classDef hot fill:#ffc9c9,stroke:#e03131,color:#1a1a1a";
+
+        insta::assert_snapshot!(painted(&render(source, 60).unwrap().canvas));
     }
 }

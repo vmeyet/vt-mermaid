@@ -4,10 +4,12 @@ use std::collections::HashMap;
 
 use super::lexer::End;
 use super::member::Member;
+use super::styling::{StyleSheet, Styling};
 use super::{Invalid, Limits};
 use crate::error::Error;
 use crate::source::direction::Direction;
 use crate::source::is_space;
+use crate::style::{self, Declarations};
 
 /// A class diagram as mermaid's db holds it once the source is read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,6 +22,8 @@ pub(in crate::class) struct ClassDiagram {
     pub(in crate::class) notes: Vec<Note>,
     /// The lollipops a relation draws instead of a class.
     pub(in crate::class) interfaces: Vec<Interface>,
+    /// What styles the classes, each `styling` read from it.
+    pub(super) style_sheet: StyleSheet,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,6 +37,7 @@ pub(in crate::class) struct Class {
     pub(in crate::class) methods: Vec<Member>,
     /// The namespace that last listed it.
     pub(in crate::class) namespace: Option<String>,
+    pub(in crate::class) styling: Styling,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -104,6 +109,7 @@ impl Db {
             relations: Vec::new(),
             notes: Vec::new(),
             interfaces: Vec::new(),
+            style_sheet: StyleSheet::default(),
         };
         Self { diagram, class_index: HashMap::new(), namespace_index: HashMap::new(), namespace_stack: Vec::new(), limits }
     }
@@ -122,7 +128,8 @@ impl Db {
         if self.class_index.contains_key(id) {
             return Ok(());
         }
-        self.class_index.insert(id.to_owned(), self.diagram.classes.len());
+        let index = self.diagram.classes.len();
+        self.class_index.insert(id.to_owned(), index);
         self.diagram.classes.push(Class {
             id: id.to_owned(),
             generic: generic.to_owned(),
@@ -131,8 +138,40 @@ impl Db {
             attributes: Vec::new(),
             methods: Vec::new(),
             namespace: None,
+            styling: self.diagram.style_sheet.styling_of_new(index),
         });
         self.check_nodes()
+    }
+
+    /// `setCssClass`: a name nothing has yet is left out.
+    pub(super) fn give_style_class(&mut self, list: &str, style_class: &str) -> Result<(), Error> {
+        for written in style::split_styled_ids(list)? {
+            let Some(&index) = self.class_index.get(split_generic(written).0) else { continue };
+            let class = &mut self.diagram.classes[index];
+            class.styling = self.diagram.style_sheet.given(&class.styling, index, style_class)?;
+        }
+        Ok(())
+    }
+
+    /// `defineClass`: the classes already given one of `style_classes` take it at once.
+    pub(super) fn define_style_classes(&mut self, style_classes: &[&str], css: &str) -> Result<(), Error> {
+        style::check_styled_ids(style_classes.len())?;
+        let declarations = Declarations::read(css)?;
+        for style_class in style_classes {
+            for &index in self.diagram.style_sheet.define(style_class, declarations)? {
+                self.diagram.classes[index].styling.apply(declarations);
+            }
+        }
+        Ok(())
+    }
+
+    /// `setCssStyle`: a name nothing has yet is left out.
+    pub(super) fn style_class(&mut self, id: &str, css: &str) -> Result<(), Error> {
+        let declarations = Declarations::read(css)?;
+        if let Some(&index) = self.class_index.get(id) {
+            self.diagram.classes[index].styling.apply(declarations);
+        }
+        Ok(())
     }
 
     pub(super) fn set_class_label(&mut self, written: &str, label: &str) {
