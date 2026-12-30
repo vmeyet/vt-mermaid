@@ -1,0 +1,30 @@
+{
+  "input": "journey/e2e--diagrams-journey-nightly-check-left-margin-150px.mmd",
+  "expected": {"node_labels":5,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"journey\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"journey\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":32,"rows":10,"area":320,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":32,"rows":10,"area":320,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'journey'. Supported types: 'graph' or 'flowchart","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'journey'. Supported types: 'graph' or 'flowchart","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: task line has no actors: \"Sign Up: 5:\"","score":0},
+      "100": {"status":"refused","reason":"parse error: task line has no actors: \"Sign Up: 5:\"","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":105,"rows":9,"area":945,"fits":false,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":4},"score":80},
+      "100": {"status":"rendered","drawn":{"width":105,"rows":9,"area":945,"fits":false,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":4},"score":80}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":38,"rows":10,"area":380,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":38,"rows":10,"area":380,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    }
+  }
+}
