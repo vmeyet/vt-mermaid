@@ -301,6 +301,47 @@ fn read_fields(steps: &[Step], text: &str) -> Option<Civil> {
     Some(fields.civil())
 }
 
+/// Whether days written are among words, told without writing each day whole.
+impl DateFormat {
+    /// The first year `time` is written with, on 2 digits or whole; none when the format writes no year.
+    pub(crate) fn year_written(&self, time: Time) -> Option<String> {
+        let year = self.writing.iter().find_map(|piece| match piece {
+            Piece::Field(field @ (Write::Number(Part::Year, _) | Write::Year2)) => Some(*field),
+            _ => None,
+        })?;
+        Some(year.write(time, time.civil()))
+    }
+
+    /// Whether it writes the seconds or milliseconds since 1970, which no two days share.
+    pub(crate) fn writes_epoch(&self) -> bool {
+        self.writing.iter().any(|piece| matches!(piece, Piece::Field(Write::UnixSeconds | Write::UnixMillis)))
+    }
+
+    /// Whether `words`, sorted, hold `time` as written here: written piece by piece, up to the first that no word goes
+    /// on with.
+    pub(crate) fn writes_one_of(&self, words: &[String], time: Time) -> bool {
+        let civil = time.civil();
+        let (mut left, mut read) = (words, 0);
+        for piece in &self.writing {
+            if left.is_empty() {
+                return false;
+            }
+            let field;
+            let text = match piece {
+                Piece::Text(text) => text,
+                Piece::Field(write) => {
+                    field = write.write(time, civil);
+                    &field
+                }
+            };
+            left = &left[left.partition_point(|word| &word.as_bytes()[read..] < text.as_bytes())..];
+            left = &left[..left.partition_point(|word| word.as_bytes()[read..].starts_with(text.as_bytes()))];
+            read += text.len();
+        }
+        left.first().is_some_and(|word| word.len() == read)
+    }
+}
+
 impl Pattern {
     /// Where the pattern first matches in `chars` and how many it takes, as an unanchored regex search finds it.
     fn find(self, chars: &[char]) -> Option<(usize, usize)> {
@@ -509,6 +550,23 @@ mod tests {
         assert_eq!(write("X x [at] S DDo", "2014-01-06T14:05:09.007"), "1389017109 1389017109007 at S 66th");
         assert_eq!(write("h hh a Do", "2014-01-03"), "12 12 am 3rd");
         assert_eq!(write("YYYY YY", "0005-03-01"), "0005 5");
+    }
+
+    #[test]
+    fn a_day_is_found_among_sorted_words_only_when_written_whole() {
+        let format = DateFormat::new("D/M/YYYY").unwrap();
+        let found = |words: &[&str], iso| format.writes_one_of(&words.iter().map(|&word| word.to_owned()).collect::<Vec<_>>(), at(iso));
+
+        assert!(found(&["1/1/20", "1/1/2014", "1/1/20145", "11/1/2014"], "2014-01-01"));
+        assert!(!found(&["1/1/20", "1/1/20145", "11/1/2014"], "2014-01-01"));
+        assert!(!found(&[], "2014-01-01"));
+    }
+
+    #[test]
+    fn the_year_written_is_the_first_one_the_format_holds() {
+        let year = |format: &str| DateFormat::new(format).unwrap().year_written(at("2014-01-06"));
+
+        assert_eq!([year("DD/MM/YYYY YY"), year("YY"), year("MM-DD [YYYY]")], [Some("2014".into()), Some("14".into()), None]);
     }
 
     #[test]

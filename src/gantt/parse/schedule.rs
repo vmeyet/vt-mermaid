@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use super::Invalid;
 use super::db::{Start, Task, Written};
 use crate::error::Error;
-use crate::gantt::time::{DateFormat, Duration, Excludes, Pushed, Time};
+use crate::gantt::time::{DateFormat, Duration, Excludes, Pushed, SkippedDays, Time};
 use crate::source::lexer::until;
 use crate::source::{is_space, is_word};
 
@@ -36,7 +36,8 @@ struct Dates {
 /// dates after the last pass, or once excluded days take more than `steps` to walk.
 pub(super) fn schedule(written: &[Written], calendar: &Calendar, steps: usize) -> Result<Vec<Task>, Error> {
     let by_id = written.iter().enumerate().map(|(at, task)| (task.id.as_str(), at)).collect();
-    let schedule = Schedule { written, calendar, by_id, day: DateFormat::new("YYYY-MM-DD")? };
+    let skipped = SkippedDays::new(&calendar.excludes, &calendar.format)?;
+    let schedule = Schedule { written, calendar, by_id, skipped, day: DateFormat::new("YYYY-MM-DD")? };
     let mut dates = vec![Dates::default(); written.len()];
     let mut walked = 0;
     for _ in 0..PASSES {
@@ -57,6 +58,7 @@ struct Schedule<'a> {
     written: &'a [Written],
     calendar: &'a Calendar,
     by_id: HashMap<&'a str, usize>,
+    skipped: SkippedDays,
     /// `YYYY-MM-DD`: an end written so is not pushed.
     day: DateFormat,
 }
@@ -130,7 +132,7 @@ impl Schedule<'_> {
         if self.day.read(end_text).is_some() {
             return Ok(Pushed { end, drawn_end: None, steps: 0 });
         }
-        self.calendar.excludes.push(start, end, &self.calendar.format, steps_left)
+        self.skipped.push(start, end, steps_left)
     }
 }
 
