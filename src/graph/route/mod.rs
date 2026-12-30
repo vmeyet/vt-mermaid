@@ -12,7 +12,7 @@ pub(super) use self::grid::{Grid, Use};
 use self::search::{Found, Search};
 use self::trunk::Trunks;
 use super::budget::Budget;
-use super::diagram::{Diagram, End};
+use super::diagram::{Diagram, Edge, End};
 use super::layout::Placement;
 use super::port::{self, Join, Joins};
 use crate::cell::cell;
@@ -90,6 +90,7 @@ pub(super) fn route(diagram: &Diagram, placement: &Placement, budget: &mut Budge
     let titles = titles(diagram, placement, &joins);
     let empty = Grid::new(diagram, placement, &titles);
     let mut order = nearest_first(diagram, placement);
+    order.retain(|&index| placement.loops[index].is_none());
     let mut stuck = None;
     for _ in 0..=RETRIES {
         if let Some(stuck) = stuck {
@@ -117,8 +118,8 @@ fn nearest_first(diagram: &Diagram, placement: &Placement) -> Vec<usize> {
     order
 }
 
-/// Every edge's route, searched in `order` on `empty`, and the grid they leave; else the first edge left without a
-/// path; refused once the searches spend the budget.
+/// Every edge's route, the loops' laid out already and the others' searched in `order` on `empty`, and the grid they
+/// leave; else the first edge left without a path; refused once the searches spend the budget.
 fn laid(
     diagram: &Diagram,
     placement: &Placement,
@@ -133,7 +134,7 @@ fn laid(
     };
     let mut grid = empty.clone();
     let mut trunks = Trunks::default();
-    let mut routes: Vec<Option<Route>> = vec![None; diagram.edges.len()];
+    let mut routes: Vec<Option<Route>> = placement.loops.iter().map(|round| Some(round.as_ref()?.route.clone())).collect();
     for &index in order {
         let edge = &diagram.edges[index];
         let twin = (0..routes.len()).find(|&other| routes[other].is_some() && twins(diagram, joins, index, other));
@@ -147,7 +148,7 @@ fn laid(
             leaving: &trunks.ways_off(joins[index].exit.trunk),
             joining: &trunks.ways_in(joins[index].entry.trunk),
             routes: &routes,
-            straight: Straight { from: edge.start.straight(), to: edge.end.straight() },
+            straight: Straight::of(edge),
             labelled: edge.label.is_some(),
             named: placement.sides[index].is_some(),
         };
@@ -159,7 +160,7 @@ fn laid(
                 None => return Ok(Err(index)),
             },
         };
-        grid.add(&found.route, &found.own, Straight { from: edge.start.straight(), to: edge.end.straight() });
+        grid.add(&found.route, &found.own, Straight::of(edge));
         trunks.add(index, &found, joins[index]);
         routes[index] = Some(found.route);
     }
@@ -223,6 +224,12 @@ fn titles(diagram: &Diagram, placement: &Placement, joins: &[Joins]) -> Vec<Rect
 struct Straight {
     from: u16,
     to: u16,
+}
+
+impl Straight {
+    fn of(edge: &Edge) -> Self {
+        Self { from: edge.start.straight(), to: edge.end.straight() }
+    }
 }
 
 pub(super) fn neighbour(cell: Point, direction: Direction) -> Option<Point> {

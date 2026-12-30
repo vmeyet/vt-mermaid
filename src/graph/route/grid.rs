@@ -71,6 +71,13 @@ impl Grid {
             let horizontal = matches!(diagram.flow_around(end), Direction::Left | Direction::Right);
             grid.fill(rect, Use::Kept { edge: cell(edge), horizontal });
         }
+        for (edge, round) in diagram.edges.iter().zip(&placement.loops).filter_map(|(edge, round)| Some((edge, round.as_ref()?))) {
+            grid.fill(round.inside(), Use::Blocked);
+            grid.add(&round.route, &(0..round.route.cells.len()), Straight::of(edge));
+            if let Some(label) = round.label {
+                grid.fill(Rect { x: label.x - 1, width: label.width + 2, ..label }, Use::Blocked);
+            }
+        }
         grid
     }
 

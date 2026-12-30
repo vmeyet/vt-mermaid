@@ -32,6 +32,8 @@ pub(crate) enum Layout {
     /// On rows and columns, each edge's other end past the side it names (`Edge::sides`), as an architecture
     /// diagram places its services.
     Grid,
+    /// Where its source puts them, as a block diagram's: nothing is left to lay out.
+    Placed,
 }
 
 #[derive(Debug, Clone)]
@@ -188,10 +190,24 @@ pub(crate) struct Invisible {
 }
 
 impl Diagram {
-    /// Its nodes' text cut into lines again, as `wrap` says.
+    /// Its nodes' text and its loops' labels cut into lines again, as `wrap` says.
     pub(crate) fn wrapped(&self, wrap: Wrap) -> Self {
         let nodes = self.nodes.iter().map(|node| Node { label: node.label_wrapped_as(wrap), ..node.clone() }).collect();
-        Self { nodes, wrap, ..self.clone() }
+        let mut wrapped = Self { nodes, wrap, ..self.clone() };
+        for (edge, written) in wrapped.edges.iter_mut().zip(&self.edges).filter(|(_, written)| self.goes_round(written)) {
+            edge.label = written.label.as_ref().map(|label| label.rewrapped(wrap));
+        }
+        wrapped
+    }
+
+    /// Whether `edge` goes from a block back to itself and is laid out with it, its label on as many lines as a node's:
+    /// neither when the source names its sides nor when it places the blocks.
+    pub(crate) fn goes_round(&self, edge: &Edge) -> bool {
+        let boxed = match edge.from {
+            End::Node(node) => self.nodes[node].figure.shows_label(),
+            End::Group(_) => true,
+        };
+        edge.from == edge.to && edge.sides.is_none() && self.layout != Layout::Placed && boxed
     }
 
     /// Its ranks and those of its groups turned where they go sideways: down where they go right, up where they go left.

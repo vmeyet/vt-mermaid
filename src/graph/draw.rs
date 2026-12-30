@@ -81,7 +81,9 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     }
     for (edge, rect) in diagram.edges.iter().zip(&parts.labels) {
         if let (Some(label), Some(rect)) = (&edge.label, rect) {
-            write_first_line(&mut canvas, label, *rect, edge.style.text());
+            for (row, line) in (rect.y..).zip(label.styled_lines()) {
+                line.write(&mut canvas, Point::new(rect.x, row), rect.width, edge.style.text());
+            }
         }
     }
     Ok(Drawing { canvas, nodes: parts.nodes, groups: parts.groups, routes: parts.routes, labels: parts.labels, wrap: diagram.wrap })

@@ -4,6 +4,7 @@ mod acyclic;
 mod coordinate;
 mod grid;
 mod layered;
+mod loops;
 mod order;
 mod rank;
 
@@ -11,6 +12,7 @@ use vt_canvas::{Direction, Point, Rect};
 
 use self::coordinate::Apart;
 use self::layered::{Fold, Gaps, Link, Position, Span};
+use self::loops::{Loop, Looped};
 use super::diagram::{Diagram, End, GroupKind, Layout, Sides};
 use super::shape::{self, Size};
 use crate::label::Label;
@@ -29,6 +31,8 @@ pub(crate) struct Placement {
     pub(crate) groups: Vec<Rect>,
     /// The room kept for each edge's label, when it has one.
     pub(crate) labels: Vec<Option<Rect>>,
+    /// Each edge from a block back to itself laid out beside it: none for the others, nor for one the router finds a way.
+    pub(crate) loops: Vec<Option<Loop>>,
     /// The sides each edge leaves and joins through: those it names, turned a quarter where a grid was.
     pub(crate) sides: Vec<Option<Sides>>,
     /// Whether the edges of one side of a block share a trunk even when the side has room for each.
@@ -51,6 +55,15 @@ pub(crate) struct Divider {
 enum Item {
     Node(usize),
     Group(usize),
+}
+
+impl Item {
+    fn end(self) -> End {
+        match self {
+            Self::Node(index) => End::Node(index),
+            Self::Group(index) => End::Group(index),
+        }
+    }
 }
 
 /// A container's content, its children at cells relative to its top-left corner.
@@ -104,8 +117,7 @@ struct Child {
     item: Item,
     x: i32,
     y: i32,
-    width: i32,
-    height: i32,
+    size: Looped,
     /// Cells from its sides to its content.
     padding: i32,
     /// A group's own content; empty for a node.
@@ -144,6 +156,7 @@ pub(super) fn place(diagram: &Diagram, fit: Fit) -> Placement {
         nodes: vec![Rect::new(0, 0, 0, 0); diagram.nodes.len()],
         groups: vec![Rect::new(0, 0, 0, 0); diagram.groups.len()],
         labels: vec![None; diagram.edges.len()],
+        loops: Vec::new(),
         sides: diagram.edges.iter().map(|edge| edge.sides).collect(),
         shares_ways: matches!(fit, Fit::Folded { .. } | Fit::Packed { .. }),
         dividers: Vec::new(),
@@ -163,6 +176,10 @@ pub(super) fn place(diagram: &Diagram, fit: Fit) -> Placement {
         placement.sides[edge] = placement.sides[edge].map(grid::turned);
     }
     placement.dividers = dividers(diagram, &placement.groups);
+    placement.loops = loops::laid(diagram, |end| match end {
+        End::Node(index) => placement.nodes[index],
+        End::Group(index) => placement.groups[index],
+    });
     placement
 }
 
@@ -204,10 +221,10 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
         .collect();
     let flow = container.map_or(diagram.flow, |group| diagram.groups[group].flow);
     let vertical = matches!(flow, Direction::Down | Direction::Up);
-    let sizes: Vec<Extent> = items.iter().zip(&contents).map(|(item, content)| size(diagram, *item, content)).collect();
+    let sizes: Vec<Looped> = items.iter().zip(&contents).map(|(item, content)| size(diagram, *item, content)).collect();
     let blocks = Blocks { items: &items, contents: &contents, sizes: &sizes, vertical };
     let Laid { corners, labels, turned, steps } = match diagram.layout {
-        Layout::Layered => in_layers(diagram, &blocks, &links(diagram, container, &blocks), flow, fit),
+        Layout::Layered | Layout::Placed => in_layers(diagram, &blocks, &links(diagram, container, &blocks), flow, fit),
         Layout::Grid => on_grid(diagram, container, &blocks, fit),
     };
     let turned = turned.into_iter().chain(contents.iter().flat_map(|content| content.turned.iter().copied())).collect();
@@ -220,13 +237,12 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
             item,
             x: corner.x,
             y: corner.y,
-            width: size.width,
-            height: size.height,
+            size: *size,
             padding: padding(diagram, item),
             content,
         })
         .collect();
-    let ends = children.iter().map(|child| (child.x + child.width, child.y + child.height));
+    let ends = children.iter().map(|child| (child.x + child.size.with_loops.width, child.y + child.size.with_loops.height));
     let label_ends = labels.iter().map(|label| (label.x + label.width, label.y + 1));
     let (width, height) = ends.chain(label_ends).fold((0, 0), |(width, height), (right, bottom)| (width.max(right), height.max(bottom)));
     Arrangement { width, height, children, labels, turned, steps }
@@ -235,7 +251,7 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
 /// Each block's top-left corner and the room kept for labels, in layers going the way `flow` says.
 fn in_layers(diagram: &Diagram, blocks: &Blocks<'_>, links: &[(Link, Option<usize>)], flow: Direction, fit: Fit) -> Laid {
     let vertical = blocks.vertical;
-    let spans: Vec<Span> = blocks.sizes.iter().map(|size| span(size.width, size.height, vertical)).collect();
+    let spans: Vec<Span> = blocks.sizes.iter().map(|size| span(size.with_loops.width, size.with_loops.height, vertical)).collect();
     let joined: Vec<Link> = links.iter().map(|&(link, _)| link).collect();
     let fold = match fit {
         Fit::Folded { columns } if vertical => Some(Fold { columns, links_take_room: true }),
@@ -287,9 +303,10 @@ fn on_grid(diagram: &Diagram, container: Option<usize>, blocks: &Blocks<'_>, fit
         Fit::Folded { columns } if container.is_none() => Some(columns),
         _ => None,
     };
+    let sizes: Vec<Extent> = blocks.sizes.iter().map(|size| size.with_loops).collect();
     let placed = match columns {
-        Some(columns) => grid::fitted(blocks.sizes, &joined, gaps, columns),
-        None => grid::placed(blocks.sizes, &joined, gaps, grid::Sideways::Beside),
+        Some(columns) => grid::fitted(&sizes, &joined, gaps, columns),
+        None => grid::placed(&sizes, &joined, gaps, grid::Sideways::Beside),
     };
     let turned = if placed.turned { edges.iter().map(|&(index, _)| index).collect() } else { Vec::new() };
     Laid { corners: placed.corners, labels: placed.labels, turned, steps: 0 }
@@ -319,8 +336,8 @@ fn holds(diagram: &Diagram, group: usize, inner: Option<usize>) -> bool {
     std::iter::successors(inner, |&index| diagram.groups[index].parent).take(diagram.groups.len() + 1).any(|index| index == group)
 }
 
-fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> Extent {
-    match item {
+fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> Looped {
+    let own = match item {
         Item::Node(index) => {
             let node = &diagram.nodes[index];
             let size = shape::size(node.figure, &node.label, &node.compartments, diagram.flow_around(End::Node(index)));
@@ -333,7 +350,8 @@ fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> Extent {
                 if framed { framed_width(content.width, padding, &diagram.groups[index].title) } else { content.width + 2 * padding };
             Extent { width, height: content.height + 2 * padding }
         }
-    }
+    };
+    loops::sized(diagram, item.end(), own)
 }
 
 /// Cells between a block's sides and what it holds: a frame keeps one more than an edge's tips take at one end, so
@@ -401,7 +419,7 @@ fn label_span(width: u16, vertical: bool) -> Span {
 struct Blocks<'a> {
     items: &'a [Item],
     contents: &'a [Arrangement],
-    sizes: &'a [Extent],
+    sizes: &'a [Looped],
     vertical: bool,
 }
 
@@ -422,7 +440,7 @@ impl Blocks<'_> {
             End::Group(index) => Item::Group(index),
         };
         let (x, y, width, height) = if item == held {
-            (0, 0, self.sizes[block].width, self.sizes[block].height)
+            (0, 0, self.sizes[block].own.width, self.sizes[block].own.height)
         } else {
             let padding = padding(diagram, held);
             corner(&self.contents[block], item, padding, padding)?
@@ -436,7 +454,7 @@ fn corner(arrangement: &Arrangement, item: Item, x: i32, y: i32) -> Option<(i32,
     arrangement.children.iter().find_map(|child| {
         let (left, top) = (x + child.x, y + child.y);
         if child.item == item {
-            Some((left, top, child.width, child.height))
+            Some((left, top, child.size.own.width, child.size.own.height))
         } else {
             corner(&child.content, item, left + child.padding, top + child.padding)
         }
@@ -480,7 +498,8 @@ fn flatten(arrangement: &Arrangement, x: i32, y: i32) -> Vec<(Item, Rect)> {
         .iter()
         .flat_map(|child| {
             let (left, top) = (x + child.x, y + child.y);
-            let own = (child.item, Rect::new(to_cells(left), to_cells(top), to_cells(child.width), to_cells(child.height)));
+            let own =
+                (child.item, Rect::new(to_cells(left), to_cells(top), to_cells(child.size.own.width), to_cells(child.size.own.height)));
             let inner = flatten(&child.content, left + child.padding, top + child.padding);
             std::iter::once(own).chain(inner)
         })

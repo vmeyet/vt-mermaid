@@ -146,6 +146,21 @@ impl Label {
         (!text.is_empty()).then(|| Self::single_line(text, markup)).filter(|label| label.width > 0)
     }
 
+    /// The same on lines wrapped at spaces past the columns of `wrap`.
+    pub(crate) fn rewrapped(&self, wrap: Wrap) -> Self {
+        let mark_at = |line: usize, byte: usize| {
+            let marking = self.markings.iter().find(|marking| marking.line == line && marking.bytes.contains(&byte));
+            marking.map_or_else(Mark::default, |marking| marking.mark)
+        };
+        let lines = self.lines.iter().enumerate();
+        let characters = lines.flat_map(|(line, text)| {
+            let end = (line + 1 < self.lines.len()).then(|| (' ', Mark::default()));
+            text.char_indices().map(move |(byte, character)| (character, mark_at(line, byte))).chain(end)
+        });
+        let (text, marks) = characters.unzip();
+        Self::filling(&Marked { text, marks }, wrap)
+    }
+
     /// One line as written, only its markup left out.
     pub(crate) fn as_written(text: &str, markup: Markup) -> Self {
         let marked = marked(text, markup);
@@ -466,6 +481,16 @@ mod tests {
 
         assert_eq!(label.lines, ["Sleep and", "chill at home", "SAM.CommonFA.FMESummary"]);
         assert_eq!(label.width, 23);
+    }
+
+    #[test]
+    fn a_label_on_one_line_is_cut_again_with_its_emphasis() {
+        let label = Label::single_line("`Retry **after a** backoff`", Markup::TagsAndMarkdown);
+
+        let rewrapped = label.rewrapped(Wrap::to(11, LongWords::Break));
+
+        assert_eq!(rewrapped.lines, ["Retry after", "a backoff"]);
+        assert_eq!(rewrapped.markings, [Marking { line: 0, bytes: 6..11, mark: BOLD }, Marking { line: 1, bytes: 0..1, mark: BOLD }]);
     }
 
     #[test]

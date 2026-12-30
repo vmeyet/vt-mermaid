@@ -10,6 +10,7 @@ use super::Drawing;
 use super::diagram::{self, Diagram, GroupKind, Head};
 use super::route::{self, Route};
 use crate::Paint;
+use crate::label::Label;
 
 /// How a drawing is laid out, counted on its own geometry.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -209,6 +210,11 @@ fn text_at(rows: &[String], rect: Rect) -> String {
     rows[usize::from(rect.y)].chars().skip(usize::from(rect.x)).take(usize::from(rect.width)).collect()
 }
 
+/// Whether each line of `label` is drawn whole on its row of `rect`.
+fn label_drawn(rows: &[String], rect: Rect, label: &Label) -> bool {
+    (rect.y..).zip(&label.lines).all(|(y, line)| text_at(rows, Rect::new(rect.x, y, rect.width, 1)).trim_end() == line)
+}
+
 fn contains(rect: Rect, cell: Point) -> bool {
     (rect.x..rect.x + rect.width).contains(&cell.x) && (rect.y..rect.y + rect.height).contains(&cell.y)
 }
@@ -288,7 +294,7 @@ pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
             }
         }
         match (&edge.label, drawing.labels[index]) {
-            (Some(label), Some(label_rect)) if text_at(&rows, label_rect) != label.lines[0] => {
+            (Some(label), Some(label_rect)) if !label_drawn(&rows, label_rect, label) => {
                 found.push(format!("{name} label is not drawn whole"));
             }
             (Some(_), None) => found.push(format!("{name} label found no room")),

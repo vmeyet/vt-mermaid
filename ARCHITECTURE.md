@@ -668,6 +668,7 @@ A container at a time, the innermost first:
 | `order` | Sweeps down and up 24 times at most, each vertex at the average place of its neighbours, then swaps neighbours while that uncrosses links; keeps the order with the fewest crossings. It starts from a walk down the links, then, while links still cross, from the order written, as the sweeps settle on a different order from each; the walk wins a tie |
 | `coordinate` | Gives each layer the places closest to what its vertices ask (the middle of their neighbours) that keep their order and their distance; 8 sweeps down and up, then up to 8 passes pulling each layer towards both neighbours; keeps the placement with the straightest links and the best centred blocks |
 | `layered` | Runs them and gives every link a dummy on each layer it passes |
+| `loops` | Lays the edges from a block back to itself beside it, each with its label, and grows the block to hold them |
 
 - Weights: a link from one rank to the next weighs 8, a long link 16 between its dummies and 1 at its ends, a link closing a cycle 1.
   So a chain of blocks is one line, and a long link bends at its ends.
@@ -680,6 +681,12 @@ A container at a time, the innermost first:
   They stand where they take the least room, and the edges to them share a trunk through the ranks they pass.
 - Folded, each set of blocks joined to each other is laid out apart, then the sets stand side by side while the columns allowed hold them, the next one on a new row 3 rows under; so folding never sends one set's blocks among another's.
 - Packed: folded, and neither the links passing a rank nor the labels keep room, so blocks stand closer and edges find their way round them; edges then cross.
+- A loop, an edge from a block back to itself, is laid out with its block, which takes its room on its rank: the router never searches a way for it.
+  It goes through the side no rank follows, the right one when ranks go down or up and the bottom one when they go sideways, 3 cells from where it leaves to where it comes back.
+  Its label stands right of it, wrapped as a node's text is.
+  The loops of a block follow one another along that side, and the block grows until each has its two cells, off the rules of its compartments.
+  No other edge passes between a block and its loop.
+  A block of one cell, an edge naming its sides and a block diagram, whose source places the blocks, leave their loops to the router.
 - A group has 4 columns fewer than its parent.
   Its frame keeps 2 cells around what it holds, or one more than an edge's tips take at one end, so the edge turns before it crosses the frame; it is wide enough for its title.
 - The grid keeps 3 empty cells around everything.
@@ -1197,7 +1204,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/sequence/diagrams.txt`: sequence diagrams from the corpus and `tests/sequence/checkout.mmd`, at 100 columns; every corpus diagram mermaid accepts is drawn within 80 columns but two, with eight and ten participants side by side.
   - `tests/state/diagrams.txt`: state diagrams from the corpus and `tests/state/`, at 100 columns; every corpus diagram mermaid accepts is drawn within 80 columns and passes the level C checks, but for labels the layout leaves without room.
   - `tests/class/diagrams.txt`: class diagrams from the corpus and `tests/class/library.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, keeping them too.
-  - `tests/er/diagrams.txt`: ER diagrams from the corpus and `tests/er/shop.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, those breaking the invariants only with wide characters the measures miscount, a comment cut past 60 columns or a relationship of an entity to itself.
+  - `tests/er/diagrams.txt`: ER diagrams from the corpus and `tests/er/shop.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns, those breaking the invariants only with wide characters the measures miscount or a comment cut past 60 columns.
   - `tests/block/diagrams.txt`: block diagrams from the corpus and `tests/block/services.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too.
   - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
   - `tests/requirement/diagrams.txt`: requirement diagrams from the corpus and `tests/requirement/brakes.mmd`, at 100 columns; every corpus diagram is drawn within 80 columns and keeps the level C invariants.

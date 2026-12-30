@@ -76,8 +76,7 @@ mod tests {
     }
 
     /// Every corpus ER diagram mermaid accepts is drawn within 80 columns; only those with wide or zero-width characters,
-    /// which the measures miscount, and one relationship of an entity to itself, its label left out, break the level C
-    /// invariants.
+    /// which the measures miscount, break the level C invariants.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {
         let mut found = Vec::new();
@@ -88,7 +87,7 @@ mod tests {
             found.extend(violations(&read.wrapped(drawing.wrap), &drawing).into_iter().map(|found| format!("{name}: {found}")));
         }
 
-        assert!(found.iter().all(|found| found.contains("unicode") || found.starts_with("spec--er-parser-erDiagram--L530")), "{found:#?}");
+        assert!(found.iter().all(|found| found.contains("unicode")), "{found:#?}");
     }
 
     #[test]
