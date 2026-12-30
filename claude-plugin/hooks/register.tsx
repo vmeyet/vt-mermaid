@@ -30,6 +30,7 @@ const COLOURS: Readonly<Record<string, Color>> = {
   label: 'text',
   group: 'suggestion',
   code: 'text',
+  grid: 'subtle',
   done: 'subtle',
   active: 'permission',
   critical: 'error',

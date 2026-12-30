@@ -4,11 +4,11 @@ expression: "rows(&source, width).join(\"\\n\")"
 ---
        A Gantt Diagram        
                               
-Section                       
+Section           ┊           
   A task          ███████▏    
-  Another task           █████
-Another                       
-  Task in Another   ▐██▌      
-  another task         ▐█████▎
-                  ┌───────────
+  Another task    ┊      █████
+Another           ┊           
+  Task in Another ┊ ▐██▌      
+  another task    ┊    ▐█████▎
+                  └───────────
               2014-01-01

@@ -167,6 +167,7 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
 - **Glyphs** should be one column wide everywhere, so a symbol of ambiguous width in Unicode is avoided where another reads as well (`⬤ ◉ ⬥`, not `◇`).
   The heads `▲ ▼ △ ▽`, the ring `⊕` and a journey's `● ○` are ambiguous, but so are box lines; `GlyphSet::Ascii` is the way out.
 - **Nothing is told by colour alone**: a gantt bar's state has its own ASCII fill, and a critical task's name is bold.
+- **A role is added only where a caller would paint it differently**: a chart's `Role::Grid` is fainter than an `Edge`, on which its axis is drawn.
 - **Parts told apart by number** share one role, `Role::Series(n)`, whatever the kind: the caller gives `n` a colour.
   A kind numbers them in the order drawn and starts over after as many as mermaid's theme has for it: 8 git branches, 11 mindmap branches.
 
@@ -202,6 +203,8 @@ Each follows the grammar of the same name in mermaid 12.4.1.
   Every link turns in the slot before its commit, where no commit ever stands, so no search is needed.
 - **Gantt** (`gantt.jison`): bars to an eighth of a column, names beside them or over them, since text inside a one-row bar cannot be read.
   Ticks take the finest of d3's intervals whose labels fit.
+  Each has a dotted line up behind the bars, as mermaid's grid, never over one; a `vert` marker's dashed line takes its place.
+  There are none where names go over their bars, nor closer than 5 columns apart: there they hide more than they tell.
 
 ## Known differences from mermaid
 

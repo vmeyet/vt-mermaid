@@ -15,6 +15,9 @@ pub enum Role {
     Group,
     /// Text inside `<code>` in a label, with the emphasis the label's markup sets.
     Code,
+    /// A line behind a chart that only helps reading its axis, such as a gantt chart's date lines, to draw fainter than
+    /// an [`Edge`](Self::Edge); a caller without a fainter colour draws it as one.
+    Grid,
     /// A gantt chart's bar for a task done.
     Done,
     /// A gantt chart's bar for a task under way.
@@ -51,7 +54,7 @@ impl vt_canvas::Role for Role {
             Self::Active => 2,
             Self::Critical => 4,
             Self::Series(number) => number,
-            Self::Plain | Self::Node | Self::Edge | Self::Label | Self::Group | Self::Code => 0,
+            Self::Plain | Self::Node | Self::Edge | Self::Label | Self::Group | Self::Code | Self::Grid => 0,
         }
     }
 }

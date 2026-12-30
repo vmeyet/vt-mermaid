@@ -3,17 +3,17 @@
 use vt_canvas::{Canvas, Point, Symbol};
 
 use super::layout::{Figure, Layout};
+use crate::Paint;
 use crate::error::Error;
 use crate::settings::Settings;
 use crate::title::Titled;
-use crate::{Paint, Role};
 
 /// Draws `layout` under `title`, wrapped as `settings` say.
 pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> Result<Canvas<Paint>, Error> {
     let Titled { mut canvas, top } = Titled::new(title, layout.width, layout.height, settings)?;
     let below = |at: Point| Point::new(at.x, at.y + top);
     for line in &layout.lines {
-        canvas.path(&[below(line.from), below(line.to)], line.kind, Role::Edge.into()).unwrap_or_default();
+        canvas.path(&[below(line.from), below(line.to)], line.kind, line.role.into()).unwrap_or_default();
     }
     for bar in &layout.bars {
         match &bar.figure {

@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use vt_canvas::{LineKind, Point};
 
-use super::axis::{self, Scale};
+use super::axis::{self, Scale, Tick};
 use super::diagram::{Diagram, Row, Task, Vert};
 use crate::Role;
 use crate::error::Error;
@@ -19,6 +19,8 @@ const MIN_BARS: u16 = 10;
 const MOST_NAME_ROWS: u16 = 3;
 /// Columns between two `vert` markers' names.
 const GAP: u16 = 2;
+/// Fewest columns from a date line to the next: closer, they read as a pattern, not as dates.
+const MIN_DATE_GAP: u16 = 5;
 /// Columns a task stands in from its section's title.
 const INDENT: u16 = 2;
 
@@ -47,12 +49,23 @@ pub(super) struct Line {
     pub(super) from: Point,
     pub(super) to: Point,
     pub(super) kind: LineKind,
+    pub(super) role: Role,
 }
 
 impl Line {
     /// Down column `x` from row `top` to row `bottom`.
     fn down(x: u16, top: u16, bottom: u16, kind: LineKind) -> Self {
-        Self { from: Point::new(x, top), to: Point::new(x, bottom), kind }
+        Self { from: Point::new(x, top), to: Point::new(x, bottom), kind, role: Role::Edge }
+    }
+
+    /// Along row `y` from column `left` to column `right`.
+    fn axis(left: u16, right: u16, y: u16) -> Self {
+        Self { from: Point::new(left, y), to: Point::new(right, y), kind: LineKind::Light, role: Role::Edge }
+    }
+
+    /// The date line of a tick in column `x`, from the first row to the axis on row `axis`.
+    fn date(x: u16, axis: u16) -> Self {
+        Self { role: Role::Grid, ..Self::down(x, 0, axis, LineKind::Dotted) }
     }
 }
 
@@ -200,22 +213,40 @@ impl Grid {
         Bar { y, figure, role: task.role }
     }
 
-    /// Each `vert` marker's line through the rows above `row`, the axis on it, its ticks and their labels under it, then
-    /// the markers' names.
+    /// The lines through the rows above `row`, the axis on it, its ticks and their labels under it, then the names of the
+    /// `vert` markers.
     fn axis(self, diagram: &Diagram, row: u16) -> Layout {
-        let mut layout = Layout::default();
-        if let Some(last) = row.checked_sub(1) {
-            let lines = diagram.verts.iter().map(|vert| self.scale.column(vert.at)).map(|x| Line::down(x, 0, last, LineKind::Dashed));
-            layout.lines.extend(lines);
-        }
-        layout.lines.push(Line { from: Point::new(self.scale.x, row), to: Point::new(self.width - 1, row), kind: LineKind::Light });
-        for tick in axis::ticks(&diagram.axis, self.scale, self.width) {
-            layout.lines.push(Line::down(tick.column, row, row + 1, LineKind::Light));
+        let ticks = axis::ticks(&diagram.axis, self.scale, self.width);
+        let verts: Vec<u16> = diagram.verts.iter().map(|vert| self.scale.column(vert.at)).collect();
+        let mut layout = Layout { lines: self.lines(&ticks, &verts, row), ..Layout::default() };
+        for tick in ticks {
             layout.texts.push(Text { width: tick.label.width, label: tick.label, at: Point::new(tick.x, row + 1), role: Role::Label });
         }
         layout.texts.extend(self.vert_names(&diagram.verts, row + 2));
         let height = layout.texts.iter().map(|text| text.at.y + 1).fold(row + 2, u16::max);
         Layout { height, ..layout }
+    }
+
+    /// The date lines, then those of the `vert` markers, then the axis on `row`, over them so it stays whole, then its
+    /// ticks: each the foot of its date line, or down to its label where there is none.
+    fn lines(self, ticks: &[Tick], verts: &[u16], row: u16) -> Vec<Line> {
+        let axis = Line::axis(self.scale.x, self.width - 1, row);
+        if !self.has_date_lines(ticks, row) {
+            let marks = ticks.iter().map(|tick| Line::down(tick.column, row, row + 1, LineKind::Light));
+            let markers = verts.iter().filter(|_| row > 0).map(|&x| Line::down(x, 0, row - 1, LineKind::Dashed));
+            return markers.chain([axis]).chain(marks).collect();
+        }
+        let ticked = |x: u16| ticks.iter().any(|tick| tick.column == x);
+        let dates = ticks.iter().map(|tick| tick.column).filter(|x| !verts.contains(x)).map(|x| Line::date(x, row));
+        let markers = verts.iter().map(|&x| Line::down(x, 0, if ticked(x) { row } else { row - 1 }, LineKind::Dashed));
+        dates.chain(markers).chain([axis]).collect()
+    }
+
+    /// Whether date lines help more than they clutter: not among names over their bars, where they are cut on every
+    /// other row, nor closer than [`MIN_DATE_GAP`].
+    fn has_date_lines(self, ticks: &[Tick], row: u16) -> bool {
+        let far = |pair: &[Tick]| pair[1].column - pair[0].column >= MIN_DATE_GAP;
+        row > 0 && self.form != Form::Stacked && ticks.windows(2).all(far)
     }
 
     /// Each marker's name under its line, from the left, on the first row from `top` down with room for it.

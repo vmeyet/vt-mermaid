@@ -168,7 +168,7 @@ Go to work     Score  Actors
 | `journey` | A row per task under its section: its score on a scale, `●●●○○`, with its number when it is not a whole one from 0 to 5, then its actors; under its name when too narrow |
 | `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
 | `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
-| `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections and `vert` markers; long names wrapped, and over their bars when too narrow |
+| `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections, `vert` markers and a dotted line up from each date; long names wrapped, and over their bars when too narrow |
 
 An edge the source repeats is one line with its count, `──×4──►`, `--x4-->` in ASCII, after its label when it has one, `──read ×4──►`.
 A front matter's `title` stands over the drawing, on the kinds mermaid draws it on.
@@ -273,6 +273,7 @@ A run is some text plus how to draw it:
 | `Group` | A frame around nodes, a sequence block, a note, and its title |
 | `Code` | Text inside `<code>` in a label |
 | `Done`, `Active`, `Critical` | A gantt chart's bar for a task done, under way or critical |
+| `Grid` | A gantt chart's date lines, up from its axis behind the bars |
 | `Series(n)` | A branch of a git graph (its line, commits and name) or of a mindmap (its lines and first name) |
 | `Plain` | Empty cells |
 
@@ -280,6 +281,7 @@ A run is some text plus how to draw it:
 `n` counts from 0 in the order drawn, and starts over after 8 git branches or 11 mindmap branches, as in mermaid.
 It is always under `Role::MAX_SERIES` (12); with fewer colours, take `n` modulo their count.
 If you want no colours for branches, draw `Series` as you draw `Label`: it holds names as well as lines.
+`Grid` only helps reading the axis, so give it a colour fainter than `Edge`, or the same one.
 `Role` may get new variants, so end your `match` with a default text colour.
 
 This prints a diagram with one ANSI colour per role:
@@ -294,7 +296,7 @@ for row in canvas.rows(GlyphSet::Unicode) {
         .map(|run| {
             let colour = match run.role.role {
                 Role::Node => "35",
-                Role::Edge => "90",
+                Role::Edge | Role::Grid => "90",
                 Role::Label => "97",
                 Role::Group => "34",
                 Role::Series(n) => ["36", "33", "32", "35", "34", "31"][usize::from(n) % 6],

@@ -4,29 +4,29 @@ expression: "rows(&source, width).join(\"\\n\")"
 ---
                                       GANTT diagram with multiline section titles                                       
                                                                                                                         
-A section                                                                                                               
-multiline                                                                                                               
-  Completed task                      █████████▋                                                                        
-  Active task                                       ▐██████████████████▊                                                
-  Future task                                                          ▕███████████████████████▉                        
-  Future task2                                                                                 ▕████████████████████████
-Critical tasks                                                                                                          
-multiline                                                                                                               
-  Completed task in the critical line ████▊                                                                             
-  Implement parser and jison                   ▐█████████▎                                                              
-  Create tests for parser                                     ██████████████▌                                           
-  Future task in critical line                                              ▐███████████████████████▋                   
-  Create tests for renderer                                                                         ▐█████████▎         
-  Add to mermaid                                                                                              █████▏    
-Documentation                                                                                                           
-multiline                                                                                                               
-  Describe gantt syntax                        ▐██████████████████▉                                                     
-  Add gantt diagram to demo page                                  ▕███▉                                                 
-  Add another diagram to demo page                                ▕█████████▌                                           
-Last section                                                                                                            
-multiline                                                                                                               
-  Describe gantt syntax                                                     ▐██████████████                             
-  Add gantt diagram to demo page                                                           ████                         
-  Add another diagram to demo page                                                             █████████▋               
-                                      ────────────────────────────┬─────────────────────────────────┬───────────────────
+A section                                                         ┊                                 ┊                   
+multiline                                                         ┊                                 ┊                   
+  Completed task                      █████████▋                  ┊                                 ┊                   
+  Active task                                       ▐██████████████████▊                            ┊                   
+  Future task                                                     ┊    ▕███████████████████████▉    ┊                   
+  Future task2                                                    ┊                            ▕████████████████████████
+Critical tasks                                                    ┊                                 ┊                   
+multiline                                                         ┊                                 ┊                   
+  Completed task in the critical line ████▊                       ┊                                 ┊                   
+  Implement parser and jison                   ▐█████████▎        ┊                                 ┊                   
+  Create tests for parser                                     ██████████████▌                       ┊                   
+  Future task in critical line                                    ┊         ▐███████████████████████▋                   
+  Create tests for renderer                                       ┊                                 ▐█████████▎         
+  Add to mermaid                                                  ┊                                 ┊         █████▏    
+Documentation                                                     ┊                                 ┊                   
+multiline                                                         ┊                                 ┊                   
+  Describe gantt syntax                        ▐██████████████████▉                                 ┊                   
+  Add gantt diagram to demo page                                  ▕███▉                             ┊                   
+  Add another diagram to demo page                                ▕█████████▌                       ┊                   
+Last section                                                      ┊                                 ┊                   
+multiline                                                         ┊                                 ┊                   
+  Describe gantt syntax                                           ┊         ▐██████████████         ┊                   
+  Add gantt diagram to demo page                                  ┊                        ████     ┊                   
+  Add another diagram to demo page                                ┊                            █████████▋               
+                                      ────────────────────────────┴─────────────────────────────────┴───────────────────
                                                                  12/01                             19/01
