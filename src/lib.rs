@@ -6,6 +6,28 @@
 //! assert_eq!(lines.len(), 3);
 //! # Ok::<(), vt_mermaid::Error>(())
 //! ```
+//!
+//! [`render`] takes the defaults, [`render_with`] takes [`Settings`].
+//! A row of the drawing is [`Run`]s of text, each with its [`Role`] and the colours the source sets, for the caller to
+//! map to a palette.
+//!
+//! # Untrusted input
+//!
+//! Mermaid source is untrusted, so every size has a limit, checked before the work starts.
+//! Going over one is an [`Error`] the caller can match, for which [`Error::is_limit`] is true, never a panic.
+//! The same source at the same settings gives the same drawing or the same error on every machine.
+//!
+//! The crate never prints, and never reads files, the environment or the clock.
+//! What is left to the caller:
+//!
+//! - The text of a drawing, [`Error::Invalid`]'s reason, [`Error::Unsupported`]'s kind and the ids of
+//!   [`Error::Unroutable`] come from the source: clean them for the terminal before printing them.
+//! - [`Run::url`] holds no control character, so it cannot break out of the OSC 8 escape it is written in, but it is
+//!   still the source's URL: check its scheme before opening it.
+//!   A URL running a script (`javascript:`, `data:`, `vbscript:`) links nothing, and a `click` running a callback is
+//!   ignored, as in mermaid.
+//! - A diagram that takes all of [`MAX_STEPS`] can hold a call for about a second: a host that cannot wait sets fewer
+//!   with [`Settings::max_steps`].
 
 #[cfg(test)]
 mod agreement;

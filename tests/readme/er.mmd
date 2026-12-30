@@ -1,0 +1,11 @@
+erDiagram
+  direction LR
+  CUSTOMER ||--o{ ORDER : places
+  CUSTOMER {
+    int id PK
+    string name
+  }
+  ORDER {
+    int id PK
+    date placed
+  }

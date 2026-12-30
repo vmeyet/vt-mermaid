@@ -17,30 +17,44 @@ The run was on 2026-12-30, took 9 minutes, on Apple M5 (10 cores) with macOS 27.
 
 ## At a glance
 
-Mean score out of 100 per diagram kind, higher is better.
+Mean score out of 100 per diagram kind, higher is better; the best of each kind is in bold.
 The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusal scores 0.
 
 ### 80 columns
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Requirement | Mindmap | Journey | Timeline | Git graph | Gantt |
-|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.6.1 | 95.7 | 99.0 | 99.2 | 98.5 | 99.6 | 99.6 | 97.0 | 99.6 | 100.0 | 100.0 | 100.0 | 99.1 | 100.0 |
-| mermaid-text 0.58.0 | 77.6 | 40.9 | 61.6 | 21.1 | 46.8 | 93.2 | 52.5 | 68.3 | 89.5 | 52.4 | 82.9 | 56.4 | 35.2 |
-| mermaid-ascii 1.6.2 | 75.1 | 52.7 | 0.0 | 0.0 | 79.6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| beautiful-mermaid 1.1.3 | 65.0 | 65.3 | 79.4 | 75.2 | 73.4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| termaid 0.14.1 | 94.5 | 86.0 | 83.6 | 84.2 | 86.0 | 97.0 | 82.8 | 0.0 | 87.5 | 86.0 | 98.0 | 87.1 | 83.9 |
-| mermaid 13.0.0 | 94.4 | 93.5 | 98.0 | 96.1 | 98.3 | 97.2 | 94.9 | 96.0 | 99.4 | 97.1 | 99.3 | 95.2 | 100.0 |
+| Kind | vt-mermaid 0.6.1 | mermaid 13.0.0 | termaid 0.14.1 | mermaid-text 0.58.0 | beautiful-mermaid 1.1.3 | mermaid-ascii 1.6.2 |
+|---|--:|--:|--:|--:|--:|--:|
+| Flowchart | **95.7** | 94.4 | 94.5 | 77.6 | 65.0 | 75.1 |
+| Sequence | **99.0** | 93.5 | 86.0 | 40.9 | 65.3 | 52.7 |
+| State | **99.2** | 98.0 | 83.6 | 61.6 | 79.4 | 0.0 |
+| Class | **98.5** | 96.1 | 84.2 | 21.1 | 75.2 | 0.0 |
+| ER | **99.6** | 98.3 | 86.0 | 46.8 | 73.4 | 79.6 |
+| Block | **99.6** | 97.2 | 97.0 | 93.2 | 0.0 | 0.0 |
+| Architecture | **97.0** | 94.9 | 82.8 | 52.5 | 0.0 | 0.0 |
+| Requirement | **99.6** | 96.0 | 0.0 | 68.3 | 0.0 | 0.0 |
+| Mindmap | **100.0** | 99.4 | 87.5 | 89.5 | 0.0 | 0.0 |
+| Journey | **100.0** | 97.1 | 86.0 | 52.4 | 0.0 | 0.0 |
+| Timeline | **100.0** | 99.3 | 98.0 | 82.9 | 0.0 | 0.0 |
+| Git graph | **99.1** | 95.2 | 87.1 | 56.4 | 0.0 | 0.0 |
+| Gantt | **100.0** | **100.0** | 83.9 | 35.2 | 0.0 | 0.0 |
 
 ### 100 columns
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Requirement | Mindmap | Journey | Timeline | Git graph | Gantt |
-|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.6.1 | 95.7 | 99.7 | 99.1 | 98.5 | 99.6 | 99.6 | 97.0 | 99.3 | 100.0 | 100.0 | 100.0 | 99.1 | 100.0 |
-| mermaid-text 0.58.0 | 82.0 | 44.2 | 66.1 | 22.5 | 45.3 | 93.2 | 54.9 | 68.3 | 89.8 | 52.4 | 82.9 | 56.4 | 41.2 |
-| mermaid-ascii 1.6.2 | 76.2 | 52.8 | 0.0 | 0.0 | 81.7 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| beautiful-mermaid 1.1.3 | 65.4 | 66.0 | 80.2 | 76.2 | 73.4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| termaid 0.14.1 | 95.4 | 87.8 | 84.2 | 84.3 | 87.3 | 98.0 | 82.8 | 0.0 | 88.8 | 90.8 | 98.0 | 88.0 | 98.5 |
-| mermaid 13.0.0 | 94.8 | 95.7 | 98.1 | 96.7 | 98.3 | 98.4 | 94.9 | 97.3 | 99.4 | 98.1 | 99.3 | 95.2 | 100.0 |
+| Kind | vt-mermaid 0.6.1 | mermaid 13.0.0 | termaid 0.14.1 | mermaid-text 0.58.0 | beautiful-mermaid 1.1.3 | mermaid-ascii 1.6.2 |
+|---|--:|--:|--:|--:|--:|--:|
+| Flowchart | **95.7** | 94.8 | 95.4 | 82.0 | 65.4 | 76.2 |
+| Sequence | **99.7** | 95.7 | 87.8 | 44.2 | 66.0 | 52.8 |
+| State | **99.1** | 98.1 | 84.2 | 66.1 | 80.2 | 0.0 |
+| Class | **98.5** | 96.7 | 84.3 | 22.5 | 76.2 | 0.0 |
+| ER | **99.6** | 98.3 | 87.3 | 45.3 | 73.4 | 81.7 |
+| Block | **99.6** | 98.4 | 98.0 | 93.2 | 0.0 | 0.0 |
+| Architecture | **97.0** | 94.9 | 82.8 | 54.9 | 0.0 | 0.0 |
+| Requirement | **99.3** | 97.3 | 0.0 | 68.3 | 0.0 | 0.0 |
+| Mindmap | **100.0** | 99.4 | 88.8 | 89.8 | 0.0 | 0.0 |
+| Journey | **100.0** | 98.1 | 90.8 | 52.4 | 0.0 | 0.0 |
+| Timeline | **100.0** | 99.3 | 98.0 | 82.9 | 0.0 | 0.0 |
+| Git graph | **99.1** | 95.2 | 88.0 | 56.4 | 0.0 | 0.0 |
+| Gantt | **100.0** | **100.0** | 98.5 | 41.2 | 0.0 | 0.0 |
 
 ## It's our own metric: here are its rules
 
@@ -101,7 +115,7 @@ Two levels are checked against mermaid.js on the corpus:
 
 `render` timed in-process at 100 columns, one input at a time; whatever else the machine runs meanwhile slows it down.
 An input under 50 ms is timed 5 times and the fastest run kept.
-The last column is what `render` returned; the [README](../README.md#errors-and-limits) explains each error.
+The last column is what `render` returned; the [API docs](https://docs.rs/vt-mermaid/latest/vt_mermaid/enum.Error.html) explain each error.
 `empty` is a diagram mermaid accepts but finds nothing to draw in, such as a header alone; the scoreboard counts it as refused.
 
 | Kind | Inputs | Median | p95 | Slowest | Returned |

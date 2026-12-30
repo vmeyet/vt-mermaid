@@ -180,10 +180,10 @@ pub enum Error {
         /// The limit it is over.
         max_cells: usize,
     },
-    /// The drawing needs more columns than the caller allows.
+    /// No layout fits the columns the caller allows: it may draw again wider, or show the source.
     #[non_exhaustive]
     TooWide {
-        /// Columns the drawing needs.
+        /// Columns the narrowest layout found needs.
         width: usize,
         /// Columns allowed.
         max_width: usize,

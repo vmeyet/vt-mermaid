@@ -1,0 +1,8 @@
+sequenceDiagram
+  App->>API: GET /orders/42
+  Note right of API: Reads the cache first
+  alt found
+    API-->>App: 200 OK
+  else missing
+    API-->>App: 404 Not Found
+  end

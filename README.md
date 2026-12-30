@@ -1,17 +1,14 @@
 # vt-mermaid
 
-Draw [Mermaid](https://mermaid.js.org) diagrams as text in the terminal.
-vt-mermaid is a Rust library: give it Mermaid source and a width, get back a drawing made of characters.
+A Rust library that draws [Mermaid](https://mermaid.js.org) diagrams as text, for the terminal.
 
 ![Claude Code replies with two mermaid blocks, drawn as coloured diagrams](https://raw.githubusercontent.com/vmeyet/vt-mermaid/main/claude-plugin/demo/demo.gif)
 
 *vt-mermaid inside [Claude Code](#in-claude-code): Claude writes Mermaid, you see a diagram.*
 
-## From Mermaid to text
+You give it Mermaid source and a width:
 
-This Mermaid source:
-
-```mermaid
+```text
 flowchart LR
   A[Push] --> B{Tests pass?}
   B -->|yes| C[Deploy]
@@ -19,7 +16,7 @@ flowchart LR
   D --> A
 ```
 
-is drawn like this:
+You get back a drawing made of characters:
 
 ```text
                                      ┌────────┐
@@ -32,6 +29,20 @@ is drawn like this:
       └───────────────────────────────┘
 ```
 
+## Why use it
+
+- **It draws 13 kinds of diagram**, from flowcharts to gantt charts: [see them all](#what-it-draws).
+- **It reads Mermaid as Mermaid does.**
+  On mermaid's own test diagrams, over 3,600 of them, it accepts and refuses the same sources as mermaid 12.4.1 and finds the same nodes, edges and labels.
+- **It fits your width.**
+  A drawing too wide is laid out again, tighter, and a sideways flowchart may be turned upright.
+- **You choose the colours.**
+  Each piece of text says what it is part of, and you map that to [your palette](#colours).
+- **It is safe on untrusted input.**
+  Every size has a limit, and going over one is an [error](#errors-and-limits), never a panic.
+- **It is fast.**
+  Half of those test diagrams are drawn in under 0.1 ms, and the slowest in under 50 ms ([measured](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md#speed) on an Apple M5).
+
 ## Install
 
 ```sh
@@ -40,185 +51,306 @@ cargo add vt-mermaid
 
 You need Rust 1.92 or newer.
 
-## Use it
+## First use
 
 ```rust
 use vt_mermaid::GlyphSet;
 
-let source = "flowchart LR
-  A[Push] --> B{Tests pass?}
-  B -->|yes| C[Deploy]
-  B -->|no| D[Fix]
-  D --> A";
-let canvas = vt_mermaid::render(source, 80)?;
-
-let lines: Vec<String> = canvas.lines(GlyphSet::Unicode).map(|line| line.trim_end().to_owned()).collect();
-assert_eq!(
-    lines,
-    [
-        "                                     ┌────────┐",
-        "                              ┌─yes─►│ Deploy │",
-        "┌──────┐      ╱─────────────╲ │      └────────┘",
-        "│ Push ├─────►│ Tests pass? ├─┤",
-        "└──────┘      ╲─────────────╱ │      ┌─────┐",
-        "      ▲                       └─no──►│ Fix │",
-        "      │                              └┬────┘",
-        "      └───────────────────────────────┘",
-    ]
-);
-# Ok::<(), vt_mermaid::Error>(())
+fn main() -> Result<(), vt_mermaid::Error> {
+    let source = "flowchart LR
+        A[Push] --> B[Test] --> C[Deploy]";
+    let canvas = vt_mermaid::render(source, 80)?;
+    for line in canvas.lines(GlyphSet::Unicode) {
+        println!("{line}");
+    }
+    Ok(())
+}
 ```
 
 - `render(source, 80)` draws the diagram at most 80 columns wide.
-- `canvas.lines(GlyphSet::Unicode)` gives plain text lines.
-  `GlyphSet::Ascii` draws with ASCII characters only.
-  Use it in a terminal that draws ambiguous-width characters, such as `▲ ▼` and the box lines, two columns wide.
-- `canvas.rows(GlyphSet::Unicode)` gives each line as runs of text, with what you need to colour them (see [Colours](#colours)).
+- `canvas.lines(…)` gives plain lines of text, and `canvas.rows(…)` gives them with what you need to [colour them](#colours).
+- `GlyphSet::Ascii` draws with ASCII characters only, for a terminal that shows `▲ ▼` or the box lines two columns wide.
 
 ## What it draws
 
+Every drawing here is what `render` gives at 80 columns for a file of [`tests/readme/`](https://github.com/vmeyet/vt-mermaid/tree/main/tests/readme).
+
+### Flowchart
+
+Nodes in their shapes, subgraphs as frames, edges with their labels.
+An arrow the source repeats is one line with its count, `×3` here.
+
 ```text
-Flowchart                                    State
-
-┌───────┐      ╭────────╮      ╭──────╮             ┌───────┐            ┌────────┐
-│ Write ├─────►│ Review ├─────►( Ship )      ●─────►│ Draft ├──approve──►│ Merged ├─────►◉
-└───────┘      ╰────────╯      ╰──────╯             └───────┘            └────────┘
-
-Sequence                  Class
-
-┌─────┐      ┌─────┐      ┌───────────────┐
-│ App │      │ API │      │    Animal     │
-└──┬──┘      └──┬──┘      ├───────────────┤      ┌─────┐
-   │            │         │ +name: String │◅─────┤ Dog │
-   │ GET /order │         ├───────────────┤      └─────┘
-   │───────────►│         │ +speak()      │
-   │            │         └───────────────┘
-   │   200 OK   │
-   │◄╌╌╌╌╌╌╌╌╌╌╌│
-   │            │
-┌──┴──┐      ┌──┴──┐
-│ App │      │ API │
-└─────┘      └─────┘
-
-ER                                      Block
-
-┌──────────┐             ┌───────┐      ┌─────┐    ┌─────┐    ┌────┐
-│ CUSTOMER │┼┼─places──o<│ ORDER │      │ Web │    │ API │    │ DB │
-└──────────┘             └───────┘      └─────┘    └─────┘    └────┘
-
-Architecture                            Timeline
-
-┌────────────┐        ┌────────────┐    ╭──────╮  ╭──────╮
-│ [internet] ├───────►│ [database] │    │ 2024 │  │ 2025 │
-│    Web     │        │     DB     │    ╰───┬──╯  ╰───┬──╯
-└────────────┘        └────────────┘    ────┼─────────┼──►
-                                            ╎         ╎
-                                         Draft     Review
-
-                                                    Ship
-
-Git graph                               Gantt
-
-                    [v1]                Build                 ┊
-main  ●─────┬───────●─────┬◉              Parse   ████████    ┊
-      init  │       fix   │               Draw            ██████████
-            │             │             Ship                  ┊
-dev         └●────────────┘               Release             ┊     ██████
-             feat                                 ────────────┴───────────
-                                                            Mar 10
-
-Requirement
-
-┌────────────────┐                  ┌─────────────────┐
-│  <<Element>>   │                  │ <<Requirement>> │
-│     brake      ├╌╌<<satisfies>>╌╌►│    safe_stop    │
-├────────────────┤                  ├─────────────────┤
-│ Type: firmware │                  │ Risk: High      │
-└────────────────┘                  └─────────────────┘
-
-Mindmap
-
-Trip
-├── Before
-│   ├── 📖 Read about the city
-│   └── Book the train
-└── There
-    ├── Walk
-    └── Eat
-
-Journey
-
-Go to work     Score  Actors
-  Make tea     ●●●●●  Me
-  Go upstairs  ●●●○○  Me
-  Do work      ●○○○○  Me, Cat
+                      ╭─ Server ──────────────────╮
+                      │                           │
+                      │              ╭──────────╮ │
+                      │      ┌──────►├──────────┤ │
+╭─────╮               │ ┌────┴┐      │ Database │ │
+( App )───request ×3──┼►│ API ├╌┐    ╰──────────╯ │
+╰─────╯               │ └─────┘ ╎                 │
+                      │         ╎    ┌──────┐     │
+                      │         └╌╌╌►│ Logs │     │
+                      │              └──────┘     │
+                      │                           │
+                      ╰───────────────────────────╯
 ```
 
-| Mermaid header | What you get |
-|---|---|
-| `flowchart`, `graph` | Nodes in their shapes, subgraphs as frames, edges with their labels |
-| `sequenceDiagram` | Participants, messages, notes, activations and blocks (`loop`, `alt`…) |
-| `stateDiagram`, `stateDiagram-v2` | States, start and end dots, choices, forks and joins, composite states, notes |
-| `classDiagram` | Classes with their members, relations with UML arrow heads, namespaces, notes |
-| `erDiagram` | Entities with their attributes, relationships with crow's feet |
-| `block`, `block-beta` | Blocks on the grid the source sets, composite blocks as frames |
-| `architecture-beta` | Services, junctions and groups, edges on the sides the source names |
-| `requirementDiagram` | Requirements and elements with their fields, relations named by their type, a crossed ring (`⊕`) at what contains |
-| `mindmap` | An outline: each topic under its parent, siblings in order, icons as symbols; a long text wraps |
-| `journey` | A row per task under its section: its score on a scale, `●●●○○`, with its number when it is not a whole one or a half (`●●●◐○`) from 0 to 5, then its actors; under its name when too narrow |
-| `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
-| `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
-| `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections, `vert` markers and a dotted line up from each date; long names wrapped, and over their bars when too narrow |
+### Sequence diagram
 
-An edge the source repeats is one line with its count, `──×4──►`, `--x4-->` in ASCII, after its label when it has one, `──read ×4──►`.
-A front matter's `title` stands over the drawing, on the kinds mermaid draws it on.
+Messages, notes, activations and blocks such as `loop` and `alt`.
 
-Other kinds (`pie`, `xychart`, `sankey`…) return `Error::Unsupported`.
+```text
+┌─────┐          ┌─────┐
+│ App │          │ API │
+└──┬──┘          └──┬──┘
+   │                │
+   │ GET /orders/42 │
+   │───────────────►│
+   │                │
+   │                │ ╭───────────────────────╮
+   │                │ │ Reads the cache first │
+   │                │ ╰───────────────────────╯
+   │                │
+ ┌─ alt [found] ──────┐
+ │ │                │ │
+ │ │     200 OK     │ │
+ │ │◄╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌│ │
+ │ │                │ │
+ ├╌ [missing] ╌╌╌╌╌╌╌╌┤
+ │ │                │ │
+ │ │ 404 Not Found  │ │
+ │ │◄╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌│ │
+ │ │                │ │
+ └────────────────────┘
+   │                │
+┌──┴──┐          ┌──┴──┐
+│ App │          │ API │
+└─────┘          └─────┘
+```
 
-## Features
+### Class diagram
 
-- **Reads Mermaid like Mermaid does.**
-  The parsers follow mermaid 12.4.1.
-  On mermaid's own test diagrams, they accept and refuse the same sources and find the same nodes, edges and labels.
-- **Fits your width.**
-  A drawing too wide is laid out again, tighter, until it fits.
-  A sideways diagram (`LR`) may come out upright (`TB`) to fit.
-  If nothing fits, you get `Error::TooWide` with the width it needs.
-- **You choose the colours.**
-  Each cell says what it is part of: a node, an edge, a label, a group, code, a gantt bar done, active or critical, or a numbered branch of a git graph or mindmap.
-  You map these [roles](#colours) to your own palette.
-  No ANSI codes come out of the library.
-- **Text styles.**
-  Labels can use `<b>`, `<i>`, `<s>`, `<u>`, `**bold**` and `*italic*`.
-  They come out bold, italic, struck through or underlined, where mermaid shows them so.
-  Text in `<code>` gets its own role, so you can draw it on a soft background.
-- **Icons.**
-  Font Awesome icons in labels (`fa:fa-check`, `fa:fa-user`…) are drawn as symbols (`✓`, `☻`).
-- **Links.**
-  `click A "https://…"` links node `A` to the URL, for you to write as a terminal hyperlink (OSC 8).
-- **Mermaid styles.**
-  `classDef`, `class`, `:::`, `style` and `linkStyle` set colours, heavy lines (`┏━┓`) and dashed lines (`╌ ╎`).
-- **Safe on untrusted input.**
-  It never reads files, the clock or the environment.
-  Every size has a limit, and a limit hit is an error you can match, never a panic.
-- **Fast.**
-  A typical diagram is drawn in tens of microseconds.
+Classes with their members, UML arrow heads, namespaces and notes.
+
+```text
+           ┌─────────────────┐
+           │   «interface»   │
+           │      Shape      │
+           ├─────────────────┤
+           │ +area() : float │
+           └─────────────────┘
+                    △
+         ┌╌╌╌╌╌╌╌╌╌╌┴╌╌╌╌╌╌╌╌╌╌╌┐
+         ╎                      ╎
+┌────────┴────────┐    ┌────────┴────────┐
+│     Circle      │    │     Square      │
+├─────────────────┤    ├─────────────────┤
+│ -radius float   │    │ -side float     │
+├─────────────────┤    ├─────────────────┤
+│ +area() : float │    │ +area() : float │
+└─────────────────┘    └─────────────────┘
+```
+
+### State diagram
+
+States with their start and end, choices, forks, notes, and states inside states.
+
+```text
+       ┌───────┐
+●─────►│ Draft ├─┐         ┌────────┐            ┌────────┐
+       └───────┘ └─submit─►│ Review ├──approve──►│ Merged ├─────►◉
+              ▲            └┬───────┘            └────────┘
+              └───reject────┘
+```
+
+### Gantt chart
+
+A bar per task, with a dotted line up from each date.
+Tasks done, active and critical have a [role](#colours) each, so you can give them their own colours.
+
+```text
+Build        ┊                 ┊                 ┊                 ┊
+  Design     ██████████████████┊                 ┊                 ┊
+  Code       ┊                 ██████████████████████████████▉     ┊
+  Fix bugs   ┊                 ┊                 ┊           ▕████████████▊
+Ship         ┊                 ┊                 ┊                 ┊
+  Write docs ┊                 ┊                 ████████████████████▋
+  Release    ┊                 ┊                 ┊                 ┊      ▕█████
+             └─────────────────┴─────────────────┴─────────────────┴────────────
+           Mar 02            Mar 09            Mar 16            Mar 23
+```
+
+### Git graph
+
+A line per branch, with commits, tags, merges and cherry-picks.
+The branches of a git graph and of a mindmap are numbered, so you can give each its own [colour](#colours).
+
+```text
+                                    [v1.0]
+main   ●─────┬───────────────●─────┬◉
+       init  │               typo  │
+             │                     │
+login        └●──────●─────────────┘
+              form   tests
+```
+
+### Mindmap
+
+An outline, each topic under its parent.
+
+```text
+Trip to Lisbon
+├── Before
+│   ├── Book the train
+│   └── Read about the city
+├── There
+│   ├── Walk
+│   │   ├── Alfama
+│   │   └── Belem
+│   └── Eat
+└── After
+    └── Sort the photos
+```
+
+### User journey
+
+A row per task, with its score out of 5 and its actors.
+
+```text
+            My working day
+
+Morning                 Score  Actors
+  Make tea              ●●●●●  Me
+  Take the train        ●●◐○○  Me
+
+Work
+  Write code            ●●●●○  Me
+  Review with the team  ●●●○○  Me, Sam
+```
+
+### More kinds
+
+Click one to see its drawing.
+
+<details>
+<summary><b>ER diagram</b>: entities with their attributes, and crow's feet for how many</summary>
+
+```text
+┌──────────────────┐             ┌──────────────────┐
+│     CUSTOMER     │┼┼─places──o<│      ORDER       │
+├──────────────────┤             ├──────────────────┤
+│ int     id    PK │             │ int   id      PK │
+│ string  name     │             │ date  placed     │
+└──────────────────┘             └──────────────────┘
+```
+
+</details>
+
+<details>
+<summary><b>Timeline</b>: periods side by side, their events below</summary>
+
+```text
+              Releases
+
+2025 ───────────────────  2026 ──────
+╭─────────╮  ╭─────────╮  ╭─────────╮
+│  March  │  │  June   │  │ January │
+╰────┬────╯  ╰────┬────╯  ╰────┬────╯
+─────┼────────────┼────────────┼────►
+     ╎            ╎            ╎
+First beta   Public beta  Version 1.0
+
+             1000 users
+```
+
+</details>
+
+<details>
+<summary><b>Block diagram</b>: blocks on the grid the source sets</summary>
+
+```text
+┌───────┐    ┌────────┐    ┌─────┐
+│  Web  │    │ Mobile │    │ CLI │
+└───────┘    └────────┘    └─────┘
+
+┌────────────────────────────────┐
+│              API               │
+└────────────────────────────────┘
+
+┌───────┐    ┌───────────────────┐
+│ Users │    │      Orders       │
+└───────┘    └───────────────────┘
+```
+
+</details>
+
+<details>
+<summary><b>Architecture diagram</b>: services and groups, joined on the sides the source names</summary>
+
+```text
+                      ╭─ [cloud] Cloud ────────────────────╮
+                      │                                    │
+┌────────────┐        │ ┌──────────┐        ┌────────────┐ │
+│ [internet] ├────────┼►│ [server] ├───────►│ [database] │ │
+│    Web     │        │ │   API    │        │  Database  │ │
+└────────────┘        │ └──────────┘        └────────────┘ │
+                      │                                    │
+                      ╰────────────────────────────────────╯
+```
+
+</details>
+
+<details>
+<summary><b>Requirement diagram</b>: requirements and elements with their fields, and named relations</summary>
+
+```text
+                                    ┌─────────────────┐
+┌────────────────┐                  │ <<Requirement>> │
+│  <<Element>>   ├╌╌<<satisfies>>╌╌►│    safe_stop    │
+│     brake      │                  ├─────────────────┤
+├────────────────┤                  │ ID: 1           │
+│ Type: firmware │                  │ Risk: High      │
+└────────────────┘                  └─────────────────┘
+```
+
+</details>
+
+Other kinds, such as `pie`, `xychart` and `sankey`, are not drawn yet: they return `Error::Unsupported`.
+
+### Labels, styles and links
+
+- **Titles**: the front matter's `title` stands over the drawing, on the kinds mermaid shows it on.
+- **Text styles**: `<b>`, `<i>`, `<s>`, `<u>`, `**bold**` and `*italic*` where mermaid shows them so, and `<code>` as a [role](#colours).
+- **Icons**: Font Awesome icons (`fa:fa-check`, `fa:fa-user`…) are drawn as symbols (`✓`, `☻`).
+- **Links**: `click A "https://…"` gives the cells of node `A` the URL, for you to write as a terminal hyperlink.
+- **Mermaid styles**: `classDef`, `class`, `:::`, `style` and `linkStyle` set colours, heavy lines (`┏━┓`) and dashed lines (`╌ ╎`).
 
 ## How it compares
 
-Mean score out of 100 at 80 columns, on every diagram of each kind in mermaid's test corpus.
-The score is our own: [`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md) gives its rules, the drawings side by side, and our known weak spots.
+Mean score out of 100 at 80 columns, on mermaid's own test diagrams of each kind.
+The best score of each kind is in bold.
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Requirement | Mindmap | Journey | Timeline | Git graph | Gantt |
-|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.6.1 | 95.7 | 99.0 | 99.2 | 98.5 | 99.6 | 99.6 | 97.0 | 99.6 | 100.0 | 100.0 | 100.0 | 99.1 | 100.0 |
-| mermaid-text 0.58.0 | 77.6 | 40.9 | 61.6 | 21.1 | 46.8 | 93.2 | 52.5 | 68.3 | 89.5 | 52.4 | 82.9 | 56.4 | 35.2 |
-| mermaid-ascii 1.6.2 | 75.1 | 52.7 | 0.0 | 0.0 | 79.6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| beautiful-mermaid 1.1.3 | 65.0 | 65.3 | 79.4 | 75.2 | 73.4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| termaid 0.14.1 | 94.5 | 86.0 | 83.6 | 84.2 | 86.0 | 97.0 | 82.8 | 0.0 | 87.5 | 86.0 | 98.0 | 87.1 | 83.9 |
-| mermaid 13.0.0 | 94.4 | 93.5 | 98.0 | 96.1 | 98.3 | 97.2 | 94.9 | 96.0 | 99.4 | 97.1 | 99.3 | 95.2 | 100.0 |
+| Kind | vt-mermaid | mermaid 13 | termaid | mermaid-text |
+|---|--:|--:|--:|--:|
+| Flowchart | **95.7** | 94.4 | 94.5 | 77.6 |
+| Sequence | **99.0** | 93.5 | 86.0 | 40.9 |
+| State | **99.2** | 98.0 | 83.6 | 61.6 |
+| Class | **98.5** | 96.1 | 84.2 | 21.1 |
+| ER | **99.6** | 98.3 | 86.0 | 46.8 |
+| Block | **99.6** | 97.2 | 97.0 | 93.2 |
+| Architecture | **97.0** | 94.9 | 82.8 | 52.5 |
+| Requirement | **99.6** | 96.0 | 0.0 | 68.3 |
+| Mindmap | **100.0** | 99.4 | 87.5 | 89.5 |
+| Journey | **100.0** | 97.1 | 86.0 | 52.4 |
+| Timeline | **100.0** | 99.3 | 98.0 | 82.9 |
+| Git graph | **99.1** | 95.2 | 87.1 | 56.4 |
+| Gantt | **100.0** | **100.0** | 83.9 | 35.2 |
 
-A tool that does not draw a kind scores 0 there.
+**The score is our own**, so read it as a guide, not a verdict.
+It counts what can be read in the text: labels found, width kept, arrow heads right, few crossings.
+A kind a tool does not draw scores 0.
+[`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md) has the exact rules, the versions, drawings side by side and our known weak spots.
+It also has beautiful-mermaid and mermaid-ascii, which draw five and three of these kinds.
 
 ## In Claude Code
 
@@ -230,19 +362,17 @@ At the prompt of a Claude Code session:
 /plugin install vt-mermaid@vmeyet
 ```
 
-The older `/plugin marketplace add vmeyet/vt-mermaid` still works.
-
 ## Settings
 
 `render(source, max_width)` uses the defaults.
 `render_with(source, settings)` takes `Settings`:
 
 ```rust
-use vt_mermaid::{LongWords, Settings};
+use vt_mermaid::{LongWords, Settings, Styles};
 
-let settings = Settings::new(60).long_words(LongWords::Cut);
-let canvas = vt_mermaid::render_with("flowchart TB\n  A[a-word-far-too-long-for-one-line-of-a-node]", settings)?;
-# Ok::<(), vt_mermaid::Error>(())
+let settings = Settings::new(60).long_words(LongWords::Cut).styles(Styles::Ignored);
+let drawn = vt_mermaid::render_with("flowchart LR\n  A[Push] --> B[Deploy]", settings);
+assert!(drawn.is_ok());
 ```
 
 | Setting | What it does | Default |
@@ -277,85 +407,60 @@ A run is some text plus how to draw it:
 | `Series(n)` | A branch of a git graph (its line, commits and name) or of a mindmap (its lines and first name) |
 | `Plain` | Empty cells |
 
-`Series(n)` lets you give each branch a colour of its own, as mermaid does.
-`n` counts from 0 in the order drawn, and starts over after 8 git branches or 11 mindmap branches, as in mermaid.
-It is always under `Role::MAX_SERIES` (12); with fewer colours, take `n` modulo their count.
-If you want no colours for branches, draw `Series` as you draw `Label`: it holds names as well as lines.
-`Grid` only helps reading the axis, so give it a colour fainter than `Edge`, or the same one.
-`Role` may get new variants, so end your `match` with a default text colour.
+- `Series(n)` lets you give each branch a colour of its own, as mermaid does.
+  `n` counts from 0 in the order drawn, and starts over after 8 git branches or 11 mindmap branches, as in mermaid.
+  It is always under `Role::MAX_SERIES` (12); with fewer colours, take `n` modulo their count.
+  If you want no colours for branches, draw `Series` as you draw `Label`: it holds names as well as lines.
+- `Grid` only helps reading the axis: give it a colour fainter than `Edge`, or the same one.
+- `Role` may get new variants, so end your `match` with a default text colour.
 
 This prints a diagram with one ANSI colour per role:
 
 ```rust
 use vt_mermaid::{GlyphSet, Role};
 
-let canvas = vt_mermaid::render("flowchart LR\n  A[Push] --> B[Deploy]", 80)?;
-for row in canvas.rows(GlyphSet::Unicode) {
-    let line: String = row
-        .into_iter()
-        .map(|run| {
-            let colour = match run.role.role {
-                Role::Node => "35",
-                Role::Edge | Role::Grid => "90",
-                Role::Label => "97",
-                Role::Group => "34",
-                Role::Series(n) => ["36", "33", "32", "35", "34", "31"][usize::from(n) % 6],
-                _ => "39",
-            };
-            format!("\x1b[{colour}m{}\x1b[0m", run.text)
-        })
-        .collect();
-    println!("{line}");
+fn ansi(role: Role) -> &'static str {
+    match role {
+        Role::Node => "35",
+        Role::Edge | Role::Grid => "90",
+        Role::Label => "97",
+        Role::Group => "34",
+        Role::Done => "32",
+        Role::Active => "33",
+        Role::Critical => "31",
+        Role::Series(n) => ["36", "33", "32", "35", "34", "31"][usize::from(n) % 6],
+        _ => "39",
+    }
 }
-# Ok::<(), vt_mermaid::Error>(())
+
+fn main() -> Result<(), vt_mermaid::Error> {
+    let canvas = vt_mermaid::render("flowchart LR\n  A[Push] --> B[Deploy]", 80)?;
+    for row in canvas.rows(GlyphSet::Unicode) {
+        for run in row {
+            print!("\x1b[{}m{}\x1b[0m", ansi(run.role.role), run.text);
+        }
+        println!();
+    }
+    Ok(())
+}
 ```
 
 ## Errors and limits
 
-Mermaid source is untrusted input.
-Every size has a limit, checked before the work starts.
-Going over a limit is an `Error` you can match, never a panic.
-`Error::is_limit` tells limits apart from other errors.
+Mermaid source is untrusted input, so every size has a limit, checked before the work starts.
+[`Error`](https://docs.rs/vt-mermaid/latest/vt_mermaid/enum.Error.html) names each thing that can go wrong, and `Error::is_limit` tells a limit from the rest.
+When no layout fits your width you get `Error::TooWide` with the width it needs, so you can try again wider or show the source.
 
-| Error | When |
-|---|---|
-| `Invalid` | Mermaid would refuse the source. `reason` says why |
-| `Unsupported` | A kind of diagram vt-mermaid does not draw yet. `kind` is the source's first word |
-| `TooWide` | No layout fits `max_width`. `width` is the narrowest found, so you can try again wider or show the source |
-| `Unroutable` | An edge finds no path |
-| `TooComplex` | The layout, or a gantt's walk over excluded days, needed more than `max_steps` steps, the same on every machine |
-| `TooLong` | The source is over 64 KiB |
-| `TooManyNodes`, `TooManyEdges` | Over 200 nodes or 150 edges |
-| `TooManyParticipants`, `TooManyMessages` | A sequence diagram over 50 participants or 1000 messages |
-| `TooManyEvents` | A timeline over 1000 sections, periods and events together |
-| `TooManyCommits`, `TooManyBranches` | A git graph over 1000 commits or 50 branches |
-| `TooManyTasks` | A gantt chart or a user journey over 1000 tasks |
-| `TooManyTopics` | A mindmap over 1000 topics |
-| `TooManyColumns` | A block diagram over 250 columns |
-| `TooManyClasses`, `TooManyStyledIds`, `TooManyDeclarations`, `TooManyNodeClasses` | Too many styles: over 200 classes, 200 ids in one statement, 100 declarations in one style, or 50 classes on one node |
-| `UrlTooLong` | A `click` URL over 2048 bytes |
-| `TooLarge` | The diagram is too big: over 250,000 cells while placing it, or over a million in the result |
-
-The slowest diagram of mermaid's corpus takes about 50 ms.
-A diagram that uses the whole `max_steps` budget is refused after about 0.5 s.
-[`src/error.rs`](https://github.com/vmeyet/vt-mermaid/blob/main/src/error.rs) lists every limit and what it counts.
-
-## Safety
-
-- vt-mermaid never prints, reads files, reads the environment or looks at the clock.
-- Labels on the canvas, `Invalid::reason`, `Unroutable::from` and `Unroutable::to` contain text from the source.
-  Clean them for your terminal before you print them, as you would any untrusted text.
-- `Run::url` holds no control character, so it cannot break out of the OSC 8 escape you write it in.
-  It is still the source's URL: check its scheme before you open it if that matters to you.
-  Script URLs (`javascript:`, `data:`, `vbscript:`) link nothing, and a `click` running a callback is ignored, as in mermaid.
+Text in a drawing or in an error comes from the source: clean it as you would any untrusted text before you print it.
+The [API docs](https://docs.rs/vt-mermaid/latest/vt_mermaid/index.html#untrusted-input) say what is checked and what is left to you.
 
 ## Learn more
 
 | Page | What it says |
 |---|---|
-| [`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md) | vt-mermaid and five other tools, mermaid 13 among them, on mermaid's corpus: scores, speed, drawings side by side, weak spots |
+| [API docs](https://docs.rs/vt-mermaid/latest/vt_mermaid/index.html) | Every setting, role, error and limit |
+| [`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md) | vt-mermaid and five other tools on mermaid's test diagrams |
 | [`ARCHITECTURE.md`](https://github.com/vmeyet/vt-mermaid/blob/main/ARCHITECTURE.md) | How it works inside, why, and where it differs from mermaid |
-| [`claude-plugin/`](https://github.com/vmeyet/vt-mermaid/blob/main/claude-plugin/README.md) | The Claude Code mod |
 | [`AGENTS.md`](https://github.com/vmeyet/vt-mermaid/blob/main/AGENTS.md) | How to work on the code |
 
 vt-mermaid draws on [vt-canvas](https://crates.io/crates/vt-canvas), a grid of styled cells with lines, boxes and junctions.
