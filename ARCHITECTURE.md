@@ -346,7 +346,7 @@ The scoreboard's `Kind` is an enum the compiler follows.
   - a `click` linking to a URL links each node it lists, named before it, as `setLink` does, and a later one replaces it; a `click` running a callback is left out, as mermaid runs none at its default security level, `strict`;
   - a `classDef`, `style` or `linkStyle` reads its styles once, as the text they are written in, however many ids it lists: a class defined again, or a node styled again, takes the new declarations over its earlier ones, each found through an index.
 - The lexer keeps the end of the spaces or dots a link's rules look past, and of the characters a link id holds, for the tokens after it.
-- On the corpus of mermaid 12.3.0, mermaid-rs-renderer's parser, which this one replaces, accepts and refuses 908 of the 946 as mermaid does, and reads the same nodes, edges and labels in 814, even through the pre-parse shim it needed.
+- On the corpus of mermaid 12.3.0, mermaid-rs-renderer's parser, which this one replaced, accepted and refused 908 of the 946 as mermaid does, and read the same nodes, edges and labels in 814, even through the pre-parse shim it needed.
 
 ### Sequence parser
 
@@ -361,7 +361,7 @@ The scoreboard's `Kind` is an enum the compiler follows.
   - the last `title` counts, and an empty one draws none;
   - a participant in two boxes, a `create` of one already there, a message after `create` or `destroy` that does not involve it, and a deactivation of one not active are refused.
 - `arrow` says how mermaid writes each arrow, its name in the db, and what its ends are drawn with.
-- mermaid-rs-renderer's parser accepts and refuses 79% of them as mermaid does.
+- mermaid-rs-renderer's parser accepted and refused 79% of them as mermaid does.
 - Tried against mermaid itself on 50000 inputs mutated from the corpus, it differs only where mermaid's YAML reader does: front matters it refuses, which no parser here reads, and `@{ … }` blocks running over several lines.
 
 ### State parser
@@ -508,6 +508,7 @@ The scoreboard's `Kind` is an enum the compiler follows.
   - branches are drawn by `order:`, then as made, `main` first at 0.
 - The main branch takes the name and the order `mainBranchName` and `mainBranchOrder` set in the front matter or a directive, `main` at 0 otherwise.
   The last setting written counts, a key only where a key can stand, so a description mentioning one is not read.
+  No other setting changes a drawing: `parallelCommits`, `showCommitLabel`, `showBranches` and a gantt's `displayMode: compact` are not followed yet.
 
 ### Gantt parser
 
@@ -1325,8 +1326,6 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 - [`wasm/`](wasm/src/lib.rs): the library built for WebAssembly, for the Claude Code plugin; a workspace member left out of the package, see [WebAssembly](#webassembly).
 - [`claude-plugin/`](claude-plugin/README.md): the Claude Code mod drawing the `mermaid` blocks of Claude's replies, listed by the `vmeyet/claude-plugins` marketplace and by `.claude-plugin/marketplace.json`; see [The Claude Code mod](#the-claude-code-mod).
 - `fuzz/`: a cargo-fuzz crate, its own workspace, out of the library's build; `scripts/check` only checks its `Cargo.lock` is current; see [Fuzzing](#fuzzing).
-- `examples/agreement.rs`: compares mermaid-rs-renderer's parser with the oracle per kind; a dev-only program, so the library's API never sees the dependency.
-- `examples/compare.rs`: prints each spike flowchart drawn by mermaid-text, then by vt-mermaid; mermaid-text is a dev-dependency only.
 
 ### WebAssembly
 
@@ -1375,5 +1374,4 @@ vt-canvas ← vt-mermaid
 - vt-mermaid depends on vt-canvas alone, from crates.io.
 - vt-graph, the chart crate planned for chart kinds, is not published yet and depends on vt-canvas too.
 - The parser and the layout are its own.
-- `mermaid-rs-renderer` is a dev-dependency of `examples/agreement.rs` only.
 - `wasm/` alone depends on wasm-bindgen, for its export, and serde_json, for its JSON.
