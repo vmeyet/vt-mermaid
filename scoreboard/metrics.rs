@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::counts::counted_arrows;
 use crate::expected::{Crossings, Expected, Heads, Kind};
 use crate::lines::{self, BOTTOM_LEFT, BOTTOM_RIGHT, CROSSINGS, Lines, TOP_LEFT, TOP_RIGHT};
 use crate::tool::{Run, Status};
@@ -68,6 +69,7 @@ impl Drawn {
         let found = |labels: &[Vec<String>]| labels.iter().filter(|words| words.iter().all(|word| shows(&shown, word))).count();
         let boxes = lines::boxes(&grid);
         let lines = Lines::of(&grid, &boxes, heads);
+        let counted = if kind.heads() == Heads::Messages { 0 } else { counted_arrows(&grid, &boxes, heads) };
         let corners = count(&all, TOP_LEFT) + count(&all, TOP_RIGHT) + count(&all, BOTTOM_LEFT) + count(&all, BOTTOM_RIGHT);
         Self {
             width,
@@ -80,7 +82,7 @@ impl Drawn {
                 Heads::Messages => count(&all, heads) + lines::open_heads(&grid),
                 Heads::BlockArrows => count(&all, heads).saturating_sub(lines::outward_heads(&grid, &boxes, heads)) + lines.shared_arrows,
                 Heads::Arrows | Heads::Class | Heads::Uncounted => count(&all, heads) + lines.shared_arrows,
-            },
+            } + counted,
             crossings: match kind.crossings() {
                 Crossings::Glyphs => count(&all, CROSSINGS).saturating_sub(lines.trunk_crossings),
                 Crossings::JoinedAllRound => lines::joined_crossings(&grid),
