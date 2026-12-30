@@ -544,7 +544,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A node's label breaks at `<br>`, in any case and with spaces before an optional `/`, as mermaid's `lineBreakRegex` reads it, and at the line ends of a quoted or Markdown string.
 - It wraps at spaces past 30 columns, or past 20 or 14 when the drawing is too wide; a word of up to 30 columns then keeps its line.
 - A longer word is broken after the last of `. / - _ : , = &` in the second half of a line, else at 30 columns; with `LongWords::Cut` it keeps one line cut with `⋯`.
-- An edge label or a group title is one line of at most 60 columns, cut with `⋯`; a gantt chart's title is as wide as the drawing may be.
+- An edge label or a group title is one line of at most 60 columns, cut with `⋯`; a gantt chart's title takes lines as wide as the drawing may be.
 - The parser leaves out the quotes and backticks around a label.
 - Emphasis markup is left out and its text drawn bold, italic, struck through or underlined where mermaid shows it so, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
 - A Font Awesome icon (`fa:fa-car`, `fab:` `fak:` `fal:` `far:` `fas:` alike) in a label that reads tags is drawn as its symbol from `label::icon`, as mermaid's `createText` turns it into an icon in an HTML label.
@@ -876,7 +876,7 @@ Commits take `Role::Node` (`⬤`, a merge `◉`, `HIGHLIGHT` `⬥`, `REVERSE` `�
 ### Diagram
 
 - Tasks are drawn in the order written, a section's title on a row of its own before its first task, a line for each `<br>` in it, as mermaid draws it.
-  The title is the last `title` written, else the front matter's.
+  The title is the last `title` written, else the front matter's, wrapped to the width allowed.
   A task before any section has no title over it.
 - A `vert` marker takes no row: a dashed line goes down the rows at its start, its name under the axis, on the first row with room for it.
 - A bar ends at the end mermaid draws (`renderEndTime`), so excluded days at its end are not drawn.

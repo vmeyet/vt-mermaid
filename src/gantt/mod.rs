@@ -24,7 +24,7 @@ const FORMS: [Form; 3] = [Form::Gutter { columns: 30 }, Form::Gutter { columns: 
 pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
     let diagram = Diagram::read(prepared)?;
     let layout = first_fitting(FORMS.iter().map(|&form| layout::place(&diagram, form, settings)), settings.max_width)?;
-    draw::draw(&layout, diagram.title.as_ref(), settings.max_width)
+    draw::draw(&layout, diagram.title.as_deref(), settings)
 }
 
 /// How much a gantt chart holds once read.
@@ -143,6 +143,17 @@ mod tests {
         let bold = |run: &vt_canvas::Run<Paint>| run.emphasis == vt_canvas::Emphasis::BOLD;
         let names: Vec<bool> = canvas.rows(GlyphSet::Unicode).take(2).map(|row| bold(&row[0])).collect();
         assert_eq!(names, [true, false]);
+    }
+
+    #[test]
+    fn a_title_wider_than_the_drawing_wraps_in_its_middle_from_a_statement_or_the_front_matter() {
+        let tasks = "  axisFormat %d\n  a : 2014-01-01, 2d";
+        let statement = format!("gantt\n  title A title past its width\n{tasks}");
+        let front_matter = format!("---\ntitle: A title past its width\n---\ngantt\n{tasks}");
+
+        for source in [statement, front_matter] {
+            assert_eq!(rows(&source, 18)[..4], [" A title past its ", "      width       ", "                  ", "a ████████████████"]);
+        }
     }
 
     #[test]

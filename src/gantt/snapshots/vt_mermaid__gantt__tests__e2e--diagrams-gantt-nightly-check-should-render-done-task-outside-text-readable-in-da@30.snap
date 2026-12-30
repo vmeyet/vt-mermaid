@@ -2,7 +2,8 @@
 source: src/gantt/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-Gantt dark mode done-task out⋯
+  Gantt dark mode done-task   
+   outside-text readability   
                               
 A section                     
 A very long label that will   
