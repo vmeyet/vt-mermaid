@@ -49,5 +49,5 @@ On the 68 inputs every tool drawing this kind drew:
 
 | Width | Drawn | Crossings | Crossing glyphs | Bends | Corner glyphs as bends | Edge cells | Cells beside a node | Inputs with violations | Violations |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 80 | 322 | 0 | 44 | 299 | 312 | 4726 | 42 | 0 | 0 |
-| 100 | 322 | 0 | 44 | 299 | 312 | 4838 | 33 | 0 | 0 |
+| 80 | 322 | 0 | 52 | 311 | 324 | 4816 | 42 | 0 | 0 |
+| 100 | 322 | 0 | 52 | 311 | 324 | 4928 | 33 | 0 | 0 |
