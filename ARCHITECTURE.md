@@ -1362,7 +1362,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
 ### The published package
 
 The package holds `src/`, the README, the licence, this page, and only the inputs and snapshots the library's own tests read, with `corpus/LICENSE-mermaid` for the mermaid inputs among them.
-`scripts/check` packs it and runs its tests, except those reading the corpus, the oracle or a list of diagrams, whose names say `corpus`, `listed` or `spike`.
+`scripts/check-package`, which CI and `scripts/check` both run, packs it and runs its tests, except those reading the corpus, the oracle or a list of diagrams, whose names say `corpus`, `listed` or `spike`.
 It unpacks the package outside the repository first and builds it in a target dir of its own, so no test binary of an earlier copy is reused.
 
 ## Dependencies

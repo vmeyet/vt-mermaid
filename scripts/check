@@ -15,8 +15,8 @@ else
   echo "skipped the WebAssembly check: install it with \`rustup target add wasm32-unknown-unknown\`" >&2
 fi
 # As .github/workflows/wasm.yml: a change to the mod's committed build, or to what it is built from, must leave it what
-# `scripts/wasm` builds.
-if ! git diff --quiet origin/main -- 'claude-plugin/vt.*' scripts/wasm src wasm Cargo.toml Cargo.lock; then
+# `scripts/wasm` builds. Compared from where the branch left main, so a branch merely behind main builds nothing.
+if ! git diff --quiet --merge-base origin/main -- 'claude-plugin/vt.*' scripts/wasm src wasm Cargo.toml Cargo.lock; then
   previous=$(shasum claude-plugin/vt.*)
   scripts/wasm
   if [[ "$(shasum claude-plugin/vt.*)" != "$previous" ]]; then
@@ -27,21 +27,10 @@ fi
 cargo deny check --hide-inclusion-graph
 cargo machete
 
-metadata=$(cargo metadata --no-deps --format-version 1)
-library='.packages[] | select(.name == "vt-mermaid")'
-target=$(jq -r '.target_directory' <<<"$metadata")
-crate="vt-mermaid-$(jq -r "$library | .version" <<<"$metadata")"
-cargo package --allow-dirty
-# Unpacked outside the repository, else cargo takes it for a member.
-unpacked=$(mktemp -d)
-trap 'rm -rf "$unpacked"' EXIT
-tar -xzf "$target/package/$crate.crate" -C "$unpacked"
-# The tests reading the corpus, the oracle or the listed diagrams stay in the repository.
-# Built in a target dir of its own: the unpacked files keep their packed times, so a shared one reuses a test binary
-# built from an earlier unpacked copy, whose snapshot paths are gone.
-cargo test --manifest-path "$unpacked/$crate/Cargo.toml" --target-dir "$unpacked/target" --lib --locked -- --skip corpus --skip listed --skip spike
+# The working tree may hold uncommitted changes here, never in CI.
+scripts/check-package --allow-dirty
 
-msrv=$(jq -r "$library | .rust_version" <<<"$metadata")
+msrv=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "vt-mermaid") | .rust_version')
 if rustup toolchain list | grep -q "^$msrv-"; then
   cargo "+$msrv" check --all-targets --locked
 else
