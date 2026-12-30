@@ -6,6 +6,10 @@
       "80": {"status":"rendered","drawn":{"width":36,"rows":28,"area":1008,"fits":true,"node_labels":9,"edge_labels":6,"arrows":0,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":36,"rows":28,"area":1008,"fits":true,"node_labels":9,"edge_labels":6,"arrows":0,"crossings":0,"bends":0},"score":100}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":17,"rows":69,"area":1173,"fits":true,"node_labels":9,"edge_labels":6,"arrows":0,"crossings":1,"bends":8},"score":93},
+      "100": {"status":"rendered","drawn":{"width":17,"rows":69,"area":1173,"fits":true,"node_labels":9,"edge_labels":6,"arrows":0,"crossings":1,"bends":8},"score":93}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse er diagram: line 2: er subgraphs are not supported\"","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse er diagram: line 2: er subgraphs are not supported\"","score":0}

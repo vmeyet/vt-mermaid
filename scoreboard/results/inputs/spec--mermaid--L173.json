@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"graph TQ;A--x|text including URL space|B;\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-"},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"graph TQ;A--x|text including URL space|B;\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-"}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Unknown direction `TQ;A--x|text`: use TB, TD, BT, LR or RL (or `>`, `<`, `^`, `v`)."},
+      "100": {"status":"refused","reason":"Unknown direction `TQ;A--x|text`: use TB, TD, BT, LR or RL (or `>`, `<`, `^`, `v`)."}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"including URL space|B\\\"\""},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"including URL space|B\\\"\""}

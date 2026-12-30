@@ -5,6 +5,10 @@
       "80": {"status":"rendered","drawn":{"width":5,"rows":5,"area":25,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
       "100": {"status":"rendered","drawn":{"width":5,"rows":5,"area":25,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"No such shape: rect_left_inv_arrow. Shape names should be lowercase."},
+      "100": {"status":"refused","reason":"No such shape: rect_left_inv_arrow. Shape names should be lowercase."}
+    },
     "mermaid-ascii": {
       "80": {"status":"rendered","drawn":{"width":30,"rows":5,"area":150,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
       "100": {"status":"rendered","drawn":{"width":30,"rows":5,"area":150,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}

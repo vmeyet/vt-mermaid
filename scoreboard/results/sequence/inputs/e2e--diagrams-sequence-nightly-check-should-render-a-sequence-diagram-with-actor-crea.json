@@ -6,6 +6,10 @@
       "80": {"status":"rendered","drawn":{"width":113,"rows":89,"area":10057,"fits":false,"node_labels":3,"edge_labels":17,"arrows":13,"crossings":0,"bends":6},"score":65},
       "100": {"status":"rendered","drawn":{"width":113,"rows":89,"area":10057,"fits":false,"node_labels":3,"edge_labels":17,"arrows":13,"crossings":0,"bends":6},"score":65}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":148,"rows":92,"area":13616,"fits":false,"node_labels":4,"edge_labels":17,"arrows":7,"crossings":0,"bends":0},"score":80},
+      "100": {"status":"rendered","drawn":{"width":148,"rows":92,"area":13616,"fits":false,"node_labels":4,"edge_labels":17,"arrows":7,"crossings":0,"bends":0},"score":80}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 2: invalid syntax: \\\"accTitle: test the accTitle\\\"\"","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 2: invalid syntax: \\\"accTitle: test the accTitle\\\"\"","score":0}

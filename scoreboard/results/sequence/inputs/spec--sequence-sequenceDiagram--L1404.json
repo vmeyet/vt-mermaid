@@ -6,6 +6,10 @@
       "80": {"status":"rendered","drawn":{"width":43,"rows":33,"area":1419,"fits":true,"node_labels":2,"edge_labels":6,"arrows":6,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":43,"rows":33,"area":1419,"fits":true,"node_labels":2,"edge_labels":6,"arrows":6,"crossings":0,"bends":0},"score":100}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":47,"rows":30,"area":1410,"fits":true,"node_labels":2,"edge_labels":6,"arrows":6,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":47,"rows":30,"area":1410,"fits":true,"node_labels":2,"edge_labels":6,"arrows":6,"crossings":0,"bends":0},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"rendered","drawn":{"width":35,"rows":27,"area":945,"fits":true,"node_labels":2,"edge_labels":6,"arrows":6,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":35,"rows":27,"area":945,"fits":true,"node_labels":2,"edge_labels":6,"arrows":6,"crossings":0,"bends":0},"score":100}

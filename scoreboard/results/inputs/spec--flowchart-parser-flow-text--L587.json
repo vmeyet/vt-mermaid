@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"graph TD;A(this node has \"string\" and text)-->|this link has \"string\" and text|C;\". Expected \"g"},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"graph TD;A(this node has \"string\" and text)-->|this link has \"string\" and text|C;\". Expected \"g"}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Expected label text or `)`, got `\"string\"`; to use quotes in a label, quote it all and write them as `#quot;`, e.g. `A[\""},
+      "100": {"status":"refused","reason":"Expected label text or `)`, got `\"string\"`; to use quotes in a label, quote it all and write them as `#quot;`, e.g. `A[\""}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"node has \\\\\\\"string\\\\\\\" and t"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"node has \\\\\\\"string\\\\\\\" and t"}

@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"The service [a]'s parent does not exist. Please make sure the parent is created before this service"},
+      "100": {"status":"refused","reason":"The service [a]'s parent does not exist. Please make sure the parent is created before this service"}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or "},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta'. Supported types: 'graph' or "}

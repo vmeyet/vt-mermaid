@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"flowchart-v2 TD;\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"flowchart-v2 TD;\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Unknown direction `-v2`: use TB, TD, BT, LR or RL (or `>`, `<`, `^`, `v`)."},
+      "100": {"status":"refused","reason":"Unknown direction `-v2`: use TB, TD, BT, LR or RL (or `>`, `<`, `^`, `v`)."}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'flowchart-v2 TD;'. Supported types: 'graph' or '"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'flowchart-v2 TD;'. Supported types: 'graph' or '"}

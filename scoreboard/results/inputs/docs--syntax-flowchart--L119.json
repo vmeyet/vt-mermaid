@@ -6,6 +6,10 @@
       "80": {"status":"crashed","reason":"Cannot read properties of null (reading 'x')","score":0},
       "100": {"status":"crashed","reason":"Cannot read properties of null (reading 'x')","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":120,"rows":15,"area":1800,"fits":false,"node_labels":6,"edge_labels":1,"arrows":6,"crossings":6,"bends":6},"score":67},
+      "100": {"status":"rendered","drawn":{"width":120,"rows":15,"area":1800,"fits":false,"node_labels":6,"edge_labels":1,"arrows":6,"crossings":6,"bends":6},"score":67}
+    },
     "mermaid-ascii": {
       "80": {"status":"rendered","drawn":{"width":86,"rows":17,"area":1462,"fits":false,"node_labels":6,"edge_labels":1,"arrows":6,"crossings":8,"bends":20},"score":67},
       "100": {"status":"rendered","drawn":{"width":86,"rows":17,"area":1462,"fits":true,"node_labels":6,"edge_labels":1,"arrows":6,"crossings":8,"bends":20},"score":87}

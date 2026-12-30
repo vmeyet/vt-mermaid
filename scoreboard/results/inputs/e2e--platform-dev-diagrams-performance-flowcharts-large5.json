@@ -6,6 +6,10 @@
       "80": {"status":"timed_out","reason":"","score":0},
       "100": {"status":"timed_out","reason":"","score":0}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"The diagram text is 72368 characters long, over the limit of 50000. The limit is set by the page or app that renders the","score":0},
+      "100": {"status":"refused","reason":"The diagram text is 72368 characters long, over the limit of 50000. The limit is set by the page or app that renders the","score":0}
+    },
     "mermaid-ascii": {
       "80": {"status":"timed_out","reason":"","score":0},
       "100": {"status":"timed_out","reason":"","score":0}

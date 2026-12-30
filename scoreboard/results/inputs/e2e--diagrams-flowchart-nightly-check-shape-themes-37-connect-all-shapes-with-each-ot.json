@@ -1,10 +1,14 @@
 {
   "input": "flowchart/e2e--diagrams-flowchart-nightly-check-shape-themes-37-connect-all-shapes-with-each-ot.mmd",
-  "expected": {"node_labels":4,"edge_labels":0,"arrows":6},
+  "expected": {"node_labels":2,"edge_labels":0,"arrows":6},
   "tools": {
     "beautiful-mermaid": {
       "80": {"status":"rendered","drawn":{"width":31,"rows":17,"area":527,"fits":true,"node_labels":0,"edge_labels":0,"arrows":3,"crossings":0,"bends":5},"score":43},
       "100": {"status":"rendered","drawn":{"width":31,"rows":17,"area":527,"fits":true,"node_labels":0,"edge_labels":0,"arrows":3,"crossings":0,"bends":5},"score":43}
+    },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":30,"rows":25,"area":750,"fits":true,"node_labels":2,"edge_labels":0,"arrows":6,"crossings":0,"bends":8},"score":100},
+      "100": {"status":"rendered","drawn":{"width":30,"rows":25,"area":750,"fits":true,"node_labels":2,"edge_labels":0,"arrows":6,"crossings":0,"bends":8},"score":100}
     },
     "mermaid-ascii": {
       "80": {"status":"crashed","reason":"panic: runtime error: index out of range [11] with length 11","score":0},

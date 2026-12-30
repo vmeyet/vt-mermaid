@@ -194,6 +194,7 @@ The score is our own: [`docs/comparison.md`](https://github.com/vmeyet/vt-mermai
 | mermaid-ascii 1.6.2 | 75.3 | 52.3 | 0.0 | 0.0 | 79.6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | beautiful-mermaid 1.1.3 | 64.3 | 65.3 | 79.4 | 75.2 | 73.4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | termaid 0.14.1 | 94.7 | 85.7 | 83.6 | 84.2 | 85.8 | 97.0 | 82.8 | 0.0 | 98.0 | 87.1 | 83.9 |
+| mermaid 13.0.0 | 94.4 | 93.5 | 98.0 | 96.1 | 98.3 | 97.2 | 94.9 | 96.0 | 99.3 | 95.2 | 100.0 |
 
 A tool that does not draw a kind scores 0 there.
 
@@ -319,7 +320,7 @@ A diagram that uses the whole `max_steps` budget is refused after about 0.5 s.
 
 | Page | What it says |
 |---|---|
-| [`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md) | vt-mermaid and four other tools on mermaid's corpus: scores, speed, drawings side by side, weak spots |
+| [`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md) | vt-mermaid and five other tools, mermaid 13 among them, on mermaid's corpus: scores, speed, drawings side by side, weak spots |
 | [`ARCHITECTURE.md`](https://github.com/vmeyet/vt-mermaid/blob/main/ARCHITECTURE.md) | How it works inside: limits, timings, styles, and how each kind is read and laid out |
 | [`claude-plugin/`](https://github.com/vmeyet/vt-mermaid/blob/main/claude-plugin/README.md) | The Claude Code mod |
 | [`AGENTS.md`](https://github.com/vmeyet/vt-mermaid/blob/main/AGENTS.md) | How to work on the code |

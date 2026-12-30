@@ -6,6 +6,10 @@
       "80": {"status":"rendered","drawn":{"width":1986,"rows":5,"area":9930,"fits":false,"node_labels":22,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":65},
       "100": {"status":"rendered","drawn":{"width":1986,"rows":5,"area":9930,"fits":false,"node_labels":22,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":65}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":152,"rows":92,"area":13984,"fits":false,"node_labels":14,"edge_labels":0,"arrows":40,"crossings":7,"bends":62},"score":49},
+      "100": {"status":"rendered","drawn":{"width":152,"rows":92,"area":13984,"fits":false,"node_labels":14,"edge_labels":0,"arrows":40,"crossings":7,"bends":62},"score":49}
+    },
     "mermaid-ascii": {
       "80": {"status":"crashed","reason":"panic: runtime error: index out of range [29] with length 29","score":0},
       "100": {"status":"crashed","reason":"panic: runtime error: index out of range [29] with length 29","score":0}

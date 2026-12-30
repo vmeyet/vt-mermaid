@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph TB:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph TB:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Expected a statement such as `commit`, `branch`, `checkout`, `merge` or `cherry-pick` or `title`, `accTitle:` or `accDes"},
+      "100": {"status":"refused","reason":"Expected a statement such as `commit`, `branch`, `checkout`, `merge` or `cherry-pick` or `title`, `accTitle:` or `accDes"}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph TB:'. Supported types: 'graph' or 'flow"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph TB:'. Supported types: 'graph' or 'flow"}

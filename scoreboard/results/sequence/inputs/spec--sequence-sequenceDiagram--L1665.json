@@ -6,6 +6,10 @@
       "80": {"status":"rendered","drawn":{"width":34,"rows":7,"area":238,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
       "100": {"status":"rendered","drawn":{"width":34,"rows":7,"area":238,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":44,"rows":12,"area":528,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":44,"rows":12,"area":528,"fits":true,"node_labels":3,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 7: invalid syntax: \\\"links a: { \\\\\\\"Repo\\\\\\\": \\\\\\\"https://repo.c","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 7: invalid syntax: \\\"links a: { \\\\\\\"Repo\\\\\\\": \\\\\\\"https://repo.c","score":0}

@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"timeline\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"timeline\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":108,"rows":20,"area":2160,"fits":false,"node_labels":6,"edge_labels":6,"arrows":0,"crossings":0,"bends":4},"score":80},
+      "100": {"status":"rendered","drawn":{"width":108,"rows":20,"area":2160,"fits":false,"node_labels":6,"edge_labels":6,"arrows":0,"crossings":0,"bends":4},"score":80}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'timeline'. Supported types: 'graph' or 'flowchar","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'timeline'. Supported types: 'graph' or 'flowchar","score":0}

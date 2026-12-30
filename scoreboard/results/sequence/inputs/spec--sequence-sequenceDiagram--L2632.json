@@ -5,6 +5,10 @@
       "80": {"status":"rendered","drawn":{"width":16,"rows":11,"area":176,"fits":true,"node_labels":0,"edge_labels":0,"arrows":1,"crossings":0,"bends":2}},
       "100": {"status":"rendered","drawn":{"width":16,"rows":11,"area":176,"fits":true,"node_labels":0,"edge_labels":0,"arrows":1,"crossings":0,"bends":2}}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Expected `}`, got the end of the text; write it as `participant <id>` or `participant <id> as <label>`."},
+      "100": {"status":"refused","reason":"Expected `}`, got the end of the text; write it as `participant <id>` or `participant <id> as <label>`."}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 2: invalid participant name \\\"E@{ \\\\\\\"type\\\\\\\": \\\\\\\"entity\\\\\\\"\\\""},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 2: invalid participant name \\\"E@{ \\\\\\\"type\\\\\\\": \\\\\\\"entity\\\\\\\"\\\""}

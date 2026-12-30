@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"sequenceDiagram\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"sequenceDiagram\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":96,"rows":48,"area":4608,"fits":false,"node_labels":3,"edge_labels":10,"arrows":8,"crossings":0,"bends":14},"score":80},
+      "100": {"status":"rendered","drawn":{"width":96,"rows":48,"area":4608,"fits":true,"node_labels":3,"edge_labels":10,"arrows":8,"crossings":0,"bends":14},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 11: invalid syntax: \\\"Alice/|-Alice: Reverse solid top\\\"\"","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 11: invalid syntax: \\\"Alice/|-Alice: Reverse solid top\\\"\"","score":0}

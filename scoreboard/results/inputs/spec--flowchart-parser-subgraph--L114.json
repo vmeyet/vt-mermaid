@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"graph TD;A-->B;subgraph old style that is broken;c-->d;end;\". Expected \"graph TD\", \"flowchart L","score":0},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"graph TD;A-->B;subgraph old style that is broken;c-->d;end;\". Expected \"graph TD\", \"flowchart L","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":40,"rows":19,"area":760,"fits":true,"node_labels":4,"edge_labels":0,"arrows":2,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":40,"rows":19,"area":760,"fits":true,"node_labels":4,"edge_labels":0,"arrows":2,"crossings":0,"bends":0},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"old style that is broken;c-->","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"old style that is broken;c-->","score":0}

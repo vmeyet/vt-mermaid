@@ -109,8 +109,9 @@ impl Kind {
 
     pub(crate) fn heads(self) -> Heads {
         match self {
-            Self::Flowchart | Self::Sequence | Self::State | Self::Architecture | Self::Requirement => Heads::Arrows,
-            Self::Block => Heads::Solid,
+            Self::Flowchart | Self::State | Self::Architecture | Self::Requirement => Heads::Arrows,
+            Self::Block => Heads::BlockArrows,
+            Self::Sequence => Heads::Messages,
             Self::Class => Heads::Class,
             Self::Er | Self::Timeline | Self::Git | Self::Gantt => Heads::Uncounted,
         }
@@ -121,20 +122,15 @@ impl Kind {
         matches!(self, Self::Flowchart | Self::State | Self::Class | Self::Er | Self::Block | Self::Architecture | Self::Requirement)
     }
 
-    /// How its crossings are counted: in an ER diagram a crow's foot draws its bars as `┼` across a line, and a
-    /// timeline or a gantt chart has no edges to cross.
+    /// How its crossings are counted: in an ER diagram a crow's foot draws its bars as `┼` across a line, a sequence
+    /// diagram's messages are all level, and a timeline or a gantt chart has no edges to cross.
     pub(crate) fn crossings(self) -> Crossings {
         match self {
-            Self::Flowchart
-            | Self::Sequence
-            | Self::State
-            | Self::Class
-            | Self::Block
-            | Self::Architecture
-            | Self::Requirement
-            | Self::Git => Crossings::Glyphs,
+            Self::Flowchart | Self::State | Self::Class | Self::Block | Self::Architecture | Self::Requirement | Self::Git => {
+                Crossings::Glyphs
+            }
             Self::Er => Crossings::JoinedAllRound,
-            Self::Timeline | Self::Gantt => Crossings::Uncounted,
+            Self::Sequence | Self::Timeline | Self::Gantt => Crossings::Uncounted,
         }
     }
 
@@ -155,7 +151,8 @@ pub(crate) enum Crossings {
     Glyphs,
     /// Only a `┼` lines join on its four sides.
     JoinedAllRound,
-    /// None: the kind has no edges, so a `┼` is where two of its parts meet, not two edges crossing.
+    /// None: no two edges of the kind can cross, so a `┼` is where two parts of the drawing meet, such as a lifeline and
+    /// the frame of a loop.
     Uncounted,
 }
 
@@ -163,8 +160,10 @@ pub(crate) enum Crossings {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Heads {
     Arrows,
-    /// Arrowheads but the hollow ones: a block arrow points out of its own sides with those, and no edge ends there.
-    Solid,
+    /// Arrowheads but those a block arrow draws in its own sides, pointing out: no edge ends there.
+    BlockArrows,
+    /// Arrowheads, the half heads of half arrows and the `)` of an async message; no two messages share one.
+    Messages,
     /// Arrowheads, then the triangles and diamonds class relations end on.
     Class,
     /// None: every tool draws an ER diagram's crow's foot its own way, a timeline or a gantt chart has no edge, and
@@ -175,8 +174,8 @@ pub(crate) enum Heads {
 impl Heads {
     pub(crate) fn glyphs(self) -> &'static str {
         match self {
-            Self::Arrows => ARROWS,
-            Self::Solid => "►▶▸→◄◀◂←▲▴↑▼▾↓",
+            Self::Arrows | Self::BlockArrows => ARROWS,
+            Self::Messages => "►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓⇀⇁↼↽",
             Self::Class => "►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓▵▹▻▿◃◅⬥⬦◆◇♦♢◊",
             Self::Uncounted => "",
         }
@@ -207,7 +206,33 @@ struct Case {
 #[derive(Debug, Deserialize)]
 struct Node {
     text: String,
+    shape: Option<String>,
 }
+
+/// The shapes of a flowchart mermaid draws without the label written for them, by each of their names.
+const BARE_SHAPES: [&str; 21] = [
+    "sm-circ",
+    "start",
+    "small-circle",
+    "fr-circ",
+    "stop",
+    "framed-circle",
+    "fork",
+    "join",
+    "hourglass",
+    "collate",
+    "bolt",
+    "com-link",
+    "lightning-bolt",
+    "f-circ",
+    "junction",
+    "filled-circle",
+    "cross-circ",
+    "summary",
+    "crossed-circle",
+    "anchor",
+    "choice",
+];
 
 #[derive(Debug, Deserialize)]
 struct Edge {
@@ -634,9 +659,11 @@ impl Expected {
         }
     }
 
+    /// Each node's text is a label but for a shape mermaid draws bare, and each edge's text; each pointed end is a head.
     fn of(case: &Case) -> Self {
+        let labelled = case.nodes.iter().filter(|node| !node.shape.as_deref().is_some_and(|shape| BARE_SHAPES.contains(&shape)));
         Self {
-            node_labels: case.nodes.iter().map(|node| words(&node.text)).filter(|words| !words.is_empty()).collect(),
+            node_labels: labelled.map(|node| words(&node.text)).filter(|words| !words.is_empty()).collect(),
             edge_labels: case.edges.iter().map(|edge| words(&edge.text)).filter(|words| !words.is_empty()).collect(),
             arrows: case.edges.iter().map(|edge| arrowheads(&edge.kind)).sum(),
         }
@@ -755,6 +782,14 @@ mod tests {
     #[test]
     fn underscores_go_as_markdown_emphasis_does() {
         assert_eq!(words("_a_ __b__ snake_case"), ["a", "b", "snakecase"]);
+    }
+
+    #[test]
+    fn a_flowchart_shape_mermaid_draws_bare_expects_no_label() {
+        let node = |shape: Option<&str>| Node { text: "Go".to_owned(), shape: shape.map(str::to_owned) };
+        let case = Case { nodes: vec![node(Some("fork")), node(Some("rect")), node(None)], edges: Vec::new() };
+
+        assert_eq!(Expected::of(&case).node_labels, [["Go"], ["Go"]]);
     }
 
     #[test]

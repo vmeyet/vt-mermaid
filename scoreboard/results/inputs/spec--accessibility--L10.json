@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"graphics-document document\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"graphics-document document\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Expected `graph` or `flowchart`, got `graphics-document`; a flowchart starts with `flowchart` or `graph` and a direction"},
+      "100": {"status":"refused","reason":"Expected `graph` or `flowchart`, got `graphics-document`; a flowchart starts with `flowchart` or `graph` and a direction"}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'graphics-document document'. Supported types: 'g"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'graphics-document document'. Supported types: 'g"}

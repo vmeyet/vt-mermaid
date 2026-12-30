@@ -6,6 +6,10 @@
       "80": {"status":"crashed","reason":"Maximum call stack size exceeded","score":0},
       "100": {"status":"crashed","reason":"Maximum call stack size exceeded","score":0}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"The diagram text is 109698 characters long, over the limit of 50000. The limit is set by the page or app that renders th","score":0},
+      "100": {"status":"refused","reason":"The diagram text is 109698 characters long, over the limit of 50000. The limit is set by the page or app that renders th","score":0}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: Could not parse line: classDef tjssufzvBkzh fill:#60a5fa,color:#fff,stro","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: Could not parse line: classDef tjssufzvBkzh fill:#60a5fa,color:#fff,stro","score":0}

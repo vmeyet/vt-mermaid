@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"graph TD;A(( ));B((Test));C;style A background:#fff;style D border:1px solid red;\". Expected \"g"},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"graph TD;A(( ));B((Test));C;style A background:#fff;style D border:1px solid red;\". Expected \"g"}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Entities such as `#quot;` work only inside labels: put the text in a label, e.g. `A[\"#quot;\"]`."},
+      "100": {"status":"refused","reason":"Entities such as `#quot;` work only inside labels: put the text in a label, e.g. `A[\"#quot;\"]`."}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"));B((Test));C;style A backgr"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"));B((Test));C;style A backgr"}

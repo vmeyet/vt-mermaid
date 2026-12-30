@@ -6,6 +6,10 @@
       "80": {"status":"rendered","drawn":{"width":30,"rows":13,"area":390,"fits":true,"node_labels":1,"edge_labels":2,"arrows":2,"crossings":0,"bends":0},"score":80},
       "100": {"status":"rendered","drawn":{"width":30,"rows":13,"area":390,"fits":true,"node_labels":1,"edge_labels":2,"arrows":2,"crossings":0,"bends":0},"score":80}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":44,"rows":12,"area":528,"fits":true,"node_labels":3,"edge_labels":2,"arrows":2,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":44,"rows":12,"area":528,"fits":true,"node_labels":3,"edge_labels":2,"arrows":2,"crossings":0,"bends":0},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 2: invalid participant name \\\"A@{ \\\\\\\"type\\\\\\\" : \\\\\\\"boundary\\\\\\","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse sequence diagram: line 2: invalid participant name \\\"A@{ \\\\\\\"type\\\\\\\" : \\\\\\\"boundary\\\\\\","score":0}

@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::expected::{Crossings, Expected, Kind};
+use crate::expected::{Crossings, Expected, Heads, Kind};
 use crate::lines::{self, BOTTOM_LEFT, BOTTOM_RIGHT, CROSSINGS, Lines, TOP_LEFT, TOP_RIGHT};
 use crate::tool::{Run, Status};
 
@@ -60,11 +60,12 @@ impl Drawn {
     fn of(text: &str, max_width: u16, expected: Option<&Expected>, kind: Kind) -> Self {
         let heads = kind.heads().glyphs();
         let rows = trimmed_rows(text);
-        let grid: Vec<Vec<char>> = rows.iter().map(|row| row.chars().collect()).collect();
         let width = rows.iter().map(|row| vt_canvas::text_width(row)).max().unwrap_or(0);
-        let all = rows.join("\n");
+        let diagram: Vec<&str> = rows.iter().copied().filter(|row| !lines::is_key(row)).collect();
+        let grid: Vec<Vec<char>> = diagram.iter().map(|row| row.chars().collect()).collect();
+        let all = diagram.join("\n");
         let shown = kind.shown(&all);
-        let found = |labels: &[Vec<String>]| labels.iter().filter(|words| words.iter().all(|word| shown.contains(word.as_str()))).count();
+        let found = |labels: &[Vec<String>]| labels.iter().filter(|words| words.iter().all(|word| shows(&shown, word))).count();
         let boxes = lines::boxes(&grid);
         let lines = Lines::of(&grid, &boxes, heads);
         let corners = count(&all, TOP_LEFT) + count(&all, TOP_RIGHT) + count(&all, BOTTOM_LEFT) + count(&all, BOTTOM_RIGHT);
@@ -75,7 +76,11 @@ impl Drawn {
             fits: width <= usize::from(max_width),
             node_labels: expected.map_or(0, |expected| found(&expected.node_labels)),
             edge_labels: expected.map_or(0, |expected| found(&expected.edge_labels)),
-            arrows: count(&all, heads) + lines.shared_arrows,
+            arrows: match kind.heads() {
+                Heads::Messages => count(&all, heads) + lines::open_heads(&grid),
+                Heads::BlockArrows => count(&all, heads).saturating_sub(lines::outward_heads(&grid, &boxes, heads)) + lines.shared_arrows,
+                Heads::Arrows | Heads::Class | Heads::Uncounted => count(&all, heads) + lines.shared_arrows,
+            },
             crossings: match kind.crossings() {
                 Crossings::Glyphs => count(&all, CROSSINGS).saturating_sub(lines.trunk_crossings),
                 Crossings::JoinedAllRound => lines::joined_crossings(&grid),
@@ -100,6 +105,11 @@ impl Drawn {
 
 fn ratio(part: usize, whole: usize) -> f64 {
     float(part) / float(whole)
+}
+
+/// Whether a drawing shows a word whole, or wrapped after one of its hyphens: `curved-` over `trapezoid`.
+fn shows(drawing: &str, word: &str) -> bool {
+    drawing.contains(word) || (word.contains('-') && word.split_inclusive('-').all(|part| drawing.contains(part)))
 }
 
 /// Counts on the board stay far below `u32::MAX`, so the conversion is exact.
@@ -151,10 +161,31 @@ mod tests {
     }
 
     #[test]
-    fn a_hollow_head_on_a_block_arrow_is_no_edge_arrow() {
-        let text = "┌──△──┐    ┌───┐\n│ Yes ▻───►│ A │\n└──▽──┘    └───┘";
+    fn a_block_arrow_head_is_no_edge_arrow_solid_or_hollow() {
+        let hollow = "┌──△──┐    ┌───┐\n│ Yes ▻───►│ A │\n└──▽──┘    └───┘";
+        let solid = "┌──▲──┐    ┌───┐\n│ Yes ├───►│ A │\n└──▼──┘    └───┘";
 
-        assert_eq!(Drawn::of(text, 80, Some(&expected(&["Yes", "A"], 1)), Kind::Block).arrows, 1);
+        for text in [hollow, solid] {
+            assert_eq!(Drawn::of(text, 80, Some(&expected(&["Yes", "A"], 1)), Kind::Block).arrows, 1, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_message_has_its_own_head_and_crosses_neither_a_lifeline_nor_a_frame() {
+        let text = "┌───┐ ┌───┐ ┌───┐\n│ A │ │ B │ │ C │\n└─┬─┘ └─┬─┘ └─┬─┘\n  ├─────┼────►┆\n┌─┼─────┼─────┼─┐\n│ ├────►┆     ┆ │\n│ ├────)┆     ┆ │\n│ ├────⇀┆     ┆ │\n└─┼─────┼─────┼─┘\n┌─┴─┐ ┌─┴─┐ ┌─┴─┐\n│ A │ │ B │ │ C │\n└───┘ └───┘ └───┘";
+
+        let drawn = Drawn::of(text, 80, Some(&expected(&["A", "B", "C"], 4)), Kind::Sequence);
+
+        assert_eq!((drawn.arrows, drawn.crossings), (4, 0));
+    }
+
+    #[test]
+    fn a_key_counts_in_the_size_but_shows_no_head_and_no_label() {
+        let text = "┌───┐    ┌───┐\n│ A ├───▷│ B │\n└───┘    └───┘\n\n─▷ inheritance";
+
+        let drawn = Drawn::of(text, 80, Some(&expected(&["A", "inheritance"], 1)), Kind::Class);
+
+        assert_eq!((drawn.arrows, drawn.node_labels, drawn.rows), (1, 1, 5));
     }
 
     #[test]
@@ -198,6 +229,16 @@ mod tests {
         let expected = Expected { node_labels: vec![words], edge_labels: Vec::new(), arrows: 0 };
 
         assert_eq!(Drawn::of("-List<string> messages", 80, Some(&expected), Kind::Class).node_labels, 1);
+    }
+
+    #[test]
+    fn a_word_wrapped_after_its_hyphen_is_found_but_not_one_cut_elsewhere() {
+        let expected = expected(&["curved-trapezoid", "document"], 0);
+
+        assert_eq!(
+            Drawn::of("│ curved-   │\n│ trapezoid │\n│ docu      │\n│ ment      │", 80, Some(&expected), Kind::Flowchart).node_labels,
+            1
+        );
     }
 
     #[test]

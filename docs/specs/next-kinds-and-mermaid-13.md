@@ -17,7 +17,7 @@ Each kind still gets its own check of mermaid's grammar and of our corpus before
 | 1 | `requirement`, against mermaid 12.3.0 | Done. The largest undrawn kind other than agentflow and usecase, and it reuses the graph layout. |
 | 2 | Arrowheads `► ◄ ▲ ▼` in place of `▸ ◂ ▴ ▾` | Done, with vt-canvas 0.3.0. Hollow heads are now `▻ ◅ △ ▽`. |
 | 3 | Sync corpus, oracle and parsers to mermaid 12.4.1 | Done: see [Sync](#sync-with-mermaid). |
-| 4 | mermaid 13's text output on the scoreboard | Shows where we lead and where we do not. |
+| 4 | mermaid 13's text output on the scoreboard | Done: see the [scoreboard](../../scoreboard/README.md#tools). Shows where we lead and where we do not. |
 | 5 | `mindmap`, then `journey` | Small drawings with a clear target. |
 | 6 | Move to mermaid 13's rules one kind at a time, `block` last | `block` holds most of the recorded differences. |
 

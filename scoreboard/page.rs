@@ -88,7 +88,7 @@ fn intro(page: &Page) -> String {
     let machine = &page.machine;
     format!(
         "# How vt-mermaid compares\n\n\
-         vt-mermaid and four other tools that draw Mermaid as text, run on {} in mermaid's own test [corpus](../corpus/README.md).\n\
+         vt-mermaid and {} other tools that draw Mermaid as text, mermaid 13's own output among them, run on {} in mermaid's own test [corpus](../corpus/README.md).\n\
          This page is written by the [scoreboard](../scoreboard/README.md) from one run: do not edit it by hand.\n\
          The run was on {}, took {} minutes, on {} ({} cores) with {}.\n\n\
          - [At a glance](#at-a-glance)\n\
@@ -101,6 +101,7 @@ fn intro(page: &Page) -> String {
          - [Details per kind](#details-per-kind)\n\
          - [Tools and machine](#tools-and-machine)\n\
          - [Reproduce](#reproduce)\n",
+        in_words(Tool::ALL.len() - 1),
         every_kind(),
         machine.date,
         page.minutes,
@@ -158,24 +159,30 @@ fn rules(page: &Page) -> String {
          Each input scores from 0 to 100, rounded to a whole number:\n\n\
          | Part | Points | Read from the text |\n\
          |---|---|---|\n\
-         | Labels | 50 × the share found | Node and edge labels together. A label is found when every word of it appears somewhere in the drawing, markup removed. Full points when mermaid expects no label. |\n\
+         | Labels | 50 × the share found | Node and edge labels together. A label is found when every word of it appears somewhere in the drawing, whole or wrapped after a hyphen, markup removed. Full points when mermaid expects no label. |\n\
          | Fits | 20 or 0 | The widest row is at most the columns asked for. |\n\
-         | Arrowheads | 15 × (1 − min(\\|drawn − expected\\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head. {} leave hollow heads out, as a block arrow draws them on its own sides. {} count triangles and diamonds too. {} count none, so every drawing of them gets these 15 points. |\n\
-         | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In {} only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. {} count none, for every tool: they have no edges to cross, so a `┼` there is where two of their parts meet. |\n\n\
+         | Arrowheads | 15 × (1 − min(\\|drawn − expected\\|, e) ÷ e), with e = max(expected, 1) | Arrowhead glyphs, plus one per edge merged into a shared head, without those of a key. {} leave out the heads a block arrow draws on its own sides. {} count half heads and the `)` of an async message too, and no shared head, as each message has its own. {} count triangles and diamonds too. {} count none, so every drawing of them gets these 15 points. |\n\
+         | Crossings | 15 ÷ (1 + crossings) | `┼`-like glyphs, without those where merged edges part or gather. In {} only a `┼` joined on all four sides, as crow's feet use `┼` as a bar. {} count none, for every tool: no two of their edges can cross, so a `┼` there is where two of their parts meet, such as a lifeline and a frame. |\n\n\
          - A refusal, a crash or a timeout scores 0.\n\
-         - The mean is over the inputs where mermaid's meaning has at least one node: {}.\n\
+         - The mean is over the inputs where mermaid's meaning has at least one node label: {}.\n\
          - It does not judge how easy a drawing is to follow, nor its size: the per-kind summaries count rows, area and bends on the inputs every tool drew.\n\
          - Words can match elsewhere in the drawing, and a label cut short with `⋯` counts as missing.\n\
          - Glyph counts are proxies; vt-mermaid's exact geometry, in the same summaries, shows how far off they are.\n\
-         - mermaid-text, mermaid-ascii and beautiful-mermaid get the source without its front matter (`---` … `---`), which they refuse; termaid gets it whole, as vt-mermaid does.\n\
+         - mermaid-text, mermaid-ascii and beautiful-mermaid get the source without its front matter (`---` … `---`), which they refuse; termaid and mermaid get it whole, as vt-mermaid does.\n\
+         - The row `mermaid` is the text mermaid {} draws, asked for its Unicode glyphs, richer than its ASCII ones.\n  \
+           Its parsers read some inputs otherwise than mermaid {} on purpose; it is still held to what mermaid {} reads, as every tool is.\n\
          - The full rules are in the [scoreboard's metrics](../scoreboard/README.md#metrics).\n",
         page.mermaid,
-        kinds_where(|kind| kind.heads() == Heads::Solid),
+        kinds_where(|kind| kind.heads() == Heads::BlockArrows),
+        kinds_where(|kind| kind.heads() == Heads::Messages),
         kinds_where(|kind| kind.heads() == Heads::Class),
         kinds_where(|kind| kind.heads() == Heads::Uncounted),
         kinds_where(|kind| kind.crossings() == Crossings::JoinedAllRound),
         kinds_where(|kind| kind.crossings() == Crossings::Uncounted),
-        scored.join(", ")
+        scored.join(", "),
+        Tool::Mermaid.version(),
+        page.mermaid,
+        page.mermaid
     )
 }
 
@@ -225,7 +232,7 @@ fn speed(page: &Page) -> String {
     text.push_str(&format!(
         "\n### Every tool, start-up included\n\n\
          Wall time of one child process per input at {} columns, as median / p95 / slowest in milliseconds.\n\
-         The runs share all cores, and start-up counts: Node starts again for every input of beautiful-mermaid, Python for every input of termaid.\n\
+         The runs share all cores, and start-up counts: Node starts again for every input of beautiful-mermaid and mermaid, Python for every input of termaid.\n\
          Only the order of magnitude means something here.\n\n",
         WIDTHS[0]
     ));
@@ -349,7 +356,7 @@ fn reproduce(page: &Page) -> String {
          scoreboard/install.sh\n\
          cargo run --release --example scoreboard -- --markdown docs/comparison.md\n\
          ```\n\n\
-         - Needs Rust (the toolchain in `rust-toolchain.toml`), `curl` and `shasum` for mermaid-ascii, Node.js with npm for beautiful-mermaid, and Python 3 for termaid.\n\
+         - Needs Rust (the toolchain in `rust-toolchain.toml`), `curl` and `shasum` for mermaid-ascii, Node.js with npm for beautiful-mermaid and mermaid, and Python 3 for termaid.\n\
          - `install.sh` is the only step that uses the network.\n  \
            It installs the pinned versions outside the repository, in `~/.cache/vt-scoreboard`, and checks the sha256 of mermaid-ascii and termaid.\n\
          - A tool that is not installed is skipped and keeps its last committed results.\n\

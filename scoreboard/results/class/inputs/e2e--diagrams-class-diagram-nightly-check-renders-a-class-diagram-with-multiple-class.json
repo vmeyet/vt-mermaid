@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"classDiagram-v2\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"classDiagram-v2\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":93,"rows":41,"area":3813,"fits":false,"node_labels":10,"edge_labels":2,"arrows":2,"crossings":0,"bends":4},"score":80},
+      "100": {"status":"rendered","drawn":{"width":100,"rows":41,"area":4100,"fits":true,"node_labels":10,"edge_labels":2,"arrows":2,"crossings":0,"bends":4},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'classDiagram-v2'. Supported types: 'graph' or 'f","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'classDiagram-v2'. Supported types: 'graph' or 'f","score":0}
