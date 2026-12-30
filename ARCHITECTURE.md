@@ -944,8 +944,8 @@ Topics and the title take `Role::Label`, connectors `Edge`.
 | Module | Step |
 |---|---|
 | `journey::diagram` | Turns the db into what is drawn: the title, then the sections in order, each with its tasks, their scores as text and marks, and their actors, decoded |
-| `journey::layout` | Where each part goes, in a table or stacked (`Layout`): texts and dots |
-| `journey::draw` | The title (`title::Titled`), then texts and dots, on a `Canvas` |
+| `journey::layout` | Where each part goes, in a table or stacked (`Layout`): texts and scales |
+| `journey::draw` | The title (`title::Titled`), then texts and scales, on a `Canvas` |
 
 A reader must be able to tell each task's section, score and actors, and which of two tasks scores higher without reading the numbers.
 `journey::reader`, built for tests only, reads a drawing back from its rows alone; every corpus journey reads back the same at 30 to 120 columns, each text whole.
@@ -956,13 +956,13 @@ A reader must be able to tell each task's section, score and actors, and which o
   Names and actors take what they need, and share the width when they need more; a name's further lines stand in, so that none reads as another task.
 - Stacked, a task's score and actors go on the row under its name.
 - Actors wrap between two of them where a line can hold them, so a line that ends in a comma goes on; an actor without a name is left out.
-- A score is drawn as written, right against its dots: mermaid shows only a face, but its number is what the source says.
-  - A dot (`Symbol::Dot`) stands for each point up to 5, mermaid's scale, a fraction rounded to the nearest; a `+` follows for a score over it.
-  - A score of 0 or less, or that is no number, has no dot, where mermaid 13 draws `-2` as 0, `7` as 5 and `great` as 3.
-  - A dot takes every other column: a font without `⬤` borrows one nearly two columns wide, and two side by side would overlap.
+- A score is drawn as written, right against its scale: mermaid shows only a face, but its number is what the source says.
+  - The scale is five marks side by side, `●●●○○`, as mermaid's runs to 5: a `Symbol::SmallDot` for each step reached, a fraction rounded to the nearest and a half up, then a `Symbol::SmallRing` for each other; a `+` follows for a score over it.
+  - A score of 0 or less reaches no step, `○○○○○`; one left out, or that is no number, has no scale, where mermaid 13 draws `-2` as 0, `7` as 5 and `great` as 3.
+  - `●` and `○` stay within their cell, where `⬤` is nearly two columns wide in many fonts; both are East Asian ambiguous, as box lines are.
 - mermaid's colour for each actor and section comes from its theme, not from the source, so none is drawn.
 
-Section names take `Role::Group`, dots `Node`, and every other text `Label`.
+Section names take `Role::Group`, scales `Node`, and every other text `Label`.
 
 ## Step 3, git graphs: lay out and draw
 

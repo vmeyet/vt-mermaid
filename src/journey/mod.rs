@@ -1,4 +1,4 @@
-//! User journeys: the tasks of each section one per row, with their score as a number and dots, then their actors.
+//! User journeys: the tasks of each section one per row, with their score as a number and on a scale, then their actors.
 
 mod diagram;
 mod draw;
@@ -88,12 +88,17 @@ mod tests {
         insta::assert_snapshot!(rows(UNUSUAL, 80).join("\n"));
     }
 
+    fn marks(marks: diagram::Marks) -> String {
+        let reached = usize::from(marks.reached);
+        format!("{}{}{}", "●".repeat(reached), "○".repeat(5 - reached), if marks.over { "+" } else { "" })
+    }
+
     /// What `source` says, as [`reader`] reads it back.
     fn written(source: &str) -> Vec<Section> {
         let task = |task: &diagram::Task| reader::Task {
             name: unspaced(&task.name.replace("<br/>", " ")),
             score: unspaced(&task.score.text),
-            marks: format!("{}{}", "⬤".repeat(usize::from(task.score.marks.dots)), if task.score.marks.over { "+" } else { "" }),
+            marks: task.score.marks.map(marks).unwrap_or_default(),
             actors: unspaced(&task.actors.join(", ").replace("<br>", " ")),
         };
         let section = |section: &diagram::Section| Section {
@@ -136,29 +141,34 @@ mod tests {
         assert_eq!(
             drawn("section Work\n Make tea: 5: Me\n Do work: 1: Me, Cat\nsection Home\n Sit: 3", 80),
             [
-                "Work        Score         Actors",
-                "  Make tea  5  ⬤ ⬤ ⬤ ⬤ ⬤  Me",
-                "  Do work   1  ⬤          Me, Cat",
+                "Work        Score     Actors",
+                "  Make tea  5  ●●●●●  Me",
+                "  Do work   1  ●○○○○  Me, Cat",
                 "",
                 "Home",
-                "  Sit       3  ⬤ ⬤ ⬤",
+                "  Sit       3  ●●●○○",
             ]
         );
     }
 
     #[test]
     fn a_journey_without_sections_or_actors_has_neither_an_indent_nor_an_actors_head() {
-        assert_eq!(drawn("Make tea: 5\nSit: 0", 80), ["          Score", "Make tea  5  ⬤ ⬤ ⬤ ⬤ ⬤", "Sit       0"]);
+        assert_eq!(drawn("Make tea: 5\nSit: 0", 80), ["          Score", "Make tea  5  ●●●●●", "Sit       0  ○○○○○"]);
     }
 
     #[test]
-    fn a_score_over_the_scale_draws_five_dots_and_a_plus_whatever_its_size() {
-        assert_eq!(drawn("a: 5\nb: 5.2\nc: 1e300", 80)[1..], ["a      5  ⬤ ⬤ ⬤ ⬤ ⬤", "b    5.2  ⬤ ⬤ ⬤ ⬤ ⬤ +", "c  1e300  ⬤ ⬤ ⬤ ⬤ ⬤ +"]);
+    fn a_score_over_the_scale_fills_the_scale_and_adds_a_plus_whatever_its_size() {
+        assert_eq!(drawn("a: 5\nb: 5.2\nc: 1e300", 80)[1..], ["a      5  ●●●●●", "b    5.2  ●●●●●+", "c  1e300  ●●●●●+"]);
     }
 
     #[test]
-    fn a_score_that_is_no_number_is_drawn_as_written_without_a_dot() {
-        assert_eq!(drawn("a: great: Me\nb: 2: Me", 80)[1..], ["a  great       Me", "b      2  ⬤ ⬤  Me"]);
+    fn a_score_that_is_no_number_or_left_out_has_no_scale() {
+        assert_eq!(drawn("a: great: Me\nb:: Me\nc: 2: Me", 80)[1..], ["a  great         Me", "b      0         Me", "c      2  ●●○○○  Me"]);
+    }
+
+    #[test]
+    fn a_score_under_the_scale_reaches_no_step_and_a_half_reaches_the_next() {
+        assert_eq!(drawn("a: 0\nb: -2\nc: 3.5\nd: 3.4", 80)[1..], ["a    0  ○○○○○", "b   -2  ○○○○○", "c  3.5  ●●●●○", "d  3.4  ●●●○○"]);
     }
 
     #[test]
@@ -167,7 +177,7 @@ mod tests {
             drawn("Ask for a demo of the features: 3: Visitor, Sales engineer, Account manager", 50),
             [
                 "                   Score     Actors",
-                "Ask for a demo of  3  ⬤ ⬤ ⬤  Visitor,",
+                "Ask for a demo of  3  ●●●○○  Visitor,",
                 "  the features               Sales engineer,",
                 "                             Account manager",
             ]
@@ -178,7 +188,7 @@ mod tests {
     fn a_name_goes_over_its_score_where_the_columns_are_too_narrow() {
         assert_eq!(
             drawn("section Work\n Import the data of the tool: 1: Administrator, Support engineer", 32),
-            ["Work", "  Import the data of the tool", "    1  ⬤  Administrator,", "          Support engineer"]
+            ["Work", "  Import the data of the tool", "    1  ●○○○○  Administrator,", "              Support engineer"]
         );
     }
 
@@ -187,8 +197,8 @@ mod tests {
         let source = "journey\n a: 5: Supercalifragilisticexpialidocious";
         let cut = render_with(&source::prepare(source), Settings::new(26).long_words(LongWords::Cut)).unwrap();
 
-        assert_eq!(rows(source, 26)[1], "  5  ⬤ ⬤ ⬤ ⬤ ⬤  Supercalif");
-        assert_eq!(cut.lines(GlyphSet::Unicode).nth(1).unwrap(), "  5  ⬤ ⬤ ⬤ ⬤ ⬤  Supercali⋯");
+        assert_eq!(rows(source, 26)[1], "  5  ●●●●●  Supercalifragi");
+        assert_eq!(cut.lines(GlyphSet::Unicode).nth(1).unwrap(), "  5  ●●●●●  Supercalifrag⋯");
     }
 
     #[test]
@@ -207,16 +217,16 @@ mod tests {
         let front_matter = "---\ntitle: Front\n---\njourney\n a: 5\n";
 
         assert_eq!(rows(front_matter, 80)[0].trim(), "Front");
-        assert_eq!(rows(&format!("{front_matter} title Own<br>title"), 80)[..2], ["       Own       ", "      title      "]);
+        assert_eq!(rows(&format!("{front_matter} title Own<br>title"), 80)[..2], ["     Own     ", "    title    "]);
     }
 
     #[test]
     fn markup_and_quotes_are_drawn_as_written_and_entities_decoded() {
-        assert_eq!(drawn("<b>a</b> #amp; \"b\": 5: **Me**", 80)[1], "<b>a</b> & \"b\"  5  ⬤ ⬤ ⬤ ⬤ ⬤  **Me**");
+        assert_eq!(drawn("<b>a</b> #amp; \"b\": 5: **Me**", 80)[1], "<b>a</b> & \"b\"  5  ●●●●●  **Me**");
     }
 
     #[test]
-    fn section_names_take_the_group_role_texts_the_label_role_and_dots_the_node_role() {
+    fn section_names_take_the_group_role_texts_the_label_role_and_scales_the_node_role() {
         let canvas = render("journey\n section S\n a: 1: Me", 80).unwrap();
         let roles = |row: usize| -> Vec<(String, Role)> {
             let runs = canvas.rows(GlyphSet::Unicode).nth(row).unwrap();
