@@ -7,9 +7,9 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
-use crate::source::lexer::langium::{self, LineKind, blanks, caption, comment, string};
-use crate::source::lexer::{line_of, until};
-use crate::source::{is_space, is_word};
+use crate::source::is_word;
+use crate::source::lexer::langium::{self, LineKind, Unrecognized, blanks, caption, comment, lone_keyword, newline, string, yaml};
+use crate::source::lexer::until;
 
 /// A token kind, named after the grammar's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,49 +107,14 @@ const KEYWORDS: [(&str, Kind); 20] = [
 ];
 
 /// Every token of `text`, ending with one `Finished`; text no token type matches is an error.
-///
-/// A directive is tried first, as no token type before it starts with `%%{`.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
-    let mut position = 0;
-    let mut tokens = Vec::new();
-    let mut directives = Directives::default();
-    while position < text.len() {
-        let rest = &text[position..];
-        let (length, kind) = directives
-            .at(rest)
-            .map(|length| (length, None))
-            .or_else(|| token(rest))
-            .ok_or_else(|| Invalid::Unrecognized { line: line_of(text, position) })?;
-        tokens.extend(kind.map(|kind| Token { kind, start: position, end: position + length }));
-        position += length;
-    }
-    tokens.push(Token { kind: Kind::Finished, start: text.len(), end: text.len() });
-    Ok(tokens)
-}
-
-/// The directives of one text, read in order: once a `%%{` finds no `}%%` closing it, none after it can, so the text
-/// is searched in vain for a closer at most once.
-#[derive(Debug, Default)]
-struct Directives {
-    unclosed: bool,
-}
-
-impl Directives {
-    /// The bytes the directive at the start of `rest` takes, if one is there and may close.
-    fn at(&mut self, rest: &str) -> Option<usize> {
-        if self.unclosed {
-            return None;
-        }
-        let length = directive(rest);
-        self.unclosed = length.is_none() && rest.starts_with("%%{");
-        length
-    }
+    langium::tokens(text, token).map_err(|Unrecognized { line }| Invalid::Unrecognized { line })
 }
 
 /// A terminal: the bytes it takes at the start of a text, if it matches there, and its kind; none when skipped.
 type Terminal = (fn(&str) -> Option<usize>, Option<Kind>);
 
-/// The terminals in Langium's order, after the keywords; `DIRECTIVE` is tried apart, in [`tokens`].
+/// The terminals in Langium's order, after the keywords; `DIRECTIVE` is tried apart, in [`langium::tokens`].
 const TERMINALS: [Terminal; 8] = [
     (caption, Some(Kind::Caption)),
     (int, Some(Kind::Int)),
@@ -162,8 +127,10 @@ const TERMINALS: [Terminal; 8] = [
 ];
 
 /// The bytes the first matching token type takes at the start of `rest`, and its kind; none for skipped text.
+///
+/// `gitGraph` comes first, as no keyword before it starts the same way.
 fn token(rest: &str) -> Option<(usize, Option<Kind>)> {
-    if let Some(length) = header(rest) {
+    if let Some(length) = lone_keyword(rest, "gitGraph") {
         return Some((length, Some(Kind::Header)));
     }
     if let Some(&(word, kind)) = KEYWORDS.iter().find(|(word, _)| rest.starts_with(word)) {
@@ -171,12 +138,6 @@ fn token(rest: &str) -> Option<(usize, Option<Kind>)> {
         return Some(longer.map_or((word.len(), Some(kind)), |length| (length, Some(Kind::Reference))));
     }
     TERMINALS.iter().find_map(|&(matches, kind)| matches(rest).map(|length| (length, kind)))
-}
-
-/// `gitGraph(?:(?=%%)|(?!\S))`, tried in its place among the keywords: no keyword before it starts the same way.
-fn header(rest: &str) -> Option<usize> {
-    let after = rest.strip_prefix("gitGraph")?;
-    (after.starts_with("%%") || after.chars().next().is_none_or(is_space)).then_some("gitGraph".len())
 }
 
 /// `REFERENCE`, `\w([-\./\w]*[-\w])?`.
@@ -194,34 +155,6 @@ fn int(rest: &str) -> Option<usize> {
     let digits = until(rest, |char| !char.is_ascii_digit());
     let before_dot = rest[digits..].starts_with('.');
     Some(digits.saturating_sub(usize::from(before_dot))).filter(|&length| length > 0)
-}
-
-fn newline(rest: &str) -> Option<usize> {
-    rest.starts_with('\n').then_some(1)
-}
-
-/// `YAML`, `---[\t ]*\n(?:[\S\s]*?\n)?---(?:\n|(?!\S))`: up to the first closing fence, which starts a line.
-fn yaml(rest: &str) -> Option<usize> {
-    let body = rest.strip_prefix("---")?.trim_start_matches([' ', '\t']).strip_prefix('\n')?;
-    let opened = rest.len() - body.len();
-    std::iter::once(0)
-        .chain(body.match_indices('\n').map(|(at, _)| at + 1))
-        .find_map(|at| body[at..].strip_prefix("---").and_then(closed).map(|length| opened + at + 3 + length))
-}
-
-/// `DIRECTIVE`, `%%{[\S\s]*?}%%(?:\n|(?!\S))`, up to the first `}%%` that closes it.
-fn directive(rest: &str) -> Option<usize> {
-    let body = rest.strip_prefix("%%{")?;
-    body.match_indices("}%%").find_map(|(at, _)| closed(&body[at + 3..]).map(|length| 3 + at + 3 + length))
-}
-
-/// `(?:\n|(?!\S))` at the start of `after`: the line end it takes, or none before a space or the end of the text.
-fn closed(after: &str) -> Option<usize> {
-    match after.chars().next() {
-        Some('\n') => Some(1),
-        Some(char) if !is_space(char) => None,
-        _ => Some(0),
-    }
 }
 
 #[cfg(test)]
@@ -280,15 +213,6 @@ mod tests {
         let text = "%%{\n".repeat(MAX_SOURCE_BYTES / 4);
 
         assert_eq!(tokens(&text).map(|tokens| tokens.len()), Ok(MAX_SOURCE_BYTES / 4 + 1));
-    }
-
-    #[test]
-    fn once_a_directive_is_unclosed_no_later_one_is_searched_for() {
-        let mut directives = Directives::default();
-
-        assert_eq!(directives.at("%%{x}%%"), Some(7));
-        assert_eq!(directives.at("%%{ never closed"), None);
-        assert_eq!(directives.at("%%{x}%%"), None);
     }
 
     #[test]

@@ -69,8 +69,8 @@ pub(crate) mod ignoring_case {
 /// The terminals of mermaid's `common.langium`, which every Langium grammar imports, their value converters, and the
 /// line ends each Langium grammar's cursor finishes statements on.
 pub(crate) mod langium {
-    use super::{is_line_end, until};
-    use crate::source::cursor::{Cursor, TokenKind, Unexpected};
+    use super::{is_line_end, line_of, until};
+    use crate::source::cursor::{Cursor, Token, TokenKind, Unexpected};
     use crate::source::is_space;
 
     /// A Langium token kind: statements finish on its `NEWLINE`, which an error names as a line end.
@@ -84,6 +84,56 @@ pub(crate) mod langium {
             kind if kind == K::FINISHED => "end of text".to_owned(),
             kind if kind == K::NEWLINE => "line end".to_owned(),
             _ => format!("{text:?}"),
+        }
+    }
+
+    /// No token type of the lexer reads the text at that line.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub(crate) struct Unrecognized {
+        pub(crate) line: usize,
+    }
+
+    /// Every token of `text`, ending with one `FINISHED`: `token` gives the bytes the first matching token type takes at the
+    /// start of a text, and its kind, none for a type skipped.
+    ///
+    /// A directive is tried first, as no token type before it starts with `%%{`.
+    pub(crate) fn tokens<K: LineKind>(
+        text: &str,
+        token: impl Fn(&str) -> Option<(usize, Option<K>)>,
+    ) -> Result<Vec<Token<K>>, Unrecognized> {
+        let mut position = 0;
+        let mut tokens = Vec::new();
+        let mut directives = Directives::default();
+        while position < text.len() {
+            let rest = &text[position..];
+            let (length, kind) = directives
+                .at(rest)
+                .map(|length| (length, None))
+                .or_else(|| token(rest))
+                .ok_or_else(|| Unrecognized { line: line_of(text, position) })?;
+            tokens.extend(kind.map(|kind| Token { kind, start: position, end: position + length }));
+            position += length;
+        }
+        tokens.push(Token { kind: K::FINISHED, start: text.len(), end: text.len() });
+        Ok(tokens)
+    }
+
+    /// The directives of one text, read in order: once a `%%{` finds no `}%%` closing it, none after it can, so the text
+    /// is searched in vain for a closer at most once.
+    #[derive(Debug, Default)]
+    pub(super) struct Directives {
+        unclosed: bool,
+    }
+
+    impl Directives {
+        /// The bytes the directive at the start of `rest` takes, if one is there and may close.
+        pub(super) fn at(&mut self, rest: &str) -> Option<usize> {
+            if self.unclosed {
+                return None;
+            }
+            let length = directive(rest);
+            self.unclosed = length.is_none() && rest.starts_with("%%{");
+            length
         }
     }
 
@@ -145,6 +195,41 @@ pub(crate) mod langium {
     fn line_rest(text: &str) -> usize {
         let line = until(text, |char| matches!(char, '\n' | '\r'));
         text[..line].find("%%").unwrap_or(line)
+    }
+
+    /// A keyword mermaid's token builder wants alone, `word(?:(?=%%)|(?!\S))`.
+    pub(crate) fn lone_keyword(rest: &str, word: &str) -> Option<usize> {
+        let after = rest.strip_prefix(word)?;
+        (after.starts_with("%%") || after.chars().next().is_none_or(is_space)).then_some(word.len())
+    }
+
+    /// `NEWLINE`; the shared preparation leaves no `\r`.
+    pub(crate) fn newline(rest: &str) -> Option<usize> {
+        rest.starts_with('\n').then_some(1)
+    }
+
+    /// `YAML`, `---[\t ]*\n(?:[\S\s]*?\n)?---(?:\n|(?!\S))`: up to the first closing fence, which starts a line.
+    pub(crate) fn yaml(rest: &str) -> Option<usize> {
+        let body = rest.strip_prefix("---")?.trim_start_matches([' ', '\t']).strip_prefix('\n')?;
+        let opened = rest.len() - body.len();
+        std::iter::once(0)
+            .chain(body.match_indices('\n').map(|(at, _)| at + 1))
+            .find_map(|at| body[at..].strip_prefix("---").and_then(closed).map(|length| opened + at + 3 + length))
+    }
+
+    /// `DIRECTIVE`, `%%{[\S\s]*?}%%(?:\n|(?!\S))`, up to the first `}%%` that closes it.
+    fn directive(rest: &str) -> Option<usize> {
+        let body = rest.strip_prefix("%%{")?;
+        body.match_indices("}%%").find_map(|(at, _)| closed(&body[at + 3..]).map(|length| 3 + at + 3 + length))
+    }
+
+    /// `(?:\n|(?!\S))` at the start of `after`: the line end it takes, or none before a space or the end of the text.
+    fn closed(after: &str) -> Option<usize> {
+        match after.chars().next() {
+            Some('\n') => Some(1),
+            Some(char) if !is_space(char) => None,
+            _ => Some(0),
+        }
     }
 
     /// `WHITESPACE`, `[\t ]+`.
@@ -321,6 +406,15 @@ mod tests {
         let mut cursor = Cursor::new(TEXT, &TOKENS);
 
         assert_eq!(cursor.expect(Kind::Newline), Err(Unexpected { line: 1, found: "\"a\"".to_owned() }));
+    }
+
+    #[test]
+    fn once_a_langium_directive_is_unclosed_no_later_one_is_searched_for() {
+        let mut directives = langium::Directives::default();
+
+        assert_eq!(directives.at("%%{x}%%"), Some(7));
+        assert_eq!(directives.at("%%{ never closed"), None);
+        assert_eq!(directives.at("%%{x}%%"), None);
     }
 
     #[test]

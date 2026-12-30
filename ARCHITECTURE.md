@@ -125,8 +125,8 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
 - Agreement has two levels: A, the same sources are accepted and refused; B, the same meaning is read.
   Every corpus case agrees on both, and one that differs fails the test.
 - So a strange rule in a lexer or a db is mermaid's: check mermaid's source before you "fix" it.
-- Architecture diagrams and git graphs have Langium grammars, all others jison ones; the two lexer machines share little.
-- Beyond the corpus, some parsers were run against mermaid itself on mutated inputs: sequence, state, requirement, mindmap, journey, timeline and gantt.
+- Architecture diagrams, git graphs and pie charts have Langium grammars, all others jison ones; the two lexer machines share little.
+- Beyond the corpus, some parsers were run against mermaid itself on mutated inputs: sequence, state, requirement, mindmap, journey, timeline, gantt and pie.
   What still differs is in [Known differences](#known-differences-from-mermaid).
 
 ## Drawing a graph

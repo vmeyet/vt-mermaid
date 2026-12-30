@@ -34,6 +34,7 @@ The agreement tests fail on any input where vt-mermaid's parser and mermaid diff
 | [`results/gantt.json`](results/gantt.json) | B | Title, axis format, tick interval, weekday, sections, and tasks in order (id, name, section, start, end, end drawn, tags), or the error `getTasks` throws working their dates out |
 | [`results/requirement.json`](results/requirement.json) | B | Direction, requirements (name, type, id, text, risk, verification method), elements (name, type, doc ref) and relations in order (type, ends) |
 | [`results/journey.json`](results/journey.json) | B | Title, sections in order, and tasks (section, name, score, actors in order) |
+| [`results/pie.json`](results/pie.json) | B | Title, `showData`, and slices in order (label, value), one per label |
 | [`results/mindmap.json`](results/mindmap.json) | B | Topics in order, each after its parent (id, text, shape, the index of its parent, icon, class) |
 
 - Level B holds the diagram db of every accepted input of that kind.

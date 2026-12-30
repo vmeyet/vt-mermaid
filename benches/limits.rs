@@ -318,6 +318,11 @@ fn journey_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
 }
 
 #[divan::bench]
+fn tickets() -> Result<Canvas<Paint>, Error> {
+    render(include_str!("../tests/pie/tickets.mmd"))
+}
+
+#[divan::bench]
 fn releases() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/timeline/releases.mmd"))
 }

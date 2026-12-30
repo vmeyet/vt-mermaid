@@ -1,6 +1,6 @@
 // Parses every corpus input with mermaid and writes what it accepts (level A) and, for flowchart, sequence, state,
-// class, er, block, architecture, timeline, git, gantt, requirement, mindmap and journey, the diagram db (level B) to
-// oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
+// class, er, block, architecture, timeline, git, gantt, requirement, mindmap, journey and pie, the diagram db (level B)
+// to oracle/results/. It only parses: nothing is rendered, fetched or written elsewhere.
 // Usage: node oracle/oracle.mjs <corpus-dir> <results-dir>
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,6 +28,7 @@ const MEANINGS = {
   requirement: requirementMeaning,
   mindmap: mindmapMeaning,
   journey: journeyMeaning,
+  pie: pieMeaning,
 };
 const parse = {};
 const meanings = Object.fromEntries(Object.keys(MEANINGS).map((kind) => [kind, {}]));
@@ -380,6 +381,15 @@ function journeyMeaning(db) {
     title: db.getDiagramTitle(),
     sections: db.getSections().slice(),
     tasks: db.getTasks().map(({ section, task, score, people }) => ({ section, name: task, score: String(score), actors: people })),
+  };
+}
+
+// A value is written as text: it may be infinite, which JSON does not hold.
+function pieMeaning(db) {
+  return {
+    title: db.getDiagramTitle(),
+    showData: db.getShowData(),
+    slices: [...db.getSections()].map(([label, value]) => ({ label, value: String(value) })),
   };
 }
 

@@ -48,6 +48,8 @@ mod markup;
 mod mindmap;
 mod outline;
 mod paint;
+#[cfg(any(test, fuzzing))]
+mod pie;
 mod requirement;
 mod role;
 mod sequence;
@@ -60,8 +62,8 @@ mod title;
 
 pub use error::{
     Error, MAX_AREA, MAX_BRANCHES, MAX_CELLS, MAX_CLASSES, MAX_COLUMNS, MAX_COMMITS, MAX_DECLARATIONS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES,
-    MAX_NODE_CLASSES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES, MAX_STEPS, MAX_STYLED_IDS, MAX_TASKS, MAX_TOPICS, MAX_URL_BYTES,
-    MAX_WIDTH,
+    MAX_NODE_CLASSES, MAX_NODES, MAX_PARTICIPANTS, MAX_SLICES, MAX_SOURCE_BYTES, MAX_STEPS, MAX_STYLED_IDS, MAX_TASKS, MAX_TOPICS,
+    MAX_URL_BYTES, MAX_WIDTH,
 };
 use kind::Kind;
 pub use paint::{Paint, Rgb};
@@ -89,6 +91,7 @@ pub use {
     graph::Counts as GraphCounts,
     journey::{Counts as JourneyCounts, counts as read_journey},
     mindmap::{Counts as MindmapCounts, counts as read_mindmap},
+    pie::{Counts as PieCounts, counts as read_pie},
     requirement::counts as read_requirement,
     sequence::{Counts as SequenceCounts, counts as read_sequence},
     state::counts as read_state,
