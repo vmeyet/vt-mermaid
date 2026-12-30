@@ -1,0 +1,18 @@
+---
+source: src/pie/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+           Slice palette            
+                                    
+Alpha    ████████████████████  20.0%
+Bravo    ████████████████      16.0%
+Charlie  ██████████████        14.0%
+Delta    ████████████          12.0%
+Echo     ██████████            10.0%
+Foxtrot  ████████               8.0%
+Golf     ███████                7.0%
+Hotel    ██████                 6.0%
+India    ███                    3.0%
+Juliett  ██                     2.0%
+Kilo     █                      1.0%
+Lima     █                      1.0%

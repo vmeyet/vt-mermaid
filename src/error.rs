@@ -76,7 +76,7 @@ pub enum Error {
     /// The source is a Mermaid diagram of a kind not drawn yet.
     #[non_exhaustive]
     Unsupported {
-        /// The word the source opens with, such as `pie` or `xychart-beta`, untrusted: at most 32 ASCII letters,
+        /// The word the source opens with, such as `sankey` or `xychart-beta`, untrusted: at most 32 ASCII letters,
         /// digits and `-`.
         kind: String,
     },
@@ -332,7 +332,7 @@ mod tests {
     fn errors_about_the_source_the_width_or_a_path_are_not_limits() {
         let others = [
             Error::Invalid { reason: String::new() },
-            Error::Unsupported { kind: "pie".to_owned() },
+            Error::Unsupported { kind: "sankey".to_owned() },
             Error::TooWide { width: 81, max_width: 80 },
             Error::Unroutable { from: "a".to_owned(), to: "b".to_owned() },
         ];

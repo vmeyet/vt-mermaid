@@ -1,0 +1,7 @@
+---
+source: src/pie/mod.rs
+expression: "rows(\"pie title <b>Bold</b> **title**\\n \\\"<i>a</i> **b**<br>`c`\\\": 1\",\n60).join(\"\\n\")"
+---
+               <b>Bold</b> **title**               
+                                                   
+<i>a</i> **b**<br>`c`  ████████████████████  100.0%

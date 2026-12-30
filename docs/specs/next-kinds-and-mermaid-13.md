@@ -40,7 +40,7 @@ Before copying mermaid 13's own text drawing of a kind: those of mindmap, ishika
 | mindmap | 95 | Outline with branch connectors, siblings in order | Tell two nodes of the same name apart by their path | Done: their form, plus icons, emphasis and lines up to 80 columns |
 | ishikawa | 18 | The effect in a box, its causes as an outline below, no fishbone | Follow a cause up to the effect | Small, shares mindmap's outline |
 | journey | 24 | A heading per section, a row per task: score, dots, actors | Read each task's score and who took part | Done: their form, plus column heads, aligned actors, and a number only for a score its marks cannot say |
-| pie | 66 | A bar per slice on one scale, with its percentage | Compare slices, zero and tiny ones included | Small |
+| pie | 66 | A bar per slice on one scale, with its percentage | Compare slices, zero and tiny ones included | Done: bars on the scale of the largest slice, to an eighth of a column, percentages to a tenth, and labels wrapped to the width; `bar` can draw radar's |
 | radar | 36 | A row per axis, a column per curve, value and bar | Find the best curve on each axis | Small |
 | venn | 48 | A column per set, a row per declared set or overlap | See which sets an overlap joins | Small |
 
@@ -117,6 +117,6 @@ Not studied yet: agentflow (296), usecase (206), swimlane (119), railroad (112),
 
 ## Open questions
 
-1. Do pie, sankey and xychart belong here or in vt-graph? `ARCHITECTURE.md` plans them for vt-graph, which it lists as unpublished. Rows for pie and the `graph` layout for sankey would not need it; xychart gains the most from it.
+1. Do sankey and xychart belong here or in vt-graph? `ARCHITECTURE.md` plans them for vt-graph, which it lists as unpublished. The `graph` layout for sankey would not need it; xychart gains the most from it.
 2. How far do we follow v13 where it accepts what v12 refused? Many block differences are of that sort.
 3. How is zenuml checked, as the oracle rejects every zenuml input today?

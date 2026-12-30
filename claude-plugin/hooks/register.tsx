@@ -36,8 +36,8 @@ const COLOURS: Readonly<Record<string, Color>> = {
   critical: 'error',
 }
 
-// A colour for each branch of a git graph or of a mindmap, section of a timeline or of a journey and actor of a journey,
-// started over past the last: six that also differ in the themes for 16-colour terminals.
+// A colour for each branch of a git graph or of a mindmap, section of a timeline or of a journey, actor of a journey and
+// slice of a pie chart, started over past the last: six that also differ in the themes for 16-colour terminals.
 const SERIES_COLOURS: readonly Color[] = ['permission', 'success', 'warning', 'bashBorder', 'planMode', 'claude']
 
 // Code keeps the label's colour on the theme's own slight shift of the terminal's background, as a user message has.

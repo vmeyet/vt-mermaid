@@ -26,10 +26,11 @@ pub enum Role {
     Critical,
     /// One of several parts a diagram tells apart by number: a git graph's branch, with its line, its commits and its
     /// name; a branch of a mindmap, with its lines and the name it starts with; a section of a timeline, with its title and
-    /// its periods' boxes or its axis; or a section's name or an actor of a user journey.
+    /// its periods' boxes or its axis; a section's name or an actor of a user
+    /// journey; or a pie chart's slice, with its bar.
     ///
     /// Numbered from 0 in the order drawn, and always under [`Role::MAX_SERIES`]: past the number of colours mermaid
-    /// has for the kind, 8 in a git graph, 11 in a mindmap, 12 in a timeline and 7 for a journey's sections, it starts over.
+    /// has for the kind, 8 in a git graph, 11 in a mindmap, 12 in a timeline or a pie chart and 7 for a journey's sections, it starts over.
     /// A journey's actors, 6 numbers, follow its sections' numbers, so that a section and an actor differ while the caller has colours left.
     /// A caller with fewer colours takes the number modulo its own; one with none for it draws it as [`Label`](Self::Label),
     /// since it holds names as well as lines, and nothing is told by its colour alone.

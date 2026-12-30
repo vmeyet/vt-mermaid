@@ -32,7 +32,6 @@
 #[cfg(test)]
 mod agreement;
 mod architecture;
-#[cfg(test)]
 mod bar;
 mod block;
 mod cell;
@@ -50,7 +49,6 @@ mod markup;
 mod mindmap;
 mod outline;
 mod paint;
-#[cfg(any(test, fuzzing))]
 mod pie;
 mod requirement;
 mod role;

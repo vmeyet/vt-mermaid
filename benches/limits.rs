@@ -5,8 +5,8 @@ use std::fmt;
 
 use divan::black_box;
 use vt_mermaid::{
-    Canvas, Error, MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES,
-    MAX_TASKS, MAX_TOPICS, Paint,
+    Canvas, Error, MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SLICES,
+    MAX_SOURCE_BYTES, MAX_TASKS, MAX_TOPICS, Paint,
 };
 
 /// The widest canvas vt-canvas draws, so no input here is refused for its width.
@@ -322,6 +322,19 @@ fn tickets() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/pie/tickets.mmd"))
 }
 
+/// The slice limit and nearly the source's: 1000 slices of about 60 bytes, their labels wrapped.
+#[divan::bench(sample_count = 10)]
+fn pie_at_the_limits() -> Result<Canvas<Paint>, Error> {
+    let slice = |index: usize| format!("  \"slice {index:03} {}\": {index}.5\n", "words ".repeat(6));
+    vt_mermaid::render(black_box(&format!("pie showData\n{}", (0..MAX_SLICES).map(slice).collect::<String>())), 40)
+}
+
+/// 64 KiB of text in one label.
+#[divan::bench(sample_count = 10)]
+fn pie_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
+    vt_mermaid::render(black_box(&format!("pie\n\"{}\": 1", "some words ".repeat(MAX_SOURCE_BYTES / 11 - 2))), 80)
+}
+
 #[divan::bench]
 fn releases() -> Result<Canvas<Paint>, Error> {
     render(include_str!("../tests/timeline/releases.mmd"))
@@ -400,7 +413,7 @@ impl fmt::Display for Hostile {
 
 /// Marks a scanner looks ahead from, the first an ordinary letter to compare with: searching again from each mark took
 /// 0.1 to 10 s, so any of them far over the first grows faster than its source again.
-const HOSTILE: [Hostile; 17] = [
+const HOSTILE: [Hostile; 18] = [
     Hostile { before: "flowchart TD\n  a[\"", mark: "x", after: "\"]\n" },
     Hostile { before: "flowchart TD\n  a[\"", mark: "&", after: "\"]\n" },
     Hostile { before: "flowchart TD\n  a[\"", mark: "<", after: "\"]\n" },
@@ -410,6 +423,7 @@ const HOSTILE: [Hostile; 17] = [
     Hostile { before: "flowchart TD\n  a -. x", mark: ".", after: "x .-> b\n" },
     Hostile { before: "stateDiagram-v2\n  A --> A : ", mark: "<b>x</b> y ", after: "\n" },
     Hostile { before: "mindmap\n  a[", mark: "<", after: "]\n" },
+    Hostile { before: "pie\n  ", mark: "%%{\n", after: "\"a\": 1\n" },
     Hostile { before: "journey\n  a: 5: ", mark: "a,", after: "\n" },
     Hostile { before: "sequenceDiagram\n  A->>B: ", mark: "a b", after: "\n" },
     Hostile { before: "classDiagram\n  A : ", mark: ":", after: "\n" },

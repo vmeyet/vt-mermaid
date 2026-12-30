@@ -1,0 +1,9 @@
+---
+source: src/pie/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+                NETFLIX                 
+                                        
+Time spent looking      █████████  90.0%
+  for movie                             
+Time spent watching it  █          10.0%

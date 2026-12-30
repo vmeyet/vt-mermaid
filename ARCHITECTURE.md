@@ -26,7 +26,7 @@ source ─► source::prepare ─► kind ─┬─► <kind>::parse ─► <kin
           (text as mermaid's       │   flowchart, state, class, ER, block,              │
            lexers get it)          │   architecture, requirement                        │
                                    ├─► <kind>::parse ─► diagram ─► layout ─► draw ──────┤
-                                   │   sequence, journey, timeline, git, gantt          │
+                                   │   sequence, journey, timeline, git, gantt, pie     │
                                    ├─► mindmap::parse ─► diagram ─► outline ────────────┘
                                    └─► Error::Unsupported, a kind mermaid knows and we do not draw
 ```
@@ -44,11 +44,12 @@ A block diagram comes with its blocks already placed by `block::layout`, so it s
 | `source` | What every parser shares: mermaid's preparation of the text, entities, YAML blocks, the lexer machines, the token cursor, URLs |
 | `kind` | The table of every header mermaid knows, and how each kind is drawn |
 | `flowchart`, `state`, `class`, `er`, `block`, `architecture`, `requirement` | `parse`, then `diagram`, which makes the graph drawn |
-| `sequence`, `journey`, `timeline`, `git`, `gantt` | Drawn their own way, end to end |
+| `sequence`, `journey`, `timeline`, `git`, `gantt`, `pie` | Drawn their own way, end to end |
 | `mindmap` | `parse`, then `diagram`, which makes an outline |
 | `outline` | A tree of texts drawn with connectors; it knows no diagram kind |
 | `graph` | Layout, edge routing and drawing for every graph; it knows no diagram kind |
 | `label`, `markup`, `title`, `style` | Text cut into lines, its bold and code, a title over a drawing, CSS declarations as colours and lines |
+| `bar` | A bar on a scale, for any chart with a value per row |
 | `cell` | A count as a cell coordinate, never past the last one |
 | `agreement` | Tests only: our parsers against mermaid's recorded results |
 
@@ -103,6 +104,7 @@ Each kind lists its placements in its `mod.rs`, the easiest to read first.
 | Timeline | Across; down; the same two with long words broken | 4 |
 | Git graph | Across with whole texts; down; across with cut texts | 3 |
 | Gantt | Names in a gutter; a narrower gutter; each name over its bar | 3 |
+| Pie | Shorter bars, labels wrapped; even shorter bars; both with long words broken | 4 |
 | Mindmap | Long connectors; short ones; the same two with long words broken | 4 |
 
 - A graph that flows sideways is also tried upright at each placement, and nothing in the drawing says it was turned.
@@ -159,7 +161,7 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
   | Flowchart labels | Read | Only in a Markdown string |
   | Block labels, state composite titles, class namespaces and relation ends | Read | As written |
   | Class members, architecture labels | As written | Read |
-  | Sequence, journey, timeline, git, gantt, and every title | As written | As written |
+  | Sequence, journey, timeline, git, gantt, pie, and every title | As written | As written |
 
 - **Code** has its own role, since every cell is already in a monospace font.
 - **Styles** draw `stroke`, `color`, `fill`, `stroke-width` from 3px (heavy) and `stroke-dasharray` (dashed); a cell shared by edges of different styles takes no colour.
@@ -172,7 +174,7 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
 - **Nothing is told by colour alone**: a gantt bar's state has its own ASCII fill, and a critical task's name is bold.
 - **A role is added only where a caller would paint it differently**: a chart's `Role::Grid` is fainter than an `Edge`, on which its axis is drawn.
 - **Parts told apart by number** share one role, `Role::Series(n)`, whatever the kind: the caller gives `n` a colour.
-  A kind numbers them in the order drawn and starts over after as many as mermaid's theme has for it: 8 git branches, 11 mindmap branches, 12 timeline sections, 7 journey sections and 6 actors.
+  A kind numbers them in the order drawn and starts over after as many as mermaid's theme has for it: 8 git branches, 11 mindmap branches, 12 timeline sections, 7 journey sections and 6 actors, 12 pie slices.
 
 ## Each kind
 
@@ -211,6 +213,9 @@ Each follows the grammar of the same name in mermaid 12.4.1.
   Ticks take the finest of d3's intervals whose labels fit.
   Each has a dotted line up behind the bars, as mermaid's grid, never over one; a `vert` marker's dashed line takes its place.
   There are none where names go over their bars, nor closer than 5 columns apart: there they hide more than they tell.
+- **Pie** (`pie.langium`): a row per slice in the source's order, its bar on the largest's scale.
+  Every slice has its row and, above zero, a bar of an eighth at least.
+  A percentage has one decimal, or is `<0.1%` or `>99.9%` rather than none or all.
 
 ## Known differences from mermaid
 
@@ -254,6 +259,7 @@ Drawing:
 - Journey: mermaid 13 draws `-2` as 0, `7` as 5 and text as 3; we show what was written.
 - Timeline: `timeline TD` is drawn down, where mermaid 12 reads it and ignores it.
 - Timeline: each period is drawn once, where mermaid draws it under every section of the same name.
+- Pie: mermaid leaves slices under 1% out of its circle and rounds percentages; the circle's settings are not followed.
 - Git graph: ids that mermaid makes up are not drawn, as they hold random digits.
 - Gantt: the today line, `click` and the shading of excluded days are not drawn.
 - Mermaid 12 leaves the front matter's title out of timelines and mindmaps, and drops repeated architecture edges; we draw both, as mermaid 13 does.
@@ -262,8 +268,8 @@ Drawing:
 
 - **Parsers written by hand, not a dependency**: the crate used before accepted and refused only 96% of the corpus's flowcharts and 79% of its sequence diagrams as mermaid does.
 - **Routing on the grid, not on a picture scaled down**: the router sees every cell, so lines and labels do not overlap after rounding.
-- **Charts wait for vt-graph**: xychart, pie and sankey are planned for that crate, which is not published yet.
-  Gantt charts stay here, as vt-graph has no time axis.
+- **Charts wait for vt-graph**: xychart and sankey are planned for that crate, which is not published yet.
+  Gantt and pie charts stay here: one needs a time axis, the other only rows.
 - **Our own calendar**: milliseconds since 1970 in UTC cover what gantt charts need, so no date crate is pulled in.
 - **A bar starts at the edge, the middle or the last eighth of a cell**: the glyphs between those are missing from many terminal fonts.
 - **A URL per node, not per text**: every cell of the node is linked, and vt-canvas can hold a URL for each of the most nodes allowed.

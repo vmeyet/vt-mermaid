@@ -1,0 +1,17 @@
+---
+source: src/pie/mod.rs
+expression: "rows(UNUSUAL, 60).join(\"\\n\")"
+---
+zero                                    0.0%  [0]           
+minus zero                              0.0%  [0]           
+tiny                            ▏      <0.1%  [1e-8]        
+large                           █████  88.7%  [123456789012]
+decimal                         ▏       1.2%  [1728394506.5]
+                                ▏      <0.1%  [5]           
+日本語のとても長いラベル        ▍       7.1%  [9876543210]  
+two                             ▏       0.8%  [1111111111]  
+  lines                                                     
+a "b" 50%                       ▏      <0.1%  [1]           
+<b>c</b> & d                    ▏       2.2%  [3000000000]  
+averyveryverylongwordwithoutas  ▏      <0.1%  [2]           
+  pace

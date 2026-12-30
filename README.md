@@ -31,7 +31,7 @@ You get back a drawing made of characters:
 
 ## Why use it
 
-- **It draws 13 kinds of diagram**, from flowcharts to gantt charts: [see them all](#what-it-draws).
+- **It draws 14 kinds of diagram**, from flowcharts to gantt charts: [see them all](#what-it-draws).
 - **It reads Mermaid as Mermaid does.**
   On mermaid's own test diagrams, over 3,600 of them, it accepts and refuses the same sources as mermaid 12.4.1 and finds the same nodes, edges and labels.
 - **It fits your width.**
@@ -228,6 +228,20 @@ Work
   Review with the team  ●●●○○  Me, Sam
 ```
 
+### Pie chart
+
+A row per slice, its bar on the scale of the largest one.
+A slice too small for mermaid's pie still has its row.
+
+```text
+                Tickets of the week
+
+Bug reports       ████████████████████  50.0%  [42]
+Questions         ████████████▉         32.1%  [27]
+Feature requests  ██████▎               15.5%  [13]
+Security          █                      2.4%  [2]
+```
+
 ### More kinds
 
 Click one to see its drawing.
@@ -315,7 +329,7 @@ First beta   Public beta  Version 1.0
 
 </details>
 
-Other kinds, such as `pie`, `xychart` and `sankey`, are not drawn yet: they return `Error::Unsupported`.
+Other kinds, such as `xychart` and `sankey`, are not drawn yet: they return `Error::Unsupported`.
 
 ### Labels, styles and links
 
@@ -407,10 +421,10 @@ A run is some text plus how to draw it:
 | `Code` | Text inside `<code>` in a label |
 | `Done`, `Active`, `Critical` | A gantt chart's bar for a task done, under way or critical |
 | `Grid` | A gantt chart's date lines, up from its axis behind the bars |
-| `Series(n)` | A branch of a git graph or of a mindmap, a section of a timeline or of a journey, an actor of a journey |
+| `Series(n)` | A branch of a git graph or of a mindmap, a section of a timeline or of a journey, an actor of a journey, a pie chart's bar |
 | `Plain` | Empty cells |
 
-- `Series(n)` lets you give each branch, section or actor a colour of its own, as mermaid does.
+- `Series(n)` lets you give each branch, section, actor or slice a colour of its own, as mermaid does.
   `n` counts from 0 in the order drawn, and starts over after as many as mermaid has colours for, such as 8 git branches.
   It is always under `Role::MAX_SERIES` (12); with fewer colours, take `n` modulo their count.
   If you want no colours for them, draw `Series` as you draw `Label`: it holds names as well as lines.
