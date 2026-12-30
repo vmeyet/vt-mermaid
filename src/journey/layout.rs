@@ -61,12 +61,11 @@ pub(super) struct Layout {
     pub(super) scales: Vec<Scale>,
 }
 
-/// A label's lines from `at` down, those after the first `hang` columns further right.
+/// A label's lines from `at` down.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Text {
     pub(super) label: Label,
     pub(super) at: Point,
-    pub(super) hang: u16,
     pub(super) role: Role,
 }
 
@@ -79,11 +78,11 @@ pub(super) struct Scale {
 
 impl Text {
     fn new(label: Label, at: Point, role: Role) -> Self {
-        Self { label, at, hang: 0, role }
+        Self { label, at, role }
     }
 
     fn right(&self) -> u16 {
-        self.at.x.saturating_add(hanging_width(&self.label, self.hang))
+        self.at.x.saturating_add(self.label.width)
     }
 }
 
@@ -129,12 +128,8 @@ impl Texts {
     }
 
     /// A task's name in a table, its further lines standing in so that none reads as another task.
-    fn hanging_name(self, task: &Task, columns: u16) -> Name {
-        let label = self.wrapped(&task.name, columns);
-        if label.height() < 2 {
-            return Name { label, hang: 0 };
-        }
-        Name { label: self.wrapped(&task.name, columns.saturating_sub(INDENT)), hang: INDENT }
+    fn hanging_name(self, task: &Task, columns: u16) -> Label {
+        Label::hanging(|columns| self.wrapped(&task.name, columns), columns, INDENT)
     }
 
     fn score(self, score: &Score) -> PlacedScore {
@@ -145,19 +140,6 @@ impl Texts {
     /// A task's actors in the order written, a line ending between two of them where it can.
     fn actors(self, task: &Task, columns: u16) -> Label {
         Label::listed(&task.actors, self.wrap(columns))
-    }
-}
-
-/// A task's name wrapped, its lines after the first `hang` columns in.
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Name {
-    label: Label,
-    hang: u16,
-}
-
-impl Name {
-    fn width(&self) -> u16 {
-        hanging_width(&self.label, self.hang)
     }
 }
 
@@ -267,9 +249,9 @@ impl Columns {
     /// `task` from row `top` down to the layout's height, its score and actors beside its name's first row or under its
     /// last.
     fn task(self, task: &Task, top: u16) -> Layout {
-        let Name { label, hang } = match self.form {
+        let label = match self.form {
             Form::Table => self.texts.hanging_name(task, self.names),
-            Form::Stacked => Name { label: self.texts.wrapped(&task.name, self.names), hang: 0 },
+            Form::Stacked => self.texts.wrapped(&task.name, self.names),
         };
         let under_name = top.saturating_add(label.height());
         let row = if self.form == Form::Stacked { under_name } else { top };
@@ -280,7 +262,7 @@ impl Columns {
         let score_at = Point::new(self.score_x, row);
         let scales = score.marks.map(|marks| Scale { at: score_at, marks }).into_iter().collect();
         let texts = vec![
-            Text { hang, ..Text::new(label, Point::new(self.indent, top), Role::Label) },
+            Text::new(label, Point::new(self.indent, top), Role::Label),
             Text::new(score.text, Point::new(score_text_x, row), Role::Label),
             Text::new(actors, Point::new(self.actors_x, row), Role::Label),
         ];
@@ -303,7 +285,7 @@ fn names_width(diagram: &Diagram, texts: Texts, columns: u16) -> u16 {
     let indent = indent(diagram);
     let section = diagram.sections.first().and_then(|section| section.name.as_ref());
     let section = section.map_or(0, |name| texts.wrapped(name, columns.saturating_add(indent)).width.saturating_sub(indent));
-    tasks(diagram).map(|task| texts.hanging_name(task, columns).width()).fold(section, u16::max)
+    tasks(diagram).map(|task| texts.hanging_name(task, columns).width).fold(section, u16::max)
 }
 
 /// Columns of the widest score, its marks and its text.
@@ -315,12 +297,6 @@ fn scores_width(diagram: &Diagram, texts: Texts) -> u16 {
 fn actors_width(diagram: &Diagram, texts: Texts) -> u16 {
     let widest = tasks(diagram).map(|task| texts.actors(task, MAX_COLUMNS).width).max().unwrap_or(0);
     if widest > 0 { widest.max(head_width(ACTORS_HEAD)) } else { 0 }
-}
-
-/// Columns `label` takes with its lines after the first `hang` columns in.
-fn hanging_width(label: &Label, hang: u16) -> u16 {
-    let line = |(row, line): (usize, &String)| cell(text_width(line)).min(label.width) + if row == 0 { 0 } else { hang };
-    label.lines.iter().enumerate().map(line).max().unwrap_or(0)
 }
 
 fn head_width(head: &str) -> u16 {

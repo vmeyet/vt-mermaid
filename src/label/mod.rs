@@ -6,6 +6,7 @@ use std::ops::Range;
 
 use vt_canvas::{Canvas, Emphasis, Point, text_width};
 
+use crate::cell::cell;
 use crate::markup::{Mark, Marked, Markup};
 use crate::settings::LongWords;
 use crate::{Paint, Role};
@@ -218,6 +219,26 @@ impl Label {
         let marked = Marked { text: items.join(" "), marks: marks.collect() };
         let pieces = |item: &String| if text_width(item) > wrap.columns { wrap.words(item) } else { vec![item.clone()] };
         Self::new(filled(items.iter().flat_map(pieces), wrap.columns), wrap.word.max(wrap.columns), &marked)
+    }
+
+    /// What `wrapped` makes of a text at `columns`, its lines after the first `hang` columns further right when there are
+    /// several, so that none reads as another row.
+    pub(crate) fn hanging(wrapped: impl Fn(u16) -> Self, columns: u16, hang: u16) -> Self {
+        let label = wrapped(columns);
+        if label.height() < 2 {
+            return label;
+        }
+        wrapped(columns.saturating_sub(hang)).indented_after_first(hang)
+    }
+
+    fn indented_after_first(&self, columns: u16) -> Self {
+        let indent = " ".repeat(usize::from(columns));
+        let lines: Vec<String> =
+            self.lines.iter().enumerate().map(|(line, text)| if line == 0 { text.clone() } else { format!("{indent}{text}") }).collect();
+        let shown = |(line, text): (usize, &String)| cell(text_width(text)).min(self.width + if line == 0 { 0 } else { columns });
+        let width = lines.iter().enumerate().map(shown).max().unwrap_or(0);
+        let markings = self.markings.iter().map(|marking| if marking.line == 0 { marking.clone() } else { marking.moved(indent.len()) });
+        Self { width, markings: markings.collect(), lines }
     }
 
     /// The lines of `labels`, one label under the other.
@@ -487,6 +508,16 @@ mod tests {
 
         assert_eq!(label.lines, ["Investigate the effect of SOX2", "on EMT in GBM"]);
         assert_eq!(label.width, 30);
+    }
+
+    #[test]
+    fn a_hanging_label_s_further_lines_stand_in_within_the_columns_and_one_line_keeps_them_all() {
+        let hanging = |columns| {
+            Label::hanging(|columns| Label::wrapped_as_written("one two six", Wrap::to(usize::from(columns), LongWords::Break)), columns, 2)
+        };
+
+        assert_eq!((hanging(11).lines, hanging(11).width), (vec!["one two six".to_owned()], 11));
+        assert_eq!((hanging(9).lines, hanging(9).width), (vec!["one two".to_owned(), "  six".to_owned()], 7));
     }
 
     #[test]
