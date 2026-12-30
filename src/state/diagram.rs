@@ -44,7 +44,7 @@ fn graph(state: &parse::Diagram, styles: Styles) -> Diagram {
             Some(Kind::NoteGroup) => Becomes::NoteGroup,
             Some(Kind::Divider) if !node.group => Becomes::Nothing,
             _ if node.group => {
-                groups.push(group(node));
+                groups.push(group(node, styles.drawn(|| state.styling.of(&node.id))));
                 Becomes::Group(groups.len() - 1)
             }
             shape => {
@@ -139,11 +139,11 @@ fn noted_states(state: &parse::Diagram) -> HashMap<&str, Vec<&str>> {
     notes
 }
 
-fn group(node: &parse::Node) -> Group {
+fn group(node: &parse::Node, style: Style) -> Group {
     let kind = if node.shape == Some(Kind::Divider) { GroupKind::Region } else { GroupKind::Framed };
     let title = if kind == GroupKind::Framed { Label::single_line(&entity::decoded(&node.label), Markup::Tags) } else { Label::default() };
     let flow = node.direction.map_or(Direction::Down, direction::Direction::flow);
-    Group { id: node.id.clone(), title, parent: None, flow, kind, style: Style::default() }
+    Group { id: node.id.clone(), title, parent: None, flow, kind, style }
 }
 
 /// A state is a rectangle, its descriptions under its label below a rule, as mermaid draws them; a note is rounded.

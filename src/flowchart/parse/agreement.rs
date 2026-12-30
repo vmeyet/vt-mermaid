@@ -1,12 +1,13 @@
 //! Agreement with mermaid itself on every corpus flowchart, from the oracle's committed results: level A (accepts and
-//! refuses the same sources) and level B (the same nodes, edges, labels and subgraphs).
+//! refuses the same sources) and level B (the same nodes, edges, labels, subgraphs and styles).
 
 use serde_json::Value;
 
 use super::db::TextKind;
 use super::{Flowchart, Limits, parse, read};
-use crate::agreement::{assert_agrees, sanitized};
+use crate::agreement::{assert_agrees, defined, given, sanitized, style_classes};
 use crate::error::Error;
+use crate::style::Styling;
 
 /// Mermaid's own limit, `maxEdges`, and no other, so the corpus is read as mermaid reads it.
 const MERMAID: Limits = Limits { nodes: usize::MAX, edges: 500 };
@@ -22,11 +23,12 @@ fn comparable(meaning: &Value) -> Vec<String> {
     let mut lines = vec![format!("direction {}", meaning["direction"].as_str().unwrap_or_default())];
     lines.extend(meaning["nodes"].as_array().unwrap().iter().map(|node| {
         format!(
-            "node {} {:?} {} {}",
+            "node {} {:?} {} {} {}",
             node["id"].as_str().unwrap(),
             text(&node["text"]),
             node["shape"].as_str().unwrap_or("-"),
-            node["labelType"].as_str().unwrap()
+            node["labelType"].as_str().unwrap(),
+            given(node)
         )
     }));
     lines.extend(meaning["edges"].as_array().unwrap().iter().map(|edge| {
@@ -44,19 +46,28 @@ fn comparable(meaning: &Value) -> Vec<String> {
     lines.extend(meaning["subgraphs"].as_array().unwrap().iter().map(|subgraph| {
         let nodes: Vec<&str> = subgraph["nodes"].as_array().unwrap().iter().map(|node| node.as_str().unwrap()).collect();
         format!(
-            "subgraph {} {:?} {nodes:?} {}",
+            "subgraph {} {:?} {nodes:?} {} {:?}",
             subgraph["id"].as_str().unwrap(),
             text(&subgraph["title"]),
-            subgraph["dir"].as_str().unwrap_or("-")
+            subgraph["dir"].as_str().unwrap_or("-"),
+            subgraph["given"].as_array().unwrap().iter().map(|class| class.as_str().unwrap()).collect::<Vec<_>>()
         )
     }));
+    lines.extend(style_classes(&meaning["styleClasses"]));
     lines
 }
 
 fn meaning_of(flowchart: &Flowchart) -> Vec<String> {
     let mut lines = vec![format!("direction {:?}", flowchart.direction)];
     lines.extend(flowchart.nodes.iter().map(|node| {
-        format!("node {} {:?} {} {}", node.id, sanitized(&node.text.value), node.shape.as_deref().unwrap_or("-"), kind_name(node.text.kind))
+        format!(
+            "node {} {:?} {} {} {:?}",
+            node.id,
+            sanitized(&node.text.value),
+            node.shape.as_deref().unwrap_or("-"),
+            kind_name(node.text.kind),
+            Styling { classes: node.classes.clone(), own: node.own }
+        )
     }));
     lines.extend(flowchart.edges.iter().map(|edge| {
         format!(
@@ -72,8 +83,10 @@ fn meaning_of(flowchart: &Flowchart) -> Vec<String> {
     }));
     lines.extend(flowchart.subgraphs.iter().map(|subgraph| {
         let direction = subgraph.direction.map_or_else(|| "-".to_owned(), |direction| format!("{direction:?}"));
-        format!("subgraph {} {:?} {:?} {direction}", subgraph.id, sanitized(&subgraph.title.value), subgraph.nodes)
+        let title = sanitized(&subgraph.title.value);
+        format!("subgraph {} {title:?} {:?} {direction} {:?}", subgraph.id, subgraph.nodes, subgraph.classes)
     }));
+    lines.extend(defined(&flowchart.classes));
     lines
 }
 

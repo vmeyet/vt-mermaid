@@ -12,7 +12,7 @@ use crate::source::entity;
 use crate::source::grid::{self, COORDINATES};
 use crate::source::url::{self, Url};
 use crate::source::yaml::{self, Block, Value};
-use crate::style::{self, Classes, Declarations};
+use crate::style::{self, Classes, Declarations, Style};
 
 /// A flowchart as mermaid's db holds it once the source is read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +26,17 @@ pub(in crate::flowchart) struct Flowchart {
     pub(in crate::flowchart) classes: Classes,
     /// `linkStyle default`: under each edge's own `linkStyle`.
     pub(in crate::flowchart) default_link: Declarations,
+}
+
+impl Flowchart {
+    /// A subgraph's style, without `classDef default`: once a node of its id is named, as a link or a `style` does, the
+    /// node's classes and `style` replace its own classes, as in mermaid.
+    pub(in crate::flowchart) fn subgraph_style(&self, subgraph: &Subgraph) -> Style {
+        match self.nodes.iter().find(|node| node.id == subgraph.id) {
+            Some(node) => self.classes.style_without_default(&node.classes, node.own),
+            None => self.classes.style_without_default(&subgraph.classes, Declarations::default()),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -86,6 +97,8 @@ pub(in crate::flowchart) struct Subgraph {
     pub(in crate::flowchart) direction: Option<Direction>,
     /// How many subgraphs the source opens before it.
     pub(in crate::flowchart) opened: usize,
+    /// The classes given to its id once it closes.
+    pub(in crate::flowchart) classes: Vec<String>,
 }
 
 /// What a statement in a subgraph's body adds to its list of nodes, as the grammar returns it.
@@ -322,11 +335,12 @@ impl Db {
         style::split_styled_ids(ids)?.try_for_each(|id| self.classes.define(id, declarations))
     }
 
-    /// `setClass`: each comma-separated node gets the class.
+    /// `setClass`: each comma-separated id gives the class to the node and to the closed subgraph it names.
     pub(super) fn set_class(&mut self, ids: &str, class: &str) -> Result<(), Error> {
         for id in style::split_styled_ids(ids)? {
-            if let Some(&index) = self.node_index.get(id) {
-                let classes = &mut self.nodes[index].classes;
+            let node = self.node_index.get(id).map(|&index| &mut self.nodes[index].classes);
+            let subgraph = self.subgraphs.iter_mut().find(|subgraph| subgraph.id == id).map(|subgraph| &mut subgraph.classes);
+            for classes in node.into_iter().chain(subgraph) {
                 style::check_node_classes(classes.len() + 1)?;
                 classes.push(class.to_owned());
             }
@@ -371,7 +385,7 @@ impl Db {
             existing.nodes.extend(kept);
         } else {
             let title = Text { value: title.value.trim_matches(is_space).to_owned(), kind: title.kind };
-            self.subgraphs.push(Subgraph { id: id.clone(), title, nodes: kept, direction, opened: header.opened });
+            self.subgraphs.push(Subgraph { id: id.clone(), title, nodes: kept, direction, opened: header.opened, classes: Vec::new() });
         }
         Ok(id)
     }
@@ -584,6 +598,63 @@ mod tests {
         db.set_class(&repeated, "hot").unwrap();
 
         assert_eq!(db.set_class("A", "hot"), Err(Error::TooManyNodeClasses { classes: crate::error::MAX_NODE_CLASSES + 1 }));
+    }
+
+    fn with_subgraph(id: &str) -> Db {
+        let mut db = Db::new(LIMITS, Config::default());
+        db.add_class("hot", "stroke:#f00").unwrap();
+        db.add_class("cold", "stroke:#00f,color:#000").unwrap();
+        db.add_class("default", "color:#0f0").unwrap();
+        db.add_subgraph(Header { id: text(id), title: None, opened: 0 }, Vec::new()).unwrap();
+        db
+    }
+
+    fn subgraph_style(db: Db) -> Style {
+        let flowchart = db.into_flowchart();
+        flowchart.subgraph_style(&flowchart.subgraphs[0])
+    }
+
+    #[test]
+    fn a_subgraph_takes_its_classes_in_turn_and_no_default_one() {
+        let mut db = with_subgraph("S");
+        assert_eq!(subgraph_style(with_subgraph("S")), Style::default());
+
+        db.set_class("S", "cold").unwrap();
+        db.set_class("S", "hot").unwrap();
+
+        assert_eq!(subgraph_style(db), declarations("stroke:#f00,color:#000").style());
+    }
+
+    #[test]
+    fn a_class_given_before_the_subgraph_closes_is_lost() {
+        let mut db = Db::new(LIMITS, Config::default());
+        db.add_class("hot", "stroke:#f00").unwrap();
+
+        db.set_class("S", "hot").unwrap();
+        db.add_subgraph(Header { id: text("S"), title: None, opened: 0 }, Vec::new()).unwrap();
+
+        assert_eq!(subgraph_style(db), Style::default());
+    }
+
+    #[test]
+    fn a_subgraph_named_as_a_node_takes_the_node_s_classes_and_style_instead() {
+        let mut db = with_subgraph("S");
+
+        db.set_class("S", "cold").unwrap();
+        db.add_styles("S", "stroke-dasharray:3").unwrap();
+        db.set_class("S", "hot").unwrap();
+
+        assert_eq!(subgraph_style(db), declarations("stroke:#f00,stroke-dasharray:3").style());
+    }
+
+    #[test]
+    fn a_subgraph_given_one_class_too_many_is_refused() {
+        let mut db = with_subgraph("S");
+        let repeated = vec!["S"; crate::error::MAX_NODE_CLASSES].join(",");
+
+        db.set_class(&repeated, "hot").unwrap();
+
+        assert_eq!(db.set_class("S", "hot"), Err(Error::TooManyNodeClasses { classes: crate::error::MAX_NODE_CLASSES + 1 }));
     }
 
     #[test]

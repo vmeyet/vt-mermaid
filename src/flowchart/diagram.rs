@@ -26,7 +26,7 @@ fn diagram(flowchart: &Flowchart, styles: Styles) -> Diagram {
     subgraphs.sort_by_key(|subgraph| subgraph.opened);
     let flow = direction(flowchart.direction);
     let holder_of = holders_as_opened(flowchart, &subgraphs);
-    let groups = groups(&subgraphs, &holder_of, flow);
+    let groups = groups(&subgraphs, &holder_of, flow, |subgraph| styles.drawn(|| flowchart.subgraph_style(subgraph)));
     let named_groups: HashSet<&str> = groups.iter().map(|group| group.id.as_str()).collect();
     let nodes: Vec<Node> = flowchart
         .nodes
@@ -69,7 +69,12 @@ fn holders_as_opened<'a>(flowchart: &'a Flowchart, opened: &[&parse::Subgraph]) 
 }
 
 /// A group flows its own way, else its parent's.
-fn groups(subgraphs: &[&parse::Subgraph], holder_of: &HashMap<&str, usize>, flow: Direction) -> Vec<Group> {
+fn groups(
+    subgraphs: &[&parse::Subgraph],
+    holder_of: &HashMap<&str, usize>,
+    flow: Direction,
+    style_of: impl Fn(&parse::Subgraph) -> Style,
+) -> Vec<Group> {
     let parents: Vec<Option<usize>> = subgraphs.iter().map(|subgraph| holder_of.get(subgraph.id.as_str()).copied()).collect();
     let flow_of = |start: usize| {
         let mut chain = std::iter::successors(Some(start), |&index| parents[index]);
@@ -84,7 +89,7 @@ fn groups(subgraphs: &[&parse::Subgraph], holder_of: &HashMap<&str, usize>, flow
             parent: parents[index],
             flow: flow_of(index),
             kind: GroupKind::Framed,
-            style: Style::default(),
+            style: style_of(subgraph),
         })
         .collect()
 }
