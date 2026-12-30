@@ -178,14 +178,14 @@ mod tests {
 
         assert_eq!(tasks(&diagram).len(), 1);
         assert_eq!(diagram.verts[0].name.lines, ["m"]);
-        assert_eq!(diagram.span.map(|span| span.start), Time::from_iso("2014-01-01"));
+        assert_eq!(diagram.span.map(|span| span.start), Time::from_text("2014-01-01"));
     }
 
     #[test]
     fn a_bar_ends_before_the_excluded_days_at_its_end() {
         let diagram = read("gantt\n  excludes weekends\n  a : 2014-01-02, 2d");
 
-        assert_eq!(tasks(&diagram)[0].end, Time::from_iso("2014-01-04").unwrap());
+        assert_eq!(tasks(&diagram)[0].end, Time::from_text("2014-01-04").unwrap());
     }
 
     #[test]

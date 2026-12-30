@@ -4,6 +4,7 @@
 mod axis_format;
 mod date;
 mod date_format;
+mod date_text;
 mod excludes;
 
 pub(super) use axis_format::label;

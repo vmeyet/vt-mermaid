@@ -423,7 +423,7 @@ mod tests {
     use super::*;
 
     fn at(iso: &str) -> Time {
-        Time::from_iso(iso).unwrap()
+        Time::from_text(iso).unwrap()
     }
 
     fn read(format: &str, text: &str) -> Option<i64> {

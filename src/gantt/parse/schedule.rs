@@ -87,7 +87,7 @@ impl Schedule<'_> {
     }
 
     /// A task's start as `getStartDate` reads it: a number of milliseconds under `dateFormat x` or `X`, the latest end
-    /// of the tasks `after` names, a date as `dateFormat` writes it, or an ISO date.
+    /// of the tasks `after` names, a date as `dateFormat` writes it, or else as `new Date` reads it.
     fn start(&self, text: &str, dates: &[Dates]) -> Result<Option<Time>, Error> {
         let format = &self.calendar.format;
         if format.is_timestamp() && !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit()) {
@@ -97,7 +97,7 @@ impl Schedule<'_> {
             let after = self.places(&ids, "after")?.reduce(|latest, at| if later(dates[at].end, dates[latest].end) { at } else { latest });
             return Ok(after.and_then(|at| dates[at].end));
         }
-        format.read(text).or_else(|| Time::from_iso(text)).map(Some).ok_or_else(|| not_a_date(text))
+        format.read(text).or_else(|| Time::from_text(text)).map(Some).ok_or_else(|| not_a_date(text))
     }
 
     /// A task's end as `getEndDate` reads it from `start`: the earliest start of the tasks `until` names, a date as
@@ -230,9 +230,10 @@ mod tests {
     }
 
     #[test]
-    fn a_start_the_date_format_cannot_read_is_read_as_iso_or_refused() {
+    fn a_start_the_date_format_cannot_read_is_read_as_new_date_reads_it_or_refused() {
         assert_eq!(days("  a : 2014-01-02T00:00, 1d\n"), Ok(vec![(1, 2)]));
-        assert_eq!(days("  a : 2014-1-2, 1d\n"), Err(Invalid::Date { text: "2014-1-2".to_owned() }.into()));
+        assert_eq!(days("  a : 2014-1-2, 1d\n"), Ok(vec![(1, 2)]));
+        assert_eq!(days("  a : 2014-13-2, 1d\n"), Err(Invalid::Date { text: "2014-13-2".to_owned() }.into()));
     }
 
     #[test]
@@ -258,7 +259,7 @@ mod tests {
     fn the_end_drawn_stops_before_the_first_excluded_day_pushing_it() {
         let drawn_end = parse("gantt\n  excludes weekends\n  a : 2014-01-03, 1d\n", Limits::DRAWN).map(|gantt| gantt.tasks[0].drawn_end);
 
-        assert_eq!(drawn_end, Ok(Time::from_iso("2014-01-04")));
+        assert_eq!(drawn_end, Ok(Time::from_text("2014-01-04")));
     }
 
     #[test]

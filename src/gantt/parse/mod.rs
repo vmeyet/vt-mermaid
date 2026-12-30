@@ -48,7 +48,7 @@ pub(super) enum Invalid {
     NoPrevious { task: String },
     /// `after` or `until` names no task, where mermaid takes today.
     NoTask { keyword: &'static str, ids: String },
-    /// A date that is neither written as `dateFormat` says nor ISO.
+    /// A start that is neither written as `dateFormat` says nor a date `new Date` reads.
     Date { text: String },
     /// A task still without dates after the last pass, as one starting after itself.
     Unscheduled { task: String },
