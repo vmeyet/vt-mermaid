@@ -7,7 +7,7 @@ use vt_canvas::{Direction, Rect, Shape};
 
 use super::diagram::{Content, Grid};
 use crate::graph::diagram::{Diagram, End, Figure};
-use crate::graph::shape::{self, Size};
+use crate::graph::shape;
 use crate::graph::{Extent, Fit, GROUP_PADDING, MARGIN, Placement, frame_padding, framed_width, tips, to_cells};
 
 /// Rows between two rows of blocks: room for an edge to turn and for its arrow; 1 when no edge is drawn.
@@ -166,25 +166,7 @@ pub(super) fn place(grid: &Grid, diagram: &Diagram, fit: Fit) -> Placement {
     let spacing = Spacing::of(diagram, fit);
     let measured = measured(grid, diagram, spacing);
     let (margin, size) = (i32::from(MARGIN), measured.size());
-    let mut placement = Placement {
-        nodes: vec![Rect::new(0, 0, 0, 0); diagram.nodes.len()],
-        groups: vec![Rect::new(0, 0, 0, 0); diagram.groups.len()],
-        labels: vec![None; diagram.edges.len()],
-        lines: vec![None; diagram.edges.len()],
-        loops: vec![None; diagram.edges.len()],
-        sides: diagram.edges.iter().map(|edge| edge.sides).collect(),
-        shares_ways: false,
-        dividers: Vec::new(),
-        size: Size { width: to_cells(size.width + 2 * margin), height: to_cells(size.height + 2 * margin) },
-        steps: 0,
-    };
-    for (item, rect) in rects(&measured, Area { x: margin, y: margin, size }, spacing.padding) {
-        match item {
-            End::Node(index) => placement.nodes[index] = rect,
-            End::Group(index) => placement.groups[index] = rect,
-        }
-    }
-    placement
+    Placement::of(diagram, size, rects(&measured, Area { x: margin, y: margin, size }, spacing.padding))
 }
 
 /// Where each cell of `grid` lies: row after row of its columns, a block wider than what is left of its row

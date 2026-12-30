@@ -49,26 +49,44 @@ pub(crate) struct Placement {
     pub(crate) steps: usize,
 }
 
+impl Placement {
+    /// The blocks of `diagram` on their `rects`, in `size` cells and the margin around them, nothing else placed yet.
+    pub(crate) fn of(diagram: &Diagram, size: Extent, rects: Vec<(End, Rect)>) -> Self {
+        let margin = 2 * i32::from(MARGIN);
+        let mut placement = Self {
+            nodes: vec![Rect::new(0, 0, 0, 0); diagram.nodes.len()],
+            groups: vec![Rect::new(0, 0, 0, 0); diagram.groups.len()],
+            labels: vec![None; diagram.edges.len()],
+            lines: vec![None; diagram.edges.len()],
+            loops: vec![None; diagram.edges.len()],
+            sides: diagram.edges.iter().map(|edge| edge.sides).collect(),
+            shares_ways: false,
+            dividers: Vec::new(),
+            size: Size { width: to_cells(size.width + margin), height: to_cells(size.height + margin) },
+            steps: 0,
+        };
+        for (block, rect) in rects {
+            match block {
+                End::Node(index) => placement.nodes[index] = rect,
+                End::Group(index) => placement.groups[index] = rect,
+            }
+        }
+        placement
+    }
+
+    pub(super) fn rect(&self, end: End) -> Rect {
+        match end {
+            End::Node(index) => self.nodes[index],
+            End::Group(index) => self.groups[index],
+        }
+    }
+}
+
 /// A line between two concurrent regions, its ends on the frame holding them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Divider {
     pub(super) from: Point,
     pub(super) to: Point,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Item {
-    Node(usize),
-    Group(usize),
-}
-
-impl Item {
-    fn end(self) -> End {
-        match self {
-            Self::Node(index) => End::Node(index),
-            Self::Group(index) => End::Group(index),
-        }
-    }
 }
 
 /// A container's content, its children at cells relative to its top-left corner.
@@ -127,7 +145,7 @@ impl Kept {
 
 #[derive(Debug, Clone)]
 struct Child {
-    item: Item,
+    item: End,
     x: i32,
     y: i32,
     size: Looped,
@@ -166,23 +184,10 @@ pub(super) fn place(diagram: &Diagram, fit: Fit) -> Placement {
     let root = arrange(diagram, None, fit);
     let margin = i32::from(MARGIN);
     let mut placement = Placement {
-        nodes: vec![Rect::new(0, 0, 0, 0); diagram.nodes.len()],
-        groups: vec![Rect::new(0, 0, 0, 0); diagram.groups.len()],
-        labels: vec![None; diagram.edges.len()],
-        lines: vec![None; diagram.edges.len()],
-        loops: Vec::new(),
-        sides: diagram.edges.iter().map(|edge| edge.sides).collect(),
         shares_ways: matches!(fit, Fit::Folded { .. } | Fit::Packed { .. }),
-        dividers: Vec::new(),
-        size: Size { width: to_cells(root.width + 2 * margin), height: to_cells(root.height + 2 * margin) },
         steps: root.steps,
+        ..Placement::of(diagram, Extent { width: root.width, height: root.height }, flatten(&root, margin, margin))
     };
-    for (item, rect) in flatten(&root, margin, margin) {
-        match item {
-            Item::Node(index) => placement.nodes[index] = rect,
-            Item::Group(index) => placement.groups[index] = rect,
-        }
-    }
     for kept in kept(&root, margin, margin) {
         placement.labels[kept.edge] = diagram.edges[kept.edge].label.is_some().then(|| kept.rect());
         placement.lines[kept.edge] = kept.line.map(to_cells);
@@ -190,11 +195,7 @@ pub(super) fn place(diagram: &Diagram, fit: Fit) -> Placement {
     for &edge in &root.turned {
         placement.sides[edge] = placement.sides[edge].map(grid::turned);
     }
-    let rect = |end: End| match end {
-        End::Node(index) => placement.nodes[index],
-        End::Group(index) => placement.groups[index],
-    };
-    let (loops, inward) = (loops::laid(diagram, rect), inward::kept(diagram, rect));
+    let (loops, inward) = (loops::laid(diagram, |end| placement.rect(end)), inward::kept(diagram, |end| placement.rect(end)));
     for kept in inward {
         placement.labels[kept.edge] = Some(kept.label);
         placement.lines[kept.edge] = Some(kept.line);
@@ -234,8 +235,8 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
     let contents: Vec<Arrangement> = items
         .iter()
         .map(|item| match item {
-            Item::Node(_) => Arrangement::default(),
-            Item::Group(index) => arrange(diagram, Some(*index), fit.inside(padding(diagram, *item))),
+            End::Node(_) => Arrangement::default(),
+            End::Group(index) => arrange(diagram, Some(*index), fit.inside(padding(diagram, *item))),
         })
         .collect();
     let flow = container.map_or(diagram.flow, |group| diagram.groups[group].flow);
@@ -333,13 +334,13 @@ const LOOSE_GRID: grid::Gaps = grid::Gaps { columns: 8, rows: 3 };
 const TIGHT_GRID: grid::Gaps = grid::Gaps { columns: 4, rows: 3 };
 
 /// The nodes and groups `container` holds directly, in the order the source first names them or a node of theirs.
-fn items(diagram: &Diagram, container: Option<usize>) -> Vec<Item> {
-    let nodes = (0..diagram.nodes.len()).filter(|&index| diagram.nodes[index].group == container).map(Item::Node);
-    let groups = (0..diagram.groups.len()).filter(|&index| diagram.groups[index].parent == container).map(Item::Group);
-    let mut items: Vec<Item> = nodes.chain(groups).collect();
-    let first_named = |item: Item| match item {
-        Item::Node(index) => diagram.nodes[index].order,
-        Item::Group(group) => {
+fn items(diagram: &Diagram, container: Option<usize>) -> Vec<End> {
+    let nodes = (0..diagram.nodes.len()).filter(|&index| diagram.nodes[index].group == container).map(End::Node);
+    let groups = (0..diagram.groups.len()).filter(|&index| diagram.groups[index].parent == container).map(End::Group);
+    let mut items: Vec<End> = nodes.chain(groups).collect();
+    let first_named = |item: End| match item {
+        End::Node(index) => diagram.nodes[index].order,
+        End::Group(group) => {
             let held = (0..diagram.nodes.len()).filter(|&node| diagram.holds(group, End::Node(node)));
             held.map(|node| diagram.nodes[node].order).min().unwrap_or(usize::MAX)
         }
@@ -348,14 +349,14 @@ fn items(diagram: &Diagram, container: Option<usize>) -> Vec<Item> {
     items
 }
 
-fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> Looped {
+fn size(diagram: &Diagram, item: End, content: &Arrangement) -> Looped {
     let own = match item {
-        Item::Node(index) => {
+        End::Node(index) => {
             let node = &diagram.nodes[index];
             let size = shape::size(node.figure, &node.label, &node.compartments, diagram.flow_around(End::Node(index)));
             Extent { width: i32::from(size.width), height: i32::from(size.height) }
         }
-        Item::Group(index) => {
+        End::Group(index) => {
             let padding = padding(diagram, item);
             let framed = diagram.groups[index].kind == GroupKind::Framed;
             let width =
@@ -363,17 +364,17 @@ fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> Looped {
             Extent { width, height: content.height + 2 * padding }
         }
     };
-    let looped = loops::sized(diagram, item.end(), pairs::widened(diagram, item.end(), own));
-    inward::sized(diagram, item.end(), looped)
+    let looped = loops::sized(diagram, item, pairs::widened(diagram, item, own));
+    inward::sized(diagram, item, looped)
 }
 
 /// Cells between a block's sides and what it holds: a frame keeps one more than an edge's tips take at one end, so
 /// the edge turns before it crosses the frame.
-fn padding(diagram: &Diagram, item: Item) -> i32 {
+fn padding(diagram: &Diagram, item: End) -> i32 {
     match item {
-        Item::Node(_) => 0,
-        Item::Group(index) if diagram.groups[index].kind == GroupKind::Framed => frame_padding(diagram, GROUP_PADDING),
-        Item::Group(_) => 0,
+        End::Node(_) => 0,
+        End::Group(index) if diagram.groups[index].kind == GroupKind::Framed => frame_padding(diagram, GROUP_PADDING),
+        End::Group(_) => 0,
     }
 }
 
@@ -431,7 +432,7 @@ fn label_span(width: u16, vertical: bool) -> Span {
 /// The children of a container before they are placed.
 #[derive(Debug, Clone, Copy)]
 struct Blocks<'a> {
-    items: &'a [Item],
+    items: &'a [End],
     contents: &'a [Arrangement],
     sizes: &'a [Looped],
     vertical: bool,
@@ -449,22 +450,18 @@ impl Blocks<'_> {
     fn middle(&self, diagram: &Diagram, container: Option<usize>, end: End) -> Option<(usize, Offset)> {
         let held = item_holding(diagram, container, end)?;
         let block = self.items.iter().position(|item| *item == held)?;
-        let item = match end {
-            End::Node(index) => Item::Node(index),
-            End::Group(index) => Item::Group(index),
-        };
-        let (x, y, width, height) = if item == held {
+        let (x, y, width, height) = if end == held {
             (0, 0, self.sizes[block].own.width, self.sizes[block].own.height)
         } else {
             let padding = padding(diagram, held);
-            corner(&self.contents[block], item, padding, padding)?
+            corner(&self.contents[block], end, padding, padding)?
         };
         Some((block, Offset { x: x + (width - 1) / 2, y: y + (height - 1) / 2 }))
     }
 }
 
 /// Where `item` lies inside `arrangement`, itself at (`x`, `y`), and its size.
-fn corner(arrangement: &Arrangement, item: Item, x: i32, y: i32) -> Option<(i32, i32, i32, i32)> {
+fn corner(arrangement: &Arrangement, item: End, x: i32, y: i32) -> Option<(i32, i32, i32, i32)> {
     arrangement.children.iter().find_map(|child| {
         let (left, top) = (x + child.x, y + child.y);
         if child.item == item {
@@ -496,21 +493,13 @@ fn joinings(diagram: &Diagram, container: Option<usize>, blocks: &Blocks<'_>, fi
 }
 
 /// The child of `container` that is `end` or holds it.
-fn item_holding(diagram: &Diagram, container: Option<usize>, end: End) -> Option<Item> {
-    let parent = |item: Item| match item {
-        Item::Node(node) => diagram.nodes[node].group,
-        Item::Group(group) => diagram.groups[group].parent,
-    };
-    let start = match end {
-        End::Node(node) => Item::Node(node),
-        End::Group(group) => Item::Group(group),
-    };
-    std::iter::successors(Some(start), |&item| parent(item).map(Item::Group))
+fn item_holding(diagram: &Diagram, container: Option<usize>, end: End) -> Option<End> {
+    std::iter::successors(Some(end), |&item| diagram.container(item).map(End::Group))
         .take(diagram.groups.len() + 1)
-        .find(|&item| parent(item) == container)
+        .find(|&item| diagram.container(item) == container)
 }
 
-fn flatten(arrangement: &Arrangement, x: i32, y: i32) -> Vec<(Item, Rect)> {
+fn flatten(arrangement: &Arrangement, x: i32, y: i32) -> Vec<(End, Rect)> {
     arrangement
         .children
         .iter()

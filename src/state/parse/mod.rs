@@ -16,7 +16,6 @@ use crate::source;
 use crate::source::cursor::Unexpected;
 
 pub(super) use crate::graph::Limits;
-pub(super) use crate::source::direction::Direction;
 
 /// Why mermaid would refuse a state diagram; lines are counted as mermaid counts them, once the front matter,
 /// directives and comment lines are left out.
