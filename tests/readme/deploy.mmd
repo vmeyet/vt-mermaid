@@ -1,0 +1,5 @@
+flowchart LR
+  A[Push] --> B{Tests pass?}
+  B -->|yes| C[Deploy]
+  B -->|no| D[Fix]
+  D --> A

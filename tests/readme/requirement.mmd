@@ -1,0 +1,10 @@
+requirementDiagram
+  direction LR
+  requirement safe_stop {
+    id: 1
+    risk: high
+  }
+  element brake {
+    type: firmware
+  }
+  brake - satisfies -> safe_stop

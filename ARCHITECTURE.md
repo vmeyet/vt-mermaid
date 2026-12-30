@@ -71,7 +71,7 @@ Outside `src/`, see [Where to look](#where-to-look).
 ## Limits
 
 Input is untrusted and a call may not be interruptible, so work is bounded before it starts.
-`src/error.rs` holds every limit with what it counts, and the [README](README.md#errors-and-limits) lists the errors for callers.
+`src/error.rs` holds every limit with what it counts, and the crate's doc in `src/lib.rs` says what is left to callers.
 
 - A parser stops at the first item over a limit, so the count in the error is a lower bound of what the source holds.
 - `MAX_NODES` counts what each kind makes, not only what the source names:
@@ -268,7 +268,7 @@ Drawing:
    Write down what a reader must be able to tell from the drawing, then test that.
 5. Turn it on in `kind::HEADERS`, and add snapshots from `tests/<kind>/diagrams.txt`.
 6. Add its fuzz target and its entries in both benches: a test in `src/agreement.rs` fails until they are there.
-7. Add it to the scoreboard, whose `Kind` the compiler follows, and to the README's table of kinds.
+7. Add it to the scoreboard, whose `Kind` the compiler follows, and to the README: a source in `tests/readme/`, its drawing and a row of scores, which tests check.
 8. Run `scripts/wasm` and commit the build.
 
 [`docs/specs/next-kinds-and-mermaid-13.md`](docs/specs/next-kinds-and-mermaid-13.md) proposes which kinds come next.

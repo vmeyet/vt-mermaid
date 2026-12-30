@@ -11,6 +11,9 @@ use crate::results::{self, Board, mean_score};
 use crate::speed::Speed;
 use crate::tool::{Run, Status, Tool};
 
+/// The columns of a table of scores: ours, mermaid's own, then the others, those that draw the most kinds first.
+const SCORED: [Tool; 6] = [Tool::VtMermaid, Tool::Mermaid, Tool::Termaid, Tool::MermaidText, Tool::BeautifulMermaid, Tool::MermaidAscii];
+
 /// The opening example of a syntax page in mermaid's docs: what a reader tries first, picked by that rule alone.
 pub(crate) const SAMPLES: [(Kind, &str); 3] = [
     (Kind::Sequence, "sequence/docs--syntax-sequenceDiagram--L12.mmd"),
@@ -113,11 +116,11 @@ fn intro(page: &Page) -> String {
 
 fn at_a_glance(page: &Page) -> String {
     let mut text = String::from(
-        "## At a glance\n\nMean score out of 100 per diagram kind, higher is better.\n\
+        "## At a glance\n\nMean score out of 100 per diagram kind, higher is better; the best of each kind is in bold.\n\
          The [rules](#its-our-own-metric-here-are-its-rules) say what it counts; a refusal scores 0.\n",
     );
     for width in WIDTHS {
-        text.push_str(&format!("\n### {width} columns\n\n{}", score_table(page, width)));
+        text.push_str(&format!("\n### {width} columns\n\n{}", score_table(&page.boards, &SCORED, width)));
     }
     let missing: Vec<&str> = Tool::ALL.into_iter().filter(|tool| !page.installed.contains(tool)).map(Tool::name).collect();
     if !missing.is_empty() {
@@ -128,14 +131,25 @@ fn at_a_glance(page: &Page) -> String {
     text
 }
 
-fn score_table(page: &Page, width: u16) -> String {
-    let mut table = header("Tool", page.boards.iter().map(|board| board.kind.heading().to_owned()));
-    for tool in Tool::ALL {
-        let scores =
-            page.boards.iter().map(|board| mean_score(&board.results, tool, width).map_or_else(dash, |score| format!("{score:.1}")));
-        table.push_str(&row(&format!("{} {}", tool.name(), tool.version()), scores));
+/// A row per kind and a column per tool.
+fn score_table(boards: &[Board], tools: &[Tool], width: u16) -> String {
+    let mut table = header("Kind", tools.iter().map(|tool| format!("{} {}", tool.name(), tool.version())));
+    for board in boards {
+        table.push_str(&row(board.kind.heading(), score_cells(tools.iter().map(|&tool| mean_score(&board.results, tool, width)))));
     }
     table
+}
+
+/// Scores as they are read, to one decimal, the best in bold: all of those that read the same as the best.
+fn score_cells(scores: impl Iterator<Item = Option<f64>>) -> Vec<String> {
+    let scores: Vec<Option<f64>> = scores.collect();
+    let best = scores.iter().flatten().copied().max_by(f64::total_cmp).map(|best| format!("{best:.1}"));
+    let cell = |score: &Option<f64>| match score.map(|score| format!("{score:.1}")) {
+        Some(score) if best.as_ref() == Some(&score) => format!("**{score}**"),
+        Some(score) => score,
+        None => dash(),
+    };
+    scores.iter().map(cell).collect()
 }
 
 fn rules(page: &Page) -> String {
@@ -221,7 +235,7 @@ fn speed(page: &Page) -> String {
         "## Speed\n\n### The library alone\n\n\
          `render` timed in-process at 100 columns, one input at a time; whatever else the machine runs meanwhile slows it down.\n\
          An input under 50 ms is timed 5 times and the fastest run kept.\n\
-         The last column is what `render` returned; the [README](../README.md#errors-and-limits) explains each error.\n\
+         The last column is what `render` returned; the [API docs](https://docs.rs/vt-mermaid/latest/vt_mermaid/enum.Error.html) explain each error.\n\
          `empty` is a diagram mermaid accepts but finds nothing to draw in, such as a header alone; the scoreboard counts it as refused.\n\n",
     );
     text.push_str(&header("Kind", ["Inputs", "Median", "p95", "Slowest", "Returned"].map(str::to_owned)));
@@ -462,7 +476,51 @@ fn dash() -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+    use std::fs;
+    use std::path::Path;
+
     use super::*;
+    use crate::results::InputResult;
+
+    /// The README's table has the first tools of the page's alone: a table of six is too wide for a phone, and the last two
+    /// draw few kinds.
+    const README_TOOLS: usize = 4;
+
+    /// Every kind with its committed results.
+    fn committed_boards() -> Vec<Board> {
+        let results = Path::new(env!("CARGO_MANIFEST_DIR")).join("scoreboard/results");
+        let of = |kind: Kind| {
+            let files = fs::read_dir(results.join(kind.results()).join("inputs")).unwrap();
+            files.map(|file| serde_json::from_str::<InputResult>(&fs::read_to_string(file.unwrap().path()).unwrap()).unwrap()).collect()
+        };
+        Kind::ALL.map(|kind| Board { kind, results: of(kind), times: BTreeMap::new(), summary: String::new() }).into()
+    }
+
+    /// A table's rows, without its header, whose versions change with a release that changes no score.
+    fn rows(table: &str) -> &str {
+        table.splitn(3, '\n').nth(2).unwrap()
+    }
+
+    #[test]
+    fn the_readme_and_the_comparison_page_show_the_committed_scores() {
+        let boards = committed_boards();
+        let (readme, page) = (include_str!("../README.md"), include_str!("../docs/comparison.md"));
+
+        let short = score_table(&boards, &SCORED[..README_TOOLS], WIDTHS[0]);
+        assert!(readme.contains(rows(&short)), "put these rows in the table of README.md, under \"How it compares\":\n{}", rows(&short));
+        for width in WIDTHS {
+            let full = score_table(&boards, &SCORED, width);
+            assert!(page.contains(rows(&full)), "write docs/comparison.md again, or put these rows at {width} columns:\n{full}");
+        }
+    }
+
+    #[test]
+    fn the_best_score_of_a_row_is_bold_and_so_is_every_one_that_reads_the_same() {
+        let scores = [Some(99.96), Some(100.0), Some(94.4), None];
+
+        assert_eq!(score_cells(scores.into_iter()), ["**100.0**", "**100.0**", "94.4", "–"]);
+    }
 
     #[test]
     fn the_opening_sentence_names_every_kind_with_the_diagrams_together() {

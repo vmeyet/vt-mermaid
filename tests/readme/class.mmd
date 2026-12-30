@@ -1,0 +1,15 @@
+classDiagram
+  class Shape {
+    <<interface>>
+    +area() float
+  }
+  class Circle {
+    -radius float
+    +area() float
+  }
+  class Square {
+    -side float
+    +area() float
+  }
+  Shape <|.. Circle
+  Shape <|.. Square

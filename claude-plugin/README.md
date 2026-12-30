@@ -61,5 +61,14 @@ claude --plugin-dir claude-plugin
 The test run puts the engine's types in `.claude-plugin/types/`, which `tsc` reads.
 CI has no `claude` CLI: run the first three by hand after a change here.
 
-`vhs claude-plugin/demo/demo.tape`, from the repository's root, records `demo/demo.gif` and `demo/demo.mp4` again.
-It drives the real Claude Code with this mod and calls the real model.
+### Record the demo again
+
+It drives the real Claude Code with this mod, so it needs `vhs`, `ffmpeg` and a signed-in `claude`, and calls the real model.
+
+1. Run `scripts/wasm` on an up to date `main`, from the main checkout: the header shows its path.
+2. From the repository's root, run `vhs claude-plugin/demo/demo.tape`.
+   It writes `demo.gif` and `demo.mp4` in `claude-plugin/demo/`.
+3. Play `demo.gif` and note the second the first diagram is cleared: it is the `14.5` of the two `ffmpeg` commands at the top of `demo.tape`.
+4. In `claude-plugin/demo/`, run these two commands with that number.
+   They crop off the prompt and the status line, and cover the plan's name.
+5. Check on a few frames that no account name, plan or usage is left, then move `cropped.gif` and `cropped.mp4` over `demo.gif` and `demo.mp4`.

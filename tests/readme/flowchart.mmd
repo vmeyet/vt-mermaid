@@ -1,0 +1,8 @@
+flowchart LR
+  app([App]) -->|request| api
+  app -->|request| api
+  app -->|request| api
+  subgraph server [Server]
+    api[API] --> db[(Database)]
+    api -.-> logs[Logs]
+  end

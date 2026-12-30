@@ -1,0 +1,12 @@
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %b %d
+  tickInterval 1week
+  weekday monday
+  section Build
+    Design   :done, design, 2026-03-02, 7d
+    Code     :active, code, after design, 12d
+    Fix bugs :crit, bugs, after code, 5d
+  section Ship
+    Write docs :docs, 2026-03-16, 8d
+    Release    :release, after bugs, 2d

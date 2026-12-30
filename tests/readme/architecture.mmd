@@ -1,0 +1,7 @@
+architecture-beta
+  group cloud(cloud)[Cloud]
+  service web(internet)[Web]
+  service api(server)[API] in cloud
+  service db(database)[Database] in cloud
+  web:R --> L:api
+  api:R --> L:db
