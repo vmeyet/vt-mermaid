@@ -4,12 +4,12 @@ expression: "rows(&source, width).join(\"\\n\")"
 ---
                Gantt dark mode done-task outside-text readability               
                                                                                 
-A section                                                                       
-  A very long label that will not fit █████████████████████                     
-  inside the short bar                                                          
-  Active short bar                                         █████████████████████
-Critical tasks                                                                  
-  A very long label that will not fit █████████████████████                     
-  inside the short bar                                                          
-                                      ┌────────────────────┬───────────────────┐
+A section                             ┊                    ┊                   ┊
+  A very long label that will not fit █████████████████████┊                   ┊
+  inside the short bar                ┊                    ┊                   ┊
+  Active short bar                    ┊                    █████████████████████
+Critical tasks                        ┊                    ┊                   ┊
+  A very long label that will not fit █████████████████████┊                   ┊
+  inside the short bar                ┊                    ┊                   ┊
+                                      └────────────────────┴───────────────────┘
                                   2014-01-06           2014-01-07     2014-01-08

@@ -62,7 +62,7 @@ name = "corpus"
 harness = false
 
 [dependencies]
-vt-canvas = "0.3.2"
+vt-canvas = "0.3.3"
 
 [features]
 # Exact measures of a drawing for scoreboard/, read from its geometry; unstable, not part of the API.

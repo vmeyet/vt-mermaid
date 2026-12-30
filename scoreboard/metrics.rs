@@ -230,6 +230,14 @@ mod tests {
     }
 
     #[test]
+    fn a_gantt_date_line_is_no_edge_no_bend_and_no_part_of_the_name_it_touches() {
+        let text = "Build┊         ┊\n  Design ████  ┊\n     ┴─────────┴──\n     Mar 10    Mar 17";
+
+        let drawn = Drawn::of(text, 80, Some(&expected(&["Build", "Design"], 0)), Kind::Gantt);
+        assert_eq!((drawn.node_labels, drawn.arrows, drawn.crossings, drawn.bends), (2, 0, 0, 0));
+    }
+
+    #[test]
     fn a_label_is_found_whatever_markup_the_drawing_keeps() {
         let expected = expected(&["Markdown:", "bolder", "two"], 0);
 

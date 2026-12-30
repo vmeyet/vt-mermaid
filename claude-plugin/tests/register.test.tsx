@@ -105,6 +105,16 @@ test('a gantt chart draws its bars done, under way and critical in theme colours
   await ui.unmount()
 })
 
+test('a gantt chart draws its date lines in a fainter theme colour than its axis', async $ => {
+  const ui = await $.ui.mount(closed('gantt\n  a : 2014-01-01, 4d\n  b : 4d'))
+
+  const runs = await ui.findAll({ type: 'Text' })
+  const coloursOf = (char: string) => [...new Set(runs.filter(run => run.props['color'] !== undefined && run.text.includes(char)).map(run => run.props['color']))]
+  expect(coloursOf('┊')).toEqual(['subtle'])
+  expect(coloursOf('┴')).toEqual(['inactive'])
+  await ui.unmount()
+})
+
 test('each branch of a git graph has a theme colour of its own, its line and its name alike, ids in the text colour', async $ => {
   const ui = await $.ui.mount(closed('gitGraph\n  commit id: "a"\n  branch dev\n  commit id: "b"'))
 

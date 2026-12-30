@@ -4,31 +4,31 @@ expression: "rows(&source, width).join(\"\\n\")"
 ---
       Projects Timeline       
                               
-asdf                          
+asdf             ┊            
   specs          ███▍         
-  Plasma           ▕███▊      
-  Rollup               ▕███▎  
-CEL                           
+  Plasma         ┊ ▕███▊      
+  Rollup         ┊     ▕███▎  
+CEL              ┊            
   plasma-chamber ▐███▋        
-  Plasma           ▕███████▉  
-  Implementation              
-  (Rust)                      
-  Predicates         ▕███▊    
-  (Atomic Swap)               
-DEX                           
-  History              ██▉    
-  zkSNARK                     
-  Exit                   ▕████
-  PredicateSpec         ▐█    
-  PlasmaIntegrat          ██▊ 
-  ion                         
-Events                        
-  ETHBoston              ▍    
-  DevCon                   ▍  
+  Plasma         ┊ ▕███████▉  
+  Implementation ┊            
+  (Rust)         ┊            
+  Predicates     ┊   ▕███▊    
+  (Atomic Swap)  ┊            
+DEX              ┊            
+  History        ┊     ██▉    
+  zkSNARK        ┊            
+  Exit           ┊       ▕████
+  PredicateSpec  ┊      ▐█    
+  PlasmaIntegrat ┊        ██▊ 
+  ion            ┊            
+Events           ┊            
+  ETHBoston      ┊       ▍    
+  DevCon         ┊         ▍  
 Plasma Calls & updates        
-  OVM                ████████▍
-  Plasma call 26       ▕      
-  Plasma call 27        ▕     
-  Plasma call 28         ▕    
-                 ┌────────────
+  OVM            ┊   ████████▍
+  Plasma call 26 ┊     ▕      
+  Plasma call 27 ┊      ▕     
+  Plasma call 28 ┊       ▕    
+                 └────────────
              2019-05-10

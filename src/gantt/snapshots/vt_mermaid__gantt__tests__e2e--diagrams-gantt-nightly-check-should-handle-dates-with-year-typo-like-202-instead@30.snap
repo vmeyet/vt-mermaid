@@ -4,8 +4,8 @@ expression: "rows(&source, width).join(\"\\n\")"
 ---
            Schedule           
                               
-Vacation                      
-  London                     ▕
+Vacation ┊                    
+  London ┊                   ▕
   London ▏                    
-         ┌────────────────────
+         └────────────────────
        12-01

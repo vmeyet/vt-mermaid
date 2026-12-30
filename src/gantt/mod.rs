@@ -1,4 +1,5 @@
-//! Gantt charts: each task's bar on a time axis, its name in a gutter beside it, or over it when that is too wide.
+//! Gantt charts: each task's bar on a time axis, its name in a gutter beside it, or over it when that is too wide, and a
+//! faint line up from each date behind them.
 
 mod axis;
 mod diagram;
@@ -46,6 +47,7 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
+    use crate::Role;
     use crate::error::{MAX_CELLS, MAX_TASKS};
     use crate::source::{self, listed};
 
@@ -119,14 +121,14 @@ mod tests {
     fn a_task_starts_in_the_column_of_its_date() {
         let source = "gantt\n  axisFormat %d\n  a : 2014-01-01, 10d\n  b : 2014-01-06, 5d";
 
-        assert_eq!(rows(source, 22)[..2], ["a ████████████████████", "b           ██████████"]);
+        assert_eq!(rows(source, 22)[..2], ["a ████████████████████", "b         ┊ ██████████"]);
     }
 
     #[test]
     fn a_name_too_wide_for_the_gutter_wraps_beside_its_bar_which_stands_on_its_first_row() {
         let source = "gantt\n  axisFormat %d\n  a task named at length : 2014-01-01, 2d\n  b : 2d";
 
-        assert_eq!(rows(source, 28)[..3], ["a task named at ██████      ", "length                      ", "b                     ██████"]);
+        assert_eq!(rows(source, 28)[..3], ["a task named at ██████┊    ┊", "length          ┊     ┊    ┊", "b               ┊     ██████"]);
     }
 
     #[test]
@@ -134,7 +136,7 @@ mod tests {
         let source = "gantt\n  axisFormat %d\n  a task named at length past thirty : 2014-01-01, 2d";
 
         assert_eq!(rows(source, 69)[0], format!("a task named at length past thirty {}", "█".repeat(34)));
-        assert_eq!(rows(source, 68)[1].trim(), "thirty");
+        assert!(rows(source, 68)[1].starts_with("thirty "));
     }
 
     #[test]
@@ -169,7 +171,7 @@ mod tests {
     fn a_section_title_runs_over_the_columns_of_the_bars() {
         let source = "gantt\n  axisFormat %d\n  section   A long title<br>of two rows\n  a : 2014-01-01, 2d";
 
-        assert_eq!(rows(source, 20)[..3], ["A long title        ", "of two rows         ", "  a ████████████████"]);
+        assert_eq!(rows(source, 20)[..3], ["A long title┊      ┊", "of two rows ┊      ┊", "  a ████████████████"]);
     }
 
     #[test]
@@ -179,9 +181,9 @@ mod tests {
         assert_eq!(
             rows(source, 40),
             [
-                "a                                      ▕",
-                "b ▏                                     ",
-                "  ────────────────┬────────────────────┐",
+                "a                 ┊                    ▕",
+                "b ▏               ┊                    ┊",
+                "  ────────────────┴────────────────────┘",
                 "              1000-01-01      2000-01-01"
             ]
         );
@@ -203,7 +205,60 @@ mod tests {
     fn a_milestone_is_a_diamond_in_the_middle_of_its_span_and_a_vert_a_dashed_line_named_under_the_axis() {
         let source = "gantt\n  axisFormat %d\n  a : 2014-01-01, 4d\n  m : milestone, 2014-01-03, 0d\n  v : vert, 2014-01-02, 0d";
 
-        assert_eq!(rows(source, 12), ["a ██████████", "m   ╎  ⬥    ", "  ─────────┐", "          05", "    v       "]);
+        assert_eq!(rows(source, 12), ["a ██████████", "m   ╎  ⬥   ┊", "  ─────────┘", "          05", "    v       "]);
+    }
+
+    #[test]
+    fn a_date_line_goes_up_from_each_tick_and_stops_at_bars_milestones_and_titles() {
+        let source = "gantt\n  axisFormat %d\n  tickInterval 5day\n  section A title over the bars\n  a : 2014-01-01, 7d\n  \
+                      b : milestone, 2014-01-11, 0d\n  section S\n  c : 2014-01-12, 9d";
+
+        assert_eq!(
+            rows(source, 44)[..6],
+            [
+                "A title over the bars   ┊         ┊        ┊",
+                "  a ██████████████      ┊         ┊        ┊",
+                "  b ┊         ┊         ⬥         ┊        ┊",
+                "S   ┊         ┊         ┊         ┊        ┊",
+                "  c ┊         ┊         ┊ ██████████████████",
+                "    └─────────┴─────────┴─────────┴────────┘"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_date_line_has_a_role_of_its_own_and_the_axis_keeps_the_edge_s() {
+        let canvas = render("gantt\n  axisFormat %d\n  a : 2014-01-01, 4d\n  b : 4d", 40).unwrap();
+
+        let runs: Vec<(String, Role)> = canvas.rows(GlyphSet::Unicode).flatten().map(|run| (run.text, run.role.role)).collect();
+        assert!(runs.iter().all(|(text, role)| text.contains('┊') == (*role == Role::Grid)), "{runs:?}");
+        assert!(runs.iter().any(|(text, role)| text.contains('┴') && *role == Role::Edge), "{runs:?}");
+    }
+
+    #[test]
+    fn a_vert_marker_on_a_date_stands_in_place_of_its_line() {
+        let source = "gantt\n  axisFormat %d\n  tickInterval 2day\n  a : 2014-01-01, 1d\n  b : 2014-01-01, 9d\n  v : vert, 2014-01-05, 0d";
+
+        let rows = rows(source, 38);
+        assert_eq!(rows[0], "a ████    ┊       ╎       ┊       ┊   ");
+        assert_eq!(rows[2], "  └───────┴───────┴───────┴───────┴───");
+    }
+
+    #[test]
+    fn dates_closer_than_5_columns_and_names_over_their_bars_have_no_lines() {
+        let drawn = |width| rows("gantt\n  axisFormat %d\n  tickInterval 1day\n  a : 2014-01-01, 1d\n  b : 230h", width);
+        let stacked = rows(include_str!("../../tests/gantt/plan.mmd"), 20);
+
+        assert_eq!([56, 54].map(|width| drawn(width).concat().contains('┊')), [true, false]);
+        assert!(drawn(54)[2].contains('┬'));
+        assert!(!stacked.concat().contains('┊'));
+    }
+
+    #[test]
+    fn a_gantt_chart_of_markers_alone_keeps_its_ticks() {
+        let rows = rows("gantt\n  axisFormat %d\n  v : vert, 2014-01-01, 0d\n  w : vert, 2014-01-03, 0d", 20);
+
+        assert!(rows[0].contains('┌'), "{rows:#?}");
     }
 
     #[test]

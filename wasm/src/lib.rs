@@ -7,7 +7,8 @@
 //! { "rows": [[{ "text": "┏━━━┓", "role": "node", "colour": "#2f9e44" }, { "text": "Storage", "role": "label", "bold": true }]] }
 //! ```
 //!
-//! `role` is `plain`, `node`, `edge`, `label`, `group`, `code`, text inside `<code>` in a label, or `done`, `active` or
+//! `role` is `plain`, `node`, `edge`, `label`, `group`, `code`, text inside `<code>` in a label, `grid`, a gantt chart's
+//! date lines, to draw fainter than an `edge`, `done`, `active` or
 //! `critical`, a gantt chart's bar in that state, or `series`, a branch of a git graph or of a mindmap; the caller maps
 //! each to a colour.
 //! `series` is there only with the role of that name: the branch's number, from 0 and under 12, for a colour of its own.
@@ -124,6 +125,7 @@ fn role_name(role: Role) -> &'static str {
         Role::Label => "label",
         Role::Group => "group",
         Role::Code => "code",
+        Role::Grid => "grid",
         Role::Done => "done",
         Role::Active => "active",
         Role::Critical => "critical",
