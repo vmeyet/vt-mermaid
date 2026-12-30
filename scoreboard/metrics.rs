@@ -191,6 +191,16 @@ mod tests {
     }
 
     #[test]
+    fn a_counted_label_stands_for_each_label_and_each_edge_of_its_line() {
+        let expected = Expected { edge_labels: vec![vec!["read".to_owned()]; 2], ..expected(&["A", "B"], 2) };
+
+        let drawn =
+            Drawn::of("┌───┐            ┌───┐\n│ A ├──read ×2──►│ B │\n└───┘            └───┘", 80, Some(&expected), Kind::Flowchart);
+
+        assert_eq!((drawn.edge_labels, drawn.arrows, drawn.score(&expected)), (2, 2, 100));
+    }
+
+    #[test]
     fn a_class_relation_ends_on_a_hollow_head_either_way() {
         assert_eq!(Drawn::of("A ◅── B ──▻ C", 80, Some(&expected(&["A", "B", "C"], 2)), Kind::Class).arrows, 2);
     }
