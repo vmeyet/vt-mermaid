@@ -4,17 +4,17 @@ expression: "rows(&source, width).join(\"\\n\")"
 ---
           Release flow          
                                 
-⬤        init (main)            
+●        init (main)            
 ├──┐                            
-│  ⬤     feat (develop)         
+│  ●     feat (develop)         
 │  │                            
 │  ╳     bug                    
 │  │                            
-⬤  │     fix [v1.0]             
+●  │     fix [v1.0]             
 ├──┼──┐                         
 │  │  ⬥  patch (hotfix)         
 │  ├╌╌┤                         
-│  ⬤  │  [cherry-pick:patch]    
+│  ●  │  [cherry-pick:patch]    
 ├──┘  │                         
 ◉     │  release [v1.1] [stable]
 ├─────┘                         

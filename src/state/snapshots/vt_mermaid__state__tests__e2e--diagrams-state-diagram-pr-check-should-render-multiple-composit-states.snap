@@ -2,13 +2,13 @@
 source: src/state/mod.rs
 expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n\")"
 ---
-           ⬤            
+           ●            
            │            
            │            
            ▼            
 ╭─ TV ─────────────────╮
 │                      │
-│          ⬤           │
+│          ●           │
 │          │           │
 │  Off to start with   │
 │          ▼           │
@@ -28,7 +28,7 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
            ▼            
 ╭─ Console ────────────╮
 │                      │
-│          ⬤           │
+│          ●           │
 │          │           │
 │  Off to start with   │
 │          ▼           │

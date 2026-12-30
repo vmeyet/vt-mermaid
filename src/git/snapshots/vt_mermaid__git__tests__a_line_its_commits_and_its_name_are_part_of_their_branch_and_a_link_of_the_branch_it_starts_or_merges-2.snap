@@ -2,15 +2,15 @@
 source: src/git/mod.rs
 expression: "branches(&source.replace(\"gitGraph\", \"gitGraph TB:\"), 80).join(\"\\n\")"
 ---
-⬤     a (main) 
+●     a (main) 
 0.......000000.
 ├──┐           
 0111...........
-│  ⬤  (dev) [t]
+│  ●  (dev) [t]
 0..1..11111....
 │  │           
 0..1...........
-⬤  │           
+●  │           
 0..1...........
 ├──┘           
 0111...........

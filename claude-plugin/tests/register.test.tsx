@@ -123,7 +123,7 @@ test('each branch of a git graph has a theme colour of its own, its line and its
   expect(colourOf('main')).toBe('permission')
   expect(colourOf('dev')).toBe('success')
   expect(colourOf('a')).toBe('text')
-  expect(runs.filter(run => run.text.endsWith('⬤')).some(run => run.props['color'] === 'success')).toBe(true)
+  expect(runs.filter(run => run.text.endsWith('●')).some(run => run.props['color'] === 'success')).toBe(true)
   await ui.unmount()
 })
 

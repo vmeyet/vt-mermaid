@@ -221,7 +221,7 @@ mod tests {
 
     #[test]
     fn a_symbol_takes_one_cell_and_a_bar_lies_across_the_flow() {
-        let symbol = Figure::Symbol(vt_canvas::Symbol::Dot);
+        let symbol = Figure::Symbol(vt_canvas::Symbol::SmallDot);
         let bar = Figure::Bar { length: 5 };
 
         let sizes = [

@@ -2,7 +2,7 @@
 source: src/state/mod.rs
 expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n\")"
 ---
-                                   ⬤                                 
+                                   ●                                 
                                    │                                 
                                    │                                 
                                    ▼                                 
@@ -14,7 +14,7 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
                                   ▼ │                                
                           ╭─ Playing ───────╮                        
                           │                 │                        
-                          │        ⬤        │                        
+                          │        ●        │                        
                           │        │        │                        
                           │        │        │                        
                           │        ▼        │                        
@@ -30,7 +30,7 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 ╭──────────────────╮      │                 │                        
 │ two regions run  │      ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                        
 │ at the same time ├╌╌╌╌╌╌┤                 │                        
-╰──────────────────╯      │         ⬤       │                        
+╰──────────────────╯      │         ●       │                        
                           │         │       │                        
                           │         │       │                        
                           │         ▼       │                        

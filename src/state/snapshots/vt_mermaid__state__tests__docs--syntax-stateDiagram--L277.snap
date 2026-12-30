@@ -2,13 +2,13 @@
 source: src/state/mod.rs
 expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n\")"
 ---
-                       ⬤                       
+                       ●                       
                        │                       
                        │                       
                        ▼                       
 ╭─ Active ────────────────────────────────────╮
 │                                             │
-│                      ⬤                      │
+│                      ●                      │
 │                      │                      │
 │                      │                      │
 │                      ▼                      │
@@ -24,7 +24,7 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │                                             │
 ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
 │                                             │
-│                      ⬤                      │
+│                      ●                      │
 │                      │                      │
 │                      │                      │
 │                      ▼                      │
@@ -40,7 +40,7 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │                                             │
 ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
 │                                             │
-│                      ⬤                      │
+│                      ●                      │
 │                      │                      │
 │                      │                      │
 │                      ▼                      │

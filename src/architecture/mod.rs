@@ -109,7 +109,7 @@ mod tests {
 
         let junction = drawing.nodes[3];
         let row: Vec<char> = rows(&drawing.canvas)[usize::from(junction.y)].chars().collect();
-        assert_eq!(row[usize::from(junction.x)], '⬤');
+        assert_eq!(row[usize::from(junction.x)], '●');
     }
 
     #[test]

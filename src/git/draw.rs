@@ -33,7 +33,7 @@ pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> 
 fn figure(canvas: &mut Canvas<Paint>, at: Point, commit: Mark) {
     let paint = commit.role.into();
     match commit.kind {
-        CommitType::Normal | CommitType::CherryPick => canvas.symbol(at, Symbol::Dot, paint),
+        CommitType::Normal | CommitType::CherryPick => canvas.symbol(at, Symbol::SmallDot, paint),
         CommitType::Merge => canvas.symbol(at, Symbol::RingedDot, paint),
         CommitType::Highlight => canvas.symbol(at, Symbol::FilledDiamond, paint),
         CommitType::Reverse => canvas.tip(at, Direction::Right, Tip::Cross, paint),

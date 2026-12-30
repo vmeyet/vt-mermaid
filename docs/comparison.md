@@ -211,7 +211,7 @@ stateDiagram-v2
 **vt-mermaid 0.6.1**
 
 ```text
-      ⬤
+      ●
       │
       │
       ▼

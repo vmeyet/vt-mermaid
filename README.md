@@ -81,7 +81,7 @@ assert_eq!(
 Flowchart                                    State
 
 ┌───────┐      ╭────────╮      ╭──────╮             ┌───────┐            ┌────────┐
-│ Write ├─────►│ Review ├─────►( Ship )      ⬤─────►│ Draft ├──approve──►│ Merged ├─────►◉
+│ Write ├─────►│ Review ├─────►( Ship )      ●─────►│ Draft ├──approve──►│ Merged ├─────►◉
 └───────┘      ╰────────╯      ╰──────╯             └───────┘            └────────┘
 
 Sequence                  Class
@@ -119,12 +119,12 @@ Architecture                            Timeline
 
 Git graph                               Gantt
 
-                    [v1]                Build
-main  ⬤─────┬───────⬤─────┬◉              Parse   ████████
+                    [v1]                Build                 ┊
+main  ●─────┬───────●─────┬◉              Parse   ████████    ┊
       init  │       fix   │               Draw            ██████████
-            │             │             Ship
-dev         └⬤────────────┘               Release                   ██████
-             feat                                 ────────────┬───────────
+            │             │             Ship                  ┊
+dev         └●────────────┘               Release             ┊     ██████
+             feat                                 ────────────┴───────────
                                                             Mar 10
 
 Requirement

@@ -140,7 +140,7 @@ mod tests {
     fn a_git_graph_too_wide_across_is_drawn_down_one_commit_per_row() {
         let source = "gitGraph\n  commit id: \"init\"\n  branch dev\n  commit id: \"feat\"\n  checkout main\n  merge dev";
 
-        assert_eq!(rows(source, 9), ["⬤     in⋯", "├──┐     ", "│  ⬤  fe⋯", "├──┘     ", "◉        "]);
+        assert_eq!(rows(source, 9), ["●     in⋯", "├──┐     ", "│  ●  fe⋯", "├──┘     ", "◉        "]);
     }
 
     #[test]
@@ -148,7 +148,7 @@ mod tests {
         let source = "gitGraph\n  commit id: \"init\"\n  branch b\n  commit id: \"feature\"";
 
         assert_eq!(rows(source, 20)[1], "      init  │       ");
-        assert_eq!(rows(source, 19), ["⬤     init (main)", "└──┐             ", "   ⬤  feature (b)"]);
+        assert_eq!(rows(source, 19), ["●     init (main)", "└──┐             ", "   ●  feature (b)"]);
     }
 
     #[test]
@@ -156,7 +156,7 @@ mod tests {
         let branches: String = (1..10).map(|index| format!("  branch b{index}\n")).collect();
         let source = format!("gitGraph\n{branches}  commit id: \"a commit id of 26 columns.\"");
 
-        assert_eq!(rows(&source, 20)[18..], ["b9    ⬤             ", "      a commit id o⋯"]);
+        assert_eq!(rows(&source, 20)[18..], ["b9    ●             ", "      a commit id o⋯"]);
     }
 
     #[test]
@@ -168,7 +168,7 @@ mod tests {
     fn a_bt_git_graph_is_drawn_up() {
         let source = "gitGraph BT:\n  commit id: \"a\"\n  commit id: \"b\"";
 
-        assert_eq!(rows(source, 80), ["⬤  b       ", "│          ", "⬤  a (main)"]);
+        assert_eq!(rows(source, 80), ["●  b       ", "│          ", "●  a (main)"]);
     }
 
     #[test]
