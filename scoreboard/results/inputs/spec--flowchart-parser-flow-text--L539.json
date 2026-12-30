@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"graph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"graph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Expected label text or `-)`, got `(`; to use brackets in a label, put it in quotes, e.g. `A[\"a (b)\"]`."},
+      "100": {"status":"refused","reason":"Expected label text or `-)`, got `(`; to use brackets in a label, put it in quotes, e.g. `A[\"a (b)\"]`."}
+    },
     "mermaid-ascii": {
       "80": {"status":"rendered","drawn":{"width":17,"rows":5,"area":85,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
       "100": {"status":"rendered","drawn":{"width":17,"rows":5,"area":85,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}

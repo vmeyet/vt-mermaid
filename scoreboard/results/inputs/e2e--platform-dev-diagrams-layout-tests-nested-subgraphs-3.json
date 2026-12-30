@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"flowchart\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"flowchart\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":17,"rows":44,"area":748,"fits":true,"node_labels":7,"edge_labels":0,"arrows":5,"crossings":2,"bends":6},"score":90},
+      "100": {"status":"rendered","drawn":{"width":17,"rows":44,"area":748,"fits":true,"node_labels":7,"edge_labels":0,"arrows":5,"crossings":2,"bends":6},"score":90}
+    },
     "mermaid-ascii": {
       "80": {"status":"rendered","drawn":{"width":29,"rows":33,"area":957,"fits":true,"node_labels":7,"edge_labels":0,"arrows":5,"crossings":5,"bends":2},"score":88},
       "100": {"status":"rendered","drawn":{"width":29,"rows":33,"area":957,"fits":true,"node_labels":7,"edge_labels":0,"arrows":5,"crossings":5,"bends":2},"score":88}

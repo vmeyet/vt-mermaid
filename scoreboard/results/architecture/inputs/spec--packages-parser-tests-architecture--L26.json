@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\ttitle sample title\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", "},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"architecture-beta\ttitle sample title\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", "}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":""},
+      "100": {"status":"refused","reason":""}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta\\ttitle sample title'. Supporte"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'architecture-beta\\ttitle sample title'. Supporte"}

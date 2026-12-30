@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"The commit id `1-111` is already used, and a merge needs an id of its own. Choose another id."},
+      "100": {"status":"refused","reason":"The commit id `1-111` is already used, and a merge needs an id of its own. Choose another id."}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar"}

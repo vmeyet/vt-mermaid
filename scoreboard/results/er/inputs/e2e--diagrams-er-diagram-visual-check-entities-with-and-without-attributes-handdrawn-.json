@@ -6,6 +6,10 @@
       "80": {"status":"rendered","drawn":{"width":24,"rows":3,"area":72,"fits":true,"node_labels":2,"edge_labels":1,"arrows":0,"crossings":0,"bends":0},"score":80},
       "100": {"status":"rendered","drawn":{"width":24,"rows":3,"area":72,"fits":true,"node_labels":2,"edge_labels":1,"arrows":0,"crossings":0,"bends":0},"score":80}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":18,"rows":16,"area":288,"fits":true,"node_labels":4,"edge_labels":1,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":18,"rows":16,"area":288,"fits":true,"node_labels":4,"edge_labels":1,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse er diagram: line 2: invalid syntax: \\\"BOOK { string title }\\\"\"","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse er diagram: line 2: invalid syntax: \\\"BOOK { string title }\\\"\"","score":0}

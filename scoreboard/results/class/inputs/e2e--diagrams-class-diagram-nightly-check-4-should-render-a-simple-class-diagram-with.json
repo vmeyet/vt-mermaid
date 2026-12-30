@@ -5,6 +5,10 @@
       "80": {"status":"rendered","drawn":{"width":105,"rows":20,"area":2100,"fits":false,"node_labels":0,"edge_labels":0,"arrows":6,"crossings":0,"bends":9}},
       "100": {"status":"rendered","drawn":{"width":105,"rows":20,"area":2100,"fits":false,"node_labels":0,"edge_labels":0,"arrows":6,"crossings":0,"bends":9}}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Expected a class name, a member line, an annotation such as `<<interface>>` or a statement such as `class`, `namespace`,"},
+      "100": {"status":"refused","reason":"Expected a class name, a member line, an annotation such as `<<interface>>` or a statement such as `class`, `namespace`,"}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'classDiagram'. Supported types: 'graph' or 'flow"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'classDiagram'. Supported types: 'graph' or 'flow"}

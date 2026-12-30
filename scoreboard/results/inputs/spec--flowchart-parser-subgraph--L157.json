@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"graph TD;A-->B;subgraph uid2[\"text of doom\"];c-->d;end;\". Expected \"graph TD\", \"flowchart LR\", ","score":0},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"graph TD;A-->B;subgraph uid2[\"text of doom\"];c-->d;end;\". Expected \"graph TD\", \"flowchart LR\", ","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":28,"rows":19,"area":532,"fits":true,"node_labels":4,"edge_labels":0,"arrows":2,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":28,"rows":19,"area":532,"fits":true,"node_labels":4,"edge_labels":0,"arrows":2,"crossings":0,"bends":0},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"uid2[\\\\\\\"text of doom\\\\\\\"];c-","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"uid2[\\\\\\\"text of doom\\\\\\\"];c-","score":0}

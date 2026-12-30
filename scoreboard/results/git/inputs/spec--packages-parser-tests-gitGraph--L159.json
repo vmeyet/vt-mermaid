@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"There is no commit `123` to cherry-pick. Name the commit with `id:` where it is made, and cherry-pick it after that."},
+      "100": {"status":"refused","reason":"There is no commit `123` to cherry-pick. Name the commit with `id:` where it is made, and cherry-pick it after that."}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph'. Supported types: 'graph' or 'flowchar"}

@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"flowchart\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"flowchart\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":119,"rows":51,"area":6069,"fits":false,"node_labels":24,"edge_labels":0,"arrows":27,"crossings":0,"bends":28},"score":80},
+      "100": {"status":"rendered","drawn":{"width":119,"rows":51,"area":6069,"fits":false,"node_labels":24,"edge_labels":0,"arrows":27,"crossings":0,"bends":28},"score":80}
+    },
     "mermaid-ascii": {
       "80": {"status":"crashed","reason":"panic: runtime error: index out of range [35] with length 35","score":0},
       "100": {"status":"crashed","reason":"panic: runtime error: index out of range [35] with length 35","score":0}

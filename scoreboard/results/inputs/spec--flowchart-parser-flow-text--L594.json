@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"graph TD; A[This is a \"()\" in text];\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", "},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"graph TD; A[This is a \"()\" in text];\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", "}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Expected label text or `]`, got `\"()\"`; to use brackets in a label, put it in quotes, e.g. `A[\"a (b)\"]`."},
+      "100": {"status":"refused","reason":"Expected label text or `]`, got `\"()\"`; to use brackets in a label, put it in quotes, e.g. `A[\"a (b)\"]`."}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"A[This is a \\\\\\\"()\\\\\\\" in tex"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unexpected tokens after graph direction: \\\"A[This is a \\\\\\\"()\\\\\\\" in tex"}

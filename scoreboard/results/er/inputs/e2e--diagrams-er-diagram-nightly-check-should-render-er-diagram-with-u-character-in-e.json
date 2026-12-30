@@ -6,6 +6,10 @@
       "80": {"status":"rendered","drawn":{"width":28,"rows":10,"area":280,"fits":true,"node_labels":3,"edge_labels":2,"arrows":0,"crossings":0,"bends":0},"score":81},
       "100": {"status":"rendered","drawn":{"width":28,"rows":10,"area":280,"fits":true,"node_labels":3,"edge_labels":2,"arrows":0,"crossings":0,"bends":0},"score":81}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":27,"rows":23,"area":621,"fits":true,"node_labels":5,"edge_labels":3,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":27,"rows":23,"area":621,"fits":true,"node_labels":5,"edge_labels":3,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse er diagram: line 4: invalid syntax: \\\"PROJECT u--o{ TEAM_MEMBER : \\\\\\\"parent\\\\\\\"\\\"\"","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse er diagram: line 4: invalid syntax: \\\"PROJECT u--o{ TEAM_MEMBER : \\\\\\\"parent\\\\\\\"\\\"\"","score":0}

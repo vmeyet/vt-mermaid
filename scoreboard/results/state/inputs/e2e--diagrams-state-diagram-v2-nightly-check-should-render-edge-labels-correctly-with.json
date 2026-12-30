@@ -6,6 +6,10 @@
       "80": {"status":"rendered","drawn":{"width":24,"rows":103,"area":2472,"fits":true,"node_labels":10,"edge_labels":9,"arrows":10,"crossings":0,"bends":0},"score":83},
       "100": {"status":"rendered","drawn":{"width":24,"rows":103,"area":2472,"fits":true,"node_labels":10,"edge_labels":9,"arrows":10,"crossings":0,"bends":0},"score":83}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":30,"rows":122,"area":3660,"fits":true,"node_labels":20,"edge_labels":9,"arrows":10,"crossings":0,"bends":23},"score":100},
+      "100": {"status":"rendered","drawn":{"width":30,"rows":122,"area":3660,"fits":true,"node_labels":20,"edge_labels":9,"arrows":10,"crossings":0,"bends":23},"score":100}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'stateDiagram-v2'. Supported types: 'graph' or 'f","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'stateDiagram-v2'. Supported types: 'graph' or 'f","score":0}

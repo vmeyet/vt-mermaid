@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"flowchart-elk TB\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"flowchart-elk TB\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":24,"rows":55,"area":1320,"fits":true,"node_labels":9,"edge_labels":0,"arrows":7,"crossings":4,"bends":20},"score":88},
+      "100": {"status":"rendered","drawn":{"width":24,"rows":55,"area":1320,"fits":true,"node_labels":9,"edge_labels":0,"arrows":7,"crossings":4,"bends":20},"score":88}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'flowchart-elk TB'. Supported types: 'graph' or '","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'flowchart-elk TB'. Supported types: 'graph' or '","score":0}

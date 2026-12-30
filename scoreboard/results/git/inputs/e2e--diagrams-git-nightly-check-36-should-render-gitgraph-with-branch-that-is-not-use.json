@@ -6,6 +6,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph LR:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"gitGraph LR:\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
     },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":41,"rows":14,"area":574,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":2,"bends":9},"score":90},
+      "100": {"status":"rendered","drawn":{"width":41,"rows":14,"area":574,"fits":true,"node_labels":5,"edge_labels":0,"arrows":0,"crossings":2,"bends":9},"score":90}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph LR:'. Supported types: 'graph' or 'flow","score":0},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'gitGraph LR:'. Supported types: 'graph' or 'flow","score":0}

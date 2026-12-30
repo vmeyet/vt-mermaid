@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":""},
       "100": {"status":"refused","reason":""}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"A state name must be a single word, got `invalid syntax`: write `state \"invalid syntax\" as invalid_syntax {` to show the"},
+      "100": {"status":"refused","reason":"A state name must be a single word, got `invalid syntax`: write `state \"invalid syntax\" as invalid_syntax {` to show the"}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'stateDiagram-v2'. Supported types: 'graph' or 'f"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'stateDiagram-v2'. Supported types: 'graph' or 'f"}

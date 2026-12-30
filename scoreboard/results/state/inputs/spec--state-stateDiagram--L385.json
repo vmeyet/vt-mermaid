@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":""},
       "100": {"status":"refused","reason":""}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Expected a state such as `A` or `[*]`, got `\"Order Submitted\"`."},
+      "100": {"status":"refused","reason":"Expected a state such as `A` or `[*]`, got `\"Order Submitted\"`."}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'stateDiagram'. Supported types: 'graph' or 'flow"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'stateDiagram'. Supported types: 'graph' or 'flow"}

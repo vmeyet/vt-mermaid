@@ -5,6 +5,10 @@
       "80": {"status":"refused","reason":"Invalid mermaid header: \"requirement test_req {\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
       "100": {"status":"refused","reason":"Invalid mermaid header: \"requirement test_req {\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
     },
+    "mermaid": {
+      "80": {"status":"refused","reason":"Expected `requirementDiagram`, got `requirement`; a requirement diagram starts with `requirementDiagram` on a line of it"},
+      "100": {"status":"refused","reason":"Expected `requirementDiagram`, got `requirement`; a requirement diagram starts with `requirementDiagram` on a line of it"}
+    },
     "mermaid-ascii": {
       "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'requirement test_req {'. Supported types: 'graph"},
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'requirement test_req {'. Supported types: 'graph"}
