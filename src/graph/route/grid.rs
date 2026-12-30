@@ -96,11 +96,11 @@ impl Grid {
         }
     }
 
-    /// Frees the room still kept for the label of `edge`.
-    pub(in crate::graph) fn release(&mut self, edge: usize) {
-        for cell in &mut self.cells {
-            if matches!(*cell, Use::Kept { edge: kept, .. } if usize::from(kept) == edge) {
-                *cell = Use::Free;
+    /// Frees what is still kept of `room` for the label of `edge`.
+    pub(in crate::graph) fn release(&mut self, edge: usize, room: Rect) {
+        for cell in (room.y..room.y + room.height).flat_map(|y| (room.x..room.x + room.width).map(move |x| Point::new(x, y))) {
+            if matches!(self.get(cell), Use::Kept { edge: kept, .. } if usize::from(kept) == edge) {
+                self.set(cell, Use::Free);
             }
         }
     }

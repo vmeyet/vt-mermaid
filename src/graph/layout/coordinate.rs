@@ -121,7 +121,7 @@ impl<'a> Rows<'a> {
         };
         let off_centre = |vertex: usize, pulls: &[Pull]| {
             let weight: i64 = pulls.iter().map(|pull| pull.weight).sum();
-            let centre = middle(pulls, places).filter(|_| pulls.len() > 1 && weight > 0);
+            let centre = (pulls.len() > 1 && weight > 0).then(|| middle(pulls.iter().copied(), places)).flatten();
             centre.map_or(0, |centre| weight * i64::from((places[vertex] - centre).abs()))
         };
         (0..places.len()).map(|vertex| bent(vertex) + off_centre(vertex, &self.up[vertex]) + off_centre(vertex, &self.down[vertex])).sum()
@@ -145,15 +145,15 @@ impl<'a> Rows<'a> {
 
     /// Where `vertex` would start, less its offset, for its middle segment to be straight.
     fn asked(&self, vertex: usize, places: &[i32], towards: Towards) -> Asked {
-        let pulls = match towards {
-            Towards::Up => self.up[vertex].clone(),
-            Towards::Down => self.down[vertex].clone(),
-            Towards::Both => self.up[vertex].iter().chain(&self.down[vertex]).copied().collect(),
+        let (up, down): (&[Pull], &[Pull]) = match towards {
+            Towards::Up => (&self.up[vertex], &[]),
+            Towards::Down => (&[], &self.down[vertex]),
+            Towards::Both => (&self.up[vertex], &self.down[vertex]),
         };
-        let pulls: Vec<Pull> = pulls.into_iter().filter(|pull| pull.weight > 0).collect();
-        match middle(&pulls, places) {
+        let pulls = || up.iter().chain(down).copied().filter(|pull| pull.weight > 0);
+        match middle(pulls(), places) {
             Some(start) => {
-                Asked { start: i64::from(start - self.offsets[vertex]), weight: SCALE * pulls.iter().map(|pull| pull.weight).sum::<i64>() }
+                Asked { start: i64::from(start - self.offsets[vertex]), weight: SCALE * pulls().map(|pull| pull.weight).sum::<i64>() }
             }
             None => Asked { start: i64::from(places[vertex] - self.offsets[vertex]), weight: HELD },
         }
@@ -161,8 +161,8 @@ impl<'a> Rows<'a> {
 }
 
 /// The start that leaves half the weight of `pulls` on each side.
-fn middle(pulls: &[Pull], places: &[i32]) -> Option<i32> {
-    let mut starts: Vec<(i32, i64)> = pulls.iter().map(|pull| (places[pull.neighbour] + pull.shift, pull.weight)).collect();
+fn middle(pulls: impl Iterator<Item = Pull>, places: &[i32]) -> Option<i32> {
+    let mut starts: Vec<(i32, i64)> = pulls.map(|pull| (places[pull.neighbour] + pull.shift, pull.weight)).collect();
     starts.sort_unstable();
     median(&starts)
 }

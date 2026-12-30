@@ -164,6 +164,9 @@ fn without_comment_lines(text: &str) -> String {
 /// Mermaid's `encodeEntities` first step: on a line with `keyword`, then `:`, `#` in the same word, then a `;`, the
 /// last `;` goes.
 fn without_last_semicolon(text: &str, keyword: &str) -> String {
+    if !text.contains(keyword) {
+        return text.to_owned();
+    }
     let lines = text.split_inclusive(['\n', '\u{2028}', '\u{2029}']);
     lines
         .map(|line| match line.find(keyword).zip(line.rfind(';')) {
