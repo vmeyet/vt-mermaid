@@ -1,6 +1,6 @@
 //! The shapes a node's `@{ shape: … }` block may name.
 
-/// Every shape name mermaid 12.3.0 accepts in a block: lowercase, without `_`.
+/// Every shape name mermaid 12.4.1 accepts in a block: lowercase, without `_`.
 pub(super) const SHAPES: [&str; 156] = [
     "doublecircle",
     "state",

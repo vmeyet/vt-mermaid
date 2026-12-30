@@ -155,7 +155,7 @@ Other kinds (`pie`, `xychart`, `journey`…) return `Error::Unsupported`.
 ## Features
 
 - **Reads Mermaid like Mermaid does.**
-  The parsers follow mermaid 12.3.0.
+  The parsers follow mermaid 12.4.1.
   On mermaid's own test diagrams, they accept and refuse the same sources and find the same nodes, edges and labels.
 - **Fits your width.**
   A drawing too wide is laid out again, tighter, until it fits.

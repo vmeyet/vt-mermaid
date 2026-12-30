@@ -1,4 +1,4 @@
-//! Flowcharts read as mermaid 12.3.0 reads them: its preparation of the text, its lexer, its grammar and its diagram
+//! Flowcharts read as mermaid 12.4.1 reads them: its preparation of the text, its lexer, its grammar and its diagram
 //! db, rewritten by hand, so a flowchart means here what it means to mermaid.
 
 #[cfg(test)]
@@ -39,6 +39,8 @@ pub(super) enum Invalid {
     ShapeData,
     /// A `linkStyle` names an edge that is not there.
     LinkStyle { index: String },
+    /// On a grid, a node or a subgraph whose `row` or `column` is not a whole number.
+    Place { id: String, coordinate: &'static str },
 }
 
 impl fmt::Display for Invalid {
@@ -50,6 +52,7 @@ impl fmt::Display for Invalid {
             Self::Shape { name } => write!(f, "no such shape: {name}"),
             Self::ShapeData => write!(f, "a node's @{{ }} block is not valid YAML"),
             Self::LinkStyle { index } => write!(f, "linkStyle {index} names no edge"),
+            Self::Place { id, coordinate } => write!(f, "the {coordinate} of {id} on the grid is not a whole number"),
         }
     }
 }
@@ -66,7 +69,9 @@ pub(super) fn parse(source: &str, limits: Limits) -> Result<Flowchart, Error> {
     if source.len() > limits.bytes {
         return Err(Error::TooLong { bytes: source.len() });
     }
-    read(&source::prepare(source), limits)
+    let prepared = source::prepare(source);
+    source::grid::check_placements(&prepared.config)?;
+    read(&prepared, limits)
 }
 
 /// The flowchart in `prepared`, refused as mermaid refuses it or once it holds more than `limits` allow.
@@ -133,6 +138,18 @@ mod tests {
         let source = format!("flowchart LR\n{}", " ".repeat(MAX_SOURCE_BYTES));
 
         assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
+    }
+
+    #[test]
+    fn a_node_or_a_subgraph_between_two_rows_is_refused_on_a_grid_only() {
+        let on = |layout: &str, body: &str| parse(&format!("---\nconfig:\n  layout: {layout}\n---\nflowchart TB\n{body}\n"), Limits::DRAWN);
+        let misplaced = |id: &str, coordinate| Err(Invalid::Place { id: id.to_owned(), coordinate }.into());
+
+        assert_eq!(on("grid", "A@{ row: 0.5 }"), misplaced("A", "row"));
+        assert_eq!(on("grid", "subgraph S\nA\nend\nS@{ column: null }"), misplaced("S", "column"));
+        assert!(on("grid", "A@{ row: 0.5 }\nA@{ row: 1, column: -2 }").is_ok());
+        assert!(on("grid", "A e1@--> B\ne1@{ row: 0.5 }").is_ok());
+        assert!(on("dagre", "A@{ row: 0.5 }").is_ok());
     }
 
     #[test]

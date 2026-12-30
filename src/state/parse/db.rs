@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use super::lexer::Direction;
 use super::{Invalid, Limits};
 use crate::error::Error;
+use crate::graph::containment::closes_cycle;
 use crate::source::is_space;
 use crate::style::{self, Classes, Declarations, Style};
 
@@ -198,7 +199,15 @@ pub(super) fn apply(root: Vec<Statement>, styling: Styling, limits: Limits) -> R
     let direction = direction_of(&root).unwrap_or(Direction::TB);
     let mut regions = 0;
     let root = translated_doc("root", root, &mut regions);
-    let mut fetcher = Fetcher { limits, known: HashMap::new(), nodes: Vec::new(), places: HashMap::new(), edges: Vec::new(), items: 0 };
+    let mut fetcher = Fetcher {
+        limits,
+        known: HashMap::new(),
+        nodes: Vec::new(),
+        places: HashMap::new(),
+        parents: Vec::new(),
+        edges: Vec::new(),
+        items: 0,
+    };
     fetcher.doc(None, &root)?;
     let nodes = fetcher.nodes.into_iter().map(described).collect::<Result<_, _>>()?;
     Ok(Diagram { direction, nodes, edges: fetcher.edges, styling })
@@ -278,6 +287,9 @@ struct Fetcher {
     known: HashMap<String, Known>,
     nodes: Vec<Node>,
     places: HashMap<String, usize>,
+    /// The place of each node's parent, beside `nodes`: following it is an array read, for thousands of statements
+    /// under two hundred composites.
+    parents: Vec<Option<usize>>,
     edges: Vec<Edge>,
     /// Mermaid's `graphItemCount`: edges and notes made so far, which name each note.
     items: usize,
@@ -328,6 +340,7 @@ impl Fetcher {
             (None, _) => None,
         };
         let id = &state.id;
+        let parent = parent.filter(|&parent| parent != "root" && !self.closes_cycle(id, parent)).map(str::to_owned);
         let known = self.known.entry(id.clone()).or_insert_with(|| Known {
             shape,
             description: Description::Text(id.clone()),
@@ -359,7 +372,7 @@ impl Fetcher {
             shape: known.shape,
             label: String::new(),
             descriptions: label.lines(),
-            parent: parent.filter(|&parent| parent != "root").map(str::to_owned),
+            parent,
             group: known.group,
             direction: known.direction,
             side: None,
@@ -376,11 +389,20 @@ impl Fetcher {
         let side = Some(note.side);
         let shared = Node { label: String::new(), descriptions: text, parent: None, direction: None, side, ..node.clone() };
         self.insert(Node { id: group.clone(), shape: Some(Shape::NoteGroup), group: true, ..shared.clone() })?;
-        self.insert(Node { id: id.clone(), shape: Some(Shape::Note), group: false, parent: Some(group), ..shared })?;
+        let parent = Some(group).filter(|group| !self.closes_cycle(&id, group));
+        self.insert(Node { id: id.clone(), shape: Some(Shape::Note), group: false, parent, ..shared })?;
         let state = node.id.clone();
         self.insert(node)?;
         let (start, end) = if note.side == Side::Left { (id, state) } else { (state, id) };
         self.edge(Edge { start, end, label: String::new(), note: true })
+    }
+
+    /// Whether the state `id` is `parent` or holds it, so it cannot go in it.
+    fn closes_cycle(&self, id: &str, parent: &str) -> bool {
+        match (self.places.get(id), self.places.get(parent)) {
+            (Some(&place), Some(&parent)) => closes_cycle(place, parent, |place| self.parents[place]),
+            _ => id == parent,
+        }
     }
 
     /// `insertOrUpdateNode`: a node already there takes the new values, its parent only when one is given.
@@ -388,7 +410,11 @@ impl Fetcher {
         if node.id.is_empty() || node.id == "</join></fork>" || node.id == "</choice>" {
             return Ok(());
         }
+        let parent = node.parent.as_ref().and_then(|parent| self.places.get(parent)).copied();
         if let Some(&place) = self.places.get(&node.id) {
+            if node.parent.is_some() {
+                self.parents[place] = parent;
+            }
             let existing = &mut self.nodes[place];
             let parent = node.parent.or_else(|| existing.parent.take());
             let side = node.side.or(existing.side);
@@ -400,6 +426,7 @@ impl Fetcher {
         }
         self.places.insert(node.id.clone(), self.nodes.len());
         self.nodes.push(node);
+        self.parents.push(parent);
         Ok(())
     }
 
@@ -511,6 +538,28 @@ mod tests {
         let diagram = read("stateDiagram-v2\nstate A {\n  B\n  --\n}\n");
 
         assert_eq!(ids(&diagram)[1..], [("B", Some(Shape::Rect), Some("A")), ("divider-id-1", Some(Shape::Divider), Some("A"))]);
+    }
+
+    fn parent<'a>(diagram: &'a Diagram, id: &str) -> Option<&'a str> {
+        diagram.nodes.iter().find(|node| node.id == id).unwrap().parent.as_deref()
+    }
+
+    #[test]
+    fn a_composite_state_never_goes_into_itself_or_one_it_holds() {
+        let itself = read("stateDiagram-v2\nstate Test {\n  [*] --> Thing\n  Test\n}\n");
+        let inside = read("stateDiagram-v2\nstate A {\n  state B {\n    A\n  }\n}\n");
+
+        assert_eq!((parent(&itself, "Test"), parent(&itself, "Thing")), (None, Some("Test")));
+        assert_eq!((parent(&inside, "A"), parent(&inside, "B")), (None, Some("A")));
+    }
+
+    #[test]
+    fn a_note_never_goes_into_a_group_it_holds() {
+        let source = "stateDiagram-v2\nstate \"x\" as A----note-0 {\n  state \"y\" as A----parent\n}\nA\nnote right of A : hello\n";
+
+        let diagram = read(source);
+
+        assert_eq!((parent(&diagram, "A----note-0"), parent(&diagram, "A----parent")), (None, Some("A----note-0")));
     }
 
     #[test]

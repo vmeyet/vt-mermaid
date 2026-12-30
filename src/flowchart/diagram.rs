@@ -1,13 +1,14 @@
 //! The flowchart as the parser reads it, turned into the graph drawn: nodes, groups, edges and invisible links.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use vt_canvas::{Direction, LineKind};
 
 use super::parse::{self, Arrow, Flowchart, Limits, Stroke};
 use super::shape;
 use crate::error::Error;
-use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node, without_cycles};
+use crate::graph::containment::{Listing, holders};
+use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Invisible, Layout, Node};
 use crate::label::{Label, Wrap};
 use crate::settings::{LongWords, Styles};
 use crate::source::Prepared;
@@ -24,7 +25,8 @@ fn diagram(flowchart: &Flowchart, styles: Styles) -> Diagram {
     let mut subgraphs: Vec<&parse::Subgraph> = flowchart.subgraphs.iter().collect();
     subgraphs.sort_by_key(|subgraph| subgraph.opened);
     let flow = direction(flowchart.direction);
-    let groups = groups(&subgraphs, flow);
+    let holder_of = holders_as_opened(flowchart, &subgraphs);
+    let groups = groups(&subgraphs, &holder_of, flow);
     let named_groups: HashSet<&str> = groups.iter().map(|group| group.id.as_str()).collect();
     let nodes: Vec<Node> = flowchart
         .nodes
@@ -38,7 +40,7 @@ fn diagram(flowchart: &Flowchart, styles: Styles) -> Diagram {
             label: Label::wrapped(&node.text.shown(), node.text.markup()),
             compartments: Vec::new(),
             figure: Figure::Shape(shape::named(node.shape.as_deref())),
-            group: innermost(&subgraphs, &groups, &node.id),
+            group: holder_of.get(node.id.as_str()).copied(),
             order,
             style: styles.drawn(|| flowchart.classes.style(&node.classes, node.own)),
             url: node.url.clone(),
@@ -58,18 +60,19 @@ fn diagram(flowchart: &Flowchart, styles: Styles) -> Diagram {
     Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered, title: None }
 }
 
-/// A group's parent is the group listing its id; of two groups listing each other, as a repeated id can make them,
-/// the first loses its parent. A group flows its own way, else its parent's.
-fn groups(subgraphs: &[&parse::Subgraph], flow: Direction) -> Vec<Group> {
-    let parents = without_cycles(
-        subgraphs
-            .iter()
-            .enumerate()
-            .map(|(index, subgraph)| (0..subgraphs.len()).find(|&outer| outer != index && subgraphs[outer].nodes.contains(&subgraph.id)))
-            .collect(),
-    );
+/// The place in `opened`, the flowchart's subgraphs in the order they open, of the one holding each id.
+fn holders_as_opened<'a>(flowchart: &'a Flowchart, opened: &[&parse::Subgraph]) -> HashMap<&'a str, usize> {
+    let listings: Vec<Listing<'_>> =
+        flowchart.subgraphs.iter().map(|subgraph| Listing { id: &subgraph.id, members: &subgraph.nodes }).collect();
+    let place: HashMap<&str, usize> = opened.iter().enumerate().map(|(index, subgraph)| (subgraph.id.as_str(), index)).collect();
+    holders(&listings).into_iter().map(|(id, closed)| (id, place[listings[closed].id])).collect()
+}
+
+/// A group flows its own way, else its parent's.
+fn groups(subgraphs: &[&parse::Subgraph], holder_of: &HashMap<&str, usize>, flow: Direction) -> Vec<Group> {
+    let parents: Vec<Option<usize>> = subgraphs.iter().map(|subgraph| holder_of.get(subgraph.id.as_str()).copied()).collect();
     let flow_of = |start: usize| {
-        let mut chain = std::iter::successors(Some(start), |&index| parents[index]).take(parents.len() + 1);
+        let mut chain = std::iter::successors(Some(start), |&index| parents[index]);
         chain.find_map(|index| subgraphs[index].direction.map(direction)).unwrap_or(flow)
     };
     subgraphs
@@ -83,12 +86,6 @@ fn groups(subgraphs: &[&parse::Subgraph], flow: Direction) -> Vec<Group> {
             kind: GroupKind::Framed,
         })
         .collect()
-}
-
-/// The deepest group listing the node: mermaid lists a node in one subgraph, but a repeated id can list it twice.
-fn innermost(subgraphs: &[&parse::Subgraph], groups: &[Group], id: &str) -> Option<usize> {
-    let depth = |group: usize| std::iter::successors(Some(group), |&index| groups[index].parent).take(groups.len() + 1).count();
-    (0..groups.len()).filter(|&group| subgraphs[group].nodes.iter().any(|member| member == id)).max_by_key(|&group| depth(group))
 }
 
 fn direction(direction: parse::Direction) -> Direction {
@@ -296,6 +293,15 @@ mod tests {
 
         let parents: Vec<(&str, Option<usize>)> = diagram.groups.iter().map(|group| (group.id.as_str(), group.parent)).collect();
         assert_eq!(parents, [("B", Some(1)), ("A", None)]);
+    }
+
+    #[test]
+    fn of_two_subgraphs_holding_each_other_the_last_closed_holds_the_other() {
+        let diagram = read("flowchart TD\n  subgraph A\n    B\n    x\n  end\n  subgraph B\n    A\n    y\n  end").unwrap();
+
+        let parents: Vec<(&str, Option<usize>)> = diagram.groups.iter().map(|group| (group.id.as_str(), group.parent)).collect();
+        assert_eq!(parents, [("A", Some(1)), ("B", None)]);
+        assert_eq!((node(&diagram, "x").group, node(&diagram, "y").group), (Some(0), Some(1)));
     }
 
     #[test]

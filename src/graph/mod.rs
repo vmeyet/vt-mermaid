@@ -2,6 +2,7 @@
 //! source): edges routed on the grid, then drawn.
 
 mod budget;
+pub(crate) mod containment;
 pub(crate) mod diagram;
 mod draw;
 mod edge_label;

@@ -1,4 +1,4 @@
-//! ER diagrams read as mermaid 12.3.0 reads them: its lexer, its grammar and its diagram db, rewritten by hand, so an
+//! ER diagrams read as mermaid 12.4.1 reads them: its lexer, its grammar and its diagram db, rewritten by hand, so an
 //! ER diagram means here what it means to mermaid.
 
 #[cfg(test)]

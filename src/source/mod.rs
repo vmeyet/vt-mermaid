@@ -4,6 +4,7 @@
 
 pub(crate) mod cursor;
 pub(crate) mod entity;
+pub(crate) mod grid;
 pub(crate) mod lexer;
 mod prepare;
 pub(crate) mod unicode;
@@ -16,12 +17,15 @@ use prepare::without_any_comments;
 
 use crate::error::{Error, MAX_SOURCE_BYTES};
 
-/// `source` prepared as mermaid prepares it for every kind; refused when it is too long to read.
+/// `source` prepared as mermaid prepares it for every kind; refused when it is too long to read, or when its settings
+/// place a node nowhere on a grid.
 pub(crate) fn prepared(source: &str) -> Result<Prepared, Error> {
     if source.len() > MAX_SOURCE_BYTES {
         return Err(Error::TooLong { bytes: source.len() });
     }
-    Ok(prepare(source))
+    let prepared = prepare(source);
+    grid::check_placements(&prepared.config)?;
+    Ok(prepared)
 }
 
 /// Whether prepared `text` opens with `header` as mermaid's detectors see it: comments left out, then spaces.
@@ -108,5 +112,12 @@ mod tests {
         let source = format!("sequenceDiagram\n{}", " ".repeat(MAX_SOURCE_BYTES));
 
         assert_eq!(prepared(&source), Err(Error::TooLong { bytes: source.len() }));
+    }
+
+    #[test]
+    fn a_source_of_any_kind_placing_a_node_between_two_rows_is_refused() {
+        let source = "%%{init: {\"grid\": {\"placements\": {\"A\": {\"row\": 0.5}}}}}%%\nsequenceDiagram\n  A->>B: hi";
+
+        assert!(matches!(prepared(source), Err(Error::Invalid { .. })));
     }
 }

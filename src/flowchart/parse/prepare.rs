@@ -14,16 +14,21 @@ pub(super) struct Prepared {
 pub(super) struct Config {
     /// `inheritDir`: a subgraph without its own direction takes the flowchart's.
     pub(super) inherits_direction: bool,
+    /// `layout: grid`: each node's `row` and `column` must be whole numbers.
+    pub(super) on_grid: bool,
 }
 
 /// The shared preparation, then the spaces after a closing brace cut to one line end.
 pub(super) fn prepare(prepared: &source::Prepared) -> Prepared {
-    Prepared { text: with_braces_ending_lines(&prepared.text), config: Config { inherits_direction: inherits_direction(&prepared.config) } }
+    Prepared { text: with_braces_ending_lines(&prepared.text), config: config(&prepared.config) }
 }
 
-/// `inheritDir: true` in a front matter's YAML or a directive's JSON, the one setting that changes a flowchart's meaning.
-fn inherits_direction(config: &str) -> bool {
-    yaml::setting(config, "inheritDir") == Some(yaml::Value::Bool(true))
+/// The settings a front matter's YAML or a directive's JSON writes that change what a flowchart means.
+fn config(written: &str) -> Config {
+    Config {
+        inherits_direction: yaml::setting(written, "inheritDir") == Some(yaml::Value::Bool(true)),
+        on_grid: yaml::setting(written, "layout") == Some(yaml::Value::Text("grid".to_owned())),
+    }
 }
 
 /// Mermaid's flowchart parser cuts the spaces after a `}` up to the last line end among them to that line end.
