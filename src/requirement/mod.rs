@@ -28,7 +28,7 @@ mod tests {
     use vt_canvas::GlyphSet;
 
     use super::*;
-    use crate::graph::measure::{emphasized, rows, violations};
+    use crate::graph::measure::{emphasized, rows, violations_of};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -62,13 +62,9 @@ mod tests {
     /// Every corpus requirement diagram is drawn within 80 columns and keeps the level C invariants.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns_keeping_the_level_c_invariants() {
-        let mut found = Vec::new();
-        for (name, source) in sources("corpus/requirement") {
-            let Ok(read) = read_source(&source) else { continue };
-            let drawing = render(&source, 80).unwrap_or_else(|error| panic!("{name}: {error}"));
-            assert!(rows(&drawing.canvas).iter().all(|row| vt_canvas::text_width(row) <= 80), "{name}");
-            found.extend(violations(&read.wrapped(drawing.wrap), &drawing).into_iter().map(|found| format!("{name}: {found}")));
-        }
+        let accepted = sources("corpus/requirement").into_iter().filter(|(_, source)| read_source(source).is_ok());
+
+        let found = violations_of(accepted, 80, read_source, render);
 
         assert_eq!(found, [""; 0]);
     }

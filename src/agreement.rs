@@ -85,3 +85,35 @@ pub(crate) fn text(value: &Value) -> String {
 pub(crate) fn optional(text: Option<&str>) -> String {
     text.map_or_else(|| "-".to_owned(), sanitized)
 }
+
+/// What the compiler cannot ask of a new kind.
+#[test]
+fn every_kind_with_a_parser_is_compared_on_the_corpus_fuzzed_and_timed() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let text = |path: &str| fs::read_to_string(root.join(path)).unwrap_or_default();
+    let folders = fs::read_dir(root.join("src")).unwrap().map(|entry| entry.unwrap().path());
+    let kinds: Vec<String> = folders
+        .filter(|folder| folder.join("parse/mod.rs").is_file())
+        .map(|folder| folder.file_name().unwrap().to_string_lossy().into_owned())
+        .collect();
+    let missing: Vec<String> = kinds
+        .iter()
+        .flat_map(|kind| {
+            let (fuzz_target, inputs) =
+                if kind == "flowchart" { ("parse".to_owned(), "spike") } else { (format!("parse_{kind}"), kind.as_str()) };
+            [
+                (format!("src/{kind}/parse/mod.rs"), "mod agreement;".to_owned()),
+                (format!("src/{kind}/mod.rs"), "fn counts(".to_owned()),
+                ("fuzz/Cargo.toml".to_owned(), format!("name = \"{fuzz_target}\"")),
+                (format!("fuzz/fuzz_targets/{fuzz_target}.rs"), format!("read_{kind}(")),
+                ("benches/corpus.rs".to_owned(), format!("(\"{kind}\",")),
+                ("benches/limits.rs".to_owned(), format!("tests/{inputs}/")),
+            ]
+        })
+        .filter(|(path, needed)| !text(path).contains(needed.as_str()))
+        .map(|(path, needed)| format!("{path} holds no `{needed}`"))
+        .collect();
+
+    assert_ne!(kinds, [""; 0]);
+    assert_eq!(missing, [""; 0]);
+}

@@ -30,7 +30,7 @@ mod tests {
 
     use super::*;
     use crate::error::{MAX_AREA, MAX_EDGES, MAX_NODES, MAX_WIDTH};
-    use crate::graph::measure::{emphasized, rows, violations};
+    use crate::graph::measure::{emphasized, rows, violations_of};
     use crate::graph::{self, Drawing};
     use crate::settings::Settings;
     use crate::source::listed as sources;
@@ -55,17 +55,7 @@ mod tests {
 
     #[test]
     fn listed_diagrams_keep_the_level_c_invariants() {
-        let found: Vec<String> = sources("tests/architecture/diagrams.txt")
-            .into_iter()
-            .flat_map(|(name, source)| {
-                let drawing = render(&source, 100).unwrap();
-                violations(&read_source(&source).unwrap().wrapped(drawing.wrap), &drawing)
-                    .into_iter()
-                    .map(move |found| format!("{name}: {found}"))
-            })
-            .collect();
-
-        assert_eq!(found, [""; 0]);
+        assert_eq!(violations_of(sources("tests/architecture/diagrams.txt"), 100, read_source, render), [""; 0]);
     }
 
     /// 14 groups of 13 services and 4 junctions, 200 nodes: in each group a row of six services, five more hanging
@@ -171,13 +161,9 @@ mod tests {
     /// Every corpus architecture diagram mermaid accepts is drawn within 80 columns, keeping the level C invariants.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns() {
-        let mut found = Vec::new();
-        for (name, source) in sources("corpus/architecture") {
-            let Ok(read) = read_source(&source) else { continue };
-            let drawing = render(&source, 80).unwrap_or_else(|error| panic!("{name}: {error}"));
-            assert!(rows(&drawing.canvas).iter().all(|row| vt_canvas::text_width(row) <= 80), "{name}");
-            found.extend(violations(&read.wrapped(drawing.wrap), &drawing).into_iter().map(|found| format!("{name}: {found}")));
-        }
+        let accepted = sources("corpus/architecture").into_iter().filter(|(_, source)| read_source(source).is_ok());
+
+        let found = violations_of(accepted, 80, read_source, render);
 
         assert_eq!(found, [""; 0]);
     }
