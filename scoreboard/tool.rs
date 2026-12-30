@@ -16,6 +16,7 @@ const POLL: Duration = Duration::from_millis(2);
 /// Exit code of a child that refused the input; a panicking Rust child exits with 101.
 const REFUSED: i32 = 2;
 const BEAUTIFUL_MERMAID: &str = include_str!("beautiful-mermaid.mjs");
+const MERMAID: &str = include_str!("mermaid.mjs");
 const PYTHON_TRACEBACK: &str = "Traceback (most recent call last):";
 /// How termaid words any exception its renderer let escape, which it catches and exits 1 with, as it does for a refusal.
 const TERMAID_CAUGHT: &str = "Error rendering diagram:";
@@ -27,6 +28,8 @@ pub(crate) enum Tool {
     MermaidAscii,
     BeautifulMermaid,
     Termaid,
+    /// mermaid 13's own text output; the oracle, which says what a drawing must show, stays at the release it names.
+    Mermaid,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -47,7 +50,8 @@ pub(crate) struct Run {
 }
 
 impl Tool {
-    pub(crate) const ALL: [Self; 5] = [Self::VtMermaid, Self::MermaidText, Self::MermaidAscii, Self::BeautifulMermaid, Self::Termaid];
+    pub(crate) const ALL: [Self; 6] =
+        [Self::VtMermaid, Self::MermaidText, Self::MermaidAscii, Self::BeautifulMermaid, Self::Termaid, Self::Mermaid];
 
     pub(crate) fn name(self) -> &'static str {
         match self {
@@ -56,6 +60,7 @@ impl Tool {
             Self::MermaidAscii => "mermaid-ascii",
             Self::BeautifulMermaid => "beautiful-mermaid",
             Self::Termaid => "termaid",
+            Self::Mermaid => "mermaid",
         }
     }
 
@@ -66,6 +71,7 @@ impl Tool {
             Self::MermaidAscii => "1.6.2",
             Self::BeautifulMermaid => "1.1.3",
             Self::Termaid => "0.14.1",
+            Self::Mermaid => "13.0.0",
         }
     }
 
@@ -77,6 +83,7 @@ impl Tool {
             Self::MermaidAscii => "Go, its release binary with `--max-width`",
             Self::BeautifulMermaid => "TypeScript, `renderMermaidASCII` in Node",
             Self::Termaid => "Python, its command line with `--width`",
+            Self::Mermaid => "TypeScript, `mermaid.render` with `format: 'ascii'` in Node",
         }
     }
 
@@ -87,6 +94,7 @@ impl Tool {
             Self::MermaidAscii => "https://github.com/AlexanderGrooff/mermaid-ascii",
             Self::BeautifulMermaid => "https://github.com/lukilabs/beautiful-mermaid",
             Self::Termaid => "https://github.com/fasouto/termaid",
+            Self::Mermaid => "https://github.com/mermaid-js/mermaid",
         }
     }
 
@@ -99,7 +107,9 @@ impl Tool {
         match self {
             Self::VtMermaid | Self::MermaidText => true,
             Self::MermaidAscii => mermaid_ascii().is_file(),
-            Self::BeautifulMermaid => node_folder().join("node_modules/beautiful-mermaid").is_dir() && found_on_path("node"),
+            Self::BeautifulMermaid | Self::Mermaid => {
+                node_folder().join("node_modules").join(self.name()).is_dir() && found_on_path("node")
+            }
             Self::Termaid => termaid().is_file(),
         }
     }
@@ -111,7 +121,7 @@ impl Tool {
     }
 
     fn reads_front_matter(self) -> bool {
-        matches!(self, Self::VtMermaid | Self::Termaid)
+        matches!(self, Self::VtMermaid | Self::Termaid | Self::Mermaid)
     }
 
     fn finish(self, mut command: Command, source: &str) -> io::Result<Run> {
@@ -157,6 +167,11 @@ impl Tool {
                 command.args(["--width", &width]);
                 command
             }
+            Self::Mermaid => {
+                let mut command = Command::new("node");
+                command.args(["--input-type=module", "--eval", MERMAID, &width]).current_dir(node_folder());
+                command
+            }
         };
         command.env_remove("NODE_OPTIONS");
         Ok(command)
@@ -176,7 +191,7 @@ impl Tool {
     fn crashed(self, exit: ExitStatus, stderr: &str) -> bool {
         let Some(code) = exit.code() else { return true };
         match self {
-            Self::VtMermaid | Self::MermaidText | Self::BeautifulMermaid => code != 0 && code != REFUSED,
+            Self::VtMermaid | Self::MermaidText | Self::BeautifulMermaid | Self::Mermaid => code != 0 && code != REFUSED,
             Self::MermaidAscii => stderr.contains("panic:") || stderr.contains("fatal error:"),
             Self::Termaid => stderr.contains(PYTHON_TRACEBACK) || stderr.contains(TERMAID_CAUGHT),
         }
@@ -306,6 +321,13 @@ mod tests {
         let status = Tool::Termaid.status(Some(exited(1)), "", "Traceback (most recent call last):\n  File \"cli.py\"\nRecursionError\n");
 
         assert_eq!(status, Status::Crashed);
+    }
+
+    #[test]
+    fn mermaid_refuses_with_a_typed_error_and_crashes_with_any_other() {
+        let status = |code| Tool::Mermaid.status(Some(exited(code)), "", "Expected a node id\n");
+
+        assert_eq!([status(2), status(3), status(1)], [Status::Refused, Status::Crashed, Status::Crashed]);
     }
 
     #[test]

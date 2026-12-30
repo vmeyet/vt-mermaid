@@ -35,9 +35,9 @@ install_mermaid_ascii() {
   rm -rf "$download"
 }
 
-install_beautiful_mermaid() {
+install_node_tools() {
   if ! command -v npm > /dev/null; then
-    echo "beautiful-mermaid: npm not found, skipped" >&2
+    echo "beautiful-mermaid, mermaid: npm not found, skipped" >&2
     return
   fi
   cp "$here/node/package.json" "$here/node/package-lock.json" "$cache/node/"
@@ -55,12 +55,14 @@ install_termaid() {
 }
 
 install_mermaid_ascii
-install_beautiful_mermaid
+install_node_tools
 install_termaid
 
 echo "installed in $cache:"
 [ -x "$cache/bin/mermaid-ascii" ] && echo "  mermaid-ascii $(cat "$cache/bin/mermaid-ascii.version")"
 [ -f "$cache/node/node_modules/beautiful-mermaid/package.json" ] &&
   echo "  beautiful-mermaid $(node -p 'require(process.argv[1]).version' "$cache/node/node_modules/beautiful-mermaid/package.json")"
+[ -f "$cache/node/node_modules/mermaid/package.json" ] &&
+  echo "  mermaid $(node -p 'require(process.argv[1]).version' "$cache/node/node_modules/mermaid/package.json")"
 [ -x "$cache/termaid/bin/termaid" ] && echo "  $("$cache/termaid/bin/termaid" --version)"
 exit 0
