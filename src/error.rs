@@ -30,7 +30,7 @@ pub const MAX_EVENTS: usize = 1_000;
 pub const MAX_COMMITS: usize = 1_000;
 /// Most branches a git graph may have, `main` included.
 pub const MAX_BRANCHES: usize = 50;
-/// Most tasks a gantt chart may have, `vert` markers included.
+/// Most tasks a gantt chart may have, `vert` markers included, or a journey.
 pub const MAX_TASKS: usize = 1_000;
 /// Most topics a mindmap may have, its root included.
 pub const MAX_TOPICS: usize = 1_000;
@@ -119,7 +119,7 @@ pub enum Error {
         /// Branches made when reading stopped, at the first over the limit: a lower bound of what the source makes.
         branches: usize,
     },
-    /// The gantt chart has more than [`MAX_TASKS`] tasks.
+    /// The gantt chart or the journey has more than [`MAX_TASKS`] tasks.
     #[non_exhaustive]
     TooManyTasks {
         /// Tasks read when reading stopped, at the first over the limit: a lower bound of what the source holds.
@@ -220,7 +220,7 @@ impl fmt::Display for Error {
             Self::TooManyBranches { branches } => {
                 write!(f, "the git graph has over {MAX_BRANCHES} branches: reading stopped at {branches}")
             }
-            Self::TooManyTasks { tasks } => write!(f, "the gantt chart has over {MAX_TASKS} tasks: reading stopped at {tasks}"),
+            Self::TooManyTasks { tasks } => write!(f, "the diagram has over {MAX_TASKS} tasks: reading stopped at {tasks}"),
             Self::TooManyTopics { topics } => write!(f, "the mindmap has over {MAX_TOPICS} topics: reading stopped at {topics}"),
             Self::TooManyColumns { columns } => {
                 write!(f, "the block diagram asks for {columns} columns, over the {MAX_COLUMNS} column limit")

@@ -1,0 +1,1169 @@
+{
+ "mermaid": "12.4.1",
+ "cases": {
+  "journey/docs--config-accessibility--L280.mmd": {
+   "title": "My working day",
+   "sections": [
+    "Go to work",
+    "Go home"
+   ],
+   "tasks": [
+    {
+     "section": "Go to work",
+     "name": "Make tea",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Go upstairs",
+     "score": "3",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Do work",
+     "score": "1",
+     "actors": [
+      "Me",
+      "Cat"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Go downstairs",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Sit down",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/docs--intro-examples--L101.mmd": {
+   "title": "My working day",
+   "sections": [
+    "Go to work",
+    "Go home"
+   ],
+   "tasks": [
+    {
+     "section": "Go to work",
+     "name": "Make tea",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Go upstairs",
+     "score": "3",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Do work",
+     "score": "1",
+     "actors": [
+      "Me",
+      "Cat"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Go downstairs",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Sit down",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-nightly-check-left-margin-150px.mmd": {
+   "title": "User Journey Example",
+   "sections": [
+    "Onboarding",
+    "Engagement"
+   ],
+   "tasks": [
+    {
+     "section": "Onboarding",
+     "name": "Sign Up",
+     "score": "5",
+     "actors": [
+      ""
+     ]
+    },
+    {
+     "section": "Onboarding",
+     "name": "Browse Features",
+     "score": "3",
+     "actors": [
+      ""
+     ]
+    },
+    {
+     "section": "Onboarding",
+     "name": "Use Core Functionality",
+     "score": "4",
+     "actors": [
+      ""
+     ]
+    },
+    {
+     "section": "Engagement",
+     "name": "Browse Features",
+     "score": "3",
+     "actors": []
+    },
+    {
+     "section": "Engagement",
+     "name": "Use Core Functionality",
+     "score": "4",
+     "actors": []
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-nightly-check-legend-diagram-spacing-long-labels.mmd": {
+   "title": " Web hook life cycle",
+   "sections": [
+    "Darkoob",
+    "External Service",
+    "Darkoob"
+   ],
+   "tasks": [
+    {
+     "section": "Darkoob",
+     "name": "Make preBuilt",
+     "score": "5",
+     "actors": [
+      "Darkoob user"
+     ]
+    },
+    {
+     "section": "Darkoob",
+     "name": "register slug ",
+     "score": "5",
+     "actors": [
+      "Darkoob userf deliberately increasing the size of this label to check if distance between legend and diagram is  maintained"
+     ]
+    },
+    {
+     "section": "Darkoob",
+     "name": "Map slug to a Prebuilt Job",
+     "score": "5",
+     "actors": [
+      "Darkoob user"
+     ]
+    },
+    {
+     "section": "External Service",
+     "name": "set Darkoob slug as hook for an Event ",
+     "score": "5",
+     "actors": [
+      "admin Exjjjnjjjj qwerty"
+     ]
+    },
+    {
+     "section": "External Service",
+     "name": "listen to the events ",
+     "score": "5",
+     "actors": [
+      "External Service"
+     ]
+    },
+    {
+     "section": "External Service",
+     "name": "call darkoob endpoint ",
+     "score": "5",
+     "actors": [
+      "External Service"
+     ]
+    },
+    {
+     "section": "Darkoob",
+     "name": "check for inputs ",
+     "score": "5",
+     "actors": [
+      "DarkoobAPI"
+     ]
+    },
+    {
+     "section": "Darkoob",
+     "name": "run the prebuilt job ",
+     "score": "5",
+     "actors": [
+      "DarkoobAPI"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-nightly-check-single-word-hyphenation.mmd": {
+   "title": "Long Word Test",
+   "sections": [
+    "Test"
+   ],
+   "tasks": [
+    {
+     "section": "Test",
+     "name": "VeryLongWord",
+     "score": "5",
+     "actors": [
+      "Supercalifragilisticexpialidocious"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-nightly-check-title-styling.mmd": {
+   "title": "User Journey Example",
+   "sections": [
+    "Onboarding",
+    "Engagement",
+    "Retention"
+   ],
+   "tasks": [
+    {
+     "section": "Onboarding",
+     "name": "Sign Up",
+     "score": "5",
+     "actors": [
+      "John",
+      "Shahir"
+     ]
+    },
+    {
+     "section": "Onboarding",
+     "name": "Complete Profile",
+     "score": "4",
+     "actors": [
+      "John"
+     ]
+    },
+    {
+     "section": "Engagement",
+     "name": "Browse Features",
+     "score": "3",
+     "actors": [
+      "John"
+     ]
+    },
+    {
+     "section": "Engagement",
+     "name": "Use Core Functionality",
+     "score": "4",
+     "actors": [
+      "John"
+     ]
+    },
+    {
+     "section": "Retention",
+     "name": "Revisit Application",
+     "score": "5",
+     "actors": [
+      "John"
+     ]
+    },
+    {
+     "section": "Retention",
+     "name": "Invite Friends",
+     "score": "3",
+     "actors": [
+      "John"
+     ]
+    },
+    {
+     "section": "Retention",
+     "name": "size",
+     "score": "NaN",
+     "actors": []
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-nightly-check-usemaxwidth-true.mmd": {
+   "title": "E-Commerce",
+   "sections": [
+    "Order from website",
+    "Checkout from website"
+   ],
+   "tasks": [
+    {
+     "section": "Order from website",
+     "name": "Add to cart",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Checkout from website",
+     "name": "Add payment details",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-nightly-check-whitespace-wrapping-no-hyphens.mmd": {
+   "title": "Whitespace Test",
+   "sections": [
+    "Test"
+   ],
+   "tasks": [
+    {
+     "section": "Test",
+     "name": "TextWithSpaces",
+     "score": "5",
+     "actors": [
+      "Gustavo Fring is played by Giancarlo Esposito and is a character in Breaking Bad."
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-nightly-check-wrap-long-labels-multiline-margins.mmd": {
+   "title": "User Journey Example",
+   "sections": [
+    "Onboarding",
+    "Engagement"
+   ],
+   "tasks": [
+    {
+     "section": "Onboarding",
+     "name": "Sign Up",
+     "score": "5",
+     "actors": [
+      "This is a long label that will be split into multiple lines to test the wrapping functionality"
+     ]
+    },
+    {
+     "section": "Onboarding",
+     "name": "Browse Features",
+     "score": "3",
+     "actors": [
+      "This is another long label that will be split into multiple lines to test the wrapping functionality"
+     ]
+    },
+    {
+     "section": "Onboarding",
+     "name": "Use Core Functionality",
+     "score": "4",
+     "actors": [
+      "This is yet another long label that will be split into multiple lines to test the wrapping functionality"
+     ]
+    },
+    {
+     "section": "Engagement",
+     "name": "Browse Features",
+     "score": "3",
+     "actors": []
+    },
+    {
+     "section": "Engagement",
+     "name": "Use Core Functionality",
+     "score": "4",
+     "actors": []
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-dark-theme.mmd": {
+   "title": "My working day",
+   "sections": [
+    "Go to work",
+    "Go home"
+   ],
+   "tasks": [
+    {
+     "section": "Go to work",
+     "name": "Make tea",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Go upstairs",
+     "score": "3",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Do work",
+     "score": "1",
+     "actors": [
+      "Me",
+      "Cat"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Go downstairs",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Sit down",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-default-theme.mmd": {
+   "title": "My working day",
+   "sections": [
+    "Go to work",
+    "Go home"
+   ],
+   "tasks": [
+    {
+     "section": "Go to work",
+     "name": "Make tea",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Go upstairs",
+     "score": "3",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Do work",
+     "score": "1",
+     "actors": [
+      "Me",
+      "Cat"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Go downstairs",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Sit down",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-forest-theme.mmd": {
+   "title": "My working day",
+   "sections": [
+    "Go to work",
+    "Go home"
+   ],
+   "tasks": [
+    {
+     "section": "Go to work",
+     "name": "Make tea",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Go upstairs",
+     "score": "3",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Do work",
+     "score": "1",
+     "actors": [
+      "Me",
+      "Cat"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Go downstairs",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Sit down",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-neutral-theme.mmd": {
+   "title": "My working day",
+   "sections": [
+    "Go to work",
+    "Go home"
+   ],
+   "tasks": [
+    {
+     "section": "Go to work",
+     "name": "Make tea",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Go upstairs",
+     "score": "3",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Do work",
+     "score": "1",
+     "actors": [
+      "Me",
+      "Cat"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Go downstairs",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Sit down",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-redux-color-theme.mmd": {
+   "title": "Task and section fills",
+   "sections": [
+    "Browse",
+    "Cart",
+    "Pay",
+    "Fulfil",
+    "Deliver",
+    "Support",
+    "Return",
+    "Close"
+   ],
+   "tasks": [
+    {
+     "section": "Browse",
+     "name": "Land on site",
+     "score": "5",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Browse",
+     "name": "Search",
+     "score": "3",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Cart",
+     "name": "Add item",
+     "score": "4",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Cart",
+     "name": "View cart",
+     "score": "3",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Pay",
+     "name": "Enter card",
+     "score": "2",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Pay",
+     "name": "Confirm",
+     "score": "5",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Fulfil",
+     "name": "Pack",
+     "score": "4",
+     "actors": [
+      "Warehouse"
+     ]
+    },
+    {
+     "section": "Fulfil",
+     "name": "Ship",
+     "score": "3",
+     "actors": [
+      "Warehouse"
+     ]
+    },
+    {
+     "section": "Deliver",
+     "name": "Handover",
+     "score": "5",
+     "actors": [
+      "Courier"
+     ]
+    },
+    {
+     "section": "Support",
+     "name": "Contact",
+     "score": "2",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Return",
+     "name": "Request",
+     "score": "1",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Close",
+     "name": "Archive",
+     "score": "4",
+     "actors": [
+      "Visitor"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-redux-dark-color-theme.mmd": {
+   "title": "Task and section fills",
+   "sections": [
+    "Browse",
+    "Cart",
+    "Pay",
+    "Fulfil",
+    "Deliver",
+    "Support",
+    "Return",
+    "Close"
+   ],
+   "tasks": [
+    {
+     "section": "Browse",
+     "name": "Land on site",
+     "score": "5",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Browse",
+     "name": "Search",
+     "score": "3",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Cart",
+     "name": "Add item",
+     "score": "4",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Cart",
+     "name": "View cart",
+     "score": "3",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Pay",
+     "name": "Enter card",
+     "score": "2",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Pay",
+     "name": "Confirm",
+     "score": "5",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Fulfil",
+     "name": "Pack",
+     "score": "4",
+     "actors": [
+      "Warehouse"
+     ]
+    },
+    {
+     "section": "Fulfil",
+     "name": "Ship",
+     "score": "3",
+     "actors": [
+      "Warehouse"
+     ]
+    },
+    {
+     "section": "Deliver",
+     "name": "Handover",
+     "score": "5",
+     "actors": [
+      "Courier"
+     ]
+    },
+    {
+     "section": "Support",
+     "name": "Contact",
+     "score": "2",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Return",
+     "name": "Request",
+     "score": "1",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Close",
+     "name": "Archive",
+     "score": "4",
+     "actors": [
+      "Visitor"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-redux-dark-theme.mmd": {
+   "title": "Task and section fills",
+   "sections": [
+    "Browse",
+    "Cart",
+    "Pay",
+    "Fulfil",
+    "Deliver",
+    "Support",
+    "Return",
+    "Close"
+   ],
+   "tasks": [
+    {
+     "section": "Browse",
+     "name": "Land on site",
+     "score": "5",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Browse",
+     "name": "Search",
+     "score": "3",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Cart",
+     "name": "Add item",
+     "score": "4",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Cart",
+     "name": "View cart",
+     "score": "3",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Pay",
+     "name": "Enter card",
+     "score": "2",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Pay",
+     "name": "Confirm",
+     "score": "5",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Fulfil",
+     "name": "Pack",
+     "score": "4",
+     "actors": [
+      "Warehouse"
+     ]
+    },
+    {
+     "section": "Fulfil",
+     "name": "Ship",
+     "score": "3",
+     "actors": [
+      "Warehouse"
+     ]
+    },
+    {
+     "section": "Deliver",
+     "name": "Handover",
+     "score": "5",
+     "actors": [
+      "Courier"
+     ]
+    },
+    {
+     "section": "Support",
+     "name": "Contact",
+     "score": "2",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Return",
+     "name": "Request",
+     "score": "1",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Close",
+     "name": "Archive",
+     "score": "4",
+     "actors": [
+      "Visitor"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-redux-theme.mmd": {
+   "title": "Task and section fills",
+   "sections": [
+    "Browse",
+    "Cart",
+    "Pay",
+    "Fulfil",
+    "Deliver",
+    "Support",
+    "Return",
+    "Close"
+   ],
+   "tasks": [
+    {
+     "section": "Browse",
+     "name": "Land on site",
+     "score": "5",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Browse",
+     "name": "Search",
+     "score": "3",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Cart",
+     "name": "Add item",
+     "score": "4",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Cart",
+     "name": "View cart",
+     "score": "3",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Pay",
+     "name": "Enter card",
+     "score": "2",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Pay",
+     "name": "Confirm",
+     "score": "5",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Fulfil",
+     "name": "Pack",
+     "score": "4",
+     "actors": [
+      "Warehouse"
+     ]
+    },
+    {
+     "section": "Fulfil",
+     "name": "Ship",
+     "score": "3",
+     "actors": [
+      "Warehouse"
+     ]
+    },
+    {
+     "section": "Deliver",
+     "name": "Handover",
+     "score": "5",
+     "actors": [
+      "Courier"
+     ]
+    },
+    {
+     "section": "Support",
+     "name": "Contact",
+     "score": "2",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Return",
+     "name": "Request",
+     "score": "1",
+     "actors": [
+      "Visitor"
+     ]
+    },
+    {
+     "section": "Close",
+     "name": "Archive",
+     "score": "4",
+     "actors": [
+      "Visitor"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-should-render-a-user-journey-chart.mmd": {
+   "title": "My working day",
+   "sections": [
+    "Go to work",
+    "Go home"
+   ],
+   "tasks": [
+    {
+     "section": "Go to work",
+     "name": "Make tea",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Go upstairs",
+     "score": "3",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Do work",
+     "score": "1",
+     "actors": [
+      "Me",
+      "Cat"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Go downstairs",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go home",
+     "name": "Sit down",
+     "score": "3",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-should-render-a-user-journey-diagram-when-usemaxwidth-.mmd": {
+   "title": "E-Commerce",
+   "sections": [
+    "Order from website",
+    "Checkout from website"
+   ],
+   "tasks": [
+    {
+     "section": "Order from website",
+     "name": "Add to cart",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Checkout from website",
+     "name": "Add payment details",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/e2e--diagrams-journey-pr-check-simple-test.mmd": {
+   "title": "Adding journey diagram functionality to mermaid",
+   "sections": [
+    "Order from website"
+   ],
+   "tasks": []
+  },
+  "journey/spec--config-appearance--L43.mmd": {
+   "title": "My day",
+   "sections": [
+    "Go to work"
+   ],
+   "tasks": [
+    {
+     "section": "Go to work",
+     "name": "Make tea",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/spec--rendering-util-multi-diagram-id-uniqueness--L143.mmd": {
+   "title": "My working day",
+   "sections": [
+    "Go to work"
+   ],
+   "tasks": [
+    {
+     "section": "Go to work",
+     "name": "Make tea",
+     "score": "5",
+     "actors": [
+      "Me"
+     ]
+    },
+    {
+     "section": "Go to work",
+     "name": "Go upstairs",
+     "score": "3",
+     "actors": [
+      "Me"
+     ]
+    }
+   ]
+  },
+  "journey/spec--user-journey-parser-journey--L17.mmd": {
+   "title": "Adding journey diagram functionality to mermaid",
+   "sections": [],
+   "tasks": []
+  },
+  "journey/spec--user-journey-parser-journey--L48.mmd": {
+   "title": "",
+   "sections": [
+    "Order from website"
+   ],
+   "tasks": []
+  }
+ }
+}
