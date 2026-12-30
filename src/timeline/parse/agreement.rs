@@ -11,7 +11,7 @@ use serde_json::Value;
 use super::db::Timeline;
 use super::lexer::Direction;
 use super::{Limits, parse};
-use crate::source::sanitized;
+use crate::agreement::sanitized;
 
 /// Mermaid has no limit of its own on a timeline.
 const MERMAID: Limits = Limits { bytes: usize::MAX, events: usize::MAX };

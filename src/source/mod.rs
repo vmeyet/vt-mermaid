@@ -58,25 +58,6 @@ pub(crate) fn is_space(char: char) -> bool {
     )
 }
 
-/// A label as mermaid's DOMPurify leaves it, for comparing with the oracle: unknown tags dropped, entities decoded.
-#[cfg(test)]
-pub(crate) fn sanitized(text: &str) -> String {
-    let mut untagged = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(open) = rest.find('<') {
-        let is_tag = rest[open + 1..].starts_with(|char: char| char.is_ascii_alphabetic() || char == '/');
-        if let Some(close) = rest[open..].find('>').filter(|_| is_tag) {
-            untagged.push_str(&rest[..open]);
-            rest = &rest[open + close + 1..];
-        } else {
-            untagged.push_str(&rest[..=open]);
-            rest = &rest[open + 1..];
-        }
-    }
-    untagged.push_str(rest);
-    entity::decoded(&untagged)
-}
-
 /// Each file `list` names, or each file in the folder `list`, by its name, for the tests reading the repository's
 /// diagrams.
 #[cfg(test)]

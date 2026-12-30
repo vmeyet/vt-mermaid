@@ -12,7 +12,7 @@ use serde_json::Value;
 use super::db::{Shape, Side};
 use super::lexer::Direction;
 use super::{Diagram, Limits, parse};
-use crate::source::sanitized;
+use crate::agreement::sanitized;
 
 /// Mermaid has no limit of its own on a state diagram.
 const MERMAID: Limits = Limits { bytes: usize::MAX, nodes: usize::MAX, edges: usize::MAX };

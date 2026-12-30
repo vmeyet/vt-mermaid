@@ -8,7 +8,7 @@ It runs by hand, never from `cargo test`.
 ```sh
 npm ci --prefix oracle --ignore-scripts
 node oracle/oracle.mjs corpus oracle/results
-cargo test --lib agreement -- --nocapture           # vt-mermaid's parsers against the results, levels A and B
+cargo test --lib agreement                         # vt-mermaid's parsers against the results, levels A and B
 cargo run --release --example agreement             # mermaid-rs-renderer's parser, level-A table per kind
 cargo run --release --example agreement -- sequence # plus the disagreeing cases of one kind
 ```

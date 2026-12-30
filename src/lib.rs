@@ -7,6 +7,8 @@
 //! # Ok::<(), vt_mermaid::Error>(())
 //! ```
 
+#[cfg(test)]
+mod agreement;
 mod architecture;
 mod block;
 mod cell;
