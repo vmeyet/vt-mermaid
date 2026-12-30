@@ -113,7 +113,7 @@ Mindmaps do too, laid out and drawn by `outline`.
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
 | `mindmap` | Mindmaps' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the outline drawn |
 | `outline` | A tree of texts drawn as an outline, end to end: `layout` and its draw; it knows no diagram kind |
-| `journey` | User journeys, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
+| `journey` | User journeys, end to end: `parse` (and its `agreement` test), `diagram`, `marks`, `layout`, `draw` |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `gantt` | Gantt charts, end to end: `parse` (and its `agreement` test), their dates in `time` (`date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, `date_text`, dates read as `new Date` reads them, and `excludes`, days a task skips), `diagram`, `axis`, `layout`, `draw` |
@@ -943,11 +943,12 @@ Topics and the title take `Role::Label`, connectors `Edge`.
 
 | Module | Step |
 |---|---|
-| `journey::diagram` | Turns the db into what is drawn: the title, then the sections in order, each with its tasks, their scores as text and marks, and their actors, decoded |
+| `journey::diagram` | Turns the db into what is drawn: the title, then the sections in order, each with its tasks, their scores as marks and the text these leave to say, and their actors, decoded |
+| `journey::marks` | The marks a score is drawn as (`Marks`), their width, and whether they say it whole |
 | `journey::layout` | Where each part goes, in a table or stacked (`Layout`): texts and scales |
 | `journey::draw` | The title (`title::Titled`), then texts and scales, on a `Canvas` |
 
-A reader must be able to tell each task's section, score and actors, and which of two tasks scores higher without reading the numbers.
+A reader must be able to tell each task's section, score and actors, and which of two tasks scores higher at a glance.
 `journey::reader`, built for tests only, reads a drawing back from its rows alone; every corpus journey reads back the same at 30 to 120 columns, each text whole.
 
 - A section's name stands over its tasks, set in 2 columns; a blank row parts two sections.
@@ -956,9 +957,12 @@ A reader must be able to tell each task's section, score and actors, and which o
   Names and actors take what they need, and share the width when they need more; a name's further lines stand in, so that none reads as another task.
 - Stacked, a task's score and actors go on the row under its name.
 - Actors wrap between two of them where a line can hold them, so a line that ends in a comma goes on; an actor without a name is left out.
-- A score is drawn as written, right against its scale: mermaid shows only a face, but its number is what the source says.
-  - The scale is five marks side by side, `●●●○○`, as mermaid's runs to 5: a `Symbol::SmallDot` for each step reached, a fraction rounded to the nearest and a half up, then a `Symbol::SmallRing` for each other; a `+` follows for a score over it.
-  - A score of 0 or less reaches no step, `○○○○○`; one left out, or that is no number, has no scale, where mermaid 13 draws `-2` as 0, `7` as 5 and `great` as 3.
+- A score is five marks side by side, `●●●○○`, as mermaid's scale runs to 5: mermaid draws a face for it, no number.
+  - A `Symbol::SmallDot` stands for each step reached, a fraction rounded to the nearest and a half up, then a `Symbol::SmallRing` for each other; a `+` follows for a score over the scale.
+  - A whole score from 0 to 5 is its marks alone, however written (`0x3`); any other has its text after them, `●●●●○ 3.5`, `●●●●●+ 7`, `○○○○○ -2`, so no two scores look alike.
+  - A text that is no number has no marks, only itself, `great`; a score left out is blank, unlike a written 0, though mermaid reads both as 0.
+    mermaid 13 draws `-2` as 0, `7` as 5 and `great` as 3.
+  - `journey::marks` alone knows how a score is rounded, which ones the marks say whole, and the symbols.
   - `●` and `○` stay within their cell, where `⬤` is nearly two columns wide in many fonts; both are East Asian ambiguous, as box lines are.
 - mermaid's colour for each actor and section comes from its theme, not from the source, so none is drawn.
 

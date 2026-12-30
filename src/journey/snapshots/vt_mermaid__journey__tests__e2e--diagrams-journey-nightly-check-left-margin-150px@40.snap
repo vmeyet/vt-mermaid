@@ -2,13 +2,13 @@
 source: src/journey/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-        User Journey Example        
-                                    
-Onboarding                Score     
-  Sign Up                 5  ●●●●●  
-  Browse Features         3  ●●●○○  
-  Use Core Functionality  4  ●●●●○  
-                                    
-Engagement                          
-  Browse Features         3  ●●●○○  
-  Use Core Functionality  4  ●●●●○
+      User Journey Example       
+                                 
+Onboarding                Score  
+  Sign Up                 ●●●●●  
+  Browse Features         ●●●○○  
+  Use Core Functionality  ●●●●○  
+                                 
+Engagement                       
+  Browse Features         ●●●○○  
+  Use Core Functionality  ●●●●○

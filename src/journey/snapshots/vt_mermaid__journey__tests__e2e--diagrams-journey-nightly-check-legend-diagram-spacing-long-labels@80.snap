@@ -4,20 +4,20 @@ expression: "rows(&source, width).join(\"\\n\")"
 ---
                               Web hook life cycle                               
                                                                                 
-Darkoob                            Score     Actors                             
-  Make preBuilt                    5  ●●●●●  Darkoob user                       
-  register slug                    5  ●●●●●  Darkoob userf deliberately         
-                                             increasing the size of this label  
-                                             to check if distance between legend
-                                             and diagram is maintained          
-  Map slug to a Prebuilt Job       5  ●●●●●  Darkoob user                       
+Darkoob                            Score  Actors                                
+  Make preBuilt                    ●●●●●  Darkoob user                          
+  register slug                    ●●●●●  Darkoob userf deliberately increasing 
+                                          the size of this label to check if    
+                                          distance between legend and diagram is
+                                          maintained                            
+  Map slug to a Prebuilt Job       ●●●●●  Darkoob user                          
                                                                                 
 External Service                                                                
-  set Darkoob slug as hook for an  5  ●●●●●  admin Exjjjnjjjj qwerty            
+  set Darkoob slug as hook for an  ●●●●●  admin Exjjjnjjjj qwerty               
     Event                                                                       
-  listen to the events             5  ●●●●●  External Service                   
-  call darkoob endpoint            5  ●●●●●  External Service                   
+  listen to the events             ●●●●●  External Service                      
+  call darkoob endpoint            ●●●●●  External Service                      
                                                                                 
 Darkoob                                                                         
-  check for inputs                 5  ●●●●●  DarkoobAPI                         
-  run the prebuilt job             5  ●●●●●  DarkoobAPI
+  check for inputs                 ●●●●●  DarkoobAPI                            
+  run the prebuilt job             ●●●●●  DarkoobAPI

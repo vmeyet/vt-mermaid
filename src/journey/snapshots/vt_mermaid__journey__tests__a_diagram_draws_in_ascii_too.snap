@@ -2,9 +2,9 @@
 source: src/journey/mod.rs
 expression: "canvas.lines(GlyphSet::Ascii).collect::<Vec<_>>().join(\"\\n\")"
 ---
-            A day             
-                              
-Work        Score      Actors 
-  Make tea  5  *****   Me     
-  Do work   9  *****+  Me, Cat
-  Rest      0  .....
+            A day            
+                             
+Work        Score     Actors 
+  Make tea  *****     Me     
+  Do work   *****+ 9  Me, Cat
+  Rest      .....
