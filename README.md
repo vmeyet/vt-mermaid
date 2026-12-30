@@ -71,7 +71,7 @@ assert_eq!(
 
 - `render(source, 80)` draws the diagram at most 80 columns wide.
 - `canvas.lines(GlyphSet::Unicode)` gives plain text lines.
-  `GlyphSet::Ascii` draws with ASCII characters only, but for those of your texts and the `×` of a repeated edge.
+  `GlyphSet::Ascii` draws with ASCII characters only.
   Use it in a terminal that draws ambiguous-width characters, such as `▲ ▼` and the box lines, two columns wide.
 - `canvas.rows(GlyphSet::Unicode)` gives each line as runs of text, with what you need to colour them (see [Colours](#colours)).
 
@@ -170,7 +170,7 @@ Go to work     Score         Actors
 | `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
 | `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections and `vert` markers; long names wrapped, and over their bars when too narrow |
 
-An edge the source repeats is one line with its count, `──×4──►`.
+An edge the source repeats is one line with its count, `──×4──►`, `--x4-->` in ASCII.
 A front matter's `title` stands over the drawing, on the kinds mermaid draws it on.
 
 Other kinds (`pie`, `xychart`, `sankey`…) return `Error::Unsupported`.

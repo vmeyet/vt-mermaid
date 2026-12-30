@@ -83,6 +83,8 @@ fn repeated(edge: &Edge, times: usize) -> Edge {
 
 #[cfg(test)]
 mod tests {
+    use vt_canvas::GlyphSet;
+
     use super::*;
     use crate::graph::measure::rows;
     use crate::graph::{measured, render};
@@ -115,6 +117,14 @@ mod tests {
             flowchart_rows("flowchart TB\n  A --> B\n  A --> B"),
             ["┌───┐", "│ A │", "└─┬─┘", "  │", "  │ ×2", "  ▼", "┌───┐", "│ B │", "└───┘"]
         );
+    }
+
+    #[test]
+    fn a_count_is_signed_with_an_x_in_ascii() {
+        let diagram = flowchart::read_source("flowchart LR\n  A --> B\n  A --> B\n  A --> B\n  A --> B").unwrap();
+        let ascii: Vec<String> = render(&diagram, Settings::new(80)).unwrap().canvas.lines(GlyphSet::Ascii).collect();
+
+        assert_eq!(ascii, ["+---+       +---+", "| A +--x4-->| B |", "+---+       +---+"]);
     }
 
     #[test]
@@ -152,7 +162,7 @@ mod tests {
         let source = "flowchart LR\n  A --> B\n  A --> B\n  linkStyle default stroke:#ff0000,color:#00ff00";
         let drawing = render(&flowchart::read_source(source).unwrap(), Settings::new(80)).unwrap();
 
-        let run = drawing.canvas.rows(vt_canvas::GlyphSet::Unicode).flatten().find(|run| run.text.contains("×2")).unwrap();
+        let run = drawing.canvas.rows(GlyphSet::Unicode).flatten().find(|run| run.text.contains("×2")).unwrap();
         assert_eq!(run.role, Paint { colour: Some(Rgb::new(255, 0, 0)), ..Role::Edge.into() });
     }
 

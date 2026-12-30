@@ -88,11 +88,14 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
         }
     }
     for (edge, rect) in diagram.edges.iter().zip(&parts.labels) {
-        if let (Some(label), Some(rect)) = (&edge.label, rect) {
-            let paint = if edge.times > 1 { edge.style.lines(Role::Edge) } else { edge.style.text() };
-            for (row, line) in (rect.y..).zip(label.styled_lines()) {
-                line.write(&mut canvas, Point::new(rect.x, row), rect.width, paint);
+        match (&edge.label, rect) {
+            (Some(_), Some(rect)) if edge.times > 1 => write_count(&mut canvas, edge, Point::new(rect.x, rect.y)),
+            (Some(label), Some(rect)) => {
+                for (row, line) in (rect.y..).zip(label.styled_lines()) {
+                    line.write(&mut canvas, Point::new(rect.x, row), rect.width, edge.style.text());
+                }
             }
+            _ => {}
         }
     }
     Ok(Drawing { canvas, nodes: parts.nodes, groups: parts.groups, routes: parts.routes, labels: parts.labels, wrap: diagram.wrap })
@@ -112,6 +115,13 @@ fn write_first_line(canvas: &mut Canvas<Paint>, label: &Label, rect: Rect, paint
     if let Some(line) = label.first_line() {
         line.write(canvas, Point::new(rect.x, rect.y), rect.width, paint);
     }
+}
+
+/// How many edges the line of `edge` stands for, in the colour of the line.
+fn write_count(canvas: &mut Canvas<Paint>, edge: &Edge, at: Point) {
+    let paint = edge.style.lines(Role::Edge);
+    canvas.symbol(at, Symbol::Times, paint);
+    canvas.text(Point::new(at.x + 1, at.y), &edge.times.to_string(), paint);
 }
 
 /// The cells off the nodes' borders that edges of different styles both pass through.
