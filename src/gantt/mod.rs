@@ -205,7 +205,7 @@ mod tests {
     fn a_milestone_is_a_diamond_in_the_middle_of_its_span_and_a_vert_a_dashed_line_named_under_the_axis() {
         let source = "gantt\n  axisFormat %d\n  a : 2014-01-01, 4d\n  m : milestone, 2014-01-03, 0d\n  v : vert, 2014-01-02, 0d";
 
-        assert_eq!(rows(source, 12), ["a ██████████", "m   ╎  ⬥   ┊", "  ─────────┘", "          05", "    v       "]);
+        assert_eq!(rows(source, 12), ["a ██████████", "m   ╎  ◆   ┊", "  ─────────┘", "          05", "    v       "]);
     }
 
     #[test]
@@ -218,7 +218,7 @@ mod tests {
             [
                 "A title over the bars   ┊         ┊        ┊",
                 "  a ██████████████      ┊         ┊        ┊",
-                "  b ┊         ┊         ⬥         ┊        ┊",
+                "  b ┊         ┊         ◆         ┊        ┊",
                 "S   ┊         ┊         ┊         ┊        ┊",
                 "  c ┊         ┊         ┊ ██████████████████",
                 "    └─────────┴─────────┴─────────┴────────┘"

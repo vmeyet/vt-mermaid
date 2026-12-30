@@ -19,7 +19,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
            ├──────────────────┤             
            │ +total() : Money │             
            └─────────────────┬┘             
-            ⬥ 1              │              
+            ◆ 1              │              
         contains        settled by          
             │ *              ▼              
 ┌───────────┴───┐    ┌─────────────────────┐

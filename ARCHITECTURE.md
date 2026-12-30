@@ -165,9 +165,8 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
 - **Styles** draw `stroke`, `color`, `fill`, `stroke-width` from 3px (heavy) and `stroke-dasharray` (dashed); a cell shared by edges of different styles takes no colour.
 - **Font Awesome icons** in a label that reads tags are drawn as symbols from `label::icon`, and left out when there is none.
 - **Glyphs** should be one column wide everywhere, so a symbol of ambiguous width in Unicode is avoided where another reads as well (`◉`, not `◎`).
-  The heads `▲ ▼ △ ▽`, the ring `⊕` and the dots `● ◐ ○` are ambiguous, but so are box lines; `GlyphSet::Ascii` is the way out.
-  A browser takes a glyph its code font lacks from another font, at that font's width: `⬤` is two cells wide there, so no dot is drawn with it.
-  `⬥ ⬦` are 1.7 cells wide there, and shift what follows them on their row; vt-canvas has no other diamond yet.
+  The heads `▲ ▼ △ ▽`, the diamonds `◆ ◇`, the ring `⊕` and the dots `● ◐ ○` are ambiguous, but so are box lines; `GlyphSet::Ascii` is the way out.
+  A browser takes a glyph its code font lacks from another font, at that font's width: `⬤` is two cells wide there, `⬥ ⬦ ⓘ` 1.7, so none is drawn.
 - **Nothing is told by colour alone**: a gantt bar's state has its own ASCII fill, and a critical task's name is bold.
 - **A role is added only where a caller would paint it differently**: a chart's `Role::Grid` is fainter than an `Edge`, on which its axis is drawn.
 - **Parts told apart by number** share one role, `Role::Series(n)`, whatever the kind: the caller gives `n` a colour.
@@ -179,9 +178,9 @@ Each follows the grammar of the same name in mermaid 12.4.1.
 
 - **Flowchart** (`flow.jison`): shapes map to the closest one vt-canvas has, else a rectangle.
   Only a pointed head draws an arrow; circle and cross ends draw none.
-- **State** (`stateDiagram.jison`): a start is `●`, an end `◉`, a choice `⬥`, and a fork a heavy bar.
+- **State** (`stateDiagram.jison`): a start is `●`, an end `◉`, a choice `◆`, and a fork a heavy bar.
   Concurrent regions are split by dashed lines; a note stands beside its state, or under it when that is too wide.
-- **Class** (`classDiagram.jison`): boxes of compartments with UML heads: `△` inheritance, `⬥` composition, `⬦` aggregation.
+- **Class** (`classDiagram.jison`): boxes of compartments with UML heads: `△` inheritance, `◆` composition, `◇` aggregation.
   Children share one `△`; the classifiers `$` and `*` stay at the end of a member.
 - **ER** (`erDiagram.jison`): an entity is a table, its columns aligned, and a comment wraps to keep rows within 60 columns.
   Crow's feet take two cells at each end.

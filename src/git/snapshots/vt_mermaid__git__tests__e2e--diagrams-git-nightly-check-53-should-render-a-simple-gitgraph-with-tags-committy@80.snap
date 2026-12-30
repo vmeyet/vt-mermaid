@@ -2,7 +2,7 @@
 source: src/git/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-⬥  Highlight Commit [8.8.4]              
+◆  Highlight Commit [8.8.4]              
 │                                        
 ╳  Reverse Commit with tag [RC_1]        
 │                                        

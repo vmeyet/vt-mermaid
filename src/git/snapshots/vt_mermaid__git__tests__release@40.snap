@@ -12,7 +12,7 @@ expression: "rows(&source, width).join(\"\\n\")"
 │  │                            
 ●  │     fix [v1.0]             
 ├──┼──┐                         
-│  │  ⬥  patch (hotfix)         
+│  │  ◆  patch (hotfix)         
 │  ├╌╌┤                         
 │  ●  │  [cherry-pick:patch]    
 ├──┘  │                         
