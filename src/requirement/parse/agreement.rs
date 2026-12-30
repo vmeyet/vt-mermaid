@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 use super::db::RequirementDiagram;
-use super::lexer::{Direction, RiskLevel, VerifyType};
+use super::lexer::{RiskLevel, VerifyType};
 use super::{Limits, read};
 use crate::agreement::{assert_agrees, sanitized};
 
@@ -36,12 +36,6 @@ fn comparable(meaning: &Value) -> Vec<String> {
 }
 
 fn meaning_of(diagram: &RequirementDiagram) -> Vec<String> {
-    let direction = match diagram.direction {
-        Direction::TB => "TB",
-        Direction::BT => "BT",
-        Direction::RL => "RL",
-        Direction::LR => "LR",
-    };
     let line = |part: &str, texts: &[&str]| format!("{part} {:?}", texts.iter().map(|text| sanitized(text)).collect::<Vec<_>>());
     let given = |field: &'_ Option<String>| field.clone().unwrap_or_default();
     let requirements = diagram.requirements.iter().map(|requirement| {
@@ -54,5 +48,5 @@ fn meaning_of(diagram: &RequirementDiagram) -> Vec<String> {
         diagram.elements.iter().map(|element| line("element", &[&element.name, &given(&element.element_type), &given(&element.doc_ref)]));
     let relations =
         diagram.relations.iter().map(|relation| line("relation", &[relation.relation_type.name(), &relation.from, &relation.to]));
-    std::iter::once(line("diagram", &[direction])).chain(requirements).chain(elements).chain(relations).collect()
+    std::iter::once(line("diagram", &[&format!("{:?}", diagram.direction)])).chain(requirements).chain(elements).chain(relations).collect()
 }

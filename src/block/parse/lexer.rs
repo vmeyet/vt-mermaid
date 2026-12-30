@@ -7,6 +7,7 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind, Unexpected};
+use crate::source::jison::{self, Step};
 use crate::source::lexer::exact::keyword;
 use crate::source::lexer::{line_of, until};
 use crate::source::{is_space, is_word};
@@ -90,33 +91,7 @@ enum State {
     StyleData,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Step {
-    Stay,
-    Push(State),
-    Pop,
-    /// Leaves the state for another, as a `popState` then a `pushState` do.
-    Swap(State),
-    /// Leaves a block arrow's directions and the block arrow.
-    PopTwice,
-}
-
-#[derive(Debug, Clone, Copy)]
-struct Matched {
-    length: usize,
-    kind: Option<Kind>,
-    step: Step,
-}
-
-impl Matched {
-    const fn token(length: usize, kind: Kind, step: Step) -> Self {
-        Self { length, kind: Some(kind), step }
-    }
-
-    const fn skip(length: usize, step: Step) -> Self {
-        Self { length, kind: None, step }
-    }
-}
+type Matched = jison::Matched<Kind, State>;
 
 /// What a rule makes of the text at hand: a match, a token the grammar never takes, or nothing.
 type Rule = Result<Option<Matched>, Refused>;
@@ -142,41 +117,13 @@ const REFUSED_WORDS: [&str; 3] = ["default", "linkStyle", "interpolate"];
 
 /// Every token of `text`, ending with one `Finished`; text no rule matches, or a token the grammar never takes, is an
 /// error.
-///
-/// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
-    let mut states = vec![State::Initial];
-    let mut position = 0;
-    let mut tokens = Vec::new();
-    let mut done = false;
-    while !done {
-        done = position == text.len();
-        let state = *states.last().unwrap_or(&State::Initial);
-        let rest = &text[position..];
-        let matched = rule(state, rest).map_err(|Refused(length)| unexpected(text, position, length))?;
-        let Some(matched) = matched else {
-            if done {
-                break;
-            }
-            return Err(Invalid::Unrecognized { line: line_of(text, position) });
-        };
-        tokens.extend(matched.kind.map(|kind| Token { kind, start: position, end: position + matched.length }));
-        position += matched.length;
-        match matched.step {
-            Step::Stay => {}
-            Step::Push(state) => states.push(state),
-            Step::Pop => {
-                states.pop();
-            }
-            Step::Swap(state) => {
-                states.pop();
-                states.push(state);
-            }
-            Step::PopTwice => states.truncate(states.len().saturating_sub(2)),
-        }
-    }
-    tokens.push(Token { kind: Kind::Finished, start: text.len(), end: text.len() });
-    Ok(tokens)
+    jison::tokens(
+        text,
+        State::Initial,
+        |state, position| rule(state, &text[position..]).map_err(|Refused(length)| unexpected(text, position, length)),
+        |line| Invalid::Unrecognized { line },
+    )
 }
 
 fn unexpected(text: &str, at: usize, length: usize) -> Invalid {

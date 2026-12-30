@@ -6,9 +6,10 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
-use crate::source::direction::Directions;
+use crate::source::direction::{Direction, Directions, LOWER_CASE};
+use crate::source::jison::{self, Step};
 use crate::source::lexer::ignoring_case::{keyword, keyword_then};
-use crate::source::lexer::{is_line_end, line_of, starts_with_ignoring_case, until};
+use crate::source::lexer::{is_line_end, starts_with_ignoring_case, until};
 use crate::source::{is_space, is_word};
 
 /// A token kind, named after the grammar's.
@@ -68,15 +69,6 @@ pub(in crate::er) enum Cardinality {
     MdParent,
 }
 
-/// The way the diagram's ranks go.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::er) enum Direction {
-    TB,
-    BT,
-    RL,
-    LR,
-}
-
 impl TokenKind for Kind {
     const FINISHED: Self = Self::End;
 
@@ -102,31 +94,7 @@ enum State {
     AccDescrMultiline,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Step {
-    Stay,
-    Push(State),
-    Pop,
-}
-
-#[derive(Debug, Clone, Copy)]
-struct Matched {
-    length: usize,
-    kind: Option<Kind>,
-    step: Step,
-}
-
-impl Matched {
-    const fn token(length: usize, kind: Kind, step: Step) -> Self {
-        Self { length, kind: Some(kind), step }
-    }
-
-    const fn skip(length: usize, step: Step) -> Self {
-        Self { length, kind: None, step }
-    }
-}
-
-const DIRECTIONS: [(&str, Direction); 4] = [("tb", Direction::TB), ("bt", Direction::BT), ("rl", Direction::RL), ("lr", Direction::LR)];
+type Matched = jison::Matched<Kind, State>;
 
 /// The cardinality words and marks, in the rules' order up to `only one`; a word ends at a word boundary, a mark ending
 /// in a letter too.
@@ -154,36 +122,9 @@ const MARKS: [(&str, Cardinality); 4] =
     [("||", Cardinality::OnlyOne), ("o|", Cardinality::ZeroOrOne), ("o{", Cardinality::ZeroOrMore), ("|{", Cardinality::OneOrMore)];
 
 /// Every token of `text`, ending with one `End`; text no rule matches is an error.
-///
-/// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     let ahead = Ahead::of(text);
-    let mut states = vec![State::Initial];
-    let mut position = 0;
-    let mut tokens = Vec::new();
-    let mut done = false;
-    while !done {
-        done = position == text.len();
-        let state = *states.last().unwrap_or(&State::Initial);
-        let Some(matched) = rule(state, &ahead, position) else {
-            if done {
-                break;
-            }
-            return Err(Invalid::Unrecognized { line: line_of(text, position) });
-        };
-        tokens.extend(matched.kind.map(|kind| Token { kind, start: position, end: position + matched.length }));
-        position += matched.length;
-        match matched.step {
-            Step::Stay => {}
-            Step::Push(state) => states.push(state),
-            Step::Pop if states.len() > 1 => {
-                states.pop();
-            }
-            Step::Pop => {}
-        }
-    }
-    tokens.push(Token { kind: Kind::End, start: text.len(), end: text.len() });
-    Ok(tokens)
+    jison::tokens(text, State::Initial, |state, position| Ok(rule(state, &ahead, position)), |line| Invalid::Unrecognized { line })
 }
 
 /// What some rules look for beyond the token at hand, found once so a long line is not read again for each of its
@@ -205,7 +146,7 @@ struct TildeWord {
 
 impl<'a> Ahead<'a> {
     fn of(text: &'a str) -> Self {
-        Self { text, directions: Directions::ignoring_case(text, &DIRECTIONS), tilde_words: tilde_words(text) }
+        Self { text, directions: Directions::ignoring_case(text, &LOWER_CASE), tilde_words: tilde_words(text) }
     }
 
     /// Bytes of the word holding two `~` at `position`, if any.

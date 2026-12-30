@@ -238,8 +238,9 @@ impl Parser<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::super::lexer::{Direction, tokens};
+    use super::super::lexer::tokens;
     use super::*;
+    use crate::source::direction::Direction;
 
     fn read(body: &str) -> Result<Vec<Statement>, Invalid> {
         let text = format!("requirementDiagram\n{body}\n");

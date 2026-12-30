@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 use super::db::ClassDiagram;
-use super::lexer::{Direction, End};
+use super::lexer::End;
 use super::member::Member;
 use super::{Limits, read};
 use crate::agreement::{assert_agrees, optional, sanitized, text};
@@ -89,13 +89,7 @@ fn meaning_of(diagram: &ClassDiagram) -> Vec<String> {
             optional(call.map(|call| call.returns.as_str()))
         )
     };
-    let direction = match diagram.direction {
-        Direction::TB => "TB",
-        Direction::BT => "BT",
-        Direction::RL => "RL",
-        Direction::LR => "LR",
-    };
-    let mut lines = vec![format!("direction {direction}")];
+    let mut lines = vec![format!("direction {:?}", diagram.direction)];
     lines.extend(diagram.classes.iter().map(|class| {
         let members: Vec<String> = class.attributes.iter().map(member).collect();
         let methods: Vec<String> = class.methods.iter().map(member).collect();

@@ -3,8 +3,9 @@
 use std::collections::HashMap;
 
 use super::Limits;
-use super::lexer::{Cardinality, Direction};
+use super::lexer::Cardinality;
 use crate::error::Error;
+use crate::source::direction::Direction;
 use crate::source::is_space;
 
 /// An ER diagram as mermaid's db holds it once the source is read.

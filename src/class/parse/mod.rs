@@ -10,8 +10,9 @@ mod member;
 
 use std::fmt;
 
+pub(super) use crate::source::direction::Direction;
 pub(super) use db::{Class, ClassDiagram, Relation};
-pub(super) use lexer::{Direction, End};
+pub(super) use lexer::End;
 pub(super) use member::Member;
 
 use crate::error::Error;

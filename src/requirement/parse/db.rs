@@ -3,8 +3,9 @@
 use std::collections::HashMap;
 
 use super::Limits;
-use super::lexer::{Direction, RelationType, RequirementType, RiskLevel, VerifyType};
+use super::lexer::{RelationType, RequirementType, RiskLevel, VerifyType};
 use crate::error::Error;
+use crate::source::direction::Direction;
 use crate::style::{self, Classes, Declarations, Style};
 
 /// A statement, as the grammar's actions hand it to the db.

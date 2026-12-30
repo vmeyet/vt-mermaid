@@ -7,9 +7,10 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
-use crate::source::direction::Directions;
+use crate::source::direction::{Direction, Directions, LOWER_CASE};
+use crate::source::jison::{self, Step};
 use crate::source::lexer::ignoring_case::{keyword, keyword_then, title};
-use crate::source::lexer::{line_of, until};
+use crate::source::lexer::until;
 use crate::source::{is_space, is_word};
 
 /// A token kind, named after the grammar's.
@@ -61,15 +62,6 @@ pub(super) enum Kind {
     Eof,
     /// The end of the tokens, after which the parser reads nothing.
     End,
-}
-
-/// The way the diagram's ranks go.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::requirement) enum Direction {
-    TB,
-    BT,
-    RL,
-    LR,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -186,32 +178,7 @@ enum State {
     AccDescrMultiline,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Step {
-    Stay,
-    Push(State),
-    Pop,
-}
-
-#[derive(Debug, Clone, Copy)]
-struct Matched {
-    length: usize,
-    kind: Option<Kind>,
-    step: Step,
-}
-
-impl Matched {
-    const fn token(length: usize, kind: Kind, step: Step) -> Self {
-        Self { length, kind: Some(kind), step }
-    }
-
-    const fn skip(length: usize, step: Step) -> Self {
-        Self { length, kind: None, step }
-    }
-}
-
-/// In the order the rules look for them: a line naming several goes by the first of these.
-const DIRECTIONS: [(&str, Direction); 4] = [("tb", Direction::TB), ("bt", Direction::BT), ("rl", Direction::RL), ("lr", Direction::LR)];
+type Matched = jison::Matched<Kind, State>;
 
 /// Every word read as itself, each ending at a word boundary, so their order does not matter.
 const KEYWORDS: [(&str, Kind); 31] = [
@@ -249,35 +216,14 @@ const KEYWORDS: [(&str, Kind); 31] = [
 ];
 
 /// Every token of `text`, ending with one `End`; text no rule matches is an error.
-///
-/// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
-    let directions = Directions::ignoring_case(text, &DIRECTIONS);
-    let mut states = vec![State::Initial];
-    let mut position = 0;
-    let mut tokens = Vec::new();
-    let mut done = false;
-    while !done {
-        done = position == text.len();
-        let state = *states.last().unwrap_or(&State::Initial);
-        let Some(matched) = rule(state, text, position, &directions) else {
-            if done {
-                break;
-            }
-            return Err(Invalid::Unrecognized { line: line_of(text, position) });
-        };
-        tokens.extend(matched.kind.map(|kind| Token { kind, start: position, end: position + matched.length }));
-        position += matched.length;
-        match matched.step {
-            Step::Stay => {}
-            Step::Push(state) => states.push(state),
-            Step::Pop => {
-                states.pop();
-            }
-        }
-    }
-    tokens.push(Token { kind: Kind::End, start: text.len(), end: text.len() });
-    Ok(tokens)
+    let directions = Directions::ignoring_case(text, &LOWER_CASE);
+    jison::tokens(
+        text,
+        State::Initial,
+        |state, position| Ok(rule(state, text, position, &directions)),
+        |line| Invalid::Unrecognized { line },
+    )
 }
 
 /// The first rule of `state` that matches at `position`.

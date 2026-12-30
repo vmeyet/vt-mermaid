@@ -8,8 +8,9 @@ use super::Invalid;
 use super::arrow::Arrow;
 use crate::source::cursor::{self, TokenKind};
 use crate::source::is_space;
+use crate::source::jison::{self, Step};
 use crate::source::lexer::ignoring_case::{keyword, keyword_then, title};
-use crate::source::lexer::{line_of, starts_with_ignoring_case, strip_prefix_ignoring_case, until};
+use crate::source::lexer::{starts_with_ignoring_case, strip_prefix_ignoring_case, until};
 
 /// A token kind, named after the grammar's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -93,43 +94,14 @@ enum State {
     AccDescrMultiline,
 }
 
-/// What a rule does to the stack of states.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Step {
-    Stay,
-    Push(State),
-    Pop,
-    PopTwice,
-    /// Pops, then pushes.
-    Swap(State),
-    /// Pops twice, then pushes.
-    Leave(State),
-}
-
-/// A rule that matched: where its token's text starts and ends after the match's start, the token it gives if any,
-/// how far the match goes, and its step.
-#[derive(Debug, Clone, Copy)]
-struct Matched {
-    length: usize,
-    kind: Option<Kind>,
-    text: (usize, usize),
-    step: Step,
-}
+type Matched = jison::Matched<Kind, State>;
 
 impl Matched {
-    fn token(length: usize, kind: Kind, step: Step) -> Self {
-        Self { length, kind: Some(kind), text: (0, length), step }
-    }
-
-    fn skip(length: usize, step: Step) -> Self {
-        Self { length, kind: None, text: (0, 0), step }
-    }
-
     /// A token whose text is the match without the spaces around it, as `yytext.trim()` leaves it.
-    fn trimmed(match_text: &str, kind: Kind, step: Step) -> Self {
+    fn trimmed(match_text: &str, kind: Kind, step: Step<State>) -> Self {
         let start = match_text.len() - match_text.trim_start_matches(is_space).len();
         let end = match_text.trim_end_matches(is_space).len().max(start);
-        Self { length: match_text.len(), kind: Some(kind), text: (start, end), step }
+        Self { length: match_text.len(), kind: Some(kind), text: start..end, step }
     }
 }
 
@@ -157,54 +129,8 @@ const ARROW_STARTS: [&str; 17] =
     ["-x", "--x", "-)", "--)", "-|\\", "-\\", "-/", "-//", "-|/", "/|-", "\\|-", "//-", "\\\\-", "/|-", "--|\\", "--", "()"];
 
 /// Every token of `text`, ending with one `Eof`; text no rule matches is an error.
-///
-/// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
-    let mut states = vec![State::Initial];
-    let mut position = 0;
-    let mut tokens = Vec::new();
-    let mut done = false;
-    while !done {
-        done = position == text.len();
-        let state = *states.last().unwrap_or(&State::Initial);
-        let Some(matched) = rule(state, text, position) else {
-            if done {
-                break;
-            }
-            return Err(Invalid::Unrecognized { line: line_of(text, position) });
-        };
-        tokens.extend(matched.kind.map(|kind| Token { kind, start: position + matched.text.0, end: position + matched.text.1 }));
-        position += matched.length;
-        step(&mut states, matched.step);
-    }
-    tokens.push(Token { kind: Kind::Eof, start: text.len(), end: text.len() });
-    Ok(tokens)
-}
-
-fn step(states: &mut Vec<State>, step: Step) {
-    let pop = |states: &mut Vec<State>| {
-        if states.len() > 1 {
-            states.pop();
-        }
-    };
-    match step {
-        Step::Stay => {}
-        Step::Push(state) => states.push(state),
-        Step::Pop => pop(states),
-        Step::PopTwice => {
-            pop(states);
-            pop(states);
-        }
-        Step::Swap(state) => {
-            pop(states);
-            states.push(state);
-        }
-        Step::Leave(state) => {
-            pop(states);
-            pop(states);
-            states.push(state);
-        }
-    }
+    jison::tokens(text, State::Initial, |state, position| Ok(rule(state, text, position)), |line| Invalid::Unrecognized { line })
 }
 
 /// The first rule active in `state` that matches at `position`; at the end of the text only the rules that match
@@ -252,7 +178,7 @@ fn keyword_rule(rest: &str) -> Option<Matched> {
     if let Some(length) = keyword(rest, "box") {
         return Some(Matched::token(length, Kind::Box, Step::Push(State::Line)));
     }
-    let words: [(&str, Kind, Step); 4] = [
+    let words: [(&str, Kind, Step<State>); 4] = [
         ("participant", Kind::Participant, Step::Push(State::Id)),
         ("actor", Kind::ParticipantActor, Step::Push(State::Id)),
         ("create", Kind::Create, Step::Stay),
@@ -272,7 +198,7 @@ fn keyword_rule(rest: &str) -> Option<Matched> {
     if let Some((length, kind)) = ACTOR_KEYWORDS.iter().find_map(|&(word, kind)| before_actor(rest, word).map(|length| (length, kind))) {
         return Some(Matched::token(length, kind, Step::Stay));
     }
-    let words: [(&str, Kind, Step); 4] = [
+    let words: [(&str, Kind, Step<State>); 4] = [
         ("over", Kind::Over, Step::Stay),
         ("note", Kind::Note, Step::Stay),
         ("activate", Kind::Activate, Step::Push(State::Id)),

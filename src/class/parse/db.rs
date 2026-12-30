@@ -2,10 +2,11 @@
 
 use std::collections::HashMap;
 
-use super::lexer::{Direction, End};
+use super::lexer::End;
 use super::member::Member;
 use super::{Invalid, Limits};
 use crate::error::Error;
+use crate::source::direction::Direction;
 use crate::source::is_space;
 
 /// A class diagram as mermaid's db holds it once the source is read.

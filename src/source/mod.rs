@@ -6,6 +6,7 @@ pub(crate) mod cursor;
 pub(crate) mod direction;
 pub(crate) mod entity;
 pub(crate) mod grid;
+pub(crate) mod jison;
 pub(crate) mod lexer;
 mod prepare;
 pub(crate) mod unicode;
