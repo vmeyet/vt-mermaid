@@ -2,10 +2,9 @@
 
 use super::parse::{self, Arrow, Block, Item, Limits, Placement, Sequence};
 use crate::error::Error;
-use crate::paint::Rgb;
 use crate::settings::Styles;
 use crate::source::{Prepared, entity};
-use crate::style;
+use crate::style::Style;
 
 /// A sequence diagram as it is drawn: texts shown as a browser shows them, participants by their place.
 #[derive(Debug, Clone, PartialEq)]
@@ -41,8 +40,8 @@ pub(super) enum Figure {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Group {
     pub(super) name: Option<String>,
-    /// The colour of its frame.
-    pub(super) colour: Option<Rgb>,
+    /// How its area is filled.
+    pub(super) style: Style,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -63,12 +62,11 @@ pub(super) enum Event {
         participant: usize,
         start: bool,
     },
-    /// A block's top, with its title: `loop`, then its text; a `rect`'s colour, which its frame and the messages it
-    /// holds are drawn in.
+    /// A block's top, with its title: `loop`, then its text; how a `rect` fills its area.
     Open {
         block: Block,
         title: String,
-        colour: Option<Rgb>,
+        style: Style,
     },
     /// `else`, `and` or `option` dividing the block open.
     Section {
@@ -89,12 +87,12 @@ impl Diagram {
         match styles {
             Styles::Drawn => self,
             Styles::Ignored => Self {
-                groups: self.groups.into_iter().map(|group| Group { colour: None, ..group }).collect(),
+                groups: self.groups.into_iter().map(|group| Group { style: Style::default(), ..group }).collect(),
                 events: self
                     .events
                     .into_iter()
                     .map(|event| match event {
-                        Event::Open { block, title, .. } => Event::Open { block, title, colour: None },
+                        Event::Open { block, title, .. } => Event::Open { block, title, style: Style::default() },
                         event => event,
                     })
                     .collect(),
@@ -148,7 +146,7 @@ impl Diagram {
             .map(|&group| &sequence.groups[group])
             .map(|group| Group {
                 name: group.name.as_deref().map(entity::decoded),
-                colour: group.colour.as_deref().and_then(style::colour),
+                style: group.colour.as_deref().map_or_else(Style::default, Style::area),
             })
             .collect();
         Self { title, participants, events, groups }
@@ -191,8 +189,8 @@ fn event(item: &Item, place: &impl Fn(&str) -> Option<usize>, number: Option<f64
         }
         Item::Activation { id, start } => Some(Event::Activation { participant: place(id)?, start: *start }),
         Item::Open { block, text } => {
-            let colour = if *block == Block::Rect { style::colour(&text.value) } else { None };
-            Some(Event::Open { block: *block, title: title(*block, &text.value), colour })
+            let style = if *block == Block::Rect { Style::area(&text.value) } else { Style::default() };
+            Some(Event::Open { block: *block, title: title(*block, &text.value), style })
         }
         Item::Section { text, .. } => Some(Event::Section { title: bracketed(&text.value) }),
         Item::Close { .. } => Some(Event::Close),
@@ -283,8 +281,8 @@ mod tests {
     fn a_block_title_holds_its_keyword_and_its_condition() {
         let diagram = Diagram::read_source("sequenceDiagram\nloop Every minute\nA->>B: ping\nend\nrect rgb(0, 0, 0)\nend\n").unwrap();
 
-        assert_eq!(diagram.events[0], Event::Open { block: Block::Loop, title: "loop [Every minute]".to_owned(), colour: None });
-        assert_eq!(diagram.events[3], Event::Open { block: Block::Rect, title: String::new(), colour: Some(Rgb::new(0, 0, 0)) });
+        assert_eq!(diagram.events[0], Event::Open { block: Block::Loop, title: "loop [Every minute]".to_owned(), style: Style::default() });
+        assert_eq!(diagram.events[3], Event::Open { block: Block::Rect, title: String::new(), style: Style::area("#000") });
     }
 
     #[test]
@@ -298,15 +296,15 @@ mod tests {
     fn a_box_without_participants_is_left_out_and_the_others_keep_theirs() {
         let diagram = Diagram::read_source("sequenceDiagram\nbox Empty\nend\nbox Team\nparticipant X\nend\nX->>Y: hi\n").unwrap();
 
-        assert_eq!(diagram.groups, [Group { name: Some("Team".to_owned()), colour: None }]);
+        assert_eq!(diagram.groups, [Group { name: Some("Team".to_owned()), style: Style::default() }]);
         assert_eq!(diagram.participants[0].group, Some(0));
     }
 
     #[test]
-    fn a_box_named_by_a_colour_name_is_framed_in_that_colour() {
+    fn a_box_named_by_a_colour_name_is_filled_with_that_colour() {
         let diagram = Diagram::read_source("sequenceDiagram\nbox Purple Team\nparticipant X\nend\n").unwrap();
 
-        assert_eq!(diagram.groups, [Group { name: Some("Team".to_owned()), colour: Some(Rgb::new(0x80, 0, 0x80)) }]);
+        assert_eq!(diagram.groups, [Group { name: Some("Team".to_owned()), style: Style::area("#800080") }]);
     }
 
     #[test]

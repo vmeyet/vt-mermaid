@@ -325,6 +325,7 @@ Other kinds, such as `pie`, `xychart` and `sankey`, are not drawn yet: they retu
 - **Links**: `click A "https://…"` gives the cells of node `A` the URL, for you to write as a terminal hyperlink.
 - **Mermaid styles**: `classDef`, `class`, `cssClass`, `:::`, `style` and `linkStyle` set colours, heavy lines (`┏━┓`) and dashed lines (`╌ ╎`).
   They work in flowcharts and in state, class, ER, requirement and block diagrams.
+  In a sequence diagram, `rect` and `box` fill their area with their colour.
 
 ## How it compares
 
@@ -412,6 +413,7 @@ A run is some text plus how to draw it:
   `n` counts from 0 in the order drawn, and starts over after 8 git branches or 11 mindmap branches, as in mermaid.
   It is always under `Role::MAX_SERIES` (12); with fewer colours, take `n` modulo their count.
   If you want no colours for branches, draw `Series` as you draw `Label`: it holds names as well as lines.
+- Where `fill` is set and `colour` is not, draw black or white, whichever reads better on the fill: your palette may not.
 - `Grid` only helps reading the axis: give it a colour fainter than `Edge`, or the same one.
 - `Role` may get new variants, so end your `match` with a default text colour.
 
