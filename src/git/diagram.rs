@@ -37,6 +37,8 @@ pub(super) struct Link {
     /// The parent's place in [`Diagram::commits`].
     pub(super) parent: usize,
     pub(super) kind: LineKind,
+    /// Whether it brings another branch into a merge: mermaid draws it as part of that branch.
+    pub(super) merges: bool,
 }
 
 impl Diagram {
@@ -59,11 +61,11 @@ impl Diagram {
 impl From<parse::Commit> for Commit {
     fn from(commit: parse::Commit) -> Self {
         let picked = commit.commit_type == CommitType::CherryPick;
-        let links = commit
-            .parents
-            .iter()
-            .enumerate()
-            .map(|(index, &parent)| Link { parent, kind: if picked && index > 0 { LineKind::Dashed } else { LineKind::Light } });
+        let links = commit.parents.iter().enumerate().map(|(index, &parent)| Link {
+            parent,
+            kind: if picked && index > 0 { LineKind::Dashed } else { LineKind::Light },
+            merges: commit.commit_type == CommitType::Merge && index > 0,
+        });
         Self {
             branch: commit.branch,
             kind: commit.custom_type.unwrap_or(commit.commit_type),

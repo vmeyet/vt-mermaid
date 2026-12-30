@@ -185,7 +185,7 @@ Other kinds (`pie`, `xychart`, `sankey`…) return `Error::Unsupported`.
   A sideways diagram (`LR`) may come out upright (`TB`) to fit.
   If nothing fits, you get `Error::TooWide` with the width it needs.
 - **You choose the colours.**
-  Each cell says what it is part of: a node, an edge, a label, a group, code, or a gantt bar done, active or critical.
+  Each cell says what it is part of: a node, an edge, a label, a group, code, a gantt bar done, active or critical, or a numbered branch of a git graph or mindmap.
   You map these [roles](#colours) to your own palette.
   No ANSI codes come out of the library.
 - **Text styles.**
@@ -273,7 +273,14 @@ A run is some text plus how to draw it:
 | `Group` | A frame around nodes, a sequence block, a note, and its title |
 | `Code` | Text inside `<code>` in a label |
 | `Done`, `Active`, `Critical` | A gantt chart's bar for a task done, under way or critical |
+| `Series(n)` | A branch of a git graph (its line, commits and name) or of a mindmap (its lines and first name) |
 | `Plain` | Empty cells |
+
+`Series(n)` lets you give each branch a colour of its own, as mermaid does.
+`n` counts from 0 in the order drawn, and starts over after 8 git branches or 11 mindmap branches, as in mermaid.
+It is always under `Role::MAX_SERIES` (12); with fewer colours, take `n` modulo their count.
+If you want no colours for branches, draw `Series` as you draw `Label`: it holds names as well as lines.
+`Role` may get new variants, so end your `match` with a default text colour.
 
 This prints a diagram with one ANSI colour per role:
 
@@ -290,6 +297,7 @@ for row in canvas.rows(GlyphSet::Unicode) {
                 Role::Edge => "90",
                 Role::Label => "97",
                 Role::Group => "34",
+                Role::Series(n) => ["36", "33", "32", "35", "34", "31"][usize::from(n) % 6],
                 _ => "39",
             };
             format!("\x1b[{colour}m{}\x1b[0m", run.text)

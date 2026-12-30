@@ -8,7 +8,10 @@
 //! ```
 //!
 //! `role` is `plain`, `node`, `edge`, `label`, `group`, `code`, text inside `<code>` in a label, or `done`, `active` or
-//! `critical`, a gantt chart's bar in that state; the caller maps each to a colour.
+//! `critical`, a gantt chart's bar in that state, or `series`, a branch of a git graph or of a mindmap; the caller maps
+//! each to a colour.
+//! `series` is there only with the role of that name: the branch's number, from 0 and under 12, for a colour of its own.
+//! A caller with fewer colours takes it modulo their count, and draws a branch without a colour as a `label`.
 //! `colour` and `fill` are there, `#rrggbb`, only where the source's styles set the cells' colour and the colour
 //! behind them; the caller draws them instead of the role's.
 //! `bold`, `italic`, `strikethrough` and `underline` are there, `true`, only on text a label's markup sets so.
@@ -83,6 +86,9 @@ fn urls(rows: &[Vec<Run<Paint>>]) -> Vec<&str> {
 fn run_json(run: &Run<Paint>, urls: &[&str]) -> Value {
     let paint = run.role;
     let mut json = json!({ "text": run.text, "role": role_name(paint.role) });
+    if let Role::Series(number) = paint.role {
+        json["series"] = Value::from(number);
+    }
     if let Some(colour) = paint.colour {
         json["colour"] = Value::String(colour.to_string());
     }
@@ -121,6 +127,7 @@ fn role_name(role: Role) -> &'static str {
         Role::Done => "done",
         Role::Active => "active",
         Role::Critical => "critical",
+        Role::Series(_) => "series",
         _ => "plain",
     }
 }
@@ -372,6 +379,20 @@ mod tests {
 
         let roles: Vec<&str> = rows(&drawing).concat().into_iter().map(|(role, _)| role).collect();
         assert!(["done", "active", "critical"].iter().all(|state| roles.contains(state)), "{roles:?}");
+    }
+
+    #[test]
+    fn a_branch_of_a_git_graph_or_of_a_mindmap_has_its_number() {
+        let numbered = |source: &str| -> Vec<(String, u64)> {
+            let drawing = rendered(source, 80);
+            let runs = drawing["rows"].as_array().unwrap().iter().flat_map(|row| row.as_array().unwrap());
+            let named = runs.filter(|run| run["role"] == "series" && run["text"].as_str().unwrap().starts_with(char::is_alphabetic));
+            named.map(|run| (run["text"].as_str().unwrap().to_owned(), run["series"].as_u64().unwrap())).collect()
+        };
+
+        assert_eq!(numbered("gitGraph\n  commit\n  branch dev\n  commit"), [("main".to_owned(), 0), ("dev".to_owned(), 1)]);
+        assert_eq!(numbered("mindmap\n  root\n    A\n    B"), [("A".to_owned(), 0), ("B".to_owned(), 1)]);
+        assert!(!render("flowchart LR\n  A --> B", 80).contains("series"));
     }
 
     #[test]

@@ -3,6 +3,7 @@
 use vt_canvas::Point;
 
 use super::{Item, MAX_COLUMNS, Outline};
+use crate::Role;
 use crate::error::Error;
 use crate::label::{Label, Wrap};
 use crate::settings::Settings;
@@ -50,6 +51,7 @@ pub(super) struct Layout {
 pub(super) struct Text {
     pub(super) label: Label,
     pub(super) at: Point,
+    pub(super) role: Role,
 }
 
 impl Text {
@@ -69,6 +71,7 @@ pub(super) struct Trunk {
     /// The last row of the text, which is drawn over the line's start.
     pub(super) from_y: u16,
     pub(super) to_y: u16,
+    pub(super) role: Role,
 }
 
 /// The line from a trunk to a child, its last column left blank before the child's text.
@@ -77,6 +80,7 @@ pub(super) struct Branch {
     pub(super) y: u16,
     pub(super) from_x: u16,
     pub(super) to_x: u16,
+    pub(super) role: Role,
 }
 
 impl Layout {
@@ -101,17 +105,30 @@ fn texts(outline: &Outline, fit: Fit, settings: Settings) -> Vec<Text> {
         let columns = usize::from(settings.max_width.saturating_sub(x).min(MAX_COLUMNS));
         let wrap = Wrap { columns, word: columns.max(fit.word), long_words: settings.long_words };
         let y = texts.last().map_or(0, Text::bottom);
-        texts.push(Text { label: Label::broken_as_written(&item.text, outline.markup, wrap), at: Point::new(x, y) });
+        let label = Label::broken_as_written(&item.text, outline.markup, wrap);
+        texts.push(Text { label, at: Point::new(x, y), role: text_role(&outline.items, item) });
     }
     texts
 }
 
+/// The branch `item` starts, so its name says whose lines are in that role; plain text for any other.
+fn text_role(items: &[Item], item: &Item) -> Role {
+    let parent_branch = item.parent.and_then(|parent| items[parent].branch);
+    item.branch.filter(|_| parent_branch.is_none()).unwrap_or(Role::Label)
+}
+
+/// What the lines of `item`'s branch are drawn for.
+fn line_role(item: &Item) -> Role {
+    item.branch.unwrap_or(Role::Edge)
+}
+
 /// A line down from each text with children.
 fn trunks(items: &[Item], texts: &[Text]) -> Vec<Trunk> {
-    let trunk = |(text, last_child): (&Text, Option<usize>)| {
-        Some(Trunk { x: text.at.x, from_y: text.bottom().saturating_sub(1), to_y: texts[last_child?].at.y })
+    let trunk = |((item, text), last_child): ((&Item, &Text), Option<usize>)| {
+        let to_y = texts[last_child?].at.y;
+        Some(Trunk { x: text.at.x, from_y: text.bottom().saturating_sub(1), to_y, role: line_role(item) })
     };
-    texts.iter().zip(last_children(items)).filter_map(trunk).collect()
+    items.iter().zip(texts).zip(last_children(items)).filter_map(trunk).collect()
 }
 
 /// The last child of each item, if any.
@@ -126,6 +143,8 @@ fn last_children(items: &[Item]) -> Vec<Option<usize>> {
 }
 
 fn branches(items: &[Item], texts: &[Text]) -> Vec<Branch> {
-    let branch = |(item, text): (&Item, &Text)| Some(Branch { y: text.at.y, from_x: texts[item.parent?].at.x, to_x: text.at.x - 1 });
+    let branch = |(item, text): (&Item, &Text)| {
+        Some(Branch { y: text.at.y, from_x: texts[item.parent?].at.x, to_x: text.at.x - 1, role: line_role(item) })
+    };
     items.iter().zip(texts).filter_map(branch).collect()
 }

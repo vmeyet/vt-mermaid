@@ -167,6 +167,8 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
 - **Glyphs** should be one column wide everywhere, so a symbol of ambiguous width in Unicode is avoided where another reads as well (`⬤ ◉ ⬥`, not `◇`).
   The heads `▲ ▼ △ ▽`, the ring `⊕` and a journey's `● ○` are ambiguous, but so are box lines; `GlyphSet::Ascii` is the way out.
 - **Nothing is told by colour alone**: a gantt bar's state has its own ASCII fill, and a critical task's name is bold.
+- **Parts told apart by number** share one role, `Role::Series(n)`, whatever the kind: the caller gives `n` a colour.
+  A kind numbers them in the order drawn and starts over after as many as mermaid's theme has for it: 8 git branches, 11 mindmap branches.
 
 ## Each kind
 
@@ -189,12 +191,14 @@ Each follows the grammar of the same name in mermaid 12.4.1.
 - **Sequence** (`sequenceDiagram.jison`): one event after the other, a row apart.
   A lifeline stops behind a message or a frame instead of crossing it, and is heavy while its participant is active.
 - **Mindmap** (`mindmap.jison`): an outline, not a picture, so a reader can tell each topic's parent; tests read the parents back from the drawing.
+  A branch's series is on its lines and its first topic; topics under it keep the text colour, as colours of a palette read badly in long texts.
 - **Journey** (`journey.jison`): one row per task, its score as five marks, `●●●○○`, as mermaid draws a face and no number.
   The number follows only when the marks do not say it: `●●●●○ 3.5`, `●●●●●+ 7`, `○○○○○ -2`.
   A score that is no number is its text alone, and one left out is blank, though mermaid reads it as 0.
 - **Timeline** (`timeline.jison`): periods side by side over their events, or down an axis.
 - **Git graph** (`gitGraph.langium`): a lane per branch; an `LR` graph too wide goes down like `git log --graph`.
   Down comes before cutting texts, so a wider terminal never shows less of a text than a narrower one.
+  A lane is its branch's series; from lane to lane a link is the branch's that starts or is merged there, as in mermaid.
   Every link turns in the slot before its commit, where no commit ever stands, so no search is needed.
 - **Gantt** (`gantt.jison`): bars to an eighth of a column, names beside them or over them, since text inside a one-row bar cannot be read.
   Ticks take the finest of d3's intervals whose labels fit.
