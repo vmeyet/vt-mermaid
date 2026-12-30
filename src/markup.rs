@@ -141,7 +141,8 @@ fn tokens(characters: &[char], markup: Markup) -> (Vec<Token>, Vec<Run>) {
     let mut runs = Vec::new();
     let mut at = 0;
     while let Some(&character) = characters.get(at) {
-        let tag = TAGS.iter().find(|(name, _)| markup.reads_tags() && starts_with(&characters[at..], name));
+        let tag =
+            (character == '<' && markup.reads_tags()).then(|| TAGS.iter().find(|(name, _)| starts_with(&characters[at..], name))).flatten();
         let run = (markup.reads_markdown() && matches!(character, '*' | '_')).then(|| run(characters, at));
         let (token, length) = match (tag, run) {
             (Some(&(name, token)), _) => (token, name.len()),

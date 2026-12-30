@@ -37,8 +37,8 @@ pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, placement:
         if let Some(round) = &placement.loops[index] {
             return round.label;
         }
-        if kept.is_some() {
-            grid.release(index);
+        if let Some(kept) = kept {
+            grid.release(index, kept);
         }
         if let Some(rect) = kept.zip(placement.lines[index]).and_then(|(kept, line)| off_the_line(grid, &routes[index], kept, line)) {
             block(grid, rect);
@@ -472,7 +472,7 @@ mod tests {
         grid.set(Point::new(9, 2), Use::Kept { edge: 7, horizontal: false });
 
         let mut released = grid.clone();
-        released.release(7);
+        released.release(7, Rect::new(9, 2, 1, 1));
 
         assert_eq!(spot(&grid, &route, 3, None, Reach::Near), Some(Rect::new(12, 2, 3, 1)));
         assert_eq!(spot(&released, &route, 3, None, Reach::Near), Some(Rect::new(9, 2, 3, 1)));

@@ -17,9 +17,25 @@ pub(super) struct Budget {
     /// The search a state's cost and previous state were set in: they mean nothing to any other.
     stamps: Vec<u32>,
     search: u32,
-    queue: BinaryHeap<Reverse<(u32, usize)>>,
+    queue: BinaryHeap<Reverse<Queued>>,
     steps_left: usize,
     steps_spent: usize,
+}
+
+/// A state waiting in the queue: its estimate over its own number in one integer, so the queue compares one number.
+/// A grid of the most cells a drawing may cover has far fewer states than 32 bits count.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Queued(u64);
+
+impl Queued {
+    fn new(estimate: u32, state: usize) -> Self {
+        Self(u64::from(estimate) << 32 | state as u64)
+    }
+
+    #[expect(clippy::cast_possible_truncation, reason = "each half holds 32 bits")]
+    const fn parts(self) -> (u32, usize) {
+        ((self.0 >> 32) as u32, (self.0 as u32) as usize)
+    }
 }
 
 impl Budget {
@@ -65,7 +81,7 @@ impl Budget {
         self.cost[state] = cost;
         self.previous[state] = previous.unwrap_or(usize::MAX);
         self.stamps[state] = self.search;
-        self.queue.push(Reverse((cost + estimate, state)));
+        self.queue.push(Reverse(Queued::new(cost + estimate, state)));
     }
 
     /// The queued state with the lowest estimate and that estimate; refused once the steps are spent.
@@ -74,7 +90,7 @@ impl Budget {
             return Ok(None);
         }
         self.spend(1)?;
-        Ok(self.queue.pop().map(|Reverse(queued)| queued))
+        Ok(self.queue.pop().map(|Reverse(queued)| queued.parts()))
     }
 
     /// Takes `steps` out of the steps left; refused once they are spent.

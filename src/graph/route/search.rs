@@ -85,6 +85,7 @@ impl Search<'_> {
         budget.start(self.states() * if self.room.is_some() { 2 } else { 1 });
         let mut best: Option<(u32, usize, Finish)> = None;
         let joining: HashMap<Point, Tap> = self.joining.iter().map(|tap| (tap.cell, *tap)).collect();
+        let joining_at = |cell: Point| if self.grid.get(cell) == Use::Free { None } else { joining.get(&cell) };
         // A tap with a toll costs at least the way to the toll-free tap its toll leads to, so the estimate needs only those.
         let toll_free = self.joining.iter().filter(|tap| tap.toll == 0);
         let target = toll_free.fold(self.to, |target, tap| around(target, tap.cell));
@@ -105,7 +106,7 @@ impl Search<'_> {
             let past_the_room = if through { 0 } else { OUT_OF_ROOM };
             for direction in HEADINGS {
                 let Some(next) = neighbour(cell, direction).filter(|_| direction != heading.opposite()) else { continue };
-                let finish = match joining.get(&next) {
+                let finish = match joining_at(next) {
                     Some(&tap) => self.joining_cost(cell, heading, direction, tap).map(|price| (past_the_room + price, Finish::Trunk(tap))),
                     None => self.arrival(cell, heading, next, direction).map(|price| (past_the_room + STEP + price, Finish::Border(next))),
                 };
