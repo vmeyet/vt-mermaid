@@ -250,7 +250,8 @@ fn parallel<J: Sync, D: Send>(jobs: &[J], work: impl Fn(&J) -> io::Result<D> + S
 }
 
 /// vt-mermaid measures its flowcharts, state, class, ER, block, architecture and requirement diagrams exactly; a sequence
-/// diagram, a mindmap, a user journey, a timeline, a git graph and a gantt chart have only the counts read from their text.
+/// diagram, a mindmap, a user journey, a timeline, a git graph, a gantt chart and a pie chart have only the counts read from
+/// their text.
 fn run(job: Job, input: &Input, kind: Kind) -> io::Result<Done> {
     let run = job.tool.run(&input.source, job.width)?;
     let measured = job.tool == Tool::VtMermaid && kind.measured() && run.status == Status::Rendered;

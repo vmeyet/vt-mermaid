@@ -315,6 +315,19 @@ struct GanttTask {
     name: String,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Pie {
+    show_data: bool,
+    slices: Vec<PieSlice>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PieSlice {
+    label: String,
+    value: String,
+}
+
 /// Every diagram of `kind` the oracle accepted, by its path under `corpus/`.
 pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expected>, Box<dyn Error>> {
     let json = fs::read_to_string(results)?;
@@ -332,6 +345,7 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
         Kind::Timeline => meanings(&json, Expected::of_timeline)?,
         Kind::Git => meanings(&json, Expected::of_git)?,
         Kind::Gantt => meanings(&json, Expected::of_gantt)?,
+        Kind::Pie => meanings(&json, Expected::of_pie)?,
     })
 }
 
@@ -489,6 +503,14 @@ impl Expected {
         Self { node_labels: labels(texts.map(String::as_str)), edge_labels: Vec::new(), arrows: 0 }
     }
 
+    /// Each slice's label is a node label, a slice too small for mermaid's pie included, as its legend names it, and each
+    /// value an edge label where `showData` asks for it. No percentage is counted, as mermaid leaves some out and each tool
+    /// rounds them its own way; no head is either.
+    fn of_pie(case: &Pie) -> Self {
+        let values = case.slices.iter().filter(|_| case.show_data).map(|slice| &slice.value);
+        Self { node_labels: labels(case.slices.iter().map(|slice| &slice.label)), edge_labels: labels(values), arrows: 0 }
+    }
+
     /// Each node's text is a label but for a shape mermaid draws bare, and each edge's text; each pointed end is a head.
     fn of(case: &Case) -> Self {
         let labelled = case.nodes.iter().filter(|node| !node.shape.as_deref().is_some_and(|shape| BARE_SHAPES.contains(&shape)));
@@ -641,6 +663,19 @@ mod tests {
 
         assert_eq!(expected.node_labels, [vec!["Do", "work"], vec!["Make", "tea"], vec!["Wake"], vec!["Work"]]);
         assert_eq!((expected.edge_labels, expected.arrows), (vec![vec!["Cat".to_owned()], vec!["Me".to_owned()]], 0));
+    }
+
+    #[test]
+    fn a_pie_chart_shows_every_slice_and_its_value_only_where_asked_for() {
+        let pie = |show_data: bool| {
+            let json = format!(
+                r#"{{"showData": {show_data}, "slices": [{{"label": "Big cats", "value": "99.5"}}, {{"label": "Rats", "value": "0"}}]}}"#
+            );
+            Expected::of_pie(&serde_json::from_str(&json).unwrap())
+        };
+
+        assert_eq!(pie(false).node_labels, [vec!["Big", "cats"], vec!["Rats"]]);
+        assert_eq!((pie(false).edge_labels.len(), pie(true).edge_labels), (0, vec![vec!["99.5".to_owned()], vec!["0".to_owned()]]));
     }
 
     #[test]

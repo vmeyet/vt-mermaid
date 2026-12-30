@@ -362,6 +362,7 @@ The best score of each kind is in bold.
 | Timeline | **100.0** | 99.3 | 98.0 | 82.9 |
 | Git graph | **99.1** | 95.2 | 87.1 | 56.4 |
 | Gantt | **100.0** | **100.0** | 83.9 | 35.2 |
+| Pie | **100.0** | **100.0** | 99.5 | 75.5 |
 
 **The score is our own**, so read it as a guide, not a verdict.
 It counts what can be read in the text: labels found, width kept, arrow heads right, few crossings.
