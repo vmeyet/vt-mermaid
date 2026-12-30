@@ -219,20 +219,7 @@ impl Parser<'_> {
 
     /// `stylesOpt`: declarations apart by commas, the spaces inside each left out as the lexer skips them.
     fn css(&mut self) -> Result<String, Invalid> {
-        let is_part = |kind| matches!(kind, Kind::Alpha | Kind::StyleMark);
-        let mut css = String::new();
-        loop {
-            if !is_part(self.cursor.peek()) {
-                return Err(self.unexpected());
-            }
-            while is_part(self.cursor.peek()) {
-                css.push_str(self.cursor.advance());
-            }
-            if self.cursor.optional(Kind::Comma).is_none() {
-                return Ok(css);
-            }
-            css.push(',');
-        }
+        Ok(self.cursor.joined(|kind| matches!(kind, Kind::Alpha | Kind::StyleMark), Kind::Comma)?)
     }
 }
 

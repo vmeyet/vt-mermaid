@@ -6,7 +6,7 @@ use super::Limits;
 use super::lexer::{RelationType, RequirementType, RiskLevel, VerifyType};
 use crate::error::Error;
 use crate::source::direction::Direction;
-use crate::style::{self, Classes, Declarations, Style};
+use crate::style::{self, Classes, Declarations, Style, Styling};
 
 /// A statement, as the grammar's actions hand it to the db.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,15 +87,6 @@ impl Element {
     pub(super) fn new(name: String) -> Self {
         Self { name, element_type: None, doc_ref: None, styling: Styling::default() }
     }
-}
-
-/// The styles given to one requirement or element.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(in crate::requirement) struct Styling {
-    /// By `class` and `:::`, in turn.
-    classes: Vec<String>,
-    /// Its `style` statements, the later over the earlier.
-    own: Declarations,
 }
 
 /// A relation between two blocks, by their names: mermaid's db never checks they are there.
@@ -193,7 +184,7 @@ impl Db {
         let declarations = Declarations::read(css)?;
         for name in names {
             let Some(styling) = self.styling(name) else { break };
-            styling.own = styling.own.then(declarations);
+            styling.set(declarations);
         }
         Ok(())
     }
@@ -210,8 +201,7 @@ impl Db {
         style::check_styled_ids(names.len())?;
         for name in names {
             let Some(styling) = self.styling(name) else { continue };
-            style::check_node_classes(styling.classes.len() + classes.len())?;
-            styling.classes.extend_from_slice(classes);
+            styling.give(classes)?;
         }
         Ok(())
     }

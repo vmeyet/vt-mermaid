@@ -63,6 +63,7 @@ fn graph(state: &parse::Diagram, styles: Styles) -> Diagram {
             parent: None,
             flow: Direction::Right,
             kind: GroupKind::Bare,
+            style: Style::default(),
         });
     }
     let parent_of = |node: &parse::Node| -> Option<usize> {
@@ -142,7 +143,7 @@ fn group(node: &parse::Node) -> Group {
     let kind = if node.shape == Some(Kind::Divider) { GroupKind::Region } else { GroupKind::Framed };
     let title = if kind == GroupKind::Framed { Label::single_line(&entity::decoded(&node.label), Markup::Tags) } else { Label::default() };
     let flow = node.direction.map_or(Direction::Down, direction::Direction::flow);
-    Group { id: node.id.clone(), title, parent: None, flow, kind }
+    Group { id: node.id.clone(), title, parent: None, flow, kind, style: Style::default() }
 }
 
 /// A state is a rectangle, its descriptions under its label below a rule, as mermaid draws them; a note is rounded.

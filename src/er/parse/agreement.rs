@@ -1,12 +1,12 @@
 //! Agreement with mermaid itself on every corpus ER diagram, from the oracle's committed results: level A (accepts and
-//! refuses the same sources) and level B (the same entities, attributes, relationships and subgraphs).
+//! refuses the same sources) and level B (the same entities, attributes, relationships, subgraphs and styles).
 
 use serde_json::Value;
 
 use super::db::ErDiagram;
 use super::lexer::Cardinality;
 use super::{Limits, read};
-use crate::agreement::{assert_agrees, sanitized, text};
+use crate::agreement::{assert_agrees, defined, given, sanitized, style_classes, text};
 
 /// Mermaid has no limit of its own on an ER diagram.
 const MERMAID: Limits = Limits { nodes: usize::MAX, edges: usize::MAX };
@@ -29,7 +29,8 @@ fn comparable(meaning: &Value) -> Vec<String> {
                 format!("{:?} {:?} {keys:?} {:?}", text(&attribute["type"]), text(&attribute["name"]), text(&attribute["comment"]))
             })
             .collect();
-        format!("entity {:?} {:?} {:?} {attributes:?}", text(&entity["name"]), text(&entity["id"]), text(&entity["alias"]))
+        let (name, id, alias) = (text(&entity["name"]), text(&entity["id"]), text(&entity["alias"]));
+        format!("entity {name:?} {id:?} {alias:?} {attributes:?} {}", given(entity))
     }));
     lines.extend(meaning["relationships"].as_array().unwrap().iter().map(|relationship| {
         format!(
@@ -44,8 +45,10 @@ fn comparable(meaning: &Value) -> Vec<String> {
     }));
     lines.extend(meaning["subgraphs"].as_array().unwrap().iter().map(|subgraph| {
         let nodes: Vec<String> = subgraph["nodes"].as_array().unwrap().iter().map(text).collect();
-        format!("subgraph {:?} {:?} {nodes:?} {}", text(&subgraph["id"]), text(&subgraph["title"]), text(&subgraph["dir"]))
+        let (id, title, direction) = (text(&subgraph["id"]), text(&subgraph["title"]), text(&subgraph["dir"]));
+        format!("subgraph {id:?} {title:?} {nodes:?} {direction} {}", given(subgraph))
     }));
+    lines.extend(style_classes(&meaning["styleClasses"]));
     lines
 }
 
@@ -60,7 +63,8 @@ fn meaning_of(diagram: &ErDiagram) -> Vec<String> {
                 format!("{:?} {:?} {keys:?} {:?}", sanitized(&attribute.kind), sanitized(&attribute.name), sanitized(&attribute.comment))
             })
             .collect();
-        format!("entity {:?} {:?} {:?} {attributes:?}", sanitized(&entity.name), sanitized(&entity.id), sanitized(&entity.alias))
+        let (name, id, alias) = (sanitized(&entity.name), sanitized(&entity.id), sanitized(&entity.alias));
+        format!("entity {name:?} {id:?} {alias:?} {attributes:?} {:?}", entity.styling)
     }));
     lines.extend(diagram.relationships.iter().map(|relationship| {
         format!(
@@ -76,12 +80,14 @@ fn meaning_of(diagram: &ErDiagram) -> Vec<String> {
     lines.extend(diagram.subgraphs.iter().map(|subgraph| {
         let nodes: Vec<String> = subgraph.nodes.iter().map(|node| sanitized(node)).collect();
         format!(
-            "subgraph {:?} {:?} {nodes:?} {}",
+            "subgraph {:?} {:?} {nodes:?} {} {:?}",
             sanitized(&subgraph.id),
             sanitized(&subgraph.title),
-            subgraph.direction.map_or_else(|| "-".to_owned(), |direction| format!("{direction:?}"))
+            subgraph.direction.map_or_else(|| "-".to_owned(), |direction| format!("{direction:?}")),
+            subgraph.styling
         )
     }));
+    lines.extend(defined(&diagram.classes));
     lines
 }
 

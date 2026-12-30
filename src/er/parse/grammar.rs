@@ -23,7 +23,7 @@ struct Parser<'a> {
     depth: usize,
 }
 
-impl Parser<'_> {
+impl<'a> Parser<'a> {
     fn unexpected(&self) -> Invalid {
         self.cursor.unexpected().into()
     }
@@ -73,17 +73,24 @@ impl Parser<'_> {
                 Ok(name(self.cursor.expect(Kind::AccDescrValue)?.trim_matches(is_space)))
             }
             Kind::AccDescrMultilineValue => Ok(name(self.cursor.advance().trim_matches(is_space))),
-            Kind::ClassDef | Kind::Style => {
+            Kind::ClassDef => {
                 let keyword = self.cursor.advance();
-                self.id_list()?;
-                self.styles()?;
+                let (classes, css) = (self.id_list()?, self.css()?);
                 self.separator()?;
+                self.db.define(&classes, &css)?;
+                Ok(name(keyword))
+            }
+            Kind::Style => {
+                let keyword = self.cursor.advance();
+                let (names, css) = (self.id_list()?, self.css()?);
+                self.separator()?;
+                self.db.add_styles(&names, &css)?;
                 Ok(name(keyword))
             }
             Kind::Class => {
                 let keyword = self.cursor.advance();
-                self.id_list()?;
-                self.id_list()?;
+                let (names, classes) = (self.id_list()?, self.id_list()?);
+                self.db.give(&names, &classes)?;
                 Ok(name(keyword))
             }
             Kind::Subgraph => self.subgraph().map(|id| name(&id)),
@@ -121,28 +128,30 @@ impl Parser<'_> {
         if self.cursor.optional(Kind::Sqs).is_some() {
             let alias = self.entity_name()?;
             self.cursor.expect(Kind::Sqe)?;
-            self.style_class()?;
+            let classes = self.classes()?;
             let attributes = self.block()?;
             self.db.add_entity(&name, &alias)?;
             if let Some(attributes) = attributes {
                 self.db.add_attributes(&name, attributes)?;
             }
+            self.db.give(&[&name], &classes)?;
             return Ok(vec![Held::Name(name)]);
         }
-        self.style_class()?;
+        let classes = self.classes()?;
         if matches!(self.cursor.peek(), Kind::Cardinality(_)) {
-            return self.relationship(name);
+            return self.relationship(name, &classes);
         }
         let attributes = self.block()?;
         self.db.add_entity(&name, "")?;
         if let Some(attributes) = attributes {
             self.db.add_attributes(&name, attributes)?;
         }
+        self.db.give(&[&name], &classes)?;
         Ok(vec![Held::Name(name)])
     }
 
-    /// `relSpec entityName (STYLE_SEPARATOR idList)? COLON role`.
-    fn relationship(&mut self, from: String) -> Result<Vec<Held>, Error> {
+    /// `relSpec entityName (STYLE_SEPARATOR idList)? COLON role`, after `from` and the classes given to it.
+    fn relationship(&mut self, from: String, from_classes: &[&str]) -> Result<Vec<Held>, Error> {
         let before = self.cardinality()?;
         let identifying = match self.cursor.peek() {
             Kind::Identifying => true,
@@ -152,7 +161,7 @@ impl Parser<'_> {
         self.cursor.advance();
         let after = self.cardinality()?;
         let to = self.entity_name()?;
-        self.style_class()?;
+        let to_classes = self.classes()?;
         self.cursor.expect(Kind::Colon)?;
         let role = match self.cursor.peek() {
             Kind::Word | Kind::EntityName => self.cursor.advance().replace('"', ""),
@@ -162,6 +171,8 @@ impl Parser<'_> {
         self.db.add_entity(&from, "")?;
         self.db.add_entity(&to, "")?;
         self.db.add_relationship(&from, &role, &to, Ends { before, after, identifying })?;
+        self.db.give(&[&from], from_classes)?;
+        self.db.give(&[&to], &to_classes)?;
         Ok(vec![Held::Name(from), Held::Name(to)])
     }
 
@@ -175,12 +186,9 @@ impl Parser<'_> {
         }
     }
 
-    /// `STYLE_SEPARATOR idList`, when there.
-    fn style_class(&mut self) -> Result<(), Invalid> {
-        if self.cursor.optional(Kind::StyleSeparator).is_some() {
-            self.id_list()?;
-        }
-        Ok(())
+    /// `STYLE_SEPARATOR idList`, none when not there.
+    fn classes(&mut self) -> Result<Vec<&'a str>, Invalid> {
+        if self.cursor.optional(Kind::StyleSeparator).is_some() { self.id_list() } else { Ok(Vec::new()) }
     }
 
     /// `BLOCK_START attributes? BLOCK_STOP`, when there.
@@ -223,32 +231,23 @@ impl Parser<'_> {
     }
 
     /// `idList`: names apart by commas.
-    fn id_list(&mut self) -> Result<(), Invalid> {
+    fn id_list(&mut self) -> Result<Vec<&'a str>, Invalid> {
+        let mut ids = Vec::new();
         loop {
             if !matches!(self.cursor.peek(), Kind::UnicodeText | Kind::StyleText) {
                 return Err(self.unexpected());
             }
-            self.cursor.advance();
+            ids.push(self.cursor.advance());
             if self.cursor.optional(Kind::Comma).is_none() {
-                return Ok(());
+                return Ok(ids);
             }
         }
     }
 
     /// `stylesOpt`: styles apart by commas, each one or more pieces.
-    fn styles(&mut self) -> Result<(), Invalid> {
-        let is_piece = |kind: Kind| matches!(kind, Kind::StyleText | Kind::Num | Kind::Colon | Kind::Brkt);
-        loop {
-            if !is_piece(self.cursor.peek()) {
-                return Err(self.unexpected());
-            }
-            while is_piece(self.cursor.peek()) {
-                self.cursor.advance();
-            }
-            if self.cursor.optional(Kind::Comma).is_none() {
-                return Ok(());
-            }
-        }
+    fn css(&mut self) -> Result<String, Invalid> {
+        let is_piece = |kind| matches!(kind, Kind::StyleText | Kind::Num | Kind::Colon | Kind::Brkt);
+        Ok(self.cursor.joined(is_piece, Kind::Comma)?)
     }
 
     /// `SEMI`, `NEWLINE` or `EOF`.

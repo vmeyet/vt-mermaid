@@ -52,8 +52,8 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     if let Some(title) = title {
         title.write(&mut canvas);
     }
-    for (_, rect) in diagram.groups.iter().zip(&parts.groups).filter(|(group, _)| group.kind == GroupKind::Framed) {
-        canvas.frame(*rect, LineKind::Light, Corner::Rounded, Role::Group.into());
+    for (group, rect) in diagram.groups.iter().zip(&parts.groups).filter(|(group, _)| group.kind == GroupKind::Framed) {
+        canvas.frame(*rect, group.style.line_or(LineKind::Light), Corner::Rounded, group.style.lines(Role::Group));
     }
     for divider in &parts.dividers {
         let Divider { from, to } = *divider;
@@ -80,7 +80,7 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
         if group.title.lines.first().is_some_and(|title| !title.is_empty()) {
             let title = group.title.padded();
             let start = at.x + (at.width - title.width) / 2;
-            write_first_line(&mut canvas, &title, Rect::new(start, at.y, title.width, 1), Role::Group.into());
+            write_first_line(&mut canvas, &title, Rect::new(start, at.y, title.width, 1), group.style.title(Role::Group));
         }
     }
     for (edge, ends) in diagram.edges.iter().zip(&parts.end_labels) {

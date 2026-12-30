@@ -120,6 +120,21 @@ function stateMeaning(db) {
   };
 }
 
+// Declarations as written, joined again where mermaid split them at commas.
+function css(styles) {
+  return (styles ?? []).join(',');
+}
+
+// The classes `classDef` defines, each with its declarations.
+function definitions(classes) {
+  return [...classes.values()].map(({ id, styles }) => ({ id, styles: css(styles) }));
+}
+
+// The classes a node is given, without `default`, which each has, and `clickable`, which a `click` adds.
+function given(cssClasses) {
+  return cssClasses.split(' ').filter((name) => name !== 'default' && name !== 'clickable');
+}
+
 function classMeaning(db) {
   const member = ({ visibility, id, classifier, parameters, returnType }) => ({
     visibility,
@@ -130,7 +145,7 @@ function classMeaning(db) {
   });
   return {
     direction: db.getDirection(),
-    classes: [...db.getClasses().values()].map(({ id, type, label, annotations, members, methods, parent }) => ({
+    classes: [...db.getClasses().values()].map(({ id, type, label, annotations, members, methods, parent, cssClasses, styles }) => ({
       id,
       type,
       label,
@@ -138,7 +153,10 @@ function classMeaning(db) {
       members: members.map(member),
       methods: methods.map(member),
       parent: parent ?? null,
+      given: given(cssClasses),
+      styles: css(styles),
     })),
+    styleClasses: definitions(db.styleClasses),
     namespaces: [...db.getNamespaces().values()].map(({ id, label, parent, classes, notes }) => ({
       id,
       label,
@@ -163,12 +181,14 @@ function classMeaning(db) {
 function erMeaning(db) {
   return {
     direction: db.getDirection(),
-    entities: [...db.getEntities().entries()].map(([name, { id, label, alias, attributes }]) => ({
+    entities: [...db.getEntities().entries()].map(([name, { id, label, alias, attributes, cssClasses, cssStyles }]) => ({
       name,
       id,
       label,
       alias,
       attributes: attributes.map(({ type, name, keys, comment }) => ({ type, name, keys, comment })),
+      given: given(cssClasses),
+      styles: css(cssStyles),
     })),
     relationships: db.getRelationships().map(({ entityA, roleA, entityB, relSpec }) => ({
       entityA,
@@ -178,7 +198,15 @@ function erMeaning(db) {
       cardB: relSpec.cardB,
       relType: relSpec.relType,
     })),
-    subgraphs: db.getSubGraphs().map(({ id, title, nodes, dir }) => ({ id, title, nodes, dir: dir ?? null })),
+    subgraphs: db.getSubGraphs().map(({ id, title, nodes, dir, classes, cssStyles }) => ({
+      id,
+      title,
+      nodes,
+      dir: dir ?? null,
+      given: classes,
+      styles: css(cssStyles),
+    })),
+    styleClasses: definitions(db.getClasses()),
   };
 }
 

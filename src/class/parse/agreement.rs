@@ -1,5 +1,6 @@
 //! Agreement with mermaid itself on every corpus class diagram, from the oracle's committed results: level A (accepts
-//! and refuses the same sources) and level B (the same classes, members, namespaces, relations and notes).
+//! and refuses the same sources) and level B (the same classes, members, namespaces, relations, notes and
+//! styles).
 
 use serde_json::Value;
 
@@ -7,7 +8,8 @@ use super::db::ClassDiagram;
 use super::lexer::End;
 use super::member::Member;
 use super::{Limits, read};
-use crate::agreement::{assert_agrees, optional, sanitized, text};
+use crate::agreement::{assert_agrees, defined, given, optional, sanitized, style_classes, text};
+use crate::style::Styling;
 
 /// Mermaid has no limit of its own on a class diagram.
 const MERMAID: Limits = Limits { nodes: usize::MAX, edges: usize::MAX };
@@ -38,14 +40,16 @@ fn comparable(meaning: &Value) -> Vec<String> {
         let members: Vec<String> = class["members"].as_array().unwrap().iter().map(member).collect();
         let methods: Vec<String> = class["methods"].as_array().unwrap().iter().map(member).collect();
         format!(
-            "class {:?} {:?} {:?} {:?} {members:?} {methods:?} {}",
+            "class {:?} {:?} {:?} {:?} {members:?} {methods:?} {} {}",
             text(&class["id"]),
             text(&class["type"]),
             text(&class["label"]),
             list(&class["annotations"]),
-            text(&class["parent"])
+            text(&class["parent"]),
+            given(class)
         )
     }));
+    lines.extend(style_classes(&meaning["styleClasses"]));
     lines.extend(meaning["namespaces"].as_array().unwrap().iter().map(|namespace| {
         format!(
             "namespace {:?} {:?} {} {:?} {:?}",
@@ -95,13 +99,15 @@ fn meaning_of(diagram: &ClassDiagram) -> Vec<String> {
         let methods: Vec<String> = class.methods.iter().map(member).collect();
         let annotations: Vec<String> = class.annotations.iter().map(|annotation| sanitized(annotation)).collect();
         format!(
-            "class {:?} {:?} {:?} {annotations:?} {members:?} {methods:?} {}",
+            "class {:?} {:?} {:?} {annotations:?} {members:?} {methods:?} {} {:?}",
             sanitized(&class.id),
             sanitized(&class.generic),
             sanitized(&class.label),
-            optional(class.namespace.as_deref())
+            optional(class.namespace.as_deref()),
+            Styling { classes: class.styling.given.clone(), own: class.styling.applied }
         )
     }));
+    lines.extend(defined(&diagram.style_sheet.defined));
     lines.extend(diagram.namespaces.iter().map(|namespace| {
         let classes: Vec<String> = namespace.classes.iter().map(|class| sanitized(class)).collect();
         format!(

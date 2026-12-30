@@ -148,10 +148,52 @@ impl Classes {
     /// The style of a part given the classes `given` in turn, as mermaid applies them: `classDef default` first, then
     /// each class, then the part's `own` declarations.
     pub(crate) fn style(&self, given: impl IntoIterator<Item = impl AsRef<str>>, own: Declarations) -> Style {
-        let class = |name: &str| self.0.get(name).copied().unwrap_or_default();
-        let declared = std::iter::once(class("default")).chain(given.into_iter().map(|name| class(name.as_ref())));
-        let applied = declared.fold(Declarations::default(), Declarations::then);
-        applied.then(own).style()
+        self.over(self.declared("default"), given, own)
+    }
+
+    /// The style of a part mermaid gives no `classDef default`: each class `given` in turn, then its `own` declarations.
+    pub(crate) fn style_without_default(&self, given: impl IntoIterator<Item = impl AsRef<str>>, own: Declarations) -> Style {
+        self.over(Declarations::default(), given, own)
+    }
+
+    fn over(&self, first: Declarations, given: impl IntoIterator<Item = impl AsRef<str>>, own: Declarations) -> Style {
+        given.into_iter().fold(first, |applied, name| applied.then(self.declared(name.as_ref()))).then(own).style()
+    }
+
+    /// What the class `name` sets, nothing when it is not defined.
+    pub(crate) fn declared(&self, name: &str) -> Declarations {
+        self.0.get(name).copied().unwrap_or_default()
+    }
+
+    /// Each class and what it sets, sorted by name, for comparing with mermaid's.
+    #[cfg(test)]
+    pub(crate) fn listed(&self) -> Vec<(&str, Declarations)> {
+        let mut classes: Vec<(&str, Declarations)> = self.0.iter().map(|(name, declared)| (name.as_str(), *declared)).collect();
+        classes.sort_by_key(|&(name, _)| name);
+        classes
+    }
+}
+
+/// The styles given to one part of a diagram.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Styling {
+    /// Its classes, in the order they are given.
+    pub(crate) classes: Vec<String>,
+    /// What it sets itself, over its classes.
+    pub(crate) own: Declarations,
+}
+
+impl Styling {
+    /// Gives it `classes` after those it has; refused past [`MAX_NODE_CLASSES`].
+    pub(crate) fn give(&mut self, classes: &[impl AsRef<str>]) -> Result<(), Error> {
+        check_node_classes(self.classes.len() + classes.len())?;
+        self.classes.extend(classes.iter().map(|class| class.as_ref().to_owned()));
+        Ok(())
+    }
+
+    /// Sets `declarations` over what it sets already.
+    pub(crate) fn set(&mut self, declarations: Declarations) {
+        self.own = self.own.then(declarations);
     }
 }
 
@@ -179,6 +221,11 @@ impl Style {
     /// Text, in its colour on the fill.
     pub(crate) const fn text(self) -> Paint {
         Paint { role: Role::Label, colour: self.colour, fill: self.fill }
+    }
+
+    /// A title drawn for `role` on a frame, in the text colour and without the fill, which a frame does not draw.
+    pub(crate) const fn title(self, role: Role) -> Paint {
+        Paint { role, colour: self.colour, fill: None }
     }
 
     /// The empty cells inside a node's border, in the fill; none without one.
@@ -577,6 +624,15 @@ mod tests {
         let expected =
             Style { stroke: Some(Rgb::new(255, 0, 0)), colour: Some(Rgb::new(0, 255, 0)), fill: Some(Rgb::new(255, 255, 255)), line: None };
         assert_eq!(style, expected);
+    }
+
+    #[test]
+    fn a_part_without_the_default_class_takes_only_its_own() {
+        let mut classes = Classes::default();
+        classes.define("default", declarations("fill:#fff")).unwrap();
+        classes.define("hot", declarations("stroke:#f00")).unwrap();
+
+        assert_eq!(classes.style_without_default(["hot"], Declarations::default()), read("stroke:#f00"));
     }
 
     #[test]

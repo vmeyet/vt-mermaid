@@ -8,6 +8,7 @@ use serde_json::Value;
 
 use crate::error::Error;
 use crate::source::{Prepared, entity, grid, prepare};
+use crate::style::{Classes, Declarations, Styling};
 
 /// Reads every corpus diagram of `kind`, the name of its folder and of the oracle's results, and panics on every one
 /// where mermaid and `read` disagree: one refuses it, or `ours`, what `read` made of it, differs from `theirs`,
@@ -83,6 +84,29 @@ pub(crate) fn sanitized(text: &str) -> String {
 /// The text the oracle writes, `-` for none.
 pub(crate) fn text(value: &Value) -> String {
     optional(value.as_str())
+}
+
+/// The classes the oracle's `styleClasses` define, a line each, as [`defined`] writes ours.
+pub(crate) fn style_classes(value: &Value) -> Vec<String> {
+    let mut classes = Classes::default();
+    for class in value.as_array().unwrap() {
+        classes.define(class["id"].as_str().unwrap(), declared(&class["styles"])).unwrap();
+    }
+    defined(&classes)
+}
+
+pub(crate) fn defined(classes: &Classes) -> Vec<String> {
+    classes.listed().iter().map(|(name, declared)| format!("style class {name:?} {declared:?}")).collect()
+}
+
+/// The classes and the declarations the oracle says `part` is given.
+pub(crate) fn given(part: &Value) -> String {
+    let classes = part["given"].as_array().unwrap().iter().map(|class| class.as_str().unwrap().to_owned()).collect();
+    format!("{:?}", Styling { classes, own: declared(&part["styles"]) })
+}
+
+fn declared(css: &Value) -> Declarations {
+    Declarations::read(css.as_str().unwrap()).unwrap()
 }
 
 pub(crate) fn optional(text: Option<&str>) -> String {
