@@ -225,9 +225,11 @@ impl Style {
         Paint { role: Role::Label, colour: self.colour, fill: self.fill }
     }
 
-    /// A title drawn for `role` on a frame, in the text colour and without the fill, which a frame does not draw.
+    /// A title drawn for `role` on a frame, in the text colour. A frame does not draw its fill, and a colour chosen to
+    /// read on that fill may not read without it, so with one the title keeps the colour of its role.
     pub(crate) const fn title(self, role: Role) -> Paint {
-        Paint { role, colour: self.colour, fill: None }
+        let colour = if self.fill.is_some() { None } else { self.colour };
+        Paint { role, colour, fill: None }
     }
 
     /// The empty cells inside a node's border, in the fill; none without one.
@@ -627,6 +629,14 @@ mod tests {
         classes.define("hot", declarations("stroke:#f00")).unwrap();
 
         assert_eq!(classes.style_without_default(["hot"], Declarations::default()), read("stroke:#f00"));
+    }
+
+    #[test]
+    fn a_frame_s_title_takes_its_colour_only_without_a_fill() {
+        let title = |written: &str| read(written).title(Role::Group);
+
+        assert_eq!(title("color:#fff").colour, Some(Rgb::new(255, 255, 255)));
+        assert_eq!(title("fill:#900,color:#fff"), Role::Group.into());
     }
 
     #[test]
