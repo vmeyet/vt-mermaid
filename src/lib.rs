@@ -20,6 +20,8 @@ mod graph;
 mod kind;
 mod label;
 mod markup;
+#[cfg(test)]
+mod mindmap;
 mod paint;
 mod requirement;
 mod role;
