@@ -11,16 +11,16 @@
       "100": {"status":"rendered","drawn":{"width":43,"rows":14,"area":602,"fits":true,"node_labels":2,"edge_labels":3,"arrows":3,"crossings":0,"bends":0},"score":100}
     },
     "mermaid-ascii": {
-      "80": {"status":"rendered","drawn":{"width":30,"rows":13,"area":390,"fits":true,"node_labels":2,"edge_labels":3,"arrows":2,"crossings":0,"bends":0},"score":95},
-      "100": {"status":"rendered","drawn":{"width":30,"rows":13,"area":390,"fits":true,"node_labels":2,"edge_labels":3,"arrows":2,"crossings":0,"bends":0},"score":95}
+      "80": {"status":"rendered","drawn":{"width":30,"rows":13,"area":390,"fits":true,"node_labels":2,"edge_labels":3,"arrows":3,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":30,"rows":13,"area":390,"fits":true,"node_labels":2,"edge_labels":3,"arrows":3,"crossings":0,"bends":0},"score":100}
     },
     "mermaid-text": {
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Alice-)John: See you later!\"","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Alice-)John: See you later!\"","score":0}
     },
     "termaid": {
-      "80": {"status":"rendered","drawn":{"width":41,"rows":10,"area":410,"fits":true,"node_labels":2,"edge_labels":3,"arrows":2,"crossings":0,"bends":0},"score":95},
-      "100": {"status":"rendered","drawn":{"width":41,"rows":10,"area":410,"fits":true,"node_labels":2,"edge_labels":3,"arrows":2,"crossings":0,"bends":0},"score":95}
+      "80": {"status":"rendered","drawn":{"width":41,"rows":10,"area":410,"fits":true,"node_labels":2,"edge_labels":3,"arrows":3,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":41,"rows":10,"area":410,"fits":true,"node_labels":2,"edge_labels":3,"arrows":3,"crossings":0,"bends":0},"score":100}
     },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":36,"rows":16,"area":576,"fits":true,"node_labels":2,"edge_labels":3,"arrows":3,"crossings":0,"bends":0},"score":100},
