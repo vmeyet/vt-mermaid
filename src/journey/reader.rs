@@ -1,11 +1,11 @@
 //! Reads a journey back from the rows of its drawing alone, for the tests: each section's name, then each task's name,
-//! score, dots and actors, from the columns they stand in.
+//! score, marks and actors, from the columns they stand in.
 
 use vt_canvas::text_width;
 
 /// Columns a task stands in from its section's name, and a score from the name over it.
 const INDENT: usize = 2;
-const DOT: char = '⬤';
+const MARKS: [char; 2] = ['●', '○'];
 
 /// Tasks read under one section's name, none for those over the first.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -18,7 +18,7 @@ pub(super) struct Section {
 pub(super) struct Task {
     pub(super) name: String,
     pub(super) score: String,
-    /// The dots, then the `+` of a score over the scale.
+    /// The steps of the scale, reached or not, then the `+` of a score over the scale.
     pub(super) marks: String,
     pub(super) actors: String,
 }
@@ -67,7 +67,7 @@ impl Task {
         for (_, part) in rest {
             if self.score.is_empty() {
                 self.score = unspaced(part);
-            } else if part.starts_with(DOT) {
+            } else if part.starts_with(MARKS) {
                 self.marks += &unspaced(part);
             } else {
                 self.actors += &unspaced(part);

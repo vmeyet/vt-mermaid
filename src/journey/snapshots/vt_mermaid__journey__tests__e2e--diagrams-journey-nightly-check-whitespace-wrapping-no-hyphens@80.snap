@@ -2,8 +2,8 @@
 source: src/journey/mod.rs
 expression: "rows(&source, width).join(\"\\n\")"
 ---
-                               Whitespace Test                               
-                                                                             
-Test              Score         Actors                                       
-  TextWithSpaces  5  ⬤ ⬤ ⬤ ⬤ ⬤  Gustavo Fring is played by Giancarlo Esposito
-                                and is a character in Breaking Bad.
+                                Whitespace Test                                 
+                                                                                
+Test              Score     Actors                                              
+  TextWithSpaces  5  ●●●●●  Gustavo Fring is played by Giancarlo Esposito and is
+                            a character in Breaking Bad.

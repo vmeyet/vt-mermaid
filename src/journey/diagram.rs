@@ -4,8 +4,8 @@ use super::parse::{self, Journey, Limits};
 use crate::error::Error;
 use crate::source::{Prepared, entity};
 
-/// The most dots a score draws, the top of mermaid's scale.
-const TOP_SCORE: u16 = 5;
+/// The steps a score is drawn on, the top of mermaid's scale.
+pub(super) const TOP_SCORE: u16 = 5;
 
 /// A journey as it is drawn, its texts still to wrap. Mermaid draws them as SVG text, which shows markup as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,18 +28,17 @@ pub(super) struct Task {
     pub(super) actors: Vec<String>,
 }
 
-/// A score as it is drawn: its text as the source writes it, then its marks.
+/// A score as it is drawn: its text as the source writes it, then its marks, none when the source gives no number.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Score {
     pub(super) text: String,
-    pub(super) marks: Marks,
+    pub(super) marks: Option<Marks>,
 }
 
-/// A dot for each point of a score, then a `+` for one over [`TOP_SCORE`].
+/// The steps of the scale a score reaches, up to [`TOP_SCORE`], then a `+` for one over it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Marks {
-    /// None for a text that is no number, as for a score of 0 or less.
-    pub(super) dots: u16,
+    pub(super) reached: u16,
     pub(super) over: bool,
 }
 
@@ -73,17 +72,18 @@ impl From<parse::Task> for Task {
 }
 
 impl From<&parse::Score> for Score {
-    /// A score left out is the 0 mermaid reads.
+    /// A score left out is written as the 0 mermaid reads.
     fn from(score: &parse::Score) -> Self {
-        Self { text: shown(&score.written).unwrap_or_else(|| "0".to_owned()), marks: Marks::of(score.value) }
+        let numeric = !score.written.is_empty() && !score.value.is_nan();
+        Self { text: shown(&score.written).unwrap_or_else(|| "0".to_owned()), marks: numeric.then(|| Marks::of(score.value)) }
     }
 }
 
 impl Marks {
-    /// `value` rounded to a whole dot.
+    /// `value` rounded to a whole step.
     fn of(value: f64) -> Self {
-        let dots = (1..=TOP_SCORE).filter(|&dot| value >= f64::from(dot) - 0.5).fold(0, u16::max);
-        Self { dots, over: value > f64::from(TOP_SCORE) }
+        let reached = (1..=TOP_SCORE).filter(|&step| value >= f64::from(step) - 0.5).fold(0, u16::max);
+        Self { reached, over: value > f64::from(TOP_SCORE) }
     }
 }
 
@@ -102,19 +102,26 @@ mod tests {
     }
 
     fn marks(value: f64) -> (u16, bool) {
-        let Marks { dots, over } = Marks::of(value);
-        (dots, over)
+        let Marks { reached, over } = Marks::of(value);
+        (reached, over)
     }
 
     #[test]
-    fn a_score_has_a_dot_for_each_point_up_to_five_rounded_to_the_nearest() {
-        assert_eq!([0.0, 0.4, 0.5, 3.0, 3.4, 3.5, 5.0].map(marks).map(|(dots, _)| dots), [0, 0, 1, 3, 3, 4, 5]);
+    fn a_score_reaches_a_step_for_each_point_up_to_five_rounded_to_the_nearest() {
+        assert_eq!([0.0, 0.4, 0.5, 3.0, 3.4, 3.5, 5.0].map(marks).map(|(reached, _)| reached), [0, 0, 1, 3, 3, 4, 5]);
     }
 
     #[test]
-    fn a_score_off_the_scale_or_no_number_never_reads_as_one_on_it() {
+    fn a_score_over_the_scale_reaches_every_step_and_more_and_one_under_it_none() {
         assert_eq!([5.1, f64::INFINITY].map(marks), [(5, true), (5, true)]);
-        assert_eq!([-2.0, f64::NEG_INFINITY, f64::NAN].map(marks), [(0, false), (0, false), (0, false)]);
+        assert_eq!([-2.0, f64::NEG_INFINITY].map(marks), [(0, false), (0, false)]);
+    }
+
+    #[test]
+    fn a_score_left_out_or_no_number_has_no_marks() {
+        let sections = read("zero: 0\nleft out:: Me\ntext: great").sections;
+
+        assert_eq!(sections[0].tasks.iter().map(|task| task.score.marks.is_some()).collect::<Vec<_>>(), [true, false, false]);
     }
 
     #[test]

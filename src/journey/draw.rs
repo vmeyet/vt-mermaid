@@ -1,8 +1,9 @@
-//! Draws a placement on a canvas under the journey's title: texts, then dots.
+//! Draws a placement on a canvas under the journey's title: texts, then scales.
 
 use vt_canvas::{Canvas, Point, Symbol};
 
-use super::layout::{DOT_STEP, Dots, Layout, Text};
+use super::diagram::TOP_SCORE;
+use super::layout::{Layout, Scale, Text};
 use crate::cell::cell;
 use crate::error::Error;
 use crate::settings::Settings;
@@ -15,8 +16,8 @@ pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> 
     for text in &layout.texts {
         write(&mut canvas, text, top);
     }
-    for dots in &layout.dots {
-        mark(&mut canvas, *dots, top);
+    for scale in &layout.scales {
+        mark(&mut canvas, *scale, top);
     }
     Ok(canvas)
 }
@@ -30,13 +31,14 @@ fn write(canvas: &mut Canvas<Paint>, text: &Text, top: u16) {
     }
 }
 
-/// Each of `dots`, `top` rows down, then the `+` of a score over the scale.
-fn mark(canvas: &mut Canvas<Paint>, dots: Dots, top: u16) {
-    let at = |index: u16| Point::new(dots.at.x + index * DOT_STEP, dots.at.y + top);
-    for index in 0..dots.marks.dots {
-        canvas.symbol(at(index), Symbol::Dot, Role::Node.into());
+/// Each step of `scale`, `top` rows down, reached or not, then the `+` of a score over it.
+fn mark(canvas: &mut Canvas<Paint>, scale: Scale, top: u16) {
+    let at = |step: u16| Point::new(scale.at.x + step, scale.at.y + top);
+    for step in 0..TOP_SCORE {
+        let symbol = if step < scale.marks.reached { Symbol::SmallDot } else { Symbol::SmallRing };
+        canvas.symbol(at(step), symbol, Role::Node.into());
     }
-    if dots.marks.over {
-        canvas.text(at(dots.marks.dots), "+", Paint::from(Role::Node));
+    if scale.marks.over {
+        canvas.text(at(TOP_SCORE), "+", Paint::from(Role::Node));
     }
 }

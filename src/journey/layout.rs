@@ -3,7 +3,7 @@
 
 use vt_canvas::{Point, text_width};
 
-use super::diagram::{Diagram, Marks, Task};
+use super::diagram::{Diagram, Marks, TOP_SCORE, Task};
 use crate::Role;
 use crate::cell::cell;
 use crate::error::Error;
@@ -17,14 +17,11 @@ const MAX_COLUMNS: u16 = 80;
 const SCORE_COLUMNS: u16 = 10;
 /// Narrowest column the names or the actors wrap to beside each other.
 const MIN_COLUMN: u16 = 16;
-/// Columns between two columns, and between a score's text and its dots.
+/// Columns between two columns, and between a score's text and its scale.
 const GAP: u16 = 2;
 /// Columns a task stands in from its section's name, a name's further lines from its first in a table, and a score from
 /// the name over it.
 const INDENT: u16 = 2;
-/// Columns from a dot to the next: a font without `⬤` takes one nearly two columns wide from another, which the blank after
-/// each dot leaves room for.
-pub(super) const DOT_STEP: u16 = 2;
 /// Rows between two sections.
 const SECTION_GAP: u16 = 1;
 /// The heads of the columns the scores and the actors stand in.
@@ -58,7 +55,7 @@ pub(super) struct Layout {
     pub(super) width: u16,
     pub(super) height: u16,
     pub(super) texts: Vec<Text>,
-    pub(super) dots: Vec<Dots>,
+    pub(super) scales: Vec<Scale>,
 }
 
 /// A label's lines from `at` down, those after the first `hang` columns further right.
@@ -70,9 +67,9 @@ pub(super) struct Text {
     pub(super) role: Role,
 }
 
-/// A score's marks from `at`.
+/// A score's marks from `at` on, a column each.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Dots {
+pub(super) struct Scale {
     pub(super) at: Point,
     pub(super) marks: Marks,
 }
@@ -101,8 +98,8 @@ impl Layout {
 
     /// The same as wide as its parts, refused over `max_width`.
     fn within(self, max_width: u16) -> Result<Self, Error> {
-        let dots = self.dots.iter().map(|dots| dots.at.x.saturating_add(marks_width(dots.marks)));
-        let width = self.texts.iter().map(Text::right).chain(dots).max().unwrap_or(0);
+        let scales = self.scales.iter().map(|scale| scale.at.x.saturating_add(marks_width(scale.marks)));
+        let width = self.texts.iter().map(Text::right).chain(scales).max().unwrap_or(0);
         if width > max_width { Err(too_wide(width, max_width)) } else { Ok(Self { width, ..self }) }
     }
 }
@@ -230,7 +227,7 @@ impl Columns {
                 let placed = self.task(task, y);
                 y = placed.height;
                 layout.texts.extend(placed.texts);
-                layout.dots.extend(placed.dots);
+                layout.scales.extend(placed.scales);
             }
             layout.height = y;
             y = y.saturating_add(SECTION_GAP);
@@ -262,29 +259,29 @@ impl Columns {
             Text::new(score, Point::new(score_x, row), Role::Label),
             Text::new(actors, Point::new(self.actors_x, row), Role::Label),
         ];
-        let dots_at = Point::new(self.score_x + self.scores.text + GAP, row);
-        let dots = vec![Dots { at: dots_at, marks: task.score.marks }];
-        Layout { height, texts, dots, ..Layout::default() }
+        let scale_at = Point::new(self.score_x + self.scores.text + GAP, row);
+        let scales = task.score.marks.map(|marks| Scale { at: scale_at, marks }).into_iter().collect();
+        Layout { height, texts, scales, ..Layout::default() }
     }
 }
 
-/// The columns the scores take: the widest text, each right against its dots, then the widest dots.
+/// The columns the scores take: the widest text, each right against its scale, then the widest scale.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Scores {
     text: u16,
-    dots: u16,
+    scale: u16,
 }
 
 impl Scores {
     fn of(diagram: &Diagram, texts: Texts) -> Self {
         Self {
             text: tasks(diagram).map(|task| texts.score(task).width).max().unwrap_or(0),
-            dots: tasks(diagram).map(|task| marks_width(task.score.marks)).max().unwrap_or(0),
+            scale: tasks(diagram).filter_map(|task| task.score.marks).map(marks_width).max().unwrap_or(0),
         }
     }
 
     fn width(self) -> u16 {
-        if self.dots > 0 { self.text + GAP + self.dots } else { self.text }
+        if self.scale > 0 { self.text + GAP + self.scale } else { self.text }
     }
 }
 
@@ -318,10 +315,9 @@ fn hanging_width(label: &Label, hang: u16) -> u16 {
     label.lines.iter().enumerate().map(line).max().unwrap_or(0)
 }
 
-/// Columns `marks` take, [`DOT_STEP`] from one to the next.
+/// Columns `marks` take: one for each step of the scale, reached or not, and one for its `+`.
 fn marks_width(marks: Marks) -> u16 {
-    let count = marks.dots + u16::from(marks.over);
-    if count > 0 { (count - 1) * DOT_STEP + 1 } else { 0 }
+    TOP_SCORE + u16::from(marks.over)
 }
 
 fn head_width(head: &str) -> u16 {
@@ -355,7 +351,7 @@ mod tests {
         let body = "section Work\n Make tea: 5: Me";
         let (table, stacked) = (placed(body, TABLE, 80).unwrap(), placed(body, STACKED, 80).unwrap());
 
-        assert_eq!([at(&table, "Make tea"), at(&table, "5"), at(&table, "Me")], [Point::new(2, 1), Point::new(12, 1), Point::new(26, 1)]);
+        assert_eq!([at(&table, "Make tea"), at(&table, "5"), at(&table, "Me")], [Point::new(2, 1), Point::new(12, 1), Point::new(22, 1)]);
         assert_eq!([at(&stacked, "Make tea"), at(&stacked, "5")], [Point::new(2, 1), Point::new(4, 2)]);
         assert_eq!((table.height, stacked.height), (2, 3));
     }
@@ -366,14 +362,14 @@ mod tests {
         let layout = placed(&body, TABLE, 60).unwrap();
 
         assert!(layout.width <= 60);
-        assert_eq!(at(&layout, "actor").x, at(&layout, "5").x + 14);
+        assert_eq!(at(&layout, "actor").x, at(&layout, "5").x + 10);
         assert!(at(&layout, "5").x >= 20, "{layout:?}");
     }
 
     #[test]
     fn a_table_leaves_neither_names_nor_actors_under_their_least_columns() {
         let body = format!("{}: 5: {}", "name ".repeat(20), "actor ".repeat(20));
-        let least = 2 * MIN_COLUMN + 2 * GAP + 12;
+        let least = 2 * MIN_COLUMN + 2 * GAP + 8;
 
         assert!(placed(&body, TABLE, least).is_ok());
         assert_eq!(placed(&body, TABLE, least - 1), Err(too_wide(least, least - 1)));
@@ -388,9 +384,9 @@ mod tests {
     }
 
     #[test]
-    fn marks_stand_a_blank_apart_and_a_plus_counts_as_one() {
-        let width = |dots: u16, over: bool| marks_width(Marks { dots, over });
+    fn scales_are_as_wide_whatever_the_score_but_for_the_plus_of_one_over() {
+        let width = |reached: u16, over: bool| marks_width(Marks { reached, over });
 
-        assert_eq!([width(0, false), width(1, false), width(5, false), width(5, true)], [0, 1, 9, 11]);
+        assert_eq!([width(0, false), width(3, false), width(5, false), width(5, true)], [5, 5, 5, 6]);
     }
 }
