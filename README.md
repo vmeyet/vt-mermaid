@@ -328,7 +328,7 @@ Going over a limit is an `Error` you can match, never a panic.
 
 The slowest diagram of mermaid's corpus takes about 50 ms.
 A diagram that uses the whole `max_steps` budget is refused after about 0.5 s.
-[`ARCHITECTURE.md`](https://github.com/vmeyet/vt-mermaid/blob/main/ARCHITECTURE.md#limits-and-how-work-is-bounded) lists every limit and what it counts.
+[`src/error.rs`](https://github.com/vmeyet/vt-mermaid/blob/main/src/error.rs) lists every limit and what it counts.
 
 ## Safety
 
@@ -344,7 +344,7 @@ A diagram that uses the whole `max_steps` budget is refused after about 0.5 s.
 | Page | What it says |
 |---|---|
 | [`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md) | vt-mermaid and five other tools, mermaid 13 among them, on mermaid's corpus: scores, speed, drawings side by side, weak spots |
-| [`ARCHITECTURE.md`](https://github.com/vmeyet/vt-mermaid/blob/main/ARCHITECTURE.md) | How it works inside: limits, timings, styles, and how each kind is read and laid out |
+| [`ARCHITECTURE.md`](https://github.com/vmeyet/vt-mermaid/blob/main/ARCHITECTURE.md) | How it works inside, why, and where it differs from mermaid |
 | [`claude-plugin/`](https://github.com/vmeyet/vt-mermaid/blob/main/claude-plugin/README.md) | The Claude Code mod |
 | [`AGENTS.md`](https://github.com/vmeyet/vt-mermaid/blob/main/AGENTS.md) | How to work on the code |
 
