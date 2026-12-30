@@ -109,6 +109,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "parse_pie"
+path = "fuzz_targets/parse_pie.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "parse_mindmap"
 path = "fuzz_targets/parse_mindmap.rs"
 test = false

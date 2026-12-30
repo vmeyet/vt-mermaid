@@ -30,6 +30,7 @@ fn main() -> std::io::Result<()> {
         ("requirement", "requirement diagrams"),
         ("mindmap", "mindmaps"),
         ("journey", "user journeys"),
+        ("pie", "pie charts"),
         ("timeline", "timelines"),
         ("git", "git graphs"),
         ("gantt", "gantt charts"),

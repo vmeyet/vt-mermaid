@@ -1,0 +1,1077 @@
+{
+ "mermaid": "12.4.1",
+ "cases": {
+  "pie/docs--config-accessibility--L220.mmd": {
+   "title": "Key elements in Product X",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Calcium",
+     "value": "42.96"
+    },
+    {
+     "label": "Potassium",
+     "value": "50.05"
+    },
+    {
+     "label": "Magnesium",
+     "value": "10.01"
+    },
+    {
+     "label": "Iron",
+     "value": "5"
+    }
+   ]
+  },
+  "pie/docs--syntax-pie--L13.mmd": {
+   "title": "Pets adopted by volunteers",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Dogs",
+     "value": "386"
+    },
+    {
+     "label": "Cats",
+     "value": "85"
+    },
+    {
+     "label": "Rats",
+     "value": "15"
+    }
+   ]
+  },
+  "pie/docs--syntax-pie--L59.mmd": {
+   "title": "Key elements in Product X",
+   "showData": true,
+   "slices": [
+    {
+     "label": "Calcium",
+     "value": "42.96"
+    },
+    {
+     "label": "Potassium",
+     "value": "50.05"
+    },
+    {
+     "label": "Magnesium",
+     "value": "10.01"
+    },
+    {
+     "label": "Iron",
+     "value": "5"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-dark-theme.mmd": {
+   "title": "Sports in Sweden",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Bandy",
+     "value": "40"
+    },
+    {
+     "label": "Ice-Hockey",
+     "value": "80"
+    },
+    {
+     "label": "Football",
+     "value": "90"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-default-theme.mmd": {
+   "title": "Sports in Sweden",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Bandy",
+     "value": "40"
+    },
+    {
+     "label": "Ice-Hockey",
+     "value": "80"
+    },
+    {
+     "label": "Football",
+     "value": "90"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-forest-theme.mmd": {
+   "title": "Sports in Sweden",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Bandy",
+     "value": "40"
+    },
+    {
+     "label": "Ice-Hockey",
+     "value": "80"
+    },
+    {
+     "label": "Football",
+     "value": "90"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-highlights-hovered-slice.mmd": {
+   "title": "Portfolio Holdings",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Stock",
+     "value": "60"
+    },
+    {
+     "label": "Bond",
+     "value": "30"
+    },
+    {
+     "label": "Cash",
+     "value": "10"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-highlights-specific-slice.mmd": {
+   "title": "Budget Allocation",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Food",
+     "value": "300"
+    },
+    {
+     "label": "Entertainment",
+     "value": "80"
+    },
+    {
+     "label": "Rent",
+     "value": "500"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-neutral-theme.mmd": {
+   "title": "Sports in Sweden",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Bandy",
+     "value": "40"
+    },
+    {
+     "label": "Ice-Hockey",
+     "value": "80"
+    },
+    {
+     "label": "Football",
+     "value": "90"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-redux-color-theme.mmd": {
+   "title": "Slice palette",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Alpha",
+     "value": "20"
+    },
+    {
+     "label": "Bravo",
+     "value": "16"
+    },
+    {
+     "label": "Charlie",
+     "value": "14"
+    },
+    {
+     "label": "Delta",
+     "value": "12"
+    },
+    {
+     "label": "Echo",
+     "value": "10"
+    },
+    {
+     "label": "Foxtrot",
+     "value": "8"
+    },
+    {
+     "label": "Golf",
+     "value": "7"
+    },
+    {
+     "label": "Hotel",
+     "value": "6"
+    },
+    {
+     "label": "India",
+     "value": "3"
+    },
+    {
+     "label": "Juliett",
+     "value": "2"
+    },
+    {
+     "label": "Kilo",
+     "value": "1"
+    },
+    {
+     "label": "Lima",
+     "value": "1"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-redux-dark-color-theme.mmd": {
+   "title": "Slice palette",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Alpha",
+     "value": "20"
+    },
+    {
+     "label": "Bravo",
+     "value": "16"
+    },
+    {
+     "label": "Charlie",
+     "value": "14"
+    },
+    {
+     "label": "Delta",
+     "value": "12"
+    },
+    {
+     "label": "Echo",
+     "value": "10"
+    },
+    {
+     "label": "Foxtrot",
+     "value": "8"
+    },
+    {
+     "label": "Golf",
+     "value": "7"
+    },
+    {
+     "label": "Hotel",
+     "value": "6"
+    },
+    {
+     "label": "India",
+     "value": "3"
+    },
+    {
+     "label": "Juliett",
+     "value": "2"
+    },
+    {
+     "label": "Kilo",
+     "value": "1"
+    },
+    {
+     "label": "Lima",
+     "value": "1"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-redux-dark-theme.mmd": {
+   "title": "Slice palette",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Alpha",
+     "value": "20"
+    },
+    {
+     "label": "Bravo",
+     "value": "16"
+    },
+    {
+     "label": "Charlie",
+     "value": "14"
+    },
+    {
+     "label": "Delta",
+     "value": "12"
+    },
+    {
+     "label": "Echo",
+     "value": "10"
+    },
+    {
+     "label": "Foxtrot",
+     "value": "8"
+    },
+    {
+     "label": "Golf",
+     "value": "7"
+    },
+    {
+     "label": "Hotel",
+     "value": "6"
+    },
+    {
+     "label": "India",
+     "value": "3"
+    },
+    {
+     "label": "Juliett",
+     "value": "2"
+    },
+    {
+     "label": "Kilo",
+     "value": "1"
+    },
+    {
+     "label": "Lima",
+     "value": "1"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-redux-theme.mmd": {
+   "title": "Slice palette",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Alpha",
+     "value": "20"
+    },
+    {
+     "label": "Bravo",
+     "value": "16"
+    },
+    {
+     "label": "Charlie",
+     "value": "14"
+    },
+    {
+     "label": "Delta",
+     "value": "12"
+    },
+    {
+     "label": "Echo",
+     "value": "10"
+    },
+    {
+     "label": "Foxtrot",
+     "value": "8"
+    },
+    {
+     "label": "Golf",
+     "value": "7"
+    },
+    {
+     "label": "Hotel",
+     "value": "6"
+    },
+    {
+     "label": "India",
+     "value": "3"
+    },
+    {
+     "label": "Juliett",
+     "value": "2"
+    },
+    {
+     "label": "Kilo",
+     "value": "1"
+    },
+    {
+     "label": "Lima",
+     "value": "1"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-should-render-a-pie-diagram-with-legend-at-the-bottom.mmd": {
+   "title": "Football Team Member Position",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Goalkeeper",
+     "value": "2"
+    },
+    {
+     "label": "Back",
+     "value": "8"
+    },
+    {
+     "label": "Midfielder",
+     "value": "5"
+    },
+    {
+     "label": "Striker",
+     "value": "3"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-should-render-a-simple-pie-diagram-with-long-labels.mmd": {
+   "title": "NETFLIX",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Time spent looking for movie",
+     "value": "90"
+    },
+    {
+     "label": "Time spent watching it",
+     "value": "10"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-should-render-pie-slices-only-for-non-zero-values-but.mmd": {
+   "title": "Pets adopted by volunteers",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Dogs",
+     "value": "386"
+    },
+    {
+     "label": "Cats",
+     "value": "85"
+    },
+    {
+     "label": "Rats",
+     "value": "1"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-nightly-check-should-render-usemaxwidth-false.mmd": {
+   "title": "Sports in Sweden",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Bandy",
+     "value": "40"
+    },
+    {
+     "label": "Ice-Hockey",
+     "value": "80"
+    },
+    {
+     "label": "Football",
+     "value": "90"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-should-render-a-donut-diagram.mmd": {
+   "title": "What Koalas Do In A Day",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Sleep",
+     "value": "20"
+    },
+    {
+     "label": "Eat",
+     "value": "3"
+    },
+    {
+     "label": "Roam",
+     "value": "1"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-should-render-a-pie-diagram-if-donuthole-parameter-is-nega.mmd": {
+   "title": "Owned Pet",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Dog",
+     "value": "65"
+    },
+    {
+     "label": "Cat",
+     "value": "52"
+    },
+    {
+     "label": "Fish",
+     "value": "16"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-should-render-a-pie-diagram-if-donuthole-parameter-is-too-.mmd": {
+   "title": "Items Sold",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Speaker",
+     "value": "30"
+    },
+    {
+     "label": "Monitor",
+     "value": "8"
+    },
+    {
+     "label": "Keyboard",
+     "value": "5"
+    },
+    {
+     "label": "Mouse",
+     "value": "12"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-should-render-a-pie-diagram-when-textposition-is-set.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Dogs",
+     "value": "50"
+    },
+    {
+     "label": "Cats",
+     "value": "25"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-should-render-a-pie-diagram-with-a-long-title-without-clip.mmd": {
+   "title": "Weekly Grocery Consumption for a Family of 4",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Vegetables",
+     "value": "25"
+    },
+    {
+     "label": "Fruits",
+     "value": "5"
+    },
+    {
+     "label": "Cheese",
+     "value": "5"
+    },
+    {
+     "label": "Milk",
+     "value": "15"
+    },
+    {
+     "label": "Eggs",
+     "value": "15"
+    },
+    {
+     "label": "Meat",
+     "value": "30"
+    },
+    {
+     "label": "Bread",
+     "value": "5"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-should-render-a-pie-diagram-with-readable-title-and-legend.mmd": {
+   "title": "Sports in Sweden",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Bandy",
+     "value": "40"
+    },
+    {
+     "label": "Ice-Hockey",
+     "value": "80"
+    },
+    {
+     "label": "Football",
+     "value": "90"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-should-render-a-pie-diagram-with-showdata.mmd": {
+   "title": "",
+   "showData": true,
+   "slices": [
+    {
+     "label": "Dogs",
+     "value": "50"
+    },
+    {
+     "label": "Cats",
+     "value": "25"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-should-render-a-simple-pie-diagram-with-capital-letters-fo.mmd": {
+   "title": "What Voldemort doesn't have?",
+   "showData": false,
+   "slices": [
+    {
+     "label": "FRIENDS",
+     "value": "2"
+    },
+    {
+     "label": "FAMILY",
+     "value": "3"
+    },
+    {
+     "label": "NOSE",
+     "value": "45"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-should-render-a-simple-pie-diagram.mmd": {
+   "title": "Sports in Sweden",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Bandy",
+     "value": "40"
+    },
+    {
+     "label": "Ice-Hockey",
+     "value": "80"
+    },
+    {
+     "label": "Football",
+     "value": "90"
+    }
+   ]
+  },
+  "pie/e2e--diagrams-pie-pr-check-simple-sports.mmd": {
+   "title": "Sports in Sweden",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Bandy",
+     "value": "40"
+    },
+    {
+     "label": "Ice-Hockey",
+     "value": "80"
+    },
+    {
+     "label": "Football",
+     "value": "90"
+    }
+   ]
+  },
+  "pie/spec--config-appearance--L40.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Dogs",
+     "value": "40"
+    },
+    {
+     "label": "Cats",
+     "value": "60"
+    }
+   ]
+  },
+  "pie/spec--defaultTheme--L113.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Dogs",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L116.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "GitHub",
+     "value": "100"
+    },
+    {
+     "label": "GitLab",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L119.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "GitHub",
+     "value": "100"
+    },
+    {
+     "label": "GitLab",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L122.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "GitHub",
+     "value": "100"
+    },
+    {
+     "label": "GitLab",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L125.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "GitHub",
+     "value": "100"
+    },
+    {
+     "label": "GitLab",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L143.mmd": {
+   "title": "",
+   "showData": true,
+   "slices": [
+    {
+     "label": "GitHub",
+     "value": "100"
+    },
+    {
+     "label": "GitLab",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L161.mmd": {
+   "title": "sample wow",
+   "showData": false,
+   "slices": [
+    {
+     "label": "GitHub",
+     "value": "100"
+    },
+    {
+     "label": "GitLab",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L179.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "60.67"
+    },
+    {
+     "label": "bat",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L195.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "GitHub",
+     "value": "100"
+    },
+    {
+     "label": "GitLab",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L213.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "GitHub",
+     "value": "100"
+    },
+    {
+     "label": "GitLab",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L22.mmd": {
+   "title": "",
+   "showData": true,
+   "slices": []
+  },
+  "pie/spec--packages-parser-tests-pie--L23.mmd": {
+   "title": "",
+   "showData": true,
+   "slices": []
+  },
+  "pie/spec--packages-parser-tests-pie--L231.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "GitHub",
+     "value": "100"
+    },
+    {
+     "label": "GitLab",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--packages-parser-tests-pie--L24.mmd": {
+   "title": "",
+   "showData": true,
+   "slices": []
+  },
+  "pie/spec--packages-parser-tests-pie--L40.mmd": {
+   "title": "sample title",
+   "showData": false,
+   "slices": []
+  },
+  "pie/spec--packages-parser-tests-pie--L41.mmd": {
+   "title": "sample title",
+   "showData": false,
+   "slices": []
+  },
+  "pie/spec--packages-parser-tests-pie--L42.mmd": {
+   "title": "sample title",
+   "showData": false,
+   "slices": []
+  },
+  "pie/spec--packages-parser-tests-pie--L43.mmd": {
+   "title": "sample title",
+   "showData": false,
+   "slices": []
+  },
+  "pie/spec--packages-parser-tests-pie--L56.mmd": {
+   "title": "sample title",
+   "showData": false,
+   "slices": []
+  },
+  "pie/spec--packages-parser-tests-pie--L78.mmd": {
+   "title": "sample title",
+   "showData": true,
+   "slices": []
+  },
+  "pie/spec--packages-parser-tests-pie--L92.mmd": {
+   "title": "sample title",
+   "showData": true,
+   "slices": []
+  },
+  "pie/spec--pie-pie--L104.mmd": {
+   "title": "a neat chart",
+   "showData": false,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "60"
+    },
+    {
+     "label": "bat",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L123.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "60.67"
+    },
+    {
+     "label": "bat",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L14.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "100"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L143.mmd": {
+   "title": "Default text position: Animal adoption",
+   "showData": false,
+   "slices": [
+    {
+     "label": "dogs",
+     "value": "0"
+    },
+    {
+     "label": "rats",
+     "value": "40.12"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L170.mmd": {
+   "title": "Unsafe props test",
+   "showData": false,
+   "slices": [
+    {
+     "label": "__proto__",
+     "value": "386"
+    },
+    {
+     "label": "constructor",
+     "value": "85"
+    },
+    {
+     "label": "prototype",
+     "value": "15"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L23.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "60"
+    },
+    {
+     "label": "bat",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L34.mmd": {
+   "title": "",
+   "showData": true,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "60"
+    },
+    {
+     "label": "bat",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L47.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "60"
+    },
+    {
+     "label": "bat",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L59.mmd": {
+   "title": "a 60/40 pie",
+   "showData": false,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "60"
+    },
+    {
+     "label": "bat",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L72.mmd": {
+   "title": "a neat chart",
+   "showData": false,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "60"
+    },
+    {
+     "label": "bat",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--pie-pie--L88.mmd": {
+   "title": "a neat chart",
+   "showData": false,
+   "slices": [
+    {
+     "label": "ash",
+     "value": "60"
+    },
+    {
+     "label": "bat",
+     "value": "40"
+    }
+   ]
+  },
+  "pie/spec--pie-pieRenderer--L12.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "A",
+     "value": "10"
+    },
+    {
+     "label": "B",
+     "value": "100"
+    },
+    {
+     "label": "C",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--pie-pieRenderer--L34.mmd": {
+   "title": "",
+   "showData": false,
+   "slices": [
+    {
+     "label": "A",
+     "value": "10"
+    },
+    {
+     "label": "B",
+     "value": "100"
+    },
+    {
+     "label": "C",
+     "value": "0.1"
+    },
+    {
+     "label": "D",
+     "value": "50"
+    }
+   ]
+  },
+  "pie/spec--rendering-util-multi-diagram-id-uniqueness--L63.mmd": {
+   "title": "Pets",
+   "showData": false,
+   "slices": [
+    {
+     "label": "Dogs",
+     "value": "50"
+    },
+    {
+     "label": "Cats",
+     "value": "30"
+    }
+   ]
+  }
+ }
+}
