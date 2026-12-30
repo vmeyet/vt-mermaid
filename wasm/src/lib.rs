@@ -34,7 +34,7 @@
 //! - `too-wide`: the drawing does not fit the width;
 //! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages, timeline events, git
 //!   commits or branches, gantt or journey tasks, mindmap topics, block columns or a link's URL, or the work to lay it
-//!   out and route it, kept to 800000 steps here, 0.15 to 0.35 s;
+//!   out and route it, or to walk the days a gantt chart excludes, kept to 800000 steps here, 0.15 to 0.35 s;
 //! - `unroutable`: two nodes have no path between them;
 //! - `other`: a refusal newer than this list.
 //!
@@ -44,8 +44,8 @@ use serde_json::{Value, json};
 use vt_mermaid::{Canvas, Error, GlyphSet, Paint, Role, Run, Settings};
 use wasm_bindgen::prelude::wasm_bindgen;
 
-/// The host cannot interrupt a call, so its layout and routing is bounded; every diagram of the corpus takes fewer
-/// steps, as a test holds.
+/// The host cannot interrupt a call, so its layout and routing, or its walk over excluded days, is bounded; every
+/// diagram of the corpus takes fewer steps, as a test holds.
 const STEPS_PER_CALL: usize = 800_000;
 
 /// Draws the diagram in `source` no wider than `width` columns, as the JSON the crate's doc describes.
@@ -384,6 +384,15 @@ mod tests {
         let source = include_str!("../../benches/inputs/fuzzed-subgraphs.mmd");
 
         assert_eq!(rendered(source, 1_000)["error"], "limit");
+    }
+
+    #[test]
+    fn a_gantt_chart_walking_more_excluded_days_than_a_call_gets_steps_is_a_limit() {
+        let lasting = |months| format!("gantt\n  dateFormat YYYY-MM-DD\n  excludes 2014-01-10\n  Long : 2014-01-06, {months}M\n");
+
+        assert!(rendered(&lasting(26_000), 80).get("rows").is_some());
+        assert_eq!(rendered(&lasting(27_000), 80)["error"], "limit");
+        assert!(vt_mermaid::render(&lasting(27_000), 80).is_ok());
     }
 
     /// Each file of the corpus with its source, in name order.

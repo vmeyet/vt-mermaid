@@ -22,7 +22,7 @@ const FORMS: [Form; 3] = [Form::Gutter { columns: 30 }, Form::Gutter { columns: 
 
 /// Draws `prepared` in the first form that fits.
 pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Canvas<Paint>, Error> {
-    let diagram = Diagram::read(prepared)?;
+    let diagram = Diagram::read(prepared, settings.max_steps)?;
     let layout = first_fitting(FORMS.iter().map(|&form| layout::place(&diagram, form, settings)), settings.max_width)?;
     draw::draw(&layout, diagram.title.as_deref(), settings)
 }
@@ -64,6 +64,15 @@ mod tests {
                 insta::assert_snapshot!(format!("{name}@{width}"), rows(&source, width).join("\n"));
             }
         }
+    }
+
+    #[test]
+    fn walking_excluded_days_takes_its_steps_from_the_settings() {
+        let prepared = source::prepare("gantt\n  excludes weekends\n  a : 2014-01-03, 3d\n");
+        let drawn_within = |steps| render_with(&prepared, Settings::new(80).max_steps(steps)).map(|_| ());
+
+        assert_eq!(drawn_within(5), Ok(()));
+        assert_eq!(drawn_within(4), Err(Error::TooComplex));
     }
 
     #[test]

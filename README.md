@@ -249,7 +249,7 @@ let canvas = vt_mermaid::render_with("flowchart TB\n  A[a-word-far-too-long-for-
 |---|---|---|
 | `max_width` | The most columns the drawing may take, up to 1000 (`MAX_WIDTH`) | Given to `Settings::new` |
 | `long_words` | A word too long for its line is broken over lines (`LongWords::Break`) or cut with `⋯` (`LongWords::Cut`) | `Break` |
-| `max_steps` | How much work the layout may do before it gives up with `TooComplex`. Lower it to make slow diagrams fail sooner | 6 million (`MAX_STEPS`), also the most |
+| `max_steps` | How much work the layout, or a gantt's walk over excluded days, may do before it gives up with `TooComplex`. Lower it to make slow diagrams fail sooner | 6 million (`MAX_STEPS`), also the most |
 | `styles` | Draw the source's colours and line styles (`Styles::Drawn`) or ignore them (`Styles::Ignored`) | `Drawn` |
 
 ## Colours
@@ -313,7 +313,7 @@ Going over a limit is an `Error` you can match, never a panic.
 | `Unsupported` | A kind of diagram vt-mermaid does not draw yet. `kind` is the source's first word |
 | `TooWide` | No layout fits `max_width`. `width` is the narrowest found, so you can try again wider or show the source |
 | `Unroutable` | An edge finds no path |
-| `TooComplex` | The layout needed more than `max_steps` steps, the same on every machine |
+| `TooComplex` | The layout, or a gantt's walk over excluded days, needed more than `max_steps` steps, the same on every machine |
 | `TooLong` | The source is over 64 KiB |
 | `TooManyNodes`, `TooManyEdges` | Over 200 nodes or 150 edges |
 | `TooManyParticipants`, `TooManyMessages` | A sequence diagram over 50 participants or 1000 messages |

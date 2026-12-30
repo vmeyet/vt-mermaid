@@ -86,7 +86,7 @@ Input is untrusted and a call may not be interruptible, so work is bounded befor
 - `wasm/` allows 800000 steps, because its host cannot stop a call: 0.15 to 0.35 s.
   A test there draws the corpus from 40 to 160 columns within it.
 - Kinds drawn their own way have no step budget: the size limits and a short list of placements bound them.
-  The exception is a gantt's walk over excluded days, which `MAX_STEPS` bounds, whatever `Settings::max_steps` says.
+  The exception is a gantt's walk over excluded days, which takes its steps from `max_steps`.
 
 ## Fitting the width
 

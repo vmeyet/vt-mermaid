@@ -151,14 +151,14 @@ mod tests {
             "stateDiagram" | "mindmap" => "\n  a",
             "classDiagram" => "\n  class a",
             "erDiagram" => "\n  a",
-            "gantt" => "\n  a : 2020-01-01, 1d",
+            "gantt" => "\n  excludes weekends\n  a : 2020-01-01, 1d",
             "requirementDiagram" => "\n  element a {\n  }",
             "gitGraph" => "\n  commit",
             "journey" => "\n  a: 5",
             "timeline" => "\n  2002 : a",
             "block" => "\n  a",
             "architecture" => "-beta\n  service a",
-            _ => panic!("no body for {word}: write one, so its title is checked"),
+            _ => panic!("no body for {word}: write one, so its title and steps are checked"),
         }
     }
 
@@ -172,6 +172,21 @@ mod tests {
         let drawn = HEADERS.iter().filter(|header| header.kind.is_some()).map(|header| header.word);
 
         assert_eq!(drawn.filter(|word| !titled(word)).collect::<Vec<_>>(), ["block", "architecture"]);
+    }
+
+    /// A kind whose work grows without a limit of its own takes steps, so it is refused when it gets none.
+    #[test]
+    fn every_kind_takes_its_steps_from_the_settings_but_those_whose_own_limits_bound_their_work() {
+        let drawn_without_steps = |word: &str| {
+            let drawn = crate::render_with(&format!("{word}{}", body(word)), Settings::new(80).max_steps(0));
+            !matches!(drawn, Err(Error::TooComplex))
+        };
+        let drawn = HEADERS.iter().filter(|header| header.kind.is_some()).map(|header| header.word);
+
+        assert_eq!(
+            drawn.filter(|word| drawn_without_steps(word)).collect::<Vec<_>>(),
+            ["sequenceDiagram", "journey", "gitGraph", "mindmap", "timeline"]
+        );
     }
 
     /// Every kind mermaid accepts in the corpus but those drawn here is told apart from text that is no diagram; only a

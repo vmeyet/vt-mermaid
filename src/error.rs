@@ -17,7 +17,8 @@ pub const MAX_WIDTH: u16 = vt_canvas::MAX_WIDTH;
 /// Most steps the layout and edge routing of a flowchart, a state, a class, an ER, a block, an architecture or a
 /// requirement diagram may take, over every layout tried: a step takes one cell, with the way it is entered from, off a
 /// path search's queue, and laying a placement out takes a step for every two cells it covers and one for every 8
-/// places and links each pass of its ordering sweeps visits.
+/// places and links each pass of its ordering sweeps visits. A gantt chart takes one for each day walked to find the days
+/// `excludes` skips.
 /// [`Settings::max_steps`](crate::Settings::max_steps) sets fewer.
 pub const MAX_STEPS: usize = 6_000_000;
 /// Most participants a sequence diagram may have.
@@ -187,7 +188,7 @@ pub enum Error {
         /// Columns allowed.
         max_width: usize,
     },
-    /// Laying the diagram out and routing its edges took more steps than
+    /// Laying the diagram out and routing its edges, or walking the days a gantt chart excludes, took more steps than
     /// [`Settings::max_steps`](crate::Settings::max_steps) allows, [`MAX_STEPS`] at most, over every layout tried.
     TooComplex,
     /// No path on the grid joins two nodes without crossing a third.

@@ -25,7 +25,7 @@ pub(super) struct Limits {
 }
 
 impl Limits {
-    /// What `render` draws.
+    /// What `render` draws; `Settings::max_steps` sets fewer steps.
     pub(super) const DRAWN: Self = Self { tasks: MAX_TASKS, steps: MAX_STEPS };
 }
 
