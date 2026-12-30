@@ -6,6 +6,7 @@
 //! `--markdown <file.md>` measures every kind and writes the comparison page there.
 //! [`README.md`](README.md) defines the metrics; `install.sh` installs the competitors.
 
+mod counts;
 mod expected;
 mod gallery;
 mod lines;

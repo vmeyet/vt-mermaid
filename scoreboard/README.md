@@ -74,7 +74,7 @@ What a drawing must show comes from the oracle's level B results: what mermaid i
 | Width, rows, area | Display columns of the widest row, rows, their product; trailing spaces and blank rows above and below are left out | No |
 | Fits | Width at most the columns asked for | No |
 | Node labels, edge labels | A label is present when every word of it appears somewhere in the output, whole or wrapped after one of its hyphens, markup removed from both the same way for every tool; the table averages the share found per input | Yes: words can match elsewhere, and a label cut with `⋯` counts as missing |
-| Arrows right | Arrowhead glyphs (`►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓`), and one more for each edge sharing an arrowhead, equal the oracle's arrowheads; see [Heads that are no arrow](#heads-that-are-no-arrow) | Yes: see [Lines followed](#lines-followed) |
+| Arrows right | Arrowhead glyphs (`►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓`), and one more for each edge sharing an arrowhead or counted on its line, equal the oracle's arrowheads; see [Heads that are no arrow](#heads-that-are-no-arrow) | Yes: see [Lines followed](#lines-followed) |
 | Crossings | `┼`-like glyphs, those where a trunk parts or gathers both ways left out | Yes: an edge through a group frame draws one too; see [Lines followed](#lines-followed) |
 | Bends | Corner glyphs left once every closed rectangle's four corners are taken out | Yes: merged edges and odd shapes miscount |
 | Score | See [Score](#score) | Yes: a weighting, made to rank, not to judge |
@@ -140,12 +140,14 @@ The mean is only over inputs whose oracle meaning has a node label, which leaves
 
 ### Lines followed
 
-Two counts follow the lines from glyph to glyph ([`lines.rs`](lines.rs)), the same way for every tool, since glyphs alone miscount merged edges.
+Three counts follow the lines from glyph to glyph ([`lines.rs`](lines.rs)), the same way for every tool, since glyphs alone miscount merged edges.
 Lines joined end to end are one network; a `┼` joins only the cells it lies between, and the sides of a closed rectangle, a node or a frame, end a line.
 A rectangle may be drawn with double or heavy corners (`╒ ╓ ┎`), a `◇`, `<` or `>` in its sides, or a head pointing out of them.
 
 - Shared arrowheads: a network with an arrowhead counts an arrow for each end it has on a rectangle's side beyond its arrowheads, so a fan-in merged into one line counts one per edge.
   A line that ends only on rectangles and crosses a line with an arrowhead gathers into it: each of its ends counts one more.
+- Counted edges: vt-mermaid draws edges that repeat as one line with their count, `──×4──►`, so a `×` and digits on a line, or beside it, count its arrowheads that many times ([`counts.rs`](counts.rs)).
+  The count is no label the oracle expects, so it adds nothing to the labels found.
 - Trunk crossings: a `┼` is not a crossing when the line across it leads only to arrowheads, two or more (a trunk parting both ways), or gathers as above.
 - Where it is wrong: a line cut by its label, by a frame's title or ending on a shape that is no rectangle is followed no further, so its edges count as before.
   An open link (`---`) or a `<-->` edge crossing an arrow edge reads as a trunk.

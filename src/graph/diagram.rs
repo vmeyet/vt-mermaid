@@ -126,6 +126,8 @@ pub(crate) struct Edge {
     /// One line of text drawn beside it near its source, and near its target: a class relation's cardinalities.
     pub(crate) start_label: Option<Label>,
     pub(crate) end_label: Option<Label>,
+    /// How many edges of the source it stands for: past one, its label is that count.
+    pub(crate) times: usize,
     pub(crate) kind: LineKind,
     /// What it draws where it leaves its source, and where it meets its target.
     pub(crate) start: Head,
@@ -137,14 +139,14 @@ pub(crate) struct Edge {
 }
 
 /// The side of its source an edge leaves through and the side of its target it joins, each the way out of its block.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct Sides {
     pub(crate) from: Direction,
     pub(crate) to: Direction,
 }
 
 /// What an edge draws where it meets a node.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum Head {
     /// The line runs on to the node's border.
     None,

@@ -8,7 +8,7 @@ use vt_canvas::{Canvas, Direction, GlyphSet, Point, Rect};
 
 use super::diagram::{self, Diagram, GroupKind, Head};
 use super::route::{self, Route};
-use super::{Drawing, edge_label, holds};
+use super::{Drawing, edge_label, holds, repeat};
 use crate::Paint;
 use crate::label::Label;
 
@@ -45,6 +45,7 @@ pub struct Measures {
 
 /// The measures of `drawing`, `diagram` drawn as it was wrapped.
 pub(crate) fn measures(diagram: &Diagram, drawing: &Drawing) -> Measures {
+    let diagram = &repeat::as_drawn(diagram, drawing);
     Measures {
         crossings: route::crossings(&drawing.routes),
         bends: bends(drawing),
@@ -249,6 +250,7 @@ fn disjoint(first: Rect, second: Rect) -> bool {
 
 /// Level C: every node and label drawn whole, every edge joining both its ends, nothing on top of anything else.
 pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
+    let diagram = &repeat::as_drawn(diagram, drawing);
     let rows = rows(&drawing.canvas);
     let rect = |end| match end {
         diagram::End::Node(index) => drawing.nodes[index],
@@ -381,7 +383,7 @@ mod tests {
 
     #[test]
     fn edges_into_one_block_apart_run_side_by_side_nowhere_and_right_beside_each_other_on_every_cell() {
-        let source = "flowchart TB\n  A --> B\n  A --> B";
+        let source = "flowchart TB\n  A --> B\n  A -.-> B";
         let diagram = read_source(source).unwrap();
         let mut drawing = render(source, 80).unwrap();
 

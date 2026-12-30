@@ -491,7 +491,7 @@ fn joinings(diagram: &Diagram, container: Option<usize>, blocks: &Blocks<'_>, fi
     if !blocks.vertical || matches!(fit, Fit::Packed { .. }) {
         return links;
     }
-    pairs::paired(diagram, blocks.items.len(), &links)
+    pairs::paired(diagram, blocks.items.len(), &links).into_iter().map(|joining| pairs::beside_its_count(diagram, joining)).collect()
 }
 
 /// The child of `container` that is `end` or holds it.

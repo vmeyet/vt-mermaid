@@ -50,16 +50,16 @@ pub(crate) struct Rectangle {
 }
 
 /// One line through a cell: the cell and, on a `┼`, whether it is the level line.
-type Place = (usize, usize, bool);
+pub(crate) type Place = (usize, usize, bool);
 
 /// Lines joined end to end, a `┼` joining only the cells it lies between: what one edge, or the edges of one trunk, draw.
 #[derive(Debug, Default)]
-struct Network {
-    arrowheads: HashSet<(usize, usize)>,
+pub(crate) struct Network {
+    pub(crate) arrowheads: HashSet<(usize, usize)>,
     /// Ends on a box without an arrowhead: where an edge leaves its source.
-    sources: usize,
+    pub(crate) sources: usize,
     /// Ends on nothing: a label or a frame's title drawn across the line, or a shape that is no rectangle.
-    loose: usize,
+    pub(crate) loose: usize,
     /// The `┼` it runs through that are not on a box.
     crossings: Vec<Place>,
 }
@@ -117,7 +117,7 @@ fn networks(grid: &[Vec<char>], borders: &HashSet<(usize, usize)>, heads: &str) 
 }
 
 impl Rectangle {
-    fn border(self) -> impl Iterator<Item = (usize, usize)> {
+    pub(crate) fn border(self) -> impl Iterator<Item = (usize, usize)> {
         let rows = (self.left..=self.right).flat_map(move |column| [(self.top, column), (self.bottom, column)]);
         let columns = (self.top..=self.bottom).flat_map(move |row| [(row, self.left), (row, self.right)]);
         rows.chain(columns)
@@ -194,7 +194,7 @@ pub(crate) fn boxes(grid: &[Vec<char>]) -> Vec<Rectangle> {
 }
 
 /// What the lines joined to `start` end on, and every place they run through.
-fn network(grid: &[Vec<char>], borders: &HashSet<(usize, usize)>, heads: &str, start: Place) -> (Network, HashSet<Place>) {
+pub(crate) fn network(grid: &[Vec<char>], borders: &HashSet<(usize, usize)>, heads: &str, start: Place) -> (Network, HashSet<Place>) {
     let mut network = Network::default();
     let mut seen = HashSet::from([start]);
     let mut waiting = vec![start];
@@ -225,12 +225,12 @@ fn network(grid: &[Vec<char>], borders: &HashSet<(usize, usize)>, heads: &str, s
     (network, seen)
 }
 
-fn at(grid: &[Vec<char>], row: usize, column: usize) -> char {
+pub(crate) fn at(grid: &[Vec<char>], row: usize, column: usize) -> char {
     grid.get(row).and_then(|cells| cells.get(column)).copied().unwrap_or(' ')
 }
 
 /// The neighbours a line glyph reaches.
-fn ways(glyph: char) -> u8 {
+pub(crate) fn ways(glyph: char) -> u8 {
     let reaches = |glyphs: &str, ways: u8| if glyphs.contains(glyph) { ways } else { 0 };
     reaches(UPRIGHT, UP | DOWN)
         | reaches(LEVEL, LEFT | RIGHT)

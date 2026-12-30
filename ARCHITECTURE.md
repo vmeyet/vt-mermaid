@@ -571,6 +571,7 @@ Each kind's `diagram` first turns mermaid's db into the graph drawn (`graph::dia
 | Module | Step |
 |---|---|
 | `layout` | Nodes and groups to cells, in layers or on a grid as the diagram asks (`Layout`); each group is laid out as one block of its parent, so its nodes stay inside its frame |
+| `repeat` | Makes the edges a reader could not tell apart one edge with their count as its label, before anything is laid out |
 | `port` | The side and the cell each edge best leaves and joins a block at, and the edges that share a trunk |
 | `route` | Each edge as a cheapest right-angled path on the grid: `route/grid` holds what each cell is, `route/search` finds one edge's path, `route/trunk` where edges sharing a way part and meet |
 | `edge_label` | Where each edge's label goes |
@@ -685,6 +686,17 @@ Colours are read as `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa`, `rgb(…)`, `rgba(�
   A line or text colour under 0.1 does not, and a fill under 0.5 does not, as a faint fill, which barely tints mermaid's node, would draw a solid block.
 - A value read as no colour, no width or no dash pattern is dropped, as CSS drops an invalid declaration, so the earlier value stays; `none` and a colour too faint clear it.
 
+### Repeated edges
+
+- Edges a reader could not tell apart are drawn as one line with their count on it, `──×4──►` (`graph::repeat`): the same ends the same way round, line kind, colour, heads and sides, and no text.
+  A flowchart's circle and cross ends and its link lengths draw nothing, so they tell no edge apart.
+- mermaid keeps every repeat of the kinds drawn as a graph and draws a line for each; mermaid 12 alone drops an architecture diagram's, mermaid 13 draws them.
+- The count is an edge label (`Edge::times` says how many edges it stands for), so the layout keeps its room, but it is drawn in the role and the colour of its line.
+  It cuts a line going sideways; a line going down or up stays whole, the count right of it, as beside a loop or on the outer side of a pair.
+- Edges with a text at their middle or at an end are never counted: each keeps its label, and those sharing a trunk at both ends still are one line.
+- A count never refuses a drawing: when no counted one is found, the steps left go to one with a line for each repeat (`repeat::drawn`).
+- A canvas writes text as it is, so the `×` of a count stays `×` in ASCII.
+
 ### Layout
 
 A container at a time, the innermost first:
@@ -722,6 +734,8 @@ A container at a time, the innermost first:
   The first line is the edge that goes with the ranks, so the arrow down is on the left and the one back up on the right.
   Each block grows to 5 columns, or 9 when it has other edges, so every line leaves clear of its corners.
   Three edges or more, a flow going sideways, an edge naming its sides and a packed layout have no pair.
+- An edge standing for several, going down or up outside a pair, keeps room right of its line for its count.
+  It joins both blocks at that line, as a pair does.
 - An inward edge joins a group and something the group holds.
   When it has a label, the block of the group keeps columns right of its frame for its line and its label, past the group's loops.
   It then leaves and joins through the right sides, as a loop does.
@@ -813,6 +827,7 @@ Each path is the cheapest on the grid, priced in steps:
 - Else across a vertical run with the line under any of the label's cells.
 - A label still without room tries again once every other label is placed, the room kept for others free by then.
   Beside a run, it may now stand past the lines of other edges hugging it, a cell between two of them and a free cell between the last and the label, and beside the cell its arrow is on; else nowhere.
+- A repeated edge's count first tries to stand right beside a vertical run or across a horizontal one, then does as a label.
 - A label across a horizontal run keeps a line cell on each side, so it never touches a crossing.
 - Texts at an edge's ends (a class relation's cardinalities) stand beside the straight run leaving each end, as near the node as there is room.
   Right of a vertical run, else left; above a horizontal run, else below; a cell clear on each side, after every edge label.

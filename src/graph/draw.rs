@@ -88,8 +88,9 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     }
     for (edge, rect) in diagram.edges.iter().zip(&parts.labels) {
         if let (Some(label), Some(rect)) = (&edge.label, rect) {
+            let paint = if edge.times > 1 { edge.style.lines(Role::Edge) } else { edge.style.text() };
             for (row, line) in (rect.y..).zip(label.styled_lines()) {
-                line.write(&mut canvas, Point::new(rect.x, row), rect.width, edge.style.text());
+                line.write(&mut canvas, Point::new(rect.x, row), rect.width, paint);
             }
         }
     }

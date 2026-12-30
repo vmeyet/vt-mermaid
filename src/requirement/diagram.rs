@@ -98,6 +98,7 @@ fn edge(relation: &Relation, from: End, to: End) -> Edge {
         label: Label::on_edge(&format!("<<{}>>", relation.relation_type.name()), Markup::None),
         start_label: None,
         end_label: None,
+        times: 1,
         kind,
         start,
         end,

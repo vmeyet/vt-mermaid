@@ -63,6 +63,15 @@ mod tests {
     }
 
     #[test]
+    fn a_repeated_edge_is_one_line_with_its_count_across_and_down() {
+        let across = render("block-beta\n  columns 3\n  A space B\n  A --> B\n  A --> B", 60).unwrap();
+        let down = render("block-beta\n  columns 1\n  A\n  B\n  A --> B\n  A --> B", 60).unwrap();
+
+        assert_eq!(rows(&across.canvas)[1], "│ A ├─────×2─────►│ B │");
+        assert_eq!(rows(&down.canvas)[3..6].iter().map(|row| row.trim_end()).collect::<Vec<_>>(), ["  │", "  │ ×2", "  ▼"]);
+    }
+
+    #[test]
     fn listed_diagrams_keep_the_level_c_invariants() {
         let found: Vec<String> = sources("tests/block/diagrams.txt")
             .into_iter()

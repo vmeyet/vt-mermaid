@@ -119,6 +119,7 @@ fn edge(from: End, to: End, edge: &parse::Edge, style: Style) -> Edge {
         label: Label::on_edge(&edge.text.shown(), edge.text.markup()),
         start_label: None,
         end_label: None,
+        times: 1,
         kind: match edge.link.stroke {
             Stroke::Thick => LineKind::Heavy,
             Stroke::Dotted => LineKind::Dashed,
