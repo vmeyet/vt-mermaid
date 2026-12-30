@@ -21,7 +21,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
        │ Risk: High           │    <<satisfies>>                                                  
        │ Verification: Test   │  ┌╌╌╌╌╌╌╌┘                                                        
        └─────┬────────────────┘  ╎                                                                
-             ╎               o   ╎                                                                
+             ╎               ⊕   ╎                                                                
         <<traces>>  <<contains>> ╎                                                                
              ▼               └───┼────────────────┐                                               
 ┌─────────────────────────────┐  ╎ ┌──────────────┴──────────────┐                                
@@ -33,7 +33,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
 │ Risk: Low                   │    │ Risk: Medium                │                                
 │ Verification: Inspection    │    │ Verification: Demonstration │                                
 └─────────────────────────────┘    └─────────────────────────────┘                                
-                                                  o                                               
+                                                  ⊕                                               
                                             <<contains>>                                          
                                                   │                                               
                                    ┌──────────────┴──────────────┐    ┌──────────────────────────┐

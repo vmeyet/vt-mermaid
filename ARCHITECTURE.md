@@ -1059,7 +1059,7 @@ Bars take their state's role, the axis and the markers' lines `Edge`, names, lab
 - A requirement or an element is a box: its type (`<<Functional Requirement>>`, `<<Element>>`) over its name, centred, then the fields the source sets, each from the left under one rule, wrapped as a node's label.
 - mermaid draws one box per name, so an element replaces the requirement it shares its name with; a relation to a name nothing has is left out.
 - A relation is an edge from what it leaves to what it reaches, whichever way it is written, its type on it (`<<satisfies>>`).
-  `contains` is a solid line from a ring `o` at what contains, for mermaid's crossed circle; any other is dashed and points at its target.
+  `contains` is a solid line from a crossed ring `⊕` (`o`) at what contains, as mermaid draws; any other is dashed and points at its target.
 - A box's style is each class `class` and `:::` give it in turn, then its own `style`; mermaid applies them in the order written instead.
 - The front matter's `title` stands over the drawing: `source` reads it for every kind (`Prepared::title`), only its own top-level key, but this kind, mindmaps and gantt charts alone draw it today.
 

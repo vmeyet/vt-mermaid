@@ -156,7 +156,7 @@ Trip
 | `erDiagram` | Entities with their attributes, relationships with crow's feet |
 | `block`, `block-beta` | Blocks on the grid the source sets, composite blocks as frames |
 | `architecture-beta` | Services, junctions and groups, edges on the sides the source names |
-| `requirementDiagram` | Requirements and elements with their fields, relations named by their type, a ring (`o`) at what contains |
+| `requirementDiagram` | Requirements and elements with their fields, relations named by their type, a crossed ring (`⊕`) at what contains |
 | `mindmap` | An outline: each topic under its parent, siblings in order, icons as symbols; a long text wraps |
 | `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
 | `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
