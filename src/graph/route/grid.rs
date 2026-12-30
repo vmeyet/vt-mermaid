@@ -68,7 +68,7 @@ impl Grid {
         for (edge, (rect, end)) in
             placement.labels.iter().zip(&diagram.edges).enumerate().filter_map(|(edge, (rect, ends))| Some((edge, ((*rect)?, ends.from))))
         {
-            let horizontal = matches!(diagram.flow_around(end), Direction::Left | Direction::Right);
+            let horizontal = placement.lines[edge].is_none() && matches!(diagram.flow_around(end), Direction::Left | Direction::Right);
             grid.fill(rect, Use::Kept { edge: cell(edge), horizontal });
         }
         for (edge, round) in diagram.edges.iter().zip(&placement.loops).filter_map(|(edge, round)| Some((edge, round.as_ref()?))) {

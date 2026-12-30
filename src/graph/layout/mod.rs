@@ -6,13 +6,15 @@ mod grid;
 mod layered;
 mod loops;
 mod order;
+mod pairs;
 mod rank;
 
 use vt_canvas::{Direction, Point, Rect};
 
 use self::coordinate::Apart;
-use self::layered::{Fold, Gaps, Link, Position, Span};
+use self::layered::{Fold, Gaps, Link, Position, Room, Span};
 use self::loops::{Loop, Looped};
+use self::pairs::{Edges, Joining};
 use super::diagram::{Diagram, End, GroupKind, Layout, Sides};
 use super::shape::{self, Size};
 use crate::label::Label;
@@ -31,6 +33,8 @@ pub(crate) struct Placement {
     pub(crate) groups: Vec<Rect>,
     /// The room kept for each edge's label, when it has one.
     pub(crate) labels: Vec<Option<Rect>>,
+    /// The column of each edge running down or up on a line of its own beside another between the same blocks.
+    pub(crate) lines: Vec<Option<u16>>,
     /// Each edge from a block back to itself laid out beside it: none for the others, nor for one the router finds a way.
     pub(crate) loops: Vec<Option<Loop>>,
     /// The sides each edge leaves and joins through: those it names, turned a quarter where a grid was.
@@ -110,6 +114,14 @@ struct Kept {
     x: i32,
     y: i32,
     width: i32,
+    /// The column of its line, for an edge of a pair; the rest of the room is its label's.
+    line: Option<i32>,
+}
+
+impl Kept {
+    fn rect(self) -> Rect {
+        Rect::new(to_cells(self.x), to_cells(self.y), to_cells(self.width), 1)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -156,6 +168,7 @@ pub(super) fn place(diagram: &Diagram, fit: Fit) -> Placement {
         nodes: vec![Rect::new(0, 0, 0, 0); diagram.nodes.len()],
         groups: vec![Rect::new(0, 0, 0, 0); diagram.groups.len()],
         labels: vec![None; diagram.edges.len()],
+        lines: vec![None; diagram.edges.len()],
         loops: Vec::new(),
         sides: diagram.edges.iter().map(|edge| edge.sides).collect(),
         shares_ways: matches!(fit, Fit::Folded { .. } | Fit::Packed { .. }),
@@ -169,8 +182,9 @@ pub(super) fn place(diagram: &Diagram, fit: Fit) -> Placement {
             Item::Group(index) => placement.groups[index] = rect,
         }
     }
-    for (edge, rect) in kept(&root, margin, margin) {
-        placement.labels[edge] = Some(rect);
+    for kept in kept(&root, margin, margin) {
+        placement.labels[kept.edge] = diagram.edges[kept.edge].label.is_some().then(|| kept.rect());
+        placement.lines[kept.edge] = kept.line.map(to_cells);
     }
     for &edge in &root.turned {
         placement.sides[edge] = placement.sides[edge].map(grid::turned);
@@ -224,7 +238,7 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
     let sizes: Vec<Looped> = items.iter().zip(&contents).map(|(item, content)| size(diagram, *item, content)).collect();
     let blocks = Blocks { items: &items, contents: &contents, sizes: &sizes, vertical };
     let Laid { corners, labels, turned, steps } = match diagram.layout {
-        Layout::Layered | Layout::Placed => in_layers(diagram, &blocks, &links(diagram, container, &blocks), flow, fit),
+        Layout::Layered | Layout::Placed => in_layers(diagram, &blocks, &joinings(diagram, container, &blocks, fit), flow, fit),
         Layout::Grid => on_grid(diagram, container, &blocks, fit),
     };
     let turned = turned.into_iter().chain(contents.iter().flat_map(|content| content.turned.iter().copied())).collect();
@@ -249,10 +263,10 @@ fn arrange(diagram: &Diagram, container: Option<usize>, fit: Fit) -> Arrangement
 }
 
 /// Each block's top-left corner and the room kept for labels, in layers going the way `flow` says.
-fn in_layers(diagram: &Diagram, blocks: &Blocks<'_>, links: &[(Link, Option<usize>)], flow: Direction, fit: Fit) -> Laid {
+fn in_layers(diagram: &Diagram, blocks: &Blocks<'_>, links: &[Joining], flow: Direction, fit: Fit) -> Laid {
     let vertical = blocks.vertical;
     let spans: Vec<Span> = blocks.sizes.iter().map(|size| span(size.with_loops.width, size.with_loops.height, vertical)).collect();
-    let joined: Vec<Link> = links.iter().map(|&(link, _)| link).collect();
+    let joined: Vec<Link> = links.iter().map(|joining| joining.link).collect();
     let fold = match fit {
         Fit::Folded { columns } if vertical => Some(Fold { columns, links_take_room: true }),
         Fit::Packed { columns } if vertical => Some(Fold { columns, links_take_room: false }),
@@ -267,11 +281,8 @@ fn in_layers(diagram: &Diagram, blocks: &Blocks<'_>, links: &[(Link, Option<usiz
     let labels: Vec<Kept> = links
         .iter()
         .zip(&placed.labels)
-        .filter_map(|(&(link, edge), position)| {
-            let (span, edge) = (link.label?, edge?);
-            let Offset { x, y } = corner((*position)?, span);
-            Some(Kept { edge, x, y, width: if vertical { span.breadth } else { span.length } })
-        })
+        .filter_map(|(joining, position)| Some((joining, corner((*position)?, joining.link.label?.span))))
+        .flat_map(|(joining, corner)| pairs::kept(diagram, joining.edges, corner, joining.link))
         .collect();
     let corners = placed.blocks.iter().zip(&spans).map(|(&position, &span)| corner(position, span)).collect();
     Laid { corners, labels, turned: Vec::new(), steps: placed.steps }
@@ -351,7 +362,7 @@ fn size(diagram: &Diagram, item: Item, content: &Arrangement) -> Looped {
             Extent { width, height: content.height + 2 * padding }
         }
     };
-    loops::sized(diagram, item.end(), own)
+    loops::sized(diagram, item.end(), pairs::widened(diagram, item.end(), own))
 }
 
 /// Cells between a block's sides and what it holds: a frame keeps one more than an edge's tips take at one end, so
@@ -461,20 +472,24 @@ fn corner(arrangement: &Arrangement, item: Item, x: i32, y: i32) -> Option<(i32,
     })
 }
 
-/// The edges and invisible links joining two of the blocks, whatever their ends' depth inside them, each edge with
-/// its place among the edges.
-fn links(diagram: &Diagram, container: Option<usize>, blocks: &Blocks<'_>) -> Vec<(Link, Option<usize>)> {
-    let edges = diagram.edges.iter().enumerate().map(|(index, edge)| (edge.from, edge.to, edge.label.as_ref(), Some(index)));
-    let invisible = diagram.invisible.iter().map(|link| (link.from, link.to, None, None));
-    edges
+/// The edges and invisible links joining two of the blocks, whatever their ends' depth inside them, two edges between
+/// the same ends as one unless the fit packs.
+fn joinings(diagram: &Diagram, container: Option<usize>, blocks: &Blocks<'_>, fit: Fit) -> Vec<Joining> {
+    let edges = diagram.edges.iter().enumerate().map(|(index, edge)| (edge.from, edge.to, edge.label.as_ref(), Edges::One(index)));
+    let invisible = diagram.invisible.iter().map(|link| (link.from, link.to, None, Edges::None));
+    let links: Vec<Joining> = edges
         .chain(invisible)
-        .filter_map(|(from, to, label, edge)| {
+        .filter_map(|(from, to, label, edges)| {
             let ((from, from_port), (to, to_port)) = (blocks.joined(diagram, container, from)?, blocks.joined(diagram, container, to)?);
-            let label = label.map(|text| label_span(text.width, blocks.vertical));
-            Some((Link { from, to, label, from_port, to_port }, edge))
+            let label = label.map(|text| Room::centred(label_span(text.width, blocks.vertical)));
+            Some(Joining { link: Link { from, to, label, breadth: 1, from_port, to_port }, edges })
         })
-        .filter(|(link, _)| link.from != link.to)
-        .collect()
+        .filter(|joining| joining.link.from != joining.link.to)
+        .collect();
+    if !blocks.vertical || matches!(fit, Fit::Packed { .. }) {
+        return links;
+    }
+    pairs::paired(diagram, blocks.items.len(), &links)
 }
 
 /// The child of `container` that is `end` or holds it.
@@ -507,11 +522,8 @@ fn flatten(arrangement: &Arrangement, x: i32, y: i32) -> Vec<(Item, Rect)> {
 }
 
 /// The room kept for each edge's label, in grid cells.
-fn kept(arrangement: &Arrangement, x: i32, y: i32) -> Vec<(usize, Rect)> {
-    let own = arrangement
-        .labels
-        .iter()
-        .map(|label| (label.edge, Rect::new(to_cells(x + label.x), to_cells(y + label.y), to_cells(label.width), 1)));
+fn kept(arrangement: &Arrangement, x: i32, y: i32) -> Vec<Kept> {
+    let own = arrangement.labels.iter().map(|kept| Kept { x: x + kept.x, y: y + kept.y, line: kept.line.map(|line| x + line), ..*kept });
     let inner =
         arrangement.children.iter().flat_map(|child| kept(&child.content, x + child.x + child.padding, y + child.y + child.padding));
     own.chain(inner).collect()

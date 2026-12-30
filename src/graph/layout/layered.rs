@@ -19,10 +19,27 @@ pub(super) struct Link {
     pub(super) from: usize,
     pub(super) to: usize,
     /// The room its label takes between two ranks.
-    pub(super) label: Option<Span>,
+    pub(super) label: Option<Room>,
+    /// Cells it takes across the flow where it passes a rank: more than one when it stands for several lines, which
+    /// then run straight from block to block.
+    pub(super) breadth: i32,
     /// Cells across the flow from each block's first cell to where the link joins it.
     pub(super) from_port: i32,
     pub(super) to_port: i32,
+}
+
+/// The room of a link's label, and the cell across it in line with what comes before and after.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Room {
+    pub(super) span: Span,
+    pub(super) port: i32,
+}
+
+impl Room {
+    /// In line with its middle.
+    pub(super) fn centred(span: Span) -> Self {
+        Self { span, port: (span.breadth - 1) / 2 }
+    }
 }
 
 /// Cells kept free between parts.
@@ -151,7 +168,7 @@ fn part(reached: Vec<usize>, blocks: &[Span], links: &[Link]) -> Part {
 /// The cells a part placed alone covers along and across the flow, labels included.
 fn extent(part: &Part, placed: &Placed) -> Span {
     let blocks = placed.blocks.iter().zip(&part.spans).map(|(position, span)| (position, *span));
-    let labels = placed.labels.iter().zip(&part.links).filter_map(|(position, link)| Some((position.as_ref()?, link.label?)));
+    let labels = placed.labels.iter().zip(&part.links).filter_map(|(position, link)| Some((position.as_ref()?, link.label?.span)));
     blocks.chain(labels).fold(Span::default(), |extent, (position, span)| Span {
         length: extent.length.max(position.along + span.length),
         breadth: extent.breadth.max(position.across + span.breadth),
@@ -228,7 +245,7 @@ fn in_layers(blocks: &[Span], links: &[Link], gaps: Gaps, fold: Option<Fold>) ->
 fn footprints(blocks: &[Span], links: &[Link], forward: &[Forward], apart: Apart) -> Vec<i32> {
     let mut labels = vec![0; blocks.len()];
     for (link, forward) in links.iter().zip(forward) {
-        labels[forward.to] += link.label.map_or(0, |label| label.breadth + apart.links);
+        labels[forward.to] += link.label.map_or(0, |label| label.span.breadth + apart.links);
     }
     blocks.iter().zip(labels).map(|(block, labels)| block.breadth.max(labels - apart.links) + apart.blocks).collect()
 }
@@ -268,7 +285,9 @@ struct Path {
     below_port: i32,
     /// It closes a cycle, so it is drawn against the flow and gives way to the others.
     closing: bool,
-    label: Option<(Span, usize)>,
+    label: Option<(Room, usize)>,
+    /// Cells it takes across the flow.
+    breadth: i32,
     /// Its last block left a rank too wide.
     folded: bool,
     /// It goes from one rank to the next.
@@ -322,7 +341,17 @@ impl Drawing {
                 continue;
             }
             let short = ranks[below] == ranks[above] + 1;
-            drawing.add(Path { above, below, above_port, below_port, closing, label, folded: ranked.folded[below], short });
+            drawing.add(Path {
+                above,
+                below,
+                above_port,
+                below_port,
+                closing,
+                label,
+                breadth: link.breadth,
+                folded: ranked.folded[below],
+                short,
+            });
         }
         drawing
     }
@@ -334,9 +363,8 @@ impl Drawing {
         let mut label = None;
         let mut after_label = false;
         for layer in self.layer_of[path.above] + 1..self.layer_of[path.below] {
-            let labelled = path.label.filter(|&(_, label_layer)| label_layer == layer).map(|(span, _)| span);
-            let span = labelled.unwrap_or(Span { length: 0, breadth: 1 });
-            let port = (span.breadth - 1) / 2;
+            let labelled = path.label.filter(|&(_, label_layer)| label_layer == layer).map(|(room, _)| room);
+            let Room { span, port } = labelled.unwrap_or_else(|| Room::centred(Span { length: 0, breadth: path.breadth }));
             let shares = path.folded && path.label.is_none() && !path.closing;
             if let Some(&dummy) = self.shared.get(&(path.above, layer)).filter(|_| shares) {
                 (above, above_port) = (dummy, port);
@@ -373,6 +401,7 @@ impl Drawing {
     fn weight(&self, above: usize, below: usize, path: &Path) -> i64 {
         match (self.vertices[above].on_link, self.vertices[below].on_link) {
             (_, false) if path.folded => 0,
+            _ if path.breadth > 1 => STRAIGHT,
             (true, true) => STRAIGHT,
             _ if path.short && !path.closing => 8,
             _ => 1,
@@ -422,7 +451,7 @@ mod tests {
     const BLOCK: Span = Span { length: 3, breadth: 7 };
 
     fn link(from: usize, to: usize) -> Link {
-        Link { from, to, label: None, from_port: 3, to_port: 3 }
+        Link { from, to, label: None, breadth: 1, from_port: 3, to_port: 3 }
     }
 
     #[test]
@@ -442,7 +471,7 @@ mod tests {
     #[test]
     fn a_label_wider_than_the_gap_moves_the_next_rank_on() {
         let across = Gaps { rank: 6, around_label: 2, apart: Apart { blocks: 1, links: 1 } };
-        let labelled = Link { label: Some(Span { length: 9, breadth: 1 }), ..link(0, 1) };
+        let labelled = Link { label: Some(Room::centred(Span { length: 9, breadth: 1 })), ..link(0, 1) };
 
         let placed = placed(&[BLOCK; 2], &[labelled], across, None);
 
@@ -451,7 +480,7 @@ mod tests {
 
     #[test]
     fn a_label_as_long_as_the_gap_allows_moves_nothing() {
-        let labelled = Link { label: Some(Span { length: 1, breadth: 5 }), ..link(0, 1) };
+        let labelled = Link { label: Some(Room::centred(Span { length: 1, breadth: 5 })), ..link(0, 1) };
 
         let placed = placed(&[BLOCK; 2], &[labelled], DOWN, None);
 
@@ -460,7 +489,7 @@ mod tests {
 
     #[test]
     fn a_label_is_placed_in_line_with_the_block_it_leads_to() {
-        let label = Some(Span { length: 1, breadth: 5 });
+        let label = Some(Room::centred(Span { length: 1, breadth: 5 }));
 
         let placed = placed(&[BLOCK; 3], &[Link { label, ..link(0, 1) }, link(0, 2)], DOWN, None);
 
@@ -499,7 +528,7 @@ mod tests {
 
     #[test]
     fn a_label_moves_with_its_part() {
-        let label = Some(Span { length: 1, breadth: 5 });
+        let label = Some(Room::centred(Span { length: 1, breadth: 5 }));
         let links = [link(0, 1), Link { label, ..link(2, 3) }];
 
         let placed = placed(&[BLOCK; 4], &links, DOWN, Some(Fold { columns: 20, links_take_room: true }));
@@ -509,7 +538,7 @@ mod tests {
 
     #[test]
     fn labels_side_by_side_keep_their_blocks_apart() {
-        let label = Some(Span { length: 1, breadth: 20 });
+        let label = Some(Room::centred(Span { length: 1, breadth: 20 }));
 
         let placed = placed(&[BLOCK; 3], &[Link { label, ..link(0, 1) }, Link { label, ..link(0, 2) }], DOWN, None);
 

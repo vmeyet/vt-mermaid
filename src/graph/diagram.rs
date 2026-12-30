@@ -112,7 +112,7 @@ pub(crate) enum GroupKind {
     Bare,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) enum End {
     Node(usize),
     Group(usize),

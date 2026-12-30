@@ -97,21 +97,21 @@ mod tests {
     }
 
     #[test]
-    fn a_pair_of_classes_joined_both_ways_keeps_the_label_of_one_relation() {
+    fn two_classes_joined_both_ways_have_a_line_for_each_relation() {
         let drawing = render("classDiagram\n  classA <|-- classB\n  classA --|> classB : Inheritance", 80).unwrap();
 
         assert_eq!(
             rows(&drawing.canvas),
             [
-                "┌────────┐     ",
-                "│ classA │     ",
-                "└───────┬┘     ",
-                "  △     │      ",
-                "  │ Inheritance",
-                "  └────┐▽      ",
-                "    ┌──┴─────┐ ",
-                "    │ classB │ ",
-                "    └────────┘ ",
+                "┌────────┐        ",
+                "│ classA │        ",
+                "└────┬───┘        ",
+                "   △ │            ",
+                "   │ │ Inheritance",
+                "   │ ▽            ",
+                "┌──┴─────┐        ",
+                "│ classB │        ",
+                "└────────┘        ",
             ]
         );
     }
