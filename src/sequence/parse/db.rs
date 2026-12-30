@@ -9,6 +9,8 @@ use crate::source::{is_space, yaml};
 /// A sequence diagram as mermaid's db holds it once the source is read.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(in crate::sequence) struct Sequence {
+    /// The last `title`, blank when that one is.
+    pub(in crate::sequence) title: Option<String>,
     /// In the order the source first names them.
     pub(in crate::sequence) participants: Vec<Participant>,
     /// Everything that happens, in order: mermaid's `messages`.
@@ -118,6 +120,9 @@ pub(in crate::sequence) enum Item {
 /// What the grammar hands the db, as jison's actions build it.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) enum Statement {
+    Title {
+        text: String,
+    },
     /// `participant`, `actor` or `create`, or a name a statement mentions, with no figure then.
     Participant {
         id: String,
@@ -214,6 +219,10 @@ struct Db {
 impl Db {
     fn apply(&mut self, statement: Statement) -> Result<(), Error> {
         match statement {
+            Statement::Title { text } => {
+                self.sequence.title = Some(text);
+                Ok(())
+            }
             Statement::Participant { id, figure, description, config, created } => {
                 if created {
                     if self.find(&id).is_some() {

@@ -51,22 +51,19 @@ pub(super) struct Vert {
 }
 
 impl Diagram {
-    /// The front matter's title is drawn when no statement sets one, as mermaid draws it.
     pub(super) fn read(prepared: &Prepared) -> Result<Self, Error> {
         let gantt = parse::read(prepared, Limits::DRAWN)?;
-        Ok(Self::from(Gantt { title: gantt.title.or_else(|| prepared.title.clone()), ..gantt }))
+        Ok(Self::new(&gantt, prepared.drawn_title(gantt.title.as_deref())))
     }
-}
 
-impl From<Gantt> for Diagram {
-    fn from(gantt: Gantt) -> Self {
+    fn new(gantt: &Gantt, title: Option<String>) -> Self {
         let span = gantt.tasks.iter().map(|task| task.start).min().zip(gantt.tasks.iter().map(|task| task.end).max());
         Self {
-            title: gantt.title.as_deref().map(entity::decoded),
-            rows: rows(&gantt),
+            title,
+            rows: rows(gantt),
             verts: gantt.tasks.iter().filter(|task| task.tags.vert).map(|task| Vert { name: line(&task.name), at: task.start }).collect(),
             axis: Axis {
-                format: axis_format(&gantt),
+                format: axis_format(gantt),
                 interval: gantt.tick_interval.as_deref().and_then(Interval::read),
                 weekday: gantt.weekday,
             },

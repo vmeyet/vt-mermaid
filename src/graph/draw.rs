@@ -11,7 +11,7 @@ use super::shape;
 use crate::error::{Error, MAX_CELLS};
 use crate::label::Label;
 use crate::style::Style;
-use crate::title::Title;
+use crate::title::{self, Title};
 use crate::{Paint, Role};
 
 /// Where each part goes on the routing grid.
@@ -41,7 +41,8 @@ pub(super) fn draw(diagram: &Diagram, parts: Parts, max_width: u16) -> Result<Dr
     if bounds.width > max_width {
         return Err(Error::TooWide { width: usize::from(bounds.width), max_width: usize::from(max_width) });
     }
-    let title = diagram.title.as_ref().map(|title| Title::over(title, bounds, max_width));
+    let label = diagram.title.as_deref().map(|title| title::label(title, max_width, diagram.wrap.long_words));
+    let title = label.as_ref().map(|label| Title::over(label, bounds, max_width));
     let parts = moved(parts, bounds, title.map_or(0, |title| title.rows));
     let (width, height) = title.map_or((bounds.width, bounds.height), |title| (title.width, bounds.height + title.rows));
     let too_large = || Error::TooLarge { width: usize::from(width), height: usize::from(height), max_cells: MAX_CELLS };

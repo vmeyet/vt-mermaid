@@ -25,7 +25,7 @@ pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Can
     let diagram = Diagram::read(prepared)?;
     let forms: &[Form] = if diagram.direction == Direction::LeftRight { &ACROSS } else { &[Form::Down] };
     let layout = first_fitting(forms.iter().map(|&form| layout::place(&diagram, form, settings.max_width)), settings.max_width)?;
-    draw::draw(&layout, diagram.title.as_ref(), settings.max_width)
+    draw::draw(&layout, diagram.title.as_deref(), settings)
 }
 
 /// How much a git graph holds once read.

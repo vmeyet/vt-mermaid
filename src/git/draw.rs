@@ -5,13 +5,13 @@ use vt_canvas::{Canvas, Direction, Point, Symbol, Tip};
 use super::layout::Layout;
 use super::parse::CommitType;
 use crate::error::Error;
-use crate::label::Label;
+use crate::settings::Settings;
 use crate::title::Titled;
 use crate::{Paint, Role};
 
-/// Draws `layout` under `title`, cut to `max_width`.
-pub(super) fn draw(layout: &Layout, title: Option<&Label>, max_width: u16) -> Result<Canvas<Paint>, Error> {
-    let Titled { mut canvas, top } = Titled::new(title, layout.width, layout.height, max_width)?;
+/// Draws `layout` under `title`, wrapped as `settings` say.
+pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> Result<Canvas<Paint>, Error> {
+    let Titled { mut canvas, top } = Titled::new(title, layout.width, layout.height, settings)?;
     let below = |at: Point| Point::new(at.x, at.y + top);
     for route in &layout.routes {
         canvas.path(&route.points.map(below), route.kind, Role::Edge.into()).unwrap_or_default();

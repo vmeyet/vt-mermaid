@@ -29,7 +29,7 @@ pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Can
     let wraps = |gap, padding| WRAPS.map(move |columns| Fit { wrap: Wrap::to(columns, settings.long_words), gap, padding });
     let cut = CUTS.rev().map(|columns| Fit { wrap: Wrap::to(columns, settings.long_words).tight(), gap: TIGHT, padding: SNUG });
     let fits = wraps(LOOSE, PADDED).into_iter().chain(wraps(TIGHT, PADDED)).chain(wraps(TIGHT, SNUG)).chain(cut);
-    first_fitting(fits.map(|fit| draw::draw(&layout::place(&diagram, fit), max_width)), max_width)
+    first_fitting(fits.map(|fit| draw::draw(&layout::place(&diagram, fit), diagram.title.as_deref(), settings)), max_width)
 }
 
 /// How much a sequence diagram holds once read.
@@ -74,6 +74,18 @@ mod tests {
         for (name, source) in listed("tests/sequence/diagrams.txt") {
             insta::assert_snapshot!(name, rows(&render(&source, 100).unwrap(), GlyphSet::Unicode).join("\n"));
         }
+    }
+
+    #[test]
+    fn the_last_title_a_statement_writes_is_drawn_else_the_front_matter_s() {
+        let title = |statements: &str| {
+            let source = format!("---\ntitle: Matter\n---\nsequenceDiagram\n  {statements}A->>B: hi");
+            rows(&render(&source, 40).unwrap(), GlyphSet::Unicode)[0].trim().to_owned()
+        };
+
+        assert_eq!(title(""), "Matter");
+        assert_eq!(title("title One\n  Title: Two #amp; <b>\n  "), "Two & <b>");
+        assert_eq!(title("title  \n  "), "┌───┐   ┌───┐");
     }
 
     #[test]

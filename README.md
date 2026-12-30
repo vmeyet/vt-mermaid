@@ -171,6 +171,7 @@ Go to work     Score         Actors
 | `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections and `vert` markers; long names wrapped, and over their bars when too narrow |
 
 An edge the source repeats is one line with its count, `──×4──►`.
+A front matter's `title` stands over the drawing, on the kinds mermaid draws it on.
 
 Other kinds (`pie`, `xychart`, `sankey`…) return `Error::Unsupported`.
 

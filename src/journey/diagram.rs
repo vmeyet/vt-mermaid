@@ -44,10 +44,9 @@ pub(super) struct Marks {
 }
 
 impl Diagram {
-    /// The front matter's title is drawn when no statement sets one, as mermaid draws it.
     pub(super) fn read(prepared: &Prepared) -> Result<Self, Error> {
         let journey = parse::read(prepared, Limits::DRAWN)?;
-        let title = journey.title.as_ref().or(prepared.title.as_ref()).and_then(|title| shown(title));
+        let title = prepared.drawn_title(journey.title.as_deref());
         Ok(Self { title, sections: sections(journey) })
     }
 }

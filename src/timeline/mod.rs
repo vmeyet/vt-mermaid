@@ -28,7 +28,7 @@ pub(crate) fn render_with(prepared: &Prepared, settings: Settings) -> Result<Can
         Direction::TopDown => &[(layout::down, loose), (layout::down, tight)],
     };
     let layout = first_fitting(tries.iter().map(|&(form, fit)| form(&diagram, fit, settings.max_width)), settings.max_width)?;
-    draw::draw(&layout, diagram.title.as_ref(), settings.max_width)
+    draw::draw(&layout, diagram.title.as_deref(), settings)
 }
 
 /// How much a timeline holds once read.

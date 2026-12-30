@@ -2,20 +2,16 @@
 
 use vt_canvas::{Canvas, Point, Symbol};
 
-use super::layout::{DOT_STEP, Dots, Layout, MAX_COLUMNS, Text};
+use super::layout::{DOT_STEP, Dots, Layout, Text};
 use crate::cell::cell;
 use crate::error::Error;
-use crate::label::{Label, Wrap};
-use crate::markup::Markup;
 use crate::settings::Settings;
 use crate::title::Titled;
 use crate::{Paint, Role};
 
-/// Draws `layout` under `title`, wrapped as the other texts.
+/// Draws `layout` under `title`, wrapped as `settings` say.
 pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> Result<Canvas<Paint>, Error> {
-    let wrap = Wrap::to(usize::from(settings.max_width.min(MAX_COLUMNS)), settings.long_words).tight();
-    let title = title.map(|title| Label::broken_as_written(title, Markup::None, wrap));
-    let Titled { mut canvas, top } = Titled::new(title.as_ref(), layout.width, layout.height, settings.max_width)?;
+    let Titled { mut canvas, top } = Titled::new(title, layout.width, layout.height, settings)?;
     for text in &layout.texts {
         write(&mut canvas, text, top);
     }

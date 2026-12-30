@@ -12,7 +12,7 @@ use crate::markup::Markup;
 use crate::settings::Settings;
 
 /// Widest line of a text, however wide the drawing may be: a longer one is hard to read.
-pub(super) const MAX_COLUMNS: u16 = 80;
+const MAX_COLUMNS: u16 = 80;
 /// Widest line of a score: a number is a few digits, and any other text wraps.
 const SCORE_COLUMNS: u16 = 10;
 /// Narrowest column the names or the actors wrap to beside each other.

@@ -1,7 +1,7 @@
 //! What mermaid does to the text before any diagram's lexer reads it, step for step, each in one pass over the text.
 
-use super::is_space;
 use super::yaml::{self, Value};
+use super::{entity, is_space};
 
 /// Characters mermaid puts in place of the `&` an entity such as `#quot;` starts with, and of its `;`.
 pub(crate) const ENTITY_START: &str = "ﬂ°";
@@ -15,6 +15,14 @@ pub(crate) struct Prepared {
     pub(crate) config: String,
     /// The front matter's `title`, none when it is empty.
     pub(crate) title: Option<String>,
+}
+
+impl Prepared {
+    /// The title drawn over the diagram: the one its statements wrote, `written`, else the front matter's, as mermaid hands
+    /// its db the front matter's first; none when it shows nothing.
+    pub(crate) fn drawn_title(&self, written: Option<&str>) -> Option<String> {
+        written.or(self.title.as_deref()).map(entity::decoded).filter(|title| !title.trim().is_empty())
+    }
 }
 
 /// Line ends unified, quotes in HTML tags made single, the front matter, directives and comment lines left out,
@@ -269,6 +277,16 @@ mod tests {
     fn double_quotes_inside_a_tag_become_single() {
         assert_eq!(with_single_quoted_attributes(r#"A["<b class="x" id="y">t</b>"] "q""#), r#"A["<b class='x' id='y'>t</b>"] "q""#);
         assert_eq!(with_single_quoted_attributes(r#"a < b="c""#), r#"a < b="c""#);
+    }
+
+    #[test]
+    fn the_title_a_statement_writes_is_drawn_else_the_front_matter_s_and_an_empty_one_hides_it() {
+        let drawn = |written| prepare("---\ntitle: Matter\n---\ngantt").drawn_title(written);
+
+        assert_eq!(drawn(None), Some("Matter".to_owned()));
+        assert_eq!(drawn(Some("Tom ﬂ°amp¶ß Ann")), Some("Tom & Ann".to_owned()));
+        assert_eq!(drawn(Some(" ")), None);
+        assert_eq!(prepare("gantt").drawn_title(None), None);
     }
 
     #[test]

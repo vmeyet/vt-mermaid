@@ -9,7 +9,7 @@ use crate::source::{Prepared, entity};
 /// A timeline as it is drawn. Mermaid draws its texts as SVG text, which shows markup as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Diagram {
-    pub(super) title: Option<Label>,
+    pub(super) title: Option<String>,
     pub(super) direction: Direction,
     pub(super) sections: Vec<Section>,
 }
@@ -29,13 +29,9 @@ pub(super) struct Period {
 
 impl Diagram {
     pub(super) fn read(prepared: &Prepared) -> Result<Self, Error> {
-        parse::read(prepared, Limits::DRAWN).map(Self::from)
-    }
-}
-
-impl From<Timeline> for Diagram {
-    fn from(timeline: Timeline) -> Self {
-        Self { title: timeline.title.as_deref().map(line), direction: timeline.direction, sections: sections(timeline) }
+        let timeline = parse::read(prepared, Limits::DRAWN)?;
+        let title = prepared.drawn_title(timeline.title.as_deref());
+        Ok(Self { title, direction: timeline.direction, sections: sections(timeline) })
     }
 }
 
@@ -90,7 +86,7 @@ mod tests {
     fn texts_show_the_characters_their_entities_name_and_markup_as_written() {
         let diagram = read("timeline\n  title a #amp; b\n  <b>2002</b> : #quot;quoted#quot;\n");
 
-        assert_eq!(diagram.title.map(|title| title.lines), Some(vec!["a & b".to_owned()]));
+        assert_eq!(diagram.title, Some("a & b".to_owned()));
         assert_eq!(diagram.sections[0].periods[0], Period { text: "<b>2002</b> ".to_owned(), events: vec!["\"quoted\"".to_owned()] });
     }
 }
