@@ -20,13 +20,14 @@ pub(crate) enum Kind {
     Block,
     Architecture,
     Requirement,
+    Mindmap,
     Timeline,
     Git,
     Gantt,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 11] = [
+    pub(crate) const ALL: [Self; 12] = [
         Self::Flowchart,
         Self::Sequence,
         Self::State,
@@ -35,6 +36,7 @@ impl Kind {
         Self::Block,
         Self::Architecture,
         Self::Requirement,
+        Self::Mindmap,
         Self::Timeline,
         Self::Git,
         Self::Gantt,
@@ -51,6 +53,7 @@ impl Kind {
             Self::Block => "block",
             Self::Architecture => "architecture",
             Self::Requirement => "requirement",
+            Self::Mindmap => "mindmap",
             Self::Timeline => "timeline",
             Self::Git => "git",
             Self::Gantt => "gantt",
@@ -68,6 +71,7 @@ impl Kind {
             Self::Block => "block diagram",
             Self::Architecture => "architecture diagram",
             Self::Requirement => "requirement diagram",
+            Self::Mindmap => "mindmap",
             Self::Timeline => "timeline",
             Self::Git => "git graph",
             Self::Gantt => "gantt chart",
@@ -92,6 +96,7 @@ impl Kind {
             Self::Block => "Block",
             Self::Architecture => "Architecture",
             Self::Requirement => "Requirement",
+            Self::Mindmap => "Mindmap",
             Self::Timeline => "Timeline",
             Self::Git => "Git graph",
             Self::Gantt => "Gantt",
@@ -113,7 +118,7 @@ impl Kind {
             Self::Block => Heads::BlockArrows,
             Self::Sequence => Heads::Messages,
             Self::Class => Heads::Class,
-            Self::Er | Self::Timeline | Self::Git | Self::Gantt => Heads::Uncounted,
+            Self::Er | Self::Mindmap | Self::Timeline | Self::Git | Self::Gantt => Heads::Uncounted,
         }
     }
 
@@ -123,14 +128,15 @@ impl Kind {
     }
 
     /// How its crossings are counted: in an ER diagram a crow's foot draws its bars as `┼` across a line, a sequence
-    /// diagram's messages are all level, and a timeline or a gantt chart has no edges to cross.
+    /// diagram's messages are all level, a mindmap is a tree, whose branches never need to cross, and a timeline or a
+    /// gantt chart has no edges to cross.
     pub(crate) fn crossings(self) -> Crossings {
         match self {
             Self::Flowchart | Self::State | Self::Class | Self::Block | Self::Architecture | Self::Requirement | Self::Git => {
                 Crossings::Glyphs
             }
             Self::Er => Crossings::JoinedAllRound,
-            Self::Sequence | Self::Timeline | Self::Gantt => Crossings::Uncounted,
+            Self::Sequence | Self::Mindmap | Self::Timeline | Self::Gantt => Crossings::Uncounted,
         }
     }
 
@@ -167,7 +173,7 @@ pub(crate) enum Heads {
     /// Arrowheads, then the triangles and diamonds class relations end on.
     Class,
     /// None: every tool draws an ER diagram's crow's foot its own way, a timeline or a gantt chart has no edge, and
-    /// mermaid draws a git graph's links without a head.
+    /// mermaid draws a mindmap's branches and a git graph's links without a head.
     Uncounted,
 }
 
@@ -429,6 +435,16 @@ struct RequirementRelation {
 }
 
 #[derive(Debug, Deserialize)]
+struct Mindmap {
+    topics: Vec<Topic>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Topic {
+    text: String,
+}
+
+#[derive(Debug, Deserialize)]
 struct Timeline {
     sections: Vec<String>,
     periods: Vec<Period>,
@@ -497,6 +513,11 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
             .cases
             .into_iter()
             .map(|(path, case)| (path, Expected::of_requirement(&case)))
+            .collect(),
+        Kind::Mindmap => serde_json::from_str::<Results<Mindmap>>(&json)?
+            .cases
+            .into_iter()
+            .map(|(path, case)| (path, Expected::of_mindmap(&case)))
             .collect(),
         Kind::Timeline => serde_json::from_str::<Results<Timeline>>(&json)?
             .cases
@@ -620,6 +641,15 @@ impl Expected {
             node_labels: requirements.chain(elements).map(|text| words(text)).filter(|words| !words.is_empty()).collect(),
             edge_labels: case.relations.iter().map(|relation| words(&relation.kind)).collect(),
             arrows: case.relations.iter().filter(|relation| relation.kind != "contains").count(),
+        }
+    }
+
+    /// Each topic's text is a node label, its icon left out as each tool draws or names it its own way; no head is counted.
+    fn of_mindmap(case: &Mindmap) -> Self {
+        Self {
+            node_labels: case.topics.iter().map(|topic| words(&topic.text)).filter(|words| !words.is_empty()).collect(),
+            edge_labels: Vec::new(),
+            arrows: 0,
         }
     }
 
@@ -880,6 +910,19 @@ mod tests {
     #[test]
     fn a_requirement_drawing_keeps_the_types_written_between_angle_brackets() {
         assert_eq!(words(&Kind::Requirement.shown("<<contains>> <<Design Constraint>>")), ["contains", "Design", "Constraint"]);
+    }
+
+    #[test]
+    fn a_mindmap_shows_each_topic_s_text_and_no_icon_nor_head() {
+        let json = r#"{"topics": [
+            {"id": "root", "text": "Plan<br/>it **all**", "parent": null, "icon": null},
+            {"id": "a", "text": "Read", "parent": 0, "icon": "fa fa-book"}
+        ]}"#;
+
+        let expected = Expected::of_mindmap(&serde_json::from_str(json).unwrap());
+
+        assert_eq!(expected.node_labels, [vec!["Plan", "it", "all"], vec!["Read"]]);
+        assert_eq!((expected.edge_labels.len(), expected.arrows), (0, 0));
     }
 
     #[test]

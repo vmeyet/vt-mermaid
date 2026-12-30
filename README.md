@@ -198,14 +198,14 @@ Other kinds (`pie`, `xychart`, `journey`…) return `Error::Unsupported`.
 Mean score out of 100 at 80 columns, on every diagram of each kind in mermaid's test corpus.
 The score is our own: [`docs/comparison.md`](https://github.com/vmeyet/vt-mermaid/blob/main/docs/comparison.md) gives its rules, the drawings side by side, and our known weak spots.
 
-| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Requirement | Timeline | Git graph | Gantt |
-|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| vt-mermaid 0.6.1 | 95.7 | 99.0 | 99.2 | 98.5 | 99.5 | 99.6 | 97.0 | 99.6 | 100.0 | 99.1 | 95.2 |
-| mermaid-text 0.58.0 | 77.2 | 40.8 | 61.6 | 21.1 | 46.8 | 93.2 | 52.5 | 68.3 | 82.9 | 56.4 | 35.2 |
-| mermaid-ascii 1.6.2 | 75.3 | 52.3 | 0.0 | 0.0 | 79.6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| beautiful-mermaid 1.1.3 | 64.3 | 65.3 | 79.4 | 75.2 | 73.4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| termaid 0.14.1 | 94.7 | 85.7 | 83.6 | 84.2 | 85.8 | 97.0 | 82.8 | 0.0 | 98.0 | 87.1 | 83.9 |
-| mermaid 13.0.0 | 94.4 | 93.5 | 98.0 | 96.1 | 98.3 | 97.2 | 94.9 | 96.0 | 99.3 | 95.2 | 100.0 |
+| Tool | Flowchart | Sequence | State | Class | ER | Block | Architecture | Requirement | Mindmap | Timeline | Git graph | Gantt |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| vt-mermaid 0.6.1 | 95.7 | 99.0 | 99.2 | 98.5 | 99.5 | 99.6 | 97.0 | 99.6 | 100.0 | 100.0 | 99.1 | 95.2 |
+| mermaid-text 0.58.0 | 77.2 | 40.8 | 61.6 | 21.1 | 46.8 | 93.2 | 52.5 | 68.3 | 89.5 | 82.9 | 56.4 | 35.2 |
+| mermaid-ascii 1.6.2 | 75.3 | 52.3 | 0.0 | 0.0 | 79.6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| beautiful-mermaid 1.1.3 | 64.3 | 65.3 | 79.4 | 75.2 | 73.4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| termaid 0.14.1 | 94.7 | 85.7 | 83.6 | 84.2 | 85.8 | 97.0 | 82.8 | 0.0 | 87.5 | 98.0 | 87.1 | 83.9 |
+| mermaid 13.0.0 | 94.4 | 93.5 | 98.0 | 96.1 | 98.3 | 97.2 | 94.9 | 96.0 | 99.4 | 99.3 | 95.2 | 100.0 |
 
 A tool that does not draw a kind scores 0 there.
 

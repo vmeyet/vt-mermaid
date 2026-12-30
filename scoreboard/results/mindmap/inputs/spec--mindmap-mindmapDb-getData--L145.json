@@ -1,0 +1,30 @@
+{
+  "input": "mindmap/spec--mindmap-mindmapDb-getData--L145.mmd",
+  "expected": {"node_labels":1,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"mindmap-node section-root section--1 custom-class\". Expected \"graph TD\", \"flowchart LR\", \"state","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"mindmap-node section-root section--1 custom-class\". Expected \"graph TD\", \"flowchart LR\", \"state","score":0}
+    },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":23,"rows":2,"area":46,"fits":true,"node_labels":1,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":23,"rows":2,"area":46,"fits":true,"node_labels":1,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'mindmap-node section-root section--1 custom-clas","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'mindmap-node section-root section--1 custom-clas","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"unsupported diagram type: 'mindmap-node'","score":0},
+      "100": {"status":"refused","reason":"unsupported diagram type: 'mindmap-node'","score":0}
+    },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram.","score":0},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram.","score":0}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":42,"rows":1,"area":42,"fits":true,"node_labels":1,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":42,"rows":1,"area":42,"fits":true,"node_labels":1,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    }
+  }
+}
