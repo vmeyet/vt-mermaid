@@ -17,8 +17,17 @@ const STARTS: [u32; 3] = [0, 4, 7];
 /// month.
 const WALK_PER_TICK: usize = 64;
 
-/// d3's time scale's intervals, finest first, with millisecond steps under a second and year steps past a year.
-const INTERVALS: [Interval; 34] = [
+/// Fewest ticks that tell a scale.
+const FEWEST_TICKS: usize = 2;
+/// Labels tried when no two ticks fit as `axisFormat` writes them: the time in a span under this many milliseconds, else
+/// the date.
+const CLOCK_SPAN: i64 = 2 * DAY;
+const CLOCK_FORMAT: &str = "%H:%M:%S";
+const DATE_FORMAT: &str = "%Y-%m-%d";
+
+/// d3's time scale's intervals, finest first, with 2 weeks between its week and its month, millisecond steps under a
+/// second and year steps past a year.
+const INTERVALS: [Interval; 35] = [
     Interval::new(Unit::Millisecond, 1),
     Interval::new(Unit::Millisecond, 2),
     Interval::new(Unit::Millisecond, 5),
@@ -43,6 +52,7 @@ const INTERVALS: [Interval; 34] = [
     Interval::new(Unit::Day, 1),
     Interval::new(Unit::Day, 2),
     Interval::new(Unit::Week, 1),
+    Interval::new(Unit::Week, 2),
     Interval::new(Unit::Month, 1),
     Interval::new(Unit::Month, 3),
     Interval::new(Unit::Year, 1),
@@ -124,16 +134,24 @@ pub(super) struct Tick {
     pub(super) label: Label,
 }
 
-/// The ticks of the finest interval with a tick in the span whose labels fit `width` columns, [`GAP`] apart: from the
-/// one `tickInterval` asks for, then those coarser, when it asks for one; a lone tick at the start when none fits.
+/// The ticks of the finest interval whose labels fit `width` columns, [`GAP`] apart, and which has two ticks at least:
+/// from the one `tickInterval` asks for, then those coarser, then any, then labelled with the whole date or time, as
+/// `axisFormat` may name every tick alike; else a lone tick, at the start when no interval has one.
 pub(super) fn ticks(axis: &Axis, scale: Scale, width: u16) -> Vec<Tick> {
     let most = usize::from(width / (GAP + 1)) + 1;
+    let finest = |intervals: &[Interval], format: &str, fewest: usize| {
+        intervals
+            .iter()
+            .filter_map(|interval| interval.ticks(scale.span, axis.weekday, most).filter(|times| times.len() >= fewest))
+            .find_map(|times| fitted(&times, format, scale, width))
+    };
     let coarser = INTERVALS.into_iter().filter(|interval| axis.interval.is_none_or(|asked| interval.millis() > asked.millis()));
-    axis.interval
-        .into_iter()
-        .chain(coarser)
-        .filter_map(|interval| interval.ticks(scale.span, axis.weekday, most).filter(|times| !times.is_empty()))
-        .find_map(|times| fitted(&times, &axis.format, scale, width))
+    let asked: Vec<Interval> = axis.interval.into_iter().chain(coarser).collect();
+    let whole = if scale.span.end.millis() - scale.span.start.millis() < CLOCK_SPAN { CLOCK_FORMAT } else { DATE_FORMAT };
+    finest(&asked, &axis.format, FEWEST_TICKS)
+        .or_else(|| finest(&INTERVALS, &axis.format, FEWEST_TICKS))
+        .or_else(|| finest(&INTERVALS, whole, FEWEST_TICKS))
+        .or_else(|| finest(&asked, &axis.format, 1))
         .or_else(|| fitted(&[scale.span.start], &axis.format, scale, width))
         .unwrap_or_default()
 }
@@ -340,6 +358,29 @@ mod tests {
         let scale = Scale { span: span("2014-01-01", "2014-01-02"), x: 0, columns: 60 };
 
         assert_eq!(labels(&ticks(&axis("%Y-%m-%d", None), scale, 60)), [(0, "2014-01-01"), (50, "2014-01-02")]);
+    }
+
+    #[test]
+    fn weeks_two_apart_come_before_months() {
+        let scale = Scale { span: span("2014-01-01", "2014-02-20"), x: 0, columns: 60 };
+
+        assert_eq!(labels(&ticks(&axis("%Y-%m-%d", None), scale, 60)), [(9, "2014-01-12"), (26, "2014-01-26"), (42, "2014-02-09")]);
+    }
+
+    #[test]
+    fn a_tick_interval_with_a_lone_tick_gives_way_to_a_finer_one() {
+        let scale = Scale { span: span("2014-01-01", "2014-01-02"), x: 0, columns: 20 };
+
+        assert_eq!(labels(&ticks(&axis("%H", Some("1month")), scale, 20)), [(0, "00"), (10, "12"), (18, "00")]);
+    }
+
+    #[test]
+    fn ticks_an_axis_format_names_alike_are_labelled_with_the_whole_date_or_time() {
+        let years = Scale { span: span("0202-12-01", "2024-12-08"), x: 0, columns: 60 };
+        let minutes = Scale { span: span("2014-01-01", "2014-01-01T00:02"), x: 0, columns: 30 };
+
+        assert_eq!(labels(&ticks(&axis("%m-%d", None), years, 60)), [(22, "1000-01-01"), (50, "2000-01-01")]);
+        assert_eq!(labels(&ticks(&axis("%L", None), minutes, 30)), [(0, "00:00:00"), (12, "00:01:00"), (22, "00:02:00")]);
     }
 
     #[test]

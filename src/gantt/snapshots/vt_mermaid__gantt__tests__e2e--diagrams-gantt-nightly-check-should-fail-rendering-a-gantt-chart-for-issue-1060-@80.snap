@@ -1,0 +1,29 @@
+---
+source: src/gantt/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+                               Projects Timeline                                
+                                                                                
+asdf                                                                            
+  specs                        ████████████▊                                    
+  Plasma                                 ▐██████████████▊                       
+  Rollup                                                 ████████████▊          
+CEL                                                                             
+  plasma-chamber                 ▐██████████████▊                               
+  Plasma Implementation (Rust)           ▐██████████████████████████████        
+  Predicates (Atomic Swap)                       ███████████████▍               
+DEX                                                                             
+  History zkSNARK                                     ▐█████████▋               
+  Exit                                                          ▐███████████████
+  PredicateSpec                                             █████▏              
+  PlasmaIntegration                                              ██████████▍    
+Events                                                                          
+  ETHBoston                                                  ▕▋                 
+  DevCon                                                             ▐▎         
+Plasma Calls & updates                                                          
+  OVM                                          ██████████████████████████████▋  
+  Plasma call 26                                         ▌                      
+  Plasma call 27                                            ▐                   
+  Plasma call 28                                                ▍               
+                               ─────────────┬──────────────────────┬────────────
+                                        2019-07-01             2019-10-01

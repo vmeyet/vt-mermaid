@@ -1,27 +1,32 @@
-//! Where each part of a gantt chart goes: the names in a gutter left of their bars, or each on a row of its own over
-//! its bar, then the axis, its labels and the `vert` markers' names under the bars.
+//! Where each part of a gantt chart goes: the names in a gutter left of their bars, or each on rows of its own over its
+//! bar, then the axis, its labels and the `vert` markers' names under the bars.
 
 use std::ops::Range;
 
 use vt_canvas::{LineKind, Point};
 
 use super::axis::{self, Scale};
-use super::diagram::{Diagram, Row, Task};
+use super::diagram::{Diagram, Row, Task, Vert};
 use crate::Role;
 use crate::error::Error;
-use crate::label::Label;
+use crate::label::{Label, Wrap};
+use crate::settings::Settings;
 
 /// Narrowest room the bars may take.
 const MIN_BARS: u16 = 10;
+/// Most rows a name may take beside its bar: past it, names go over their bars.
+const MOST_NAME_ROWS: u16 = 3;
+/// Columns between two `vert` markers' names.
+const GAP: u16 = 2;
 /// Columns a task stands in from its section's title.
 const INDENT: u16 = 2;
 
 /// Where the names go.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Form {
-    /// In a gutter left of the bars as wide as the widest name, cut to half the width or to `cut` columns, whichever is more.
-    Gutter { cut: u16 },
-    /// Each on a row of its own, over its bar.
+    /// In a gutter left of the bars, wrapped to half the width or to `columns`, whichever is more.
+    Gutter { columns: u16 },
+    /// Each on rows of its own, over its bar.
     Stacked,
 }
 
@@ -75,22 +80,67 @@ pub(super) struct Text {
     pub(super) role: Role,
 }
 
-/// The rows of `diagram` in `form`, the bars taking every column the names leave of `max_width`; too wide when they
-/// leave fewer than [`MIN_BARS`].
-pub(super) fn place(diagram: &Diagram, form: Form, max_width: u16) -> Result<Layout, Error> {
+/// The rows of `diagram` in `form`, the bars taking every column the names leave of the width; too wide when they leave
+/// fewer than [`MIN_BARS`], or when a name takes more than [`MOST_NAME_ROWS`] beside its bar.
+pub(super) fn place(diagram: &Diagram, form: Form, settings: Settings) -> Result<Layout, Error> {
     let Some(span) = diagram.span else { return Ok(Layout::default()) };
-    let gutter = match form {
-        Form::Gutter { cut } => Some(gutter(diagram, cut, max_width)),
-        Form::Stacked => None,
+    let max_width = settings.max_width;
+    let too_wide = |width: u16| Err(Error::TooWide { width: usize::from(width), max_width: usize::from(max_width) });
+    let (rows, x) = match form {
+        Form::Gutter { columns } => {
+            let rows = labelled(diagram, columns.max(max_width.saturating_sub(1) / 2), settings);
+            if rows.iter().any(|row| row.name_rows() > MOST_NAME_ROWS) {
+                return too_wide(max_width.saturating_add(1));
+            }
+            let gutter = rows.iter().map(Labelled::gutter).max().unwrap_or(0);
+            (rows, gutter + 1)
+        }
+        Form::Stacked => (labelled(diagram, max_width, settings), 0),
     };
-    let x = gutter.map_or(0, |gutter| gutter + 1);
     if max_width < x + MIN_BARS {
-        return Err(Error::TooWide { width: usize::from(x + MIN_BARS), max_width: usize::from(max_width) });
+        return too_wide(x + MIN_BARS);
     }
-    let rows = Rows { scale: Scale { span, x, columns: max_width - x }, gutter, width: max_width };
-    let placed = rows.placed(diagram);
-    let axis = rows.axis(diagram, placed.height);
+    let grid = Grid { scale: Scale { span, x, columns: max_width - x }, form, width: max_width };
+    let placed = grid.placed(rows);
+    let axis = grid.axis(diagram, placed.height);
     Ok(Layout { width: max_width, ..placed.with(axis) })
+}
+
+/// A row's text wrapped to the columns it may take: a section's title, or a task's name with its bar.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Labelled<'a> {
+    Section(Label),
+    Task { task: &'a Task, name: Label, indent: u16 },
+}
+
+/// The rows of `diagram`, each task's name with its indent wrapped to `columns`, in bold when it is critical, and each
+/// section's title to the whole width, as no bar stands beside it.
+fn labelled(diagram: &Diagram, columns: u16, settings: Settings) -> Vec<Labelled<'_>> {
+    let wrap = |columns: u16| Wrap::to(usize::from(columns), settings.long_words).tight();
+    diagram
+        .rows
+        .iter()
+        .map(|row| match row {
+            Row::Section(title) => Labelled::Section(Label::broken_as_written(title, wrap(settings.max_width))),
+            Row::Task(task) => {
+                let indent = if task.in_section { INDENT } else { 0 };
+                let name = Label::wrapped_as_written(&task.name, wrap(columns.saturating_sub(indent)));
+                Labelled::Task { task, name: if task.role == Role::Critical { name.bold() } else { name }, indent }
+            }
+        })
+        .collect()
+}
+
+impl Labelled<'_> {
+    /// Rows a task's name takes, none for a section's title.
+    fn name_rows(&self) -> u16 {
+        if let Self::Task { name, .. } = self { name.height() } else { 0 }
+    }
+
+    /// Columns a task's name and its indent take left of its bar, none for a section's title.
+    fn gutter(&self) -> u16 {
+        if let Self::Task { name, indent, .. } = self { indent + name.width } else { 0 }
+    }
 }
 
 impl Layout {
@@ -106,70 +156,37 @@ impl Layout {
     }
 }
 
-/// Columns the names take in a gutter: the widest name's, cut to half of `max_width` or to `cut`, whichever is more.
-fn gutter(diagram: &Diagram, cut: u16, max_width: u16) -> u16 {
-    widest_name(diagram).min(cut.max(max_width.saturating_sub(1) / 2))
-}
-
-/// Columns the widest section title or task name takes, a task's indent included.
-fn widest_name(diagram: &Diagram) -> u16 {
-    let width = |row: &Row| match row {
-        Row::Section(title) => title.width,
-        Row::Task(task) => indent(task) + task.name.width,
-    };
-    diagram.rows.iter().map(width).max().unwrap_or(0)
-}
-
-fn indent(task: &Task) -> u16 {
-    if task.in_section { INDENT } else { 0 }
-}
-
-/// How the rows are placed: names in a `gutter` when there is one, else over their bars, and bars on `scale`.
+/// The rows' grid: names in `form`, bars on `scale`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Rows {
+struct Grid {
     scale: Scale,
-    gutter: Option<u16>,
+    form: Form,
     width: u16,
 }
 
-impl Rows {
-    /// Each section's title, then each task's name and bar, a row each or two when stacked.
-    fn placed(self, diagram: &Diagram) -> Layout {
+impl Grid {
+    /// Each section's title, then each task's name, its bar beside its first row or under its last.
+    fn placed(self, rows: Vec<Labelled<'_>>) -> Layout {
         let mut layout = Layout::default();
         let mut y = 0;
-        for row in &diagram.rows {
+        for row in rows {
+            let text = |label: Label, x: u16, role| Text { width: label.width, label, at: Point::new(x, y), role };
             match row {
-                Row::Section(title) => {
-                    layout.texts.push(Text { label: title.clone(), at: Point::new(0, y), width: self.names(), role: Role::Group });
-                    y += title.height().saturating_sub(1);
+                Labelled::Section(title) => {
+                    let below = y + title.height();
+                    layout.texts.push(text(title, 0, Role::Group));
+                    y = below;
                 }
-                Row::Task(task) => {
-                    let x = if self.stacked() { 0 } else { indent(task) };
-                    layout.texts.push(Text {
-                        label: task.name.clone(),
-                        at: Point::new(x, y),
-                        width: self.names().saturating_sub(x),
-                        role: Role::Label,
-                    });
-                    if self.stacked() {
-                        y += 1;
-                    }
-                    layout.bars.push(self.bar(task, y));
+                Labelled::Task { task, name, indent } => {
+                    let below = y + name.height();
+                    let (x, bar, next) = if self.form == Form::Stacked { (0, below, below + 1) } else { (indent, y, below) };
+                    layout.texts.push(text(name, x, Role::Label));
+                    layout.bars.push(self.bar(task, bar));
+                    y = next;
                 }
             }
-            y += 1;
         }
         Layout { height: y, ..layout }
-    }
-
-    /// Whether each name is on a row of its own over its bar.
-    fn stacked(self) -> bool {
-        self.gutter.is_none()
-    }
-
-    /// Columns a name may take.
-    fn names(self) -> u16 {
-        self.gutter.unwrap_or(self.width)
     }
 
     fn bar(self, task: &Task, y: u16) -> Bar {
@@ -183,7 +200,7 @@ impl Rows {
     }
 
     /// Each `vert` marker's line through the rows above `row`, the axis on it, its ticks and their labels under it, then
-    /// each marker's name on a row of its own.
+    /// the markers' names.
     fn axis(self, diagram: &Diagram, row: u16) -> Layout {
         let mut layout = Layout::default();
         if let Some(last) = row.checked_sub(1) {
@@ -195,11 +212,32 @@ impl Rows {
             layout.lines.push(Line::down(tick.column, row, row + 1, LineKind::Light));
             layout.texts.push(Text { width: tick.label.width, label: tick.label, at: Point::new(tick.x, row + 1), role: Role::Label });
         }
-        for (y, vert) in (row + 2..).zip(&diagram.verts) {
-            let width = vert.name.width.min(self.width);
-            let x = axis::centred_under(self.scale.column(vert.at), width, self.width).unwrap_or(0);
-            layout.texts.push(Text { label: vert.name.clone(), at: Point::new(x, y), width, role: Role::Label });
+        layout.texts.extend(self.vert_names(&diagram.verts, row + 2));
+        let height = layout.texts.iter().map(|text| text.at.y + 1).fold(row + 2, u16::max);
+        Layout { height, ..layout }
+    }
+
+    /// Each marker's name under its line, from the left, on the first row from `top` down with room for it.
+    fn vert_names(self, verts: &[Vert], top: u16) -> Vec<Text> {
+        let mut texts: Vec<Text> = verts
+            .iter()
+            .map(|vert| {
+                let width = vert.name.width.min(self.width);
+                let x = axis::centred_under(self.scale.column(vert.at), width, self.width).unwrap_or(0);
+                Text { label: vert.name.clone(), at: Point::new(x, top), width, role: Role::Label }
+            })
+            .collect();
+        texts.sort_by_key(|text| text.at.x);
+        let mut free_from: Vec<u16> = Vec::new();
+        for text in &mut texts {
+            let row = free_from.iter().position(|&free| free <= text.at.x).unwrap_or(free_from.len());
+            let after = text.at.x + text.width + GAP;
+            match free_from.get_mut(row) {
+                Some(free) => *free = after,
+                None => free_from.push(after),
+            }
+            text.at.y += u16::try_from(row).unwrap_or(u16::MAX);
         }
-        Layout { height: row + 2 + u16::try_from(diagram.verts.len()).unwrap_or(u16::MAX), ..layout }
+        texts
     }
 }

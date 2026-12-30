@@ -5,10 +5,13 @@ expression: "rows(&source, width).join(\"\\n\")"
        A Gantt Diagram        
                               
 Section                       
-  A task         ██████▉      
-  Another task         ▕████▌ 
+  A task       ████████       
+  Another task         █████▍ 
 Another                       
-  Another anoth⋯     ▐██▍     
-  Another anoth⋯        ▐█████
-                 ┌──────────┬─
-                000        050
+  Another           ███▌      
+  another task                
+  Another              ▐██████
+  another                     
+  another task                
+               ┌────┬────┬────
+              000  020  040

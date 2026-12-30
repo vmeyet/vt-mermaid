@@ -187,9 +187,9 @@ That is at most three placements, each a few passes over the commits; one still 
 
 **Gantt charts.**
 
-1. Names in a gutter as wide as the widest, cut to half the width or to 30 columns, whichever is more: on a wide terminal a long name stays whole.
-2. The same, cut to half the width or to 16 columns.
-3. Each name on a row of its own over its bar.
+1. Names in a gutter as wide as the widest, wrapped to half the width or to 30 columns, whichever is more, on 3 rows at most.
+2. The same, wrapped to half the width or to 16 columns.
+3. Each name on rows of its own over its bar, wrapped to the whole width.
 
 Each needs 10 columns of bars at least: that is at most three placements, each one pass over the tasks and the ticks; one still too wide is `Error::TooWide`, with the narrowest width tried.
 
@@ -493,11 +493,12 @@ mermaid's gantt reads dates with dayjs and labels its axis with d3, both in loca
 `gantt::axis` places moments on the columns and picks the ticks under the bars.
 
 - `Scale` lays the span, from the earliest start to the latest end, `vert` markers included, as mermaid's time scale does, over the columns given, to an eighth of a column; a bar fills an eighth at least.
-- Ticks follow d3's intervals, from 1 millisecond to 1 month, then years: the finest with a tick in the span whose labels fit 2 columns apart and say something new, as a tick a day labelled with the year alone does not.
-  A `tickInterval` is tried first, then the intervals coarser than it.
+- Ticks follow d3's intervals, from 1 millisecond to 1 month, then years, with 2 weeks added between a week and a month: the finest with two ticks in the span whose labels fit 2 columns apart and say something new, as a tick a day labelled with the year alone does not.
+  A `tickInterval` is tried first, then the intervals coarser than it, then any.
+- When no two ticks fit as `axisFormat` writes them, such as `%m-%d` over centuries, they are labelled with the whole date, or the time in a span under 2 days.
 - A day every 2 starts again each month and a month every 3 each year, as d3's `every` does; weeks start on the `weekday` set.
 - An interval with more than twice the ticks the width holds is given up at once, as is one walking 64 of its units for each tick it may draw, so the work stays within the columns however long the span.
-- No interval fits: a lone tick at the start.
+- No interval has two ticks that fit: a lone tick, at the start when none has one.
 - Each label is centred under its tick and moved to stay within the drawing.
 
 ## Step 3: lay out and draw a graph
@@ -522,7 +523,7 @@ Block diagrams skip `layout`: `block::layout` places their blocks (see [Block di
 - A node's label breaks at `<br>`, in any case and with spaces before an optional `/`, as mermaid's `lineBreakRegex` reads it, and at the line ends of a quoted or Markdown string.
 - It wraps at spaces past 30 columns, or past 20 or 14 when the drawing is too wide; a word of up to 30 columns then keeps its line.
 - A longer word is broken after the last of `. / - _ : , = &` in the second half of a line, else at 30 columns; with `LongWords::Cut` it keeps one line cut with `⋯`.
-- An edge label or a group title is one line of at most 60 columns, cut with `⋯`.
+- An edge label or a group title is one line of at most 60 columns, cut with `⋯`; a gantt chart's title is as wide as the drawing may be.
 - The parser leaves out the quotes and backticks around a label.
 - Emphasis markup is left out and its text drawn bold, italic, struck through or underlined where mermaid shows it so, and drawn as written where mermaid shows it so (see [Emphasis markup](#emphasis-markup)).
 - A Font Awesome icon (`fa:fa-car`, `fab:` `fak:` `fal:` `far:` `fas:` alike) in a label that reads tags is drawn as its symbol from `label::icon`, as mermaid's `createText` turns it into an icon in an HTML label.
@@ -854,8 +855,9 @@ Commits take `Role::Node` (`⬤`, a merge `◉`, `HIGHLIGHT` `⬥`, `REVERSE` `�
 ### Diagram
 
 - Tasks are drawn in the order written, a section's title on a row of its own before its first task, a line for each `<br>` in it, as mermaid draws it.
+  The title is the last `title` written, else the front matter's.
   A task before any section has no title over it.
-- A `vert` marker takes no row: a dashed line goes down the rows at its start, its name under the axis on a row of its own.
+- A `vert` marker takes no row: a dashed line goes down the rows at its start, its name under the axis, on the first row with room for it.
 - A bar ends at the end mermaid draws (`renderEndTime`), so excluded days at its end are not drawn.
 - A bar is `Role::Critical` when `crit`, else `Done` when `done`, else `Active` when `active`, else `Node`; a critical task's name is bold, so it shows without colour.
 - Texts are decoded and drawn as written, mermaid's SVG text.
@@ -868,8 +870,10 @@ Commits take `Role::Node` (`⬤`, a merge `◉`, `HIGHLIGHT` `⬥`, `REVERSE` `�
 
 ### Gutter and stacked
 
-- In a gutter, a section's title from the left and its tasks 2 columns in, each name cut with `⋯` to the gutter; the bars start a column after it.
-- Stacked, each name on a row of its own from the left and its bar on the row under it, across the whole width.
+- In a gutter, each name wraps at spaces, 2 columns in from its section's title, its bar beside its first row; the bars start a column after the widest name.
+- A section's title has no bar beside it, so it takes the whole width and leaves the gutter as it is.
+- Stacked, each name on rows of its own from the left and its bar on the row under it, across the whole width.
+- So a name is cut with `⋯` only when one word is wider than its room and `long_words` says to cut it.
 - A milestone is a `⬥` in the middle of its span; the axis runs under the rows, `┬` at each tick.
 
 Bars take their state's role, the axis and the markers' lines `Edge`, names, labels and markers' names `Label`, section titles `Group`.

@@ -149,7 +149,7 @@ Requirement
 | `requirementDiagram` | Requirements and elements with their fields, relations named by their type, a ring (`o`) at what contains |
 | `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
 | `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
-| `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections and `vert` markers; each name over its bar when too narrow |
+| `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections and `vert` markers; long names wrapped, and over their bars when too narrow |
 
 Other kinds (`pie`, `xychart`, `journey`…) return `Error::Unsupported`.
 

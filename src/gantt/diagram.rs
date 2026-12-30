@@ -7,14 +7,14 @@ use super::time::Time;
 use crate::Role;
 use crate::error::Error;
 use crate::label::Label;
-use crate::markup::Markup;
 use crate::source::{Prepared, entity};
 
 /// The axis format mermaid takes when the source sets none, and under `dateFormat D`.
 const AXIS_FORMAT: &str = "%Y-%m-%d";
 const DAY_AXIS_FORMAT: &str = "%d";
 
-/// A gantt chart as it is drawn. Mermaid draws its texts as SVG text, which shows markup as written.
+/// A gantt chart as it is drawn, its rows' texts still to wrap. Mermaid draws its texts as SVG text, which shows markup
+/// as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Diagram {
     pub(super) title: Option<Label>,
@@ -27,15 +27,14 @@ pub(super) struct Diagram {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Row {
-    /// A section's title, before its first task, a line for each `<br>` as mermaid draws it.
-    Section(Label),
+    /// A section's title, before its first task.
+    Section(String),
     Task(Task),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Task {
-    /// Its name, in bold when it is critical.
-    pub(super) name: Label,
+    pub(super) name: String,
     pub(super) in_section: bool,
     pub(super) start: Time,
     /// Its end drawn, before the excluded days at its end.
@@ -52,8 +51,10 @@ pub(super) struct Vert {
 }
 
 impl Diagram {
+    /// The front matter's title is drawn when no statement sets one, as mermaid draws it.
     pub(super) fn read(prepared: &Prepared) -> Result<Self, Error> {
-        parse::read(prepared, Limits::DRAWN).map(Self::from)
+        let gantt = parse::read(prepared, Limits::DRAWN)?;
+        Ok(Self::from(Gantt { title: gantt.title.or_else(|| prepared.title.clone()), ..gantt }))
     }
 }
 
@@ -61,9 +62,9 @@ impl From<Gantt> for Diagram {
     fn from(gantt: Gantt) -> Self {
         let span = gantt.tasks.iter().map(|task| task.start).min().zip(gantt.tasks.iter().map(|task| task.end).max());
         Self {
-            title: gantt.title.as_deref().map(label),
+            title: gantt.title.as_deref().map(line),
             rows: rows(&gantt),
-            verts: gantt.tasks.iter().filter(|task| task.tags.vert).map(|task| Vert { name: label(&task.name), at: task.start }).collect(),
+            verts: gantt.tasks.iter().filter(|task| task.tags.vert).map(|task| Vert { name: line(&task.name), at: task.start }).collect(),
             axis: Axis {
                 format: axis_format(&gantt),
                 interval: gantt.tick_interval.as_deref().and_then(Interval::read),
@@ -82,7 +83,7 @@ fn rows(gantt: &Gantt) -> Vec<Row> {
         if task.section != section
             && let Some(title) = task.section.and_then(|index| gantt.sections.get(index))
         {
-            rows.push(Row::Section(section_title(title)));
+            rows.push(Row::Section(entity::decoded(title)));
         }
         section = task.section;
         rows.push(Row::Task(Task::from(task)));
@@ -102,9 +103,8 @@ impl From<&parse::Task> for Task {
         } else {
             Role::Node
         };
-        let name = label(&task.name);
         Self {
-            name: if tags.crit { name.bold() } else { name },
+            name: entity::decoded(&task.name),
             in_section: task.section.is_some(),
             start: task.start,
             end: task.drawn_end.unwrap_or(task.end),
@@ -120,12 +120,8 @@ fn axis_format(gantt: &Gantt) -> String {
     gantt.axis_format.clone().unwrap_or_else(|| default.to_owned())
 }
 
-fn section_title(text: &str) -> Label {
-    Label::broken_as_written(&entity::decoded(text), Markup::None)
-}
-
-fn label(text: &str) -> Label {
-    Label::as_written(entity::decoded(text).trim(), Markup::None)
+fn line(text: &str) -> Label {
+    Label::whole_line(entity::decoded(text).trim())
 }
 
 #[cfg(test)]
@@ -142,18 +138,13 @@ mod tests {
     }
 
     #[test]
-    fn a_section_title_comes_before_its_first_task_a_line_per_break_and_tasks_before_any_section_have_none() {
+    fn a_section_title_comes_before_its_first_task_and_tasks_before_any_section_have_none() {
         let diagram = read("gantt\n  a : 2014-01-01, 1d\n  section S\n  b : 1d\n  c : 1d\n  section T\n  section U<br>V\n  d : 1d");
 
-        let rows: Vec<String> = diagram
-            .rows
-            .iter()
-            .map(|row| match row {
-                Row::Section(title) => title.lines.join("/"),
-                Row::Task(task) => task.name.lines.join("/"),
-            })
-            .collect();
-        assert_eq!(rows, ["a", "S", "b", "c", "U/V", "d"]);
+        let text = |row: &Row| match row {
+            Row::Section(text) | Row::Task(Task { name: text, .. }) => text.trim().to_owned(),
+        };
+        assert_eq!(diagram.rows.iter().map(text).collect::<Vec<_>>(), ["a", "S", "b", "c", "U<br>V", "d"]);
     }
 
     #[test]
@@ -165,11 +156,13 @@ mod tests {
     }
 
     #[test]
-    fn a_critical_task_is_named_in_bold() {
-        let diagram = read("gantt\n  a : crit, 2014-01-01, 1d\n  b : 1d");
+    fn the_front_matter_s_title_is_drawn_unless_a_statement_sets_one() {
+        let title = |statement: &str| {
+            read(&format!("---\ntitle: Matter\n---\ngantt\n{statement}  a : 2014-01-01, 1d")).title.map(|title| title.lines)
+        };
 
-        let marked: Vec<bool> = tasks(&diagram).iter().map(|task| !task.name.markings.is_empty()).collect();
-        assert_eq!(marked, [true, false]);
+        assert_eq!(title(""), Some(vec!["Matter".to_owned()]));
+        assert_eq!(title("  title Chart\n"), Some(vec!["Chart".to_owned()]));
     }
 
     #[test]
