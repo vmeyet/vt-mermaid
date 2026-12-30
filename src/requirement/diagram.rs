@@ -85,11 +85,11 @@ fn node(name: &str, type_name: &str, fields: &[(&str, Option<&str>)], style: Sty
     }
 }
 
-/// `contains` is a solid line with a ring at what contains, mermaid's crossed circle; any other relation is dashed and
+/// `contains` is a solid line with a crossed ring at what contains, as mermaid draws; any other relation is dashed and
 /// points at its target.
 fn edge(relation: &Relation, from: End, to: End) -> Edge {
     let (kind, start, end) = match relation.relation_type {
-        RelationType::Contains => (LineKind::Light, Head::Tips(&[Tip::Ring]), Head::None),
+        RelationType::Contains => (LineKind::Light, Head::Tips(&[Tip::CrossedRing]), Head::None),
         _ => (LineKind::Dashed, Head::None, Head::Arrow),
     };
     Edge {
@@ -147,7 +147,7 @@ mod tests {
     }
 
     #[test]
-    fn a_containment_is_solid_from_a_ring_and_any_other_relation_a_dashed_arrow() {
+    fn a_containment_is_solid_from_a_crossed_ring_and_any_other_relation_a_dashed_arrow() {
         let diagram = read("element a {\n}\nelement b {\n}\na - contains -> b\na <- traces - b");
 
         let drawn: Vec<(End, LineKind, Head, Head)> =
@@ -155,7 +155,7 @@ mod tests {
         assert_eq!(
             drawn,
             [
-                (End::Node(0), LineKind::Light, Head::Tips(&[Tip::Ring]), Head::None),
+                (End::Node(0), LineKind::Light, Head::Tips(&[Tip::CrossedRing]), Head::None),
                 (End::Node(1), LineKind::Dashed, Head::None, Head::Arrow),
             ]
         );
