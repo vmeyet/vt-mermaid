@@ -20,7 +20,7 @@ pub(crate) enum Markup {
 }
 
 /// Text with its markup left out, and the mark of each of its characters.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Marked {
     pub(crate) text: String,
     /// One for each character of `text`, in order.
