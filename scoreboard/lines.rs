@@ -4,10 +4,10 @@
 use std::collections::{HashMap, HashSet};
 
 pub(crate) const CROSSINGS: &str = "┼╋╪╫╬┿╀╁╂╃╄╅╆╇╈╉╊";
-pub(crate) const TOP_LEFT: &str = "┌╭┏╔";
-pub(crate) const TOP_RIGHT: &str = "┐╮┓╗";
-pub(crate) const BOTTOM_LEFT: &str = "└╰┗╚";
-pub(crate) const BOTTOM_RIGHT: &str = "┘╯┛╝";
+pub(crate) const TOP_LEFT: &str = "┌╭┏╔╒╓┍┎";
+pub(crate) const TOP_RIGHT: &str = "┐╮┓╗╕╖┑┒";
+pub(crate) const BOTTOM_LEFT: &str = "└╰┗╚╘╙┕┖";
+pub(crate) const BOTTOM_RIGHT: &str = "┘╯┛╝╛╜┙┚";
 pub(crate) const ARROWS: &str = "►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓";
 const VERTICAL: &str = "│┃║╎╏┆┇┊┋├┤┝┥┠┨┣┫╞╡╟╢╠╣┼╋╪╫╬";
 const UPRIGHT: &str = "│┃║╎╏┆┇┊┋";
@@ -16,6 +16,14 @@ const TEE_RIGHT: &str = "├┝┠┣╞╟╠";
 const TEE_LEFT: &str = "┤┥┨┫╡╢╣";
 const TEE_DOWN: &str = "┬┯┰┳╤╥╦";
 const TEE_UP: &str = "┴┷┸┻╧╨╩";
+
+const RIGHT_HEADS: &str = "►▶▸▷▹▻→";
+const LEFT_HEADS: &str = "◄◀◂◁◃◅←";
+const UP_HEADS: &str = "▲▴△▵↑";
+const DOWN_HEADS: &str = "▼▾▽▿↓";
+/// What a shape puts in the left or right side of its rectangle, besides a head pointing out: a diamond's corner, a hexagon's.
+const LEFT_MARKS: &str = "◇<";
+const RIGHT_MARKS: &str = "◇>";
 
 const UP: u8 = 1;
 const RIGHT: u8 = 2;
@@ -126,6 +134,37 @@ pub(crate) fn joined_crossings(grid: &[Vec<char>]) -> usize {
     grid.iter().enumerate().map(|(row, cells)| (0..cells.len()).filter(|&column| crossing(row, column)).count()).sum()
 }
 
+/// Heads drawn in a rectangle's own side and pointing out of it: a block arrow's, where no edge ends.
+pub(crate) fn outward_heads(grid: &[Vec<char>], boxes: &[Rectangle], heads: &str) -> usize {
+    let is = |row: usize, column: usize, outward: &str| {
+        let glyph = at(grid, row, column);
+        heads.contains(glyph) && outward.contains(glyph)
+    };
+    let on_sides = |found: &Rectangle| {
+        let columns = found.left + 1..found.right;
+        let rows = found.top + 1..found.bottom;
+        columns.clone().filter(|&column| is(found.top, column, UP_HEADS)).count()
+            + columns.filter(|&column| is(found.bottom, column, DOWN_HEADS)).count()
+            + rows.clone().filter(|&row| is(row, found.left, LEFT_HEADS)).count()
+            + rows.filter(|&row| is(row, found.right, RIGHT_HEADS)).count()
+    };
+    boxes.iter().map(on_sides).sum()
+}
+
+/// The `)` and `(` a level line ends on: the open head of an async message.
+pub(crate) fn open_heads(grid: &[Vec<char>]) -> usize {
+    let ends = |pair: &[char]| (LEVEL.contains(pair[0]) && pair[1] == ')') || (pair[0] == '(' && LEVEL.contains(pair[1]));
+    grid.iter().map(|cells| cells.windows(2).filter(|pair| ends(pair)).count()).sum()
+}
+
+/// A row of a drawing's key: a line one cell long, the head it ends on, then what that head means (`─▷ inheritance`).
+pub(crate) fn is_key(row: &str) -> bool {
+    let mut glyphs = row.trim_start().chars();
+    let line = glyphs.next().is_some_and(|glyph| LEVEL.contains(glyph));
+    let is_head = |glyph: char| ways(glyph) == 0 && !glyph.is_alphanumeric() && !glyph.is_whitespace();
+    line && glyphs.next().is_some_and(is_head) && glyphs.next() == Some(' ')
+}
+
 /// Closed rectangles: a top-left corner whose row reaches a top-right corner, with sides down to the two bottom corners.
 pub(crate) fn boxes(grid: &[Vec<char>]) -> Vec<Rectangle> {
     let is = |row: usize, column: usize, glyphs: &str| glyphs.contains(at(grid, row, column));
@@ -139,8 +178,10 @@ pub(crate) fn boxes(grid: &[Vec<char>]) -> Vec<Rectangle> {
             if !is(top, right, TOP_RIGHT) {
                 continue;
             }
-            let side = |column: usize| (top + 1..grid.len()).find(|&row| !is(row, column, VERTICAL));
-            if let (Some(bottom), Some(other)) = (side(left), side(right))
+            let side = |column: usize, marks: &str, outward: &str| {
+                (top + 1..grid.len()).find(|&row| ![VERTICAL, marks, outward].iter().any(|glyphs| is(row, column, glyphs)))
+            };
+            if let (Some(bottom), Some(other)) = (side(left, LEFT_MARKS, LEFT_HEADS), side(right, RIGHT_MARKS, RIGHT_HEADS))
                 && bottom == other
                 && is(bottom, left, BOTTOM_LEFT)
                 && is(bottom, right, BOTTOM_RIGHT)
@@ -230,9 +271,42 @@ fn step(row: usize, column: usize, way: u8) -> Option<(usize, usize)> {
 mod tests {
     use super::*;
 
+    fn grid(text: &str) -> Vec<Vec<char>> {
+        text.lines().map(|row| row.chars().collect()).collect()
+    }
+
     fn lines(text: &str) -> Lines {
-        let grid: Vec<Vec<char>> = text.lines().map(|row| row.chars().collect()).collect();
+        let grid = grid(text);
         Lines::of(&grid, &boxes(&grid), ARROWS)
+    }
+
+    #[test]
+    fn a_shape_marked_on_its_corners_or_sides_is_a_rectangle() {
+        for shape in ["╒═══╕\n│ A │\n╘═══╛", "╓───╖\n║ A ║\n╙───╜", "┌─◇─┐\n◇ A ◇\n└─◇─┘", "┌───┐\n< A >\n└───┘"]
+        {
+            assert_eq!(boxes(&grid(shape)).len(), 1, "{shape}");
+        }
+    }
+
+    #[test]
+    fn a_head_on_a_side_is_outward_only_when_it_points_out_of_its_rectangle() {
+        let outward = |text: &str| outward_heads(&grid(text), &boxes(&grid(text)), ARROWS);
+
+        assert_eq!(outward("┌─▲─┐\n◄ A ►\n└─▼─┘"), 4);
+        assert_eq!(outward("┌─▼─┐\n│ A │\n└─▲─┘"), 0);
+    }
+
+    #[test]
+    fn a_parenthesis_is_an_open_head_only_at_the_end_of_a_line() {
+        assert_eq!(open_heads(&grid("├──)┆ (now) ┆(┄┄┤")), 2);
+    }
+
+    #[test]
+    fn a_key_row_is_one_line_cell_its_head_and_a_meaning() {
+        assert!(is_key("─▷ inheritance"));
+        assert!(!is_key("A ─▷ B"));
+        assert!(!is_key("──▷ B"));
+        assert!(!is_key("─┐ B"));
     }
 
     #[test]

@@ -38,14 +38,22 @@ cargo run --release --example scoreboard -- --markdown docs/comparison.md  # eve
 | [mermaid-ascii](https://github.com/AlexanderGrooff/mermaid-ascii) | 1.6.2 | The release binary, `--max-width <width>`; its sha256 is checked |
 | [beautiful-mermaid](https://github.com/lukilabs/beautiful-mermaid) | 1.1.3 | `renderMermaidASCII` in Node through [`beautiful-mermaid.mjs`](beautiful-mermaid.mjs); `node/package-lock.json` pins it |
 | [termaid](https://github.com/fasouto/termaid) | 0.14.1 | Its command line, `--width <width>`, in a Python virtual environment; [`python/requirements.txt`](python/requirements.txt) pins it with its sha256 |
+| [mermaid](https://github.com/mermaid-js/mermaid) | 13.0.0 | `mermaid.render` with `format: 'ascii'` and `ascii.maxWidth` in Node through [`mermaid.mjs`](mermaid.mjs), what its command line calls; `node/package-lock.json` pins it |
 
-- `install.sh` puts mermaid-ascii, beautiful-mermaid and termaid in `$XDG_CACHE_HOME/vt-scoreboard` (`~/.cache/vt-scoreboard` by default, `VT_SCOREBOARD_CACHE` overrides it).
+- `install.sh` puts mermaid-ascii, beautiful-mermaid, mermaid and termaid in `$XDG_CACHE_HOME/vt-scoreboard` (`~/.cache/vt-scoreboard` by default, `VT_SCOREBOARD_CACHE` overrides it).
   A tool not installed is skipped and keeps its last results.
 - Every tool runs in a child process with a 10 second deadline per input, so a hang is killed and a crash is told apart from a refusal.
-- mermaid-text, mermaid-ascii and beautiful-mermaid get the source without its front matter (`---` … `---`), which they refuse; vt-mermaid and termaid get it whole.
+- mermaid-text, mermaid-ascii and beautiful-mermaid get the source without its front matter (`---` … `---`), which they refuse; vt-mermaid, termaid and mermaid get it whole.
 - termaid exits 1 both when it refuses and when its renderer throws, which it catches and prints as `Error rendering diagram: …`; that message or a Python traceback is a crash, any other failure a refusal, such as `Input produced no renderable diagram.` for a syntax it does not read.
   Its one stated limit, a block diagram too large to draw, comes out the same way and would count as a crash; no input of the corpus reaches it.
-- termaid draws past `--width` when it cannot fit, with a warning, so such a drawing counts as rendered and not fitting.
+- termaid draws past `--width` when it cannot fit, with a warning, so such a drawing counts as rendered and not fitting; mermaid does the same.
+- mermaid is asked for its Unicode glyphs, its default and the richer of its two sets: the ASCII one draws every corner, tee and crossing as `+`.
+- mermaid refuses with a `MermaidError`; one coded `INTERNAL`, or any other throw, is a crash.
+  On the corpus it draws the same text twice and never crashes.
+- mermaid 13 is held to what mermaid 12.4.1 reads, as every tool is, though its parsers differ on purpose on some inputs.
+  Searching the corpus for the differences it records found none that changes a label or an arrowhead counted here; the two readings were not compared input by input.
+  Up to 25 flowcharts lose it labels all the same: it folds a subgraph marked `view: collapsed`, whose hidden nodes the oracle still lists.
+  It refuses 8 flowcharts of over 50 000 characters that the oracle, which lifts that limit, accepts, and draws 4 the oracle refuses, which have no score.
 - mermaid-ascii only reads edge labels written `-->|label|`; a `-- label -->` edge counts against it, as it would for a user.
 - mermaid-ascii draws no state or class diagram, so it refuses all of them, and the table of inputs every tool drew leaves it out.
 - mermaid-text 0.58.0 does not always draw the same thing twice: a handful of flowcharts with subgraphs change between runs.
@@ -65,8 +73,8 @@ What a drawing must show comes from the oracle's level B results: what mermaid i
 | Timed out | Still running at the 10 second deadline | No |
 | Width, rows, area | Display columns of the widest row, rows, their product; trailing spaces and blank rows above and below are left out | No |
 | Fits | Width at most the columns asked for | No |
-| Node labels, edge labels | A label is present when every word of it appears somewhere in the output, markup removed from both the same way for every tool; the table averages the share found per input | Yes: words can match elsewhere, and a label cut with `⋯` counts as missing |
-| Arrows right | Arrowhead glyphs (`►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓`), and one more for each edge sharing an arrowhead, equal the oracle's arrowheads | Yes: see [Lines followed](#lines-followed) |
+| Node labels, edge labels | A label is present when every word of it appears somewhere in the output, whole or wrapped after one of its hyphens, markup removed from both the same way for every tool; the table averages the share found per input | Yes: words can match elsewhere, and a label cut with `⋯` counts as missing |
+| Arrows right | Arrowhead glyphs (`►▶▸▷→◄◀◂◁←▲▴△↑▼▾▽↓`), and one more for each edge sharing an arrowhead, equal the oracle's arrowheads; see [Heads that are no arrow](#heads-that-are-no-arrow) | Yes: see [Lines followed](#lines-followed) |
 | Crossings | `┼`-like glyphs, those where a trunk parts or gathers both ways left out | Yes: an edge through a group frame draws one too; see [Lines followed](#lines-followed) |
 | Bends | Corner glyphs left once every closed rectangle's four corners are taken out | Yes: merged edges and odd shapes miscount |
 | Score | See [Score](#score) | Yes: a weighting, made to rank, not to judge |
@@ -81,18 +89,18 @@ Each input scores 0 when not rendered, else, rounded to a whole number:
 - 15 × how close the arrowheads are to the oracle's: 1 − min(|drawn − expected|, e) ÷ e, with e = max(expected, 1);
 - 15 ÷ (1 + crossings).
 
-The mean is only over inputs whose oracle meaning has a node.
+The mean is only over inputs whose oracle meaning has a node label, which leaves out 21 flowcharts made only of shapes mermaid draws bare.
 
 ### What each kind counts
 
 | Kind | Oracle meanings | Node labels | Edge labels | Arrowheads |
 |---|---|---|---|---|
-| Flowchart | [`flowchart.json`](../oracle/results/flowchart.json), 1344 of 1370 | Node texts | Edge texts | One per `-->`, two per `<-->`, none for open, circle or cross ends |
-| Sequence | [`sequence.json`](../oracle/results/sequence.json), 386 of 394 | Participants | Messages and notes; a block's text is left out, as each tool draws blocks its own way | One per message, two for a two-way one, none for an open (`->`) or crossed (`-x`) end |
+| Flowchart | [`flowchart.json`](../oracle/results/flowchart.json), 1344 of 1370 | Node texts, but for the shapes mermaid draws without one: start, stop, fork, choice, hourglass, bolt, junction, summary and anchor | Edge texts | One per `-->`, two per `<-->`, none for open, circle or cross ends |
+| Sequence | [`sequence.json`](../oracle/results/sequence.json), 386 of 394 | Participants | Messages and notes; a block's text is left out, as each tool draws blocks its own way | One per message, two for a two-way one, none for an open (`->`) or crossed (`-x`) end; the half heads `⇀ ⇁ ↼ ↽` and a `)` or `(` ending a line are heads too, and none is shared |
 | State | [`state.json`](../oracle/results/state.json), 284 of 287 | A state's label and descriptions, a composite state's title, a note's text; a start or end dot, a fork, a join and a choice show none | Transition labels | One per transition; transitions merged into one line before an end dot count one, the dot being no rectangle the line could end on |
 | Class | [`class.json`](../oracle/results/class.json), 324 of 381 | Each class's name, each member's name, parameters and return type (a generic's `~` read as a space, as tools draw `<T>`), and the notes | A relation's label and the texts at its ends | One per end with a relation type, read from arrowheads and the triangles and diamonds class relations end on (`▵ ▹ ▻ ▿ ◃ ◅ ⬥ ⬦ ◆ ◇ ♦ ♢ ◊`); a lollipop drawn `o` is not read |
 | ER | [`er.json`](../oracle/results/er.json), 320 of 323 | Each entity's alias, else its name, and each attribute's type, name, keys and comment | Relationship roles | None counted, as every tool draws a crow's foot its own way, so every drawing has its arrows right |
-| Block | [`block.json`](../oracle/results/block.json), 121 of 121 | Each block's label, a composite's included; a space shows none, and a block arrow's `&nbsp;` padding is a space | Edge labels | One per pointed end, two for `<-->`, none for open, circle or cross ends; hollow heads (`▷ ◁ △ ▽`) are not read, as a block arrow draws them on its own sides |
+| Block | [`block.json`](../oracle/results/block.json), 121 of 121 | Each block's label, a composite's included; a space shows none, and a block arrow's `&nbsp;` padding is a space | Edge labels | One per pointed end, two for `<-->`, none for open, circle or cross ends; a head a block arrow draws in its own side is not read |
 | Architecture | [`architecture.json`](../oracle/results/architecture.json), 50 of 58 | Each service's title, else its id, and each group's title; a junction shows none | Edge titles | One per end with an arrow |
 | Requirement | [`requirement.json`](../oracle/results/requirement.json), 189 of 190 | Each requirement's name, id and text, and each element's name, type and document; a requirement's type, risk and verification are left out, as each tool words them its own way | Relation types | One per relation but `contains`, which mermaid draws from a crossed circle without a head |
 | Timeline | [`timeline.json`](../oracle/results/timeline.json), 55 of 55 | Each section's title and each period; once there are sections, a period written before the first shows none, as mermaid draws none | Events | None counted, as a timeline has no edge, so every drawing has its arrows right |
@@ -103,6 +111,7 @@ The mean is only over inputs whose oracle meaning has a node.
 - In ER diagrams a crossing glyph counts only where lines join it on its four sides, as a crow's foot draws its bars as `┼` across a line.
 - In timelines no crossing is counted, for every tool alike: a crossing is two edges crossing, and a timeline has no edges, so a `┼` there is where a period meets the axis.
   Every timeline drawing gets the 15 crossing points, as every ER drawing gets the 15 arrowhead points.
+- Sequence diagrams count no crossing either: messages are all level, so a `┼` is a message or a frame meeting a lifeline.
 - Gantt charts count no crossing either, for the same reason: a task has no edge, so a `┼` could only be where two parts of the chart meet.
 - In git graphs every `┼` counts, as in flowcharts: a link from one lane to another that runs over a lane between them crosses it.
 - vt-mermaid has no exact measures of a sequence diagram: its rows are read from the text like every other tool's.
@@ -116,10 +125,16 @@ The mean is only over inputs whose oracle meaning has a node.
 - A Font Awesome icon (`fa:fa-car`) is no word of a label, as mermaid draws an icon there.
 - The oracle's escaped characters (`&lt;`, `&amp;`…) are read back; a tool's are not, as a user would see them.
 
+### Heads that are no arrow
+
+- In a block diagram, a head in a rectangle's own side pointing out of it, solid or hollow, is a block arrow's.
+- A row that is one line cell, its head and a word (`─▷ inheritance`) is a row of a key, as mermaid 13 writes under a class diagram: it counts in the drawing's size, not in its labels, arrowheads or lines.
+
 ### Lines followed
 
 Two counts follow the lines from glyph to glyph ([`lines.rs`](lines.rs)), the same way for every tool, since glyphs alone miscount merged edges.
 Lines joined end to end are one network; a `┼` joins only the cells it lies between, and the sides of a closed rectangle, a node or a frame, end a line.
+A rectangle may be drawn with double or heavy corners (`╒ ╓ ┎`), a `◇`, `<` or `>` in its sides, or a head pointing out of them.
 
 - Shared arrowheads: a network with an arrowhead counts an arrow for each end it has on a rectangle's side beyond its arrowheads, so a fan-in merged into one line counts one per edge.
   A line that ends only on rectangles and crosses a line with an arrowhead gathers into it: each of its ends counts one more.
