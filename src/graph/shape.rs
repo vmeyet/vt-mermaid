@@ -54,8 +54,8 @@ pub(super) fn draw(canvas: &mut Canvas<Paint>, rect: Rect, figure: Figure, label
     }
 }
 
-/// The fill, the outline, each line of the label centred inside it however wide it stands, then each compartment
-/// under a rule, its lines from the left.
+/// The fill, the outline, each line of the label centred inside it however wide it stands, and however tall without
+/// compartments, then each compartment under a rule, its lines from the left.
 fn draw_outlined(canvas: &mut Canvas<Paint>, rect: Rect, shape: Shape, label: &Label, compartments: &[Label], style: Style) {
     if let Some(inside) = style.inside() {
         fill_inside(canvas, rect, inside);
@@ -67,7 +67,8 @@ fn draw_outlined(canvas: &mut Canvas<Paint>, rect: Rect, shape: Shape, label: &L
     let inset = shape.inset();
     let (left, width) = (rect.x + inset.sides + 1, inner_width(label, compartments));
     let room = rect.width.saturating_sub(2 * (inset.sides + 1)).max(width);
-    for (row, line) in (rect.y + inset.top..).zip(label.styled_lines()) {
+    let above = if compartments.is_empty() { rect.height.saturating_sub(outlined(shape, label, compartments).height) / 2 } else { 0 };
+    for (row, line) in (rect.y + inset.top + above..).zip(label.styled_lines()) {
         let text_width = cell(vt_canvas::text_width(line.text)).min(width);
         line.write(canvas, Point::new(left + (room - text_width) / 2, row), width, style.text());
     }

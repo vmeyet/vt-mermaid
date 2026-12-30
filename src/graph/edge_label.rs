@@ -4,6 +4,7 @@
 use vt_canvas::{Direction, Point, Rect};
 
 use super::diagram::Diagram;
+use super::layout::Placement;
 use super::route::{Grid, Route, Use, neighbour, step_direction};
 use crate::label::Label;
 
@@ -22,10 +23,15 @@ pub(super) struct EndLabels {
 /// The room the layout kept for a label is free for that label only, until it is placed.
 /// A label left without room tries again once every other is placed, and may then stand past the lines hugging its
 /// edge, or beside its arrow.
-pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, kept: &[Option<Rect>]) -> Vec<Option<Rect>> {
+/// A loop's label has the place the layout gave it with the loop.
+pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, placement: &Placement) -> Vec<Option<Rect>> {
     let mut grid = grid.clone();
+    let kept = &placement.labels;
     let place_one = |grid: &mut Grid, index: usize, kept: Option<Rect>, reach: Reach| {
         let width = diagram.edges[index].label.as_ref()?.width;
+        if let Some(round) = &placement.loops[index] {
+            return round.label;
+        }
         if kept.is_some() {
             grid.release(index);
         }

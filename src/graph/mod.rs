@@ -276,7 +276,7 @@ fn drawn(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut B
 /// Routes and draws `placement`, its layout's steps already taken.
 fn routed(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
     let routed = route::route(diagram, &placement, budget)?;
-    let labels = edge_label::place(diagram, &routed.routes, &routed.grid, &placement.labels);
+    let labels = edge_label::place(diagram, &routed.routes, &routed.grid, &placement);
     let end_labels = edge_label::place_ends(diagram, &routed.routes, &routed.grid, &labels);
     let parts = draw::Parts {
         nodes: placement.nodes,
