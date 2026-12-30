@@ -164,7 +164,7 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
 - **Code** has its own role, since every cell is already in a monospace font.
 - **Styles** draw `stroke`, `color`, `fill`, `stroke-width` from 3px (heavy) and `stroke-dasharray` (dashed); a cell shared by edges of different styles takes no colour.
   Flowcharts, state, class, ER, requirement and block diagrams share them; each parser keeps mermaid's order of precedence for its kind.
-  A class, an entity or a block with a style draws it whole; a flowchart or ER subgraph, a composite state and a block composite take the border and the title's colour, not the fill.
+  A class, an entity or a block with a style draws it whole; a flowchart or ER subgraph, a composite state and a block composite take the border and the title's colour, not the fill, and with a fill the title keeps its role's colour, as its own was chosen to read on the fill.
 - **Font Awesome icons** in a label that reads tags are drawn as symbols from `label::icon`, and left out when there is none.
 - **Glyphs** should be one column wide everywhere, so a symbol of ambiguous width in Unicode is avoided where another reads as well (`◉`, not `◎`).
   The heads `▲ ▼ △ ▽`, the diamonds `◆ ◇`, the ring `⊕` and the dots `● ◐ ○` are ambiguous, but so are box lines; `GlyphSet::Ascii` is the way out.

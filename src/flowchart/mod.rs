@@ -310,7 +310,7 @@ mod tests {
     }
 
     #[test]
-    fn a_subgraph_style_draws_its_border_and_its_title_and_no_fill() {
+    fn a_filled_subgraph_style_draws_its_border_and_neither_its_fill_nor_its_title_s_colour() {
         let source = "flowchart LR\n  subgraph S [Late]\n    A\n  end\n  A --> B\n  classDef hot fill:#ffc9c9,stroke:#e03131,color:#1971c2,stroke-width:4px\n  class S hot";
 
         insta::assert_snapshot!(painted(&render(source, 80).unwrap().canvas));

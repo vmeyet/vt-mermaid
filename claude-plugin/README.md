@@ -54,12 +54,12 @@ These files are committed, so installing needs no build.
 ```sh
 claude plugin validate claude-plugin
 claude plugin test claude-plugin
-tsc -p claude-plugin
 claude --plugin-dir claude-plugin
+tsc -p claude-plugin
 ```
 
-The test run puts the engine's types in `.claude-plugin/types/`, which `tsc` reads.
-CI has no `claude` CLI: run the first three by hand after a change here.
+Starting Claude Code with the mod puts the engine's types in `.claude-plugin/types/`, which `tsc` reads.
+CI has no `claude` CLI: run all four by hand after a change here.
 
 ### Record the demo again
 

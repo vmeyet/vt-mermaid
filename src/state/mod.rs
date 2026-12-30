@@ -52,8 +52,8 @@ mod tests {
     }
 
     #[test]
-    fn a_composite_style_draws_its_border_and_its_title_and_no_fill_nor_its_regions() {
-        let source = "stateDiagram-v2\n  state Late {\n    A\n    --\n    B\n  }\n  Late --> Done\n  classDef hot fill:#ffc9c9,stroke:#e03131,stroke-width:4px\n  class Late hot\n  style Late color:#1971c2";
+    fn a_composite_style_draws_its_border_and_its_title_and_not_its_regions() {
+        let source = "stateDiagram-v2\n  state Late {\n    A\n    --\n    B\n  }\n  Late --> Done\n  classDef hot stroke:#e03131,stroke-width:4px\n  class Late hot\n  style Late color:#1971c2";
 
         insta::assert_snapshot!(painted(&render_with(source, Settings::new(60)).unwrap()));
     }
