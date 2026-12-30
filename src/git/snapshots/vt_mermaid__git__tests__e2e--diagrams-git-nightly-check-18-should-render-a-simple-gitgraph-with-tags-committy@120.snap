@@ -6,4 +6,4 @@ expression: "rows(&source, width).join(\"\\n\")"
 │                                        
 ╳  Reverse Commit with tag [RC_1]        
 │                                        
-⬥  Highlight Commit [8.8.4]
+◆  Highlight Commit [8.8.4]

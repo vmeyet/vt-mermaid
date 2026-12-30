@@ -12,7 +12,7 @@ mod tests {
 
     /// The characters past ASCII measured one cell wide in the fonts GitHub and crates.io ask for: a wider one, such as
     /// `⬥`, `⬤` or an emoji, shifts the rest of its row.
-    const ONE_CELL_WIDE: &str = "─│┌┐└┘├┤┬┴┼╌╎┊╭╮╯╰╱╲█▉▊▋▌▍▎▏▕▲▼►◄△○●◐◉×«»";
+    const ONE_CELL_WIDE: &str = "─│┌┐└┘├┤┬┴┼╌╎┊╭╮╯╰╱╲█▉▊▋▌▍▎▏▕▲▼►◄△◆◇○●◐◉×«»";
 
     struct Sample {
         file: String,

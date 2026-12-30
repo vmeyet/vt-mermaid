@@ -10,7 +10,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
          ├───────────────────────────┤  ╎                             
          │ +borrow(Item item) : Loan │  ╎                             
          └───────────────────────────┘  ╎                             
-                                    ⬥ 1 ╎                             
+                                    ◆ 1 ╎                             
                                   holds ╎                             
                                0..* │   ╎                             
                             ┌───────┴───┴──────┐                      
@@ -20,7 +20,7 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
                             ├──────────────────┤                      
                             │ +isLate() : bool │                      
                             └───────────┬──────┘                      
-                                    ⬦ * ╎                             
+                                    ◇ * ╎                             
                                     │   ╎                             
                                     │ reminds through                 
 ╭─ Catalogue ───────────────────────┼──╮╎   ┌────────────────────────┐
