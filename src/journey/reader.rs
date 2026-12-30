@@ -5,7 +5,8 @@ use vt_canvas::text_width;
 
 /// Columns a task stands in from its section's name, and a score from the name over it.
 const INDENT: usize = 2;
-const MARKS: [char; 2] = ['●', '○'];
+/// The marks of a score, each with how far it reaches.
+const MARKS: [(char, f64); 3] = [('●', 1.0), ('◐', 0.5), ('○', 0.0)];
 
 /// Tasks read under one section's name, none for those over the first.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -73,9 +74,9 @@ impl Task {
 
 /// What a score drawn as `part` is: the text after its marks, else the steps they reach.
 fn score(part: &str) -> String {
-    let text = part.trim_start_matches(MARKS);
+    let text = part.trim_start_matches(MARKS.map(|(mark, _)| mark));
     if text.is_empty() {
-        return part.matches(MARKS[0]).count().to_string();
+        return MARKS.iter().map(|&(mark, reach)| part.matches(mark).map(|_| reach).sum::<f64>()).sum::<f64>().to_string();
     }
     unspaced(text.strip_prefix('+').filter(|_| text.len() < part.len()).unwrap_or(text))
 }
