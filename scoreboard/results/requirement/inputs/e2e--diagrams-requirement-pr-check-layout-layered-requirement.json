@@ -23,8 +23,8 @@
       "100": {"status":"refused","reason":"Error: termaid does not draw requirement diagrams.","score":0}
     },
     "vt-mermaid": {
-      "80": {"status":"rendered","drawn":{"width":68,"rows":31,"area":2108,"fits":true,"node_labels":13,"edge_labels":5,"arrows":3,"crossings":0,"bends":1},"score":100,"exact":{"crossings":0,"bends":1,"edge_cells":32,"beside_nodes":0,"violations":[]}},
-      "100": {"status":"rendered","drawn":{"width":68,"rows":31,"area":2108,"fits":true,"node_labels":13,"edge_labels":5,"arrows":3,"crossings":0,"bends":1},"score":100,"exact":{"crossings":0,"bends":1,"edge_cells":32,"beside_nodes":0,"violations":[]}}
+      "80": {"status":"rendered","drawn":{"width":68,"rows":31,"area":2108,"fits":true,"node_labels":13,"edge_labels":5,"arrows":3,"crossings":0,"bends":1},"score":100,"exact":{"crossings":0,"bends":1,"edge_cells":39,"beside_nodes":0,"violations":[]}},
+      "100": {"status":"rendered","drawn":{"width":68,"rows":31,"area":2108,"fits":true,"node_labels":13,"edge_labels":5,"arrows":3,"crossings":0,"bends":1},"score":100,"exact":{"crossings":0,"bends":1,"edge_cells":39,"beside_nodes":0,"violations":[]}}
     }
   }
 }
