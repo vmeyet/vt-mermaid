@@ -6,9 +6,10 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
-use crate::source::direction::Directions;
+use crate::source::direction::{Direction, Directions, UPPER_CASE};
+use crate::source::jison::{self, Step};
 use crate::source::lexer::exact::{keyword, keyword_then};
-use crate::source::lexer::{line_of, until};
+use crate::source::lexer::until;
 use crate::source::{is_space, is_word, unicode};
 
 /// A token kind, named after the grammar's.
@@ -82,15 +83,6 @@ pub(in crate::class) enum End {
     Lollipop,
 }
 
-/// The way the diagram's ranks go.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::class) enum Direction {
-    TB,
-    BT,
-    RL,
-    LR,
-}
-
 impl TokenKind for Kind {
     const FINISHED: Self = Self::End;
 
@@ -122,36 +114,7 @@ enum State {
     AccDescrMultiline,
 }
 
-/// What a rule does to the stack of states.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Step {
-    Stay,
-    Push(State),
-    Pop,
-    PopTwice,
-    /// Pops, then pushes.
-    Swap(State),
-    /// Pops and reads the same text again in the state below.
-    PopAndRead,
-}
-
-/// A rule that matched: how far it goes, the token it gives if any, and its step.
-#[derive(Debug, Clone, Copy)]
-struct Matched {
-    length: usize,
-    kind: Option<Kind>,
-    step: Step,
-}
-
-impl Matched {
-    const fn token(length: usize, kind: Kind, step: Step) -> Self {
-        Self { length, kind: Some(kind), step }
-    }
-
-    const fn skip(length: usize, step: Step) -> Self {
-        Self { length, kind: None, step }
-    }
-}
+type Matched = jison::Matched<Kind, State>;
 
 /// The keywords every state reads, in the rules' order, before the generic and backquoted rules.
 const KEYWORDS: [(&str, Kind); 6] = [
@@ -165,53 +128,15 @@ const KEYWORDS: [(&str, Kind); 6] = [
 
 const LINK_TARGETS: [&str; 4] = ["_self", "_blank", "_parent", "_top"];
 
-const DIRECTIONS: [(&str, Direction); 4] = [("TB", Direction::TB), ("BT", Direction::BT), ("RL", Direction::RL), ("LR", Direction::LR)];
-
 /// Every token of `text`, ending with one `End`; text no rule matches is an error.
-///
-/// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
-    let directions = Directions::exact(text, &DIRECTIONS);
-    let mut states = vec![State::Initial];
-    let mut position = 0;
-    let mut tokens = Vec::new();
-    let mut done = false;
-    while !done {
-        done = position == text.len();
-        let state = *states.last().unwrap_or(&State::Initial);
-        let Some(matched) = rule(state, text, position, &directions) else {
-            if done {
-                break;
-            }
-            return Err(Invalid::Unrecognized { line: line_of(text, position) });
-        };
-        tokens.extend(matched.kind.map(|kind| Token { kind, start: position, end: position + matched.length }));
-        position += matched.length;
-        step(&mut states, matched.step);
-    }
-    tokens.push(Token { kind: Kind::End, start: text.len(), end: text.len() });
-    Ok(tokens)
-}
-
-fn step(states: &mut Vec<State>, step: Step) {
-    let pop = |states: &mut Vec<State>| {
-        if states.len() > 1 {
-            states.pop();
-        }
-    };
-    match step {
-        Step::Stay => {}
-        Step::Push(state) => states.push(state),
-        Step::Pop | Step::PopAndRead => pop(states),
-        Step::PopTwice => {
-            pop(states);
-            pop(states);
-        }
-        Step::Swap(state) => {
-            pop(states);
-            states.push(state);
-        }
-    }
+    let directions = Directions::exact(text, &UPPER_CASE);
+    jison::tokens(
+        text,
+        State::Initial,
+        |state, position| Ok(rule(state, text, position, &directions)),
+        |line| Invalid::Unrecognized { line },
+    )
 }
 
 /// The first rule active in `state` that matches at `position`.
@@ -313,7 +238,7 @@ fn namespace(rest: &str) -> Option<Matched> {
     }
     match rest.as_bytes().first() {
         Some(b'{') => Some(Matched::token(1, Kind::StructStart, Step::Push(State::NamespaceBody))),
-        Some(b'}') => Some(Matched::skip(0, Step::PopAndRead)),
+        Some(b'}') => Some(Matched::skip(0, Step::Pop)),
         _ => None,
     }
 }

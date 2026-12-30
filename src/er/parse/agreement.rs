@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 use super::db::ErDiagram;
-use super::lexer::{Cardinality, Direction};
+use super::lexer::Cardinality;
 use super::{Limits, read};
 use crate::agreement::{assert_agrees, sanitized, text};
 
@@ -50,7 +50,7 @@ fn comparable(meaning: &Value) -> Vec<String> {
 }
 
 fn meaning_of(diagram: &ErDiagram) -> Vec<String> {
-    let mut lines = vec![format!("direction {}", direction(Some(diagram.direction)))];
+    let mut lines = vec![format!("direction {:?}", diagram.direction)];
     lines.extend(diagram.entities.iter().map(|entity| {
         let attributes: Vec<String> = entity
             .attributes
@@ -75,19 +75,14 @@ fn meaning_of(diagram: &ErDiagram) -> Vec<String> {
     }));
     lines.extend(diagram.subgraphs.iter().map(|subgraph| {
         let nodes: Vec<String> = subgraph.nodes.iter().map(|node| sanitized(node)).collect();
-        format!("subgraph {:?} {:?} {nodes:?} {}", sanitized(&subgraph.id), sanitized(&subgraph.title), direction(subgraph.direction))
+        format!(
+            "subgraph {:?} {:?} {nodes:?} {}",
+            sanitized(&subgraph.id),
+            sanitized(&subgraph.title),
+            subgraph.direction.map_or_else(|| "-".to_owned(), |direction| format!("{direction:?}"))
+        )
     }));
     lines
-}
-
-fn direction(direction: Option<Direction>) -> &'static str {
-    match direction {
-        None => "-",
-        Some(Direction::TB) => "TB",
-        Some(Direction::BT) => "BT",
-        Some(Direction::RL) => "RL",
-        Some(Direction::LR) => "LR",
-    }
 }
 
 fn cardinality(cardinality: Cardinality) -> &'static str {

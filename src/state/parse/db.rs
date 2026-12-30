@@ -4,10 +4,10 @@
 
 use std::collections::HashMap;
 
-use super::lexer::Direction;
 use super::{Invalid, Limits};
 use crate::error::Error;
 use crate::graph::containment::closes_cycle;
+use crate::source::direction::Direction;
 use crate::source::is_space;
 use crate::style::{self, Classes, Declarations, Style};
 

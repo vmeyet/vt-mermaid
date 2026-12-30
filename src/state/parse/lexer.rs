@@ -8,9 +8,10 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
-use crate::source::direction::Directions;
+use crate::source::direction::{Direction, Directions, LOWER_CASE};
+use crate::source::jison::{self, Step};
 use crate::source::lexer::ignoring_case::{keyword, keyword_then};
-use crate::source::lexer::{is_line_end, line_of, starts_with_ignoring_case, strip_prefix_ignoring_case, until};
+use crate::source::lexer::{is_line_end, starts_with_ignoring_case, strip_prefix_ignoring_case, until};
 use crate::source::{is_space, is_word};
 
 /// A token kind, named after the grammar's.
@@ -63,17 +64,6 @@ pub(super) enum Kind {
     Eof,
 }
 
-/// The direction a `direction` statement names, in the order the rules try them.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::state) enum Direction {
-    TB,
-    BT,
-    RL,
-    LR,
-}
-
-const DIRECTIONS: [(&str, Direction); 4] = [("tb", Direction::TB), ("bt", Direction::BT), ("rl", Direction::RL), ("lr", Direction::LR)];
-
 /// The marks that make a `state` a fork, a join or a choice, in the rules' order.
 const MARKS: [(&str, Kind); 6] = [
     ("<<fork>>", Kind::Fork),
@@ -116,38 +106,12 @@ enum Condition {
     FloatingNoteId,
 }
 
-/// What a rule does to the stack of states.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Step {
-    Stay,
-    Push(Condition),
-    Pop,
-    /// Pops, then pushes.
-    Swap(Condition),
-}
-
-/// A rule that matched: how far the match goes, the token it gives if any, where the token's text starts and ends
-/// after the match's start, and its step.
-#[derive(Debug, Clone, Copy)]
-struct Matched {
-    length: usize,
-    kind: Option<Kind>,
-    text: (usize, usize),
-    step: Step,
-}
+type Matched = jison::Matched<Kind, Condition>;
 
 impl Matched {
-    fn token(length: usize, kind: Kind, step: Step) -> Self {
-        Self { length, kind: Some(kind), text: (0, length), step }
-    }
-
-    fn skip(length: usize, step: Step) -> Self {
-        Self { length, kind: None, text: (0, 0), step }
-    }
-
     /// Mermaid's `processId`: a name holding `%%` ends before it, the comment read next; one starting with it gives
     /// no token and leaves the state as it is.
-    fn name(length: usize, match_text: &str, kind: Kind, step: Step) -> Self {
+    fn name(length: usize, match_text: &str, kind: Kind, step: Step<Condition>) -> Self {
         match match_text[..length].find("%%") {
             Some(0) => Self::skip(length, Step::Stay),
             Some(comment) => Self::token(comment, kind, step),
@@ -157,47 +121,9 @@ impl Matched {
 }
 
 /// Every token of `text`, ending with one `Eof`; text no rule matches is an error.
-///
-/// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     let index = Index::of(text);
-    let mut states = vec![Condition::Initial];
-    let mut position = 0;
-    let mut tokens = Vec::new();
-    let mut done = false;
-    while !done {
-        done = position == text.len();
-        let state = *states.last().unwrap_or(&Condition::Initial);
-        let Some(matched) = rule(state, &index, position)? else {
-            if done {
-                break;
-            }
-            return Err(Invalid::Unrecognized { line: line_of(text, position) });
-        };
-        tokens.extend(matched.kind.map(|kind| Token { kind, start: position + matched.text.0, end: position + matched.text.1 }));
-        position += matched.length;
-        step(&mut states, matched.step);
-    }
-    tokens.push(Token { kind: Kind::Eof, start: text.len(), end: text.len() });
-    Ok(tokens)
-}
-
-/// Jison never pops the initial state.
-fn step(states: &mut Vec<Condition>, step: Step) {
-    let pop = |states: &mut Vec<Condition>| {
-        if states.len() > 1 {
-            states.pop();
-        }
-    };
-    match step {
-        Step::Stay => {}
-        Step::Push(state) => states.push(state),
-        Step::Pop => pop(states),
-        Step::Swap(state) => {
-            pop(states);
-            states.push(state);
-        }
-    }
+    jison::tokens(text, Condition::Initial, |state, position| rule(state, &index, position), |line| Invalid::Unrecognized { line })
 }
 
 /// Where the text holds what some rules look for ahead of the token at hand, each list in order.
@@ -218,7 +144,7 @@ impl<'a> Index<'a> {
         let line_ends = text.match_indices(is_line_end).map(|(at, _)| at).collect();
         let braces = text.match_indices('{').map(|(at, _)| at).collect();
         let marks = MARKS.map(|(mark, _)| lower.match_indices(mark).map(|(at, _)| at).collect());
-        let directions = Directions::ignoring_case(text, &DIRECTIONS);
+        let directions = Directions::ignoring_case(text, &LOWER_CASE);
         Self { text, line_ends, braces, marks, directions }
     }
 
@@ -395,7 +321,7 @@ fn shared_tail(rest: &str) -> Option<Matched> {
     if let Some(length) = description(rest) {
         let trimmed = rest[..length].trim_matches(is_space);
         let start = length - rest[..length].trim_start_matches(is_space).len();
-        return Some(Matched { length, kind: Some(Kind::Descr), text: (start, start + trimmed.len()), step: Step::Stay });
+        return Some(Matched { length, kind: Some(Kind::Descr), text: start..start + trimmed.len(), step: Step::Stay });
     }
     if rest.starts_with("-->") {
         return Some(Matched::token(3, Kind::Arrow, Step::Stay));
@@ -433,7 +359,7 @@ fn in_state(index: &Index<'_>, position: usize) -> Result<Option<Matched>, Inval
         return Ok(Some(Matched::skip(length, Step::Stay)));
     }
     if let Some((kind, name_end, length)) = index.mark(position) {
-        return Ok(Some(Matched { length, kind: Some(kind), text: (0, name_end), step: Step::Pop }));
+        return Ok(Some(Matched { length, kind: Some(kind), text: 0..name_end, step: Step::Pop }));
     }
     if rest.starts_with('"') {
         return Ok(Some(Matched::skip(1, Step::Push(Condition::StateString))));
@@ -530,12 +456,12 @@ fn note_text(rest: &str) -> Option<Matched> {
     if rest[space..].starts_with(':') {
         let text = until(&rest[space + 1..], |char| matches!(char, ':' | '\n' | ';'));
         return (text > 0).then(|| Matched {
-            text: (utf16_units(rest, 2), space + 1 + text),
+            text: utf16_units(rest, 2)..space + 1 + text,
             ..Matched::token(space + 1 + text, Kind::NoteText, Step::Pop)
         });
     }
     let end = end_note(rest)?;
-    Some(Matched { text: (0, end - "end note".len()), ..Matched::token(end, Kind::NoteText, Step::Pop) })
+    Some(Matched { text: 0..end - "end note".len(), ..Matched::token(end, Kind::NoteText, Step::Pop) })
 }
 
 /// `[\s\S]*?\n\s*"end note"\b`: where the first `end note` starting a line, after spaces, ends.

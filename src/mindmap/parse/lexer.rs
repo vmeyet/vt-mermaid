@@ -7,8 +7,9 @@
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
 use crate::source::is_space;
+use crate::source::jison::{self, Step};
 use crate::source::lexer::ignoring_case::keyword;
-use crate::source::lexer::{is_line_end, line_of, starts_with_ignoring_case, until};
+use crate::source::lexer::{is_line_end, starts_with_ignoring_case, until};
 
 /// A token kind: the grammar's, a node being a topic here.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,31 +64,11 @@ enum State {
     Class,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Step {
-    Stay,
-    Push(State),
-    Pop,
-}
-
-#[derive(Debug, Clone, Copy)]
-struct Matched {
-    length: usize,
-    kind: Option<Kind>,
-    step: Step,
-}
+type Matched = jison::Matched<Kind, State>;
 
 impl Matched {
-    const fn token(length: usize, kind: Kind, step: Step) -> Self {
-        Self { length, kind: Some(kind), step }
-    }
-
-    const fn skip(length: usize, step: Step) -> Self {
-        Self { length, kind: None, step }
-    }
-
     /// A token of the text before the first character matching `stop`; none when that is no text.
-    fn run(rest: &str, stop: impl Fn(char) -> bool, kind: Kind, step: Step) -> Option<Self> {
+    fn run(rest: &str, stop: impl Fn(char) -> bool, kind: Kind, step: Step<State>) -> Option<Self> {
         Some(until(rest, stop)).filter(|&length| length > 0).map(|length| Self::token(length, kind, step))
     }
 }
@@ -98,33 +79,8 @@ const STARTS: [&str; 8] = ["-)", "(-", "))", ")", "((", "{{", "(", "["];
 const ENDS: [&str; 8] = ["))", ")", "]", "}}", "(-", "-)", "((", "("];
 
 /// Every token of `text`, ending with one `End`; text no rule matches is an error.
-///
-/// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
-    let mut states = vec![State::Initial];
-    let mut position = 0;
-    let mut tokens = Vec::new();
-    let mut done = false;
-    while !done {
-        done = position == text.len();
-        let Some(matched) = rule(*states.last().unwrap_or(&State::Initial), &text[position..]) else {
-            if done {
-                break;
-            }
-            return Err(Invalid::Unrecognized { line: line_of(text, position) });
-        };
-        tokens.extend(matched.kind.map(|kind| Token { kind, start: position, end: position + matched.length }));
-        position += matched.length;
-        match matched.step {
-            Step::Stay => {}
-            Step::Push(state) => states.push(state),
-            Step::Pop => {
-                states.pop();
-            }
-        }
-    }
-    tokens.push(Token { kind: Kind::End, start: text.len(), end: text.len() });
-    Ok(tokens)
+    jison::tokens(text, State::Initial, |state, position| Ok(rule(state, &text[position..])), |line| Invalid::Unrecognized { line })
 }
 
 /// The first rule of `state` matching at the start of `rest`.

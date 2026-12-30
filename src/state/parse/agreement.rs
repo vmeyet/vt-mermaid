@@ -6,9 +6,9 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 use super::db::{Shape, Side};
-use super::lexer::Direction;
 use super::{Diagram, Limits, read};
 use crate::agreement::{assert_agrees, sanitized, text};
+use crate::source::direction::Direction;
 
 /// Mermaid has no limit of its own on a state diagram.
 const MERMAID: Limits = Limits { nodes: usize::MAX, edges: usize::MAX };

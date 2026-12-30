@@ -1,8 +1,25 @@
 //! The `.*direction\s+XX[^\n]*` rule jison lexers share: a line naming a direction is one token from anywhere on it
-//! before that name, whatever else it holds.
+//! before that name, whatever else it holds; and the four names most of them take.
 
 use super::is_space;
 use super::lexer::{is_line_end, until};
+
+/// The way a diagram's ranks go, as every kind but the flowchart names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Direction {
+    TB,
+    BT,
+    RL,
+    LR,
+}
+
+/// In the order the rules look for them: a line naming several goes by the first of these.
+pub(crate) const UPPER_CASE: [(&str, Direction); 4] =
+    [("TB", Direction::TB), ("BT", Direction::BT), ("RL", Direction::RL), ("LR", Direction::LR)];
+
+/// [`UPPER_CASE`] for a lexer that ignores case.
+pub(crate) const LOWER_CASE: [(&str, Direction); 4] =
+    [("tb", Direction::TB), ("bt", Direction::BT), ("rl", Direction::RL), ("lr", Direction::LR)];
 
 /// Every `direction\s+XX` of a text, found once so a long line is not read again for each of its tokens.
 #[derive(Debug)]
