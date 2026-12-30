@@ -195,7 +195,6 @@ impl Label {
 
     /// `items` as written on lines of a list, a comma after each but the last: a line ends between two items, or inside one
     /// wider than the lines of `wrap`.
-    #[cfg(test)]
     pub(crate) fn listed(items: &[String], wrap: Wrap) -> Self {
         let last = items.len().saturating_sub(1);
         let item = |(index, item): (usize, &String)| {

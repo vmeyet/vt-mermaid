@@ -1,0 +1,34 @@
+---
+source: src/journey/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+          Web hook life cycle           
+                                        
+Darkoob                                 
+  Make preBuilt                         
+    5  ⬤ ⬤ ⬤ ⬤ ⬤  Darkoob user          
+  register slug                         
+    5  ⬤ ⬤ ⬤ ⬤ ⬤  Darkoob userf         
+                  deliberately          
+                  increasing the size of
+                  this label to check if
+                  distance between      
+                  legend and diagram is 
+                  maintained            
+  Map slug to a Prebuilt Job            
+    5  ⬤ ⬤ ⬤ ⬤ ⬤  Darkoob user          
+                                        
+External Service                        
+  set Darkoob slug as hook for an Event 
+    5  ⬤ ⬤ ⬤ ⬤ ⬤  admin Exjjjnjjjj      
+                  qwerty                
+  listen to the events                  
+    5  ⬤ ⬤ ⬤ ⬤ ⬤  External Service      
+  call darkoob endpoint                 
+    5  ⬤ ⬤ ⬤ ⬤ ⬤  External Service      
+                                        
+Darkoob                                 
+  check for inputs                      
+    5  ⬤ ⬤ ⬤ ⬤ ⬤  DarkoobAPI            
+  run the prebuilt job                  
+    5  ⬤ ⬤ ⬤ ⬤ ⬤  DarkoobAPI

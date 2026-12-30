@@ -145,6 +145,13 @@ Trip
 └── There
     ├── Walk
     └── Eat
+
+Journey
+
+Go to work     Score         Actors
+  Make tea     5  ⬤ ⬤ ⬤ ⬤ ⬤  Me
+  Go upstairs  3  ⬤ ⬤ ⬤      Me
+  Do work      1  ⬤          Me, Cat
 ```
 
 | Mermaid header | What you get |
@@ -158,11 +165,12 @@ Trip
 | `architecture-beta` | Services, junctions and groups, edges on the sides the source names |
 | `requirementDiagram` | Requirements and elements with their fields, relations named by their type, a crossed ring (`⊕`) at what contains |
 | `mindmap` | An outline: each topic under its parent, siblings in order, icons as symbols; a long text wraps |
+| `journey` | A row per task under its section: its score as a number and dots, then its actors; under its name when too narrow |
 | `timeline` | Periods side by side over their events, under their sections; one under the other when too wide or with `TD` |
 | `gitGraph` | A lane per branch, commits with their ids and tags, merges and cherry-picks; one commit per row when its texts do not fit across whole, or with `TB` or `BT` |
 | `gantt` | Tasks as bars on a time axis, done, active and critical told apart, milestones, sections and `vert` markers; long names wrapped, and over their bars when too narrow |
 
-Other kinds (`pie`, `xychart`, `journey`…) return `Error::Unsupported`.
+Other kinds (`pie`, `xychart`, `sankey`…) return `Error::Unsupported`.
 
 ## Features
 
@@ -308,7 +316,7 @@ Going over a limit is an `Error` you can match, never a panic.
 | `TooManyParticipants`, `TooManyMessages` | A sequence diagram over 50 participants or 1000 messages |
 | `TooManyEvents` | A timeline over 1000 sections, periods and events together |
 | `TooManyCommits`, `TooManyBranches` | A git graph over 1000 commits or 50 branches |
-| `TooManyTasks` | A gantt chart over 1000 tasks |
+| `TooManyTasks` | A gantt chart or a user journey over 1000 tasks |
 | `TooManyTopics` | A mindmap over 1000 topics |
 | `TooManyColumns` | A block diagram over 250 columns |
 | `TooManyClasses`, `TooManyStyledIds`, `TooManyDeclarations`, `TooManyNodeClasses` | Too many styles: over 200 classes, 200 ids in one statement, 100 declarations in one style, or 50 classes on one node |

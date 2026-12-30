@@ -1,0 +1,5 @@
+tests/journey/first-renewal.mmd
+corpus/journey/docs--intro-examples--L101.mmd
+corpus/journey/e2e--diagrams-journey-nightly-check-left-margin-150px.mmd
+corpus/journey/e2e--diagrams-journey-nightly-check-legend-diagram-spacing-long-labels.mmd
+corpus/journey/e2e--diagrams-journey-nightly-check-whitespace-wrapping-no-hyphens.mmd
