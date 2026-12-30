@@ -10,7 +10,7 @@ use serde_json::Value;
 
 use super::db::{Shape, Topic};
 use super::{Limits, parse};
-use crate::source::sanitized;
+use crate::agreement::sanitized;
 
 /// Mermaid has no limit of its own on a mindmap.
 const MERMAID: Limits = Limits { bytes: usize::MAX, topics: usize::MAX };

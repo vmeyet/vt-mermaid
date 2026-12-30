@@ -11,7 +11,7 @@ use serde_json::Value;
 use super::db::{Item, Placement, Sequence, Text};
 use super::lexer::Block;
 use super::{Limits, parse};
-use crate::source::sanitized;
+use crate::agreement::sanitized;
 
 /// Mermaid has no limit of its own on a sequence diagram.
 const MERMAID: Limits = Limits { bytes: usize::MAX, participants: usize::MAX, items: usize::MAX };

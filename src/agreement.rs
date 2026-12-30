@@ -1,0 +1,87 @@
+//! Agreement with mermaid itself on the corpus, from the oracle's committed results, as each kind's `agreement` test
+//! checks it: level A (accepts and refuses the same sources) and level B (the same meaning).
+
+use std::fs;
+use std::path::Path;
+
+use serde_json::Value;
+
+use crate::error::Error;
+use crate::source::entity;
+
+/// Reads every corpus diagram of `kind`, the name of its folder and of the oracle's results, and panics on every one
+/// where mermaid and `parse` disagree: one refuses it, or `ours`, what `parse` made of it, differs from `theirs`,
+/// the same lines out of the oracle's meaning.
+///
+/// A meaning may hold an `error`, where mermaid parses the source and fails on what it means.
+pub(crate) fn assert_agrees<T>(
+    kind: &str,
+    parse: impl Fn(&str) -> Result<T, Error>,
+    ours: impl Fn(&T) -> Vec<String>,
+    theirs: impl Fn(&Value) -> Vec<String>,
+) {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let verdicts = json(&root.join("oracle/results/parse.json"));
+    let meanings = json(&root.join(format!("oracle/results/{kind}.json")));
+    let folder = format!("{kind}/");
+    let cases: Vec<(&String, &Value)> =
+        verdicts["cases"].as_object().unwrap().iter().filter(|(path, _)| path.starts_with(&folder)).collect();
+    let disagreements: Vec<String> = cases
+        .iter()
+        .filter_map(|(path, verdict)| {
+            let source = fs::read_to_string(root.join("corpus").join(path)).unwrap();
+            let meaning = meanings["cases"].get(path);
+            assert_eq!(meaning.is_some(), verdict["accepted"].as_bool().unwrap(), "{path}: the oracle's results are of two runs");
+            match (meaning.filter(|meaning| meaning.get("error").is_none()), parse(&source)) {
+                (Some(meaning), Ok(read)) => {
+                    let (ours, theirs) = (ours(&read), theirs(meaning));
+                    let differ = || format!("B {path}:\n  mermaid {}\n  here    {}", missing(&theirs, &ours), missing(&ours, &theirs));
+                    (ours != theirs).then(differ)
+                }
+                (None, Err(_)) => None,
+                (Some(_), Err(error)) => Some(format!("A {path}: mermaid accepts, here {error:?}")),
+                (None, Ok(_)) => Some(format!("A {path}: mermaid refuses, here accepted")),
+            }
+        })
+        .collect();
+
+    assert!(!cases.is_empty(), "no corpus diagram of the kind {kind}");
+    assert!(disagreements.is_empty(), "{} of {} cases:\n{}", disagreements.len(), cases.len(), disagreements.join("\n"));
+}
+
+fn json(path: &Path) -> Value {
+    serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
+}
+
+/// The lines of `one` missing from `other`.
+fn missing(one: &[String], other: &[String]) -> String {
+    let missing: Vec<&str> = one.iter().filter(|line| !other.contains(line)).map(String::as_str).collect();
+    if missing.is_empty() { "(same lines, another order)".to_owned() } else { missing.join(" | ") }
+}
+
+/// A label as mermaid's DOMPurify leaves it, for comparing with the oracle: unknown tags dropped, entities decoded.
+pub(crate) fn sanitized(text: &str) -> String {
+    let mut untagged = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(open) = rest.find('<') {
+        let is_tag = rest[open + 1..].starts_with(|char: char| char.is_ascii_alphabetic() || char == '/');
+        if let Some(close) = rest[open..].find('>').filter(|_| is_tag) {
+            untagged.push_str(&rest[..open]);
+            rest = &rest[open + close + 1..];
+        } else {
+            untagged.push_str(&rest[..=open]);
+            rest = &rest[open + 1..];
+        }
+    }
+    untagged.push_str(rest);
+    entity::decoded(&untagged)
+}
+
+/// The text the oracle writes, `-` for none.
+pub(crate) fn text(value: &Value) -> String {
+    optional(value.as_str())
+}
+
+pub(crate) fn optional(text: Option<&str>) -> String {
+    text.map_or_else(|| "-".to_owned(), sanitized)
+}

@@ -106,6 +106,7 @@ Mindmaps do too, laid out and drawn by `outline`.
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
 | `title` | A diagram's title over its drawing: `label` wraps it, `Title` centres each line, a row between them and the drawing, and `Titled` is the canvas a kind drawn its own way draws on, under its title |
 | `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
+| `agreement` | Tests only: reads the corpus and the oracle's results, and lists where a kind's parser and mermaid differ |
 | `flowchart`, `state`, `class`, `er`, `requirement` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `containment`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
@@ -297,7 +298,7 @@ They share one shape, after the shared preparation:
 | `lexer` | Applies the rules of the kind's `.jison` grammar in their order, the first that matches winning, each start condition a state on a stack; its keywords come from `source::lexer`, `exact` or `ignoring_case` as the grammar is case-sensitive or not |
 | `grammar` | Reads the tokens top-down, accepting what mermaid's LALR parser accepts, and calls the db in the order its actions do |
 | `db` | Does what the kind's `*Db.ts` does with each statement |
-| `agreement` | A test comparing the parser with the [oracle](oracle/README.md) on every corpus input of the kind |
+| `agreement` | The kind's meaning as lines, ours and the [oracle](oracle/README.md)'s, for `crate::agreement` to compare on every corpus input of the kind |
 
 - Architecture diagrams and git graphs are read by a Langium grammar instead: its lexer has no start conditions, and its parser reads ahead (LL), as `grammar` does.
   The terminals every Langium grammar imports from `common.langium` (strings, `title` and accessibility captions, blanks and comments) and their value converters are in `source::lexer::langium`.
