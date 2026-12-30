@@ -180,12 +180,7 @@ fn ways(directions: &[parse::Direction]) -> Ways {
 
 fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
     Edge {
-        from,
-        to,
         label: Label::on_edge(&entity::decoded(&edge.label), Markup::Tags),
-        start_label: None,
-        end_label: None,
-        times: 1,
         kind: match edge.arrow.stroke {
             Stroke::Normal => LineKind::Light,
             Stroke::Thick => LineKind::Heavy,
@@ -193,8 +188,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         },
         start: head(edge.arrow.start),
         end: head(edge.arrow.end),
-        sides: None,
-        style: Style::default(),
+        ..Edge::between(from, to)
     }
 }
 

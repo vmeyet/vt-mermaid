@@ -139,6 +139,25 @@ pub(crate) struct Edge {
     pub(crate) style: Style,
 }
 
+impl Edge {
+    /// A light line from `from` to `to`, with no text, head nor style.
+    pub(crate) fn between(from: End, to: End) -> Self {
+        Self {
+            from,
+            to,
+            label: None,
+            start_label: None,
+            end_label: None,
+            times: 1,
+            kind: LineKind::Light,
+            start: Head::None,
+            end: Head::None,
+            sides: None,
+            style: Style::default(),
+        }
+    }
+}
+
 /// The side of its source an edge leaves through and the side of its target it joins, each the way out of its block.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct Sides {
@@ -226,13 +245,17 @@ impl Diagram {
         sideways(self.flow) || self.groups.iter().any(|group| sideways(group.flow))
     }
 
-    /// The direction ranks go in the group holding `end`.
-    pub(crate) fn flow_around(&self, end: End) -> Direction {
-        let container = match end {
+    /// The innermost group holding `end`.
+    pub(crate) fn container(&self, end: End) -> Option<usize> {
+        match end {
             End::Node(node) => self.nodes[node].group,
             End::Group(group) => self.groups[group].parent,
-        };
-        container.map_or(self.flow, |group| self.groups[group].flow)
+        }
+    }
+
+    /// The direction ranks go in the group holding `end`.
+    pub(crate) fn flow_around(&self, end: End) -> Direction {
+        self.container(end).map_or(self.flow, |group| self.groups[group].flow)
     }
 
     /// The direction ranks go in the innermost group holding both ends, which is where an edge between them is
@@ -249,11 +272,7 @@ impl Diagram {
 
     /// The groups holding `end`, the innermost first.
     fn holders(&self, end: End) -> impl Iterator<Item = usize> {
-        let container = match end {
-            End::Node(node) => self.nodes[node].group,
-            End::Group(group) => self.groups[group].parent,
-        };
-        std::iter::successors(container, |&group| self.groups[group].parent).take(self.groups.len() + 1)
+        std::iter::successors(self.container(end), |&group| self.groups[group].parent).take(self.groups.len() + 1)
     }
 
     pub(crate) fn name(&self, end: End) -> &str {

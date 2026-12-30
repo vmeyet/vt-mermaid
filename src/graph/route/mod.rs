@@ -111,12 +111,8 @@ pub(super) fn route(diagram: &Diagram, placement: &Placement, held: &BTreeSet<us
 
 /// The edges, those between close blocks first.
 fn nearest_first(diagram: &Diagram, placement: &Placement) -> Vec<usize> {
-    let rect = |end: End| match end {
-        End::Node(index) => placement.nodes[index],
-        End::Group(index) => placement.groups[index],
-    };
     let mut order: Vec<usize> = (0..diagram.edges.len()).collect();
-    order.sort_by_key(|&index| distance(rect(diagram.edges[index].from), rect(diagram.edges[index].to)));
+    order.sort_by_key(|&index| distance(placement.rect(diagram.edges[index].from), placement.rect(diagram.edges[index].to)));
     order
 }
 
@@ -131,10 +127,6 @@ fn laid(
     order: &[usize],
     budget: &mut Budget,
 ) -> Result<Result<(Vec<Route>, Grid), usize>, Error> {
-    let rect = |end: End| match end {
-        End::Node(index) => placement.nodes[index],
-        End::Group(index) => placement.groups[index],
-    };
     let mut grid = empty.clone();
     let mut trunks = Trunks::default();
     let mut routes: Vec<Option<Route>> = placement.loops.iter().map(|round| Some(round.as_ref()?.route.clone())).collect();
@@ -145,8 +137,8 @@ fn laid(
         let search = Search {
             grid: &grid,
             edge: cell(index),
-            from: rect(edge.from),
-            to: rect(edge.to),
+            from: placement.rect(edge.from),
+            to: placement.rect(edge.to),
             exit: joins[index].exit,
             entry: joins[index].entry,
             leaving: &trunks.ways_off(joins[index].exit.trunk),
@@ -189,10 +181,6 @@ const ROOM_AROUND_A_TITLE: [u16; 2] = [4, 2];
 /// best drawn straight down through there into a block of the group, or up out of one, with less room around it when no
 /// slot between such edges is as wide.
 fn titles(diagram: &Diagram, placement: &Placement, joins: &[Joins]) -> Vec<Rect> {
-    let rect = |end: End| match end {
-        End::Node(index) => placement.nodes[index],
-        End::Group(index) => placement.groups[index],
-    };
     let within = |inner: Rect, outer: Rect| {
         outer.x < inner.x
             && outer.y < inner.y
@@ -208,7 +196,7 @@ fn titles(diagram: &Diagram, placement: &Placement, joins: &[Joins]) -> Vec<Rect
             .iter()
             .zip(joins)
             .flat_map(|(edge, joins)| {
-                let (from, to) = (rect(edge.from), rect(edge.to));
+                let (from, to) = (placement.rect(edge.from), placement.rect(edge.to));
                 [crossing(from, to, joins.exit), crossing(to, from, joins.entry)]
             })
             .flatten()
@@ -264,15 +252,6 @@ pub(super) fn step_direction(from: Point, to: Point) -> Direction {
         Direction::Down
     } else {
         Direction::Up
-    }
-}
-
-pub(super) const fn opposite(direction: Direction) -> Direction {
-    match direction {
-        Direction::Up => Direction::Down,
-        Direction::Right => Direction::Left,
-        Direction::Down => Direction::Up,
-        Direction::Left => Direction::Right,
     }
 }
 

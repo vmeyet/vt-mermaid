@@ -9,7 +9,6 @@ use vt_canvas::{Direction, Point, Rect};
 
 use super::diagram::{Diagram, End, Head};
 use super::layout::Placement;
-use super::route::opposite;
 
 /// A border cell an edge goes through and the direction it travels there.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,14 +44,10 @@ struct Ends {
 
 /// The joins of every edge, in the edges' order.
 pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
-    let rect = |end: End| match end {
-        End::Node(index) => placement.nodes[index],
-        End::Group(index) => placement.groups[index],
-    };
     let mut joins: Vec<Joins> = Vec::with_capacity(diagram.edges.len());
     let mut sides: BTreeMap<(usize, usize, usize), Ends> = BTreeMap::new();
     for (index, edge) in diagram.edges.iter().enumerate() {
-        let (from, to) = (rect(edge.from), rect(edge.to));
+        let (from, to) = (placement.rect(edge.from), placement.rect(edge.to));
         if let Some(round) = round_the_frame(from, to, placement.lines[index], placement.labels[index]) {
             joins.push(round);
             continue;
@@ -63,13 +58,13 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
                 joins.push(looped(from, sides.from));
                 continue;
             }
-            Some(sides) => (sides.from, opposite(sides.to)),
+            Some(sides) => (sides.from, sides.to.opposite()),
             None if edge.from == edge.to => (flow, flow),
-            None => (heading(from, to, flow), opposite(heading(to, from, flow))),
+            None => (heading(from, to, flow), heading(to, from, flow).opposite()),
         };
         joins.push(Joins {
             exit: Join { heading: exit, cell: middle(from, exit), trunk: None },
-            entry: Join { heading: entry, cell: middle(to, opposite(entry)), trunk: None },
+            entry: Join { heading: entry, cell: middle(to, entry.opposite()), trunk: None },
         });
         if edge.from == edge.to {
             continue;
@@ -79,7 +74,7 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
             (
                 Waiting { edge: index, leaves: false, towards: along(entry, centre(from)) },
                 edge.to,
-                Side { rect: to, side: opposite(entry) },
+                Side { rect: to, side: entry.opposite() },
             ),
         ];
         for (waiting, block, side) in ends {
@@ -97,7 +92,9 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
     for ((.., side), Ends { mut waiting, lines }) in sides {
         let side = SIDES[side];
         waiting.sort_by_key(|end| (end.towards, end.edge));
-        let block = |end: &Waiting| if end.leaves { rect(diagram.edges[end.edge].from) } else { rect(diagram.edges[end.edge].to) };
+        let block = |end: &Waiting| {
+            if end.leaves { placement.rect(diagram.edges[end.edge].from) } else { placement.rect(diagram.edges[end.edge].to) }
+        };
         let Some(side) = waiting.first().map(block).map(|rect| Side { rect, side }) else { continue };
         let units = units(diagram, &waiting, side, placement.shares_ways);
         let towards: Vec<u16> = units.iter().map(|unit| unit.towards).collect();
@@ -159,10 +156,10 @@ fn looped(rect: Rect, side: Direction) -> Joins {
     let looping = Side { rect, side };
     let (centre, first, last) = looping.room();
     if first < centre && centre < last {
-        return Joins { exit: join(side, on(looping, centre - 1)), entry: join(opposite(side), on(looping, centre + 1)) };
+        return Joins { exit: join(side, on(looping, centre - 1)), entry: join(side.opposite(), on(looping, centre + 1)) };
     }
     let next = SIDES[(SIDES.iter().position(|&known| known == side).unwrap_or(0) + 1) % SIDES.len()];
-    Joins { exit: join(side, middle(rect, side)), entry: join(opposite(next), middle(rect, next)) }
+    Joins { exit: join(side, middle(rect, side)), entry: join(next.opposite(), middle(rect, next)) }
 }
 
 /// The joins with those of an edge going down or up through the room kept for its label moved under that room, as
@@ -170,10 +167,6 @@ fn looped(rect: Rect, side: Direction) -> Joins {
 /// An exit keeps a free cell from the other exits of its side; one it moves past while that one goes the other way
 /// moves to its other side, so the two lines do not cross.
 fn in_line_with_labels(joins: Vec<Joins>, diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
-    let rect = |end: End| match end {
-        End::Node(index) => placement.nodes[index],
-        End::Group(index) => placement.groups[index],
-    };
     let ends = |(edge, joins): (usize, &Joins)| {
         [EndCell { edge, leaves: true, cell: joins.exit.cell }, EndCell { edge, leaves: false, cell: joins.entry.cell }]
     };
@@ -181,7 +174,7 @@ fn in_line_with_labels(joins: Vec<Joins>, diagram: &Diagram, placement: &Placeme
     let mut moved = joins;
     for (index, edge) in diagram.edges.iter().enumerate() {
         let Some(room) = placement.labels[index] else { continue };
-        for (block, leaves) in [(rect(edge.from), true), (rect(edge.to), false)] {
+        for (block, leaves) in [(placement.rect(edge.from), true), (placement.rect(edge.to), false)] {
             let join = if leaves { moved[index].exit } else { moved[index].entry };
             let on_its_line = placement.lines[index] == Some(join.cell.x);
             if on_its_line || join.trunk.is_some() || matches!(join.heading, Direction::Left | Direction::Right) {
@@ -203,16 +196,12 @@ fn in_line_with_labels(joins: Vec<Joins>, diagram: &Diagram, placement: &Placeme
 /// `end` moved under `room` along `side`, with the exits it moves past while they go the other way moved to its other
 /// side; none when the side has no free cell there.
 fn under_label(end: EndCell, room: Rect, side: Range<u16>, others: &[EndCell], diagram: &Diagram, placement: &Placement) -> Vec<EndCell> {
-    let rect = |end: End| match end {
-        End::Node(index) => placement.nodes[index],
-        End::Group(index) => placement.groups[index],
-    };
     let middle = centre(room).x;
     let under = |label: Rect| (label.x..label.x + label.width).filter(|x| side.contains(x));
     let towards = |other: &EndCell| {
         let far = if other.leaves { diagram.edges[other.edge].to } else { diagram.edges[other.edge].from };
         let room = placement.labels[other.edge].filter(|label| under(*label).next().is_some());
-        room.map_or_else(|| centre(rect(far)).x, |room| centre(room).x)
+        room.map_or_else(|| centre(placement.rect(far)).x, |room| centre(room).x)
     };
     let would_cross = |other: &EndCell, x: u16| {
         let passed = (end.cell.x.min(x)..=end.cell.x.max(x)).contains(&other.cell.x);

@@ -13,6 +13,17 @@ pub(crate) enum Direction {
     LR,
 }
 
+impl Direction {
+    pub(crate) const fn flow(self) -> vt_canvas::Direction {
+        match self {
+            Self::TB => vt_canvas::Direction::Down,
+            Self::BT => vt_canvas::Direction::Up,
+            Self::RL => vt_canvas::Direction::Left,
+            Self::LR => vt_canvas::Direction::Right,
+        }
+    }
+}
+
 /// In the order the rules look for them: a line naming several goes by the first of these.
 pub(crate) const UPPER_CASE: [(&str, Direction); 4] =
     [("TB", Direction::TB), ("BT", Direction::BT), ("RL", Direction::RL), ("LR", Direction::LR)];

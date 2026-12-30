@@ -76,16 +76,21 @@ fn bends(drawing: &Drawing) -> usize {
     drawing.routes.iter().flat_map(turns).collect::<HashSet<_>>().len()
 }
 
+impl Drawing {
+    fn rect(&self, end: diagram::End) -> Rect {
+        match end {
+            diagram::End::Node(index) => self.nodes[index],
+            diagram::End::Group(index) => self.groups[index],
+        }
+    }
+}
+
 /// Cells a route runs straight through with a node it does not join right beside it: its line reads as a second
 /// border of that node.
 fn beside_nodes(diagram: &Diagram, drawing: &Drawing) -> usize {
-    let rect = |end| match end {
-        diagram::End::Node(index) => drawing.nodes[index],
-        diagram::End::Group(index) => drawing.groups[index],
-    };
     let mut cells = HashSet::new();
     for (edge, route) in diagram.edges.iter().zip(&drawing.routes) {
-        let ends = [rect(edge.from), rect(edge.to)];
+        let ends = [drawing.rect(edge.from), drawing.rect(edge.to)];
         let hugs = |near: Point| drawing.nodes.iter().any(|node| holds(*node, near) && !ends.contains(node));
         cells.extend(route.straight().filter(|&run| across(run).any(hugs)).map(|(cell, _)| cell));
     }
@@ -273,10 +278,6 @@ fn disjoint(first: Rect, second: Rect) -> bool {
 pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
     let diagram = &repeat::as_drawn(diagram, drawing);
     let rows = rows(&drawing.canvas);
-    let rect = |end| match end {
-        diagram::End::Node(index) => drawing.nodes[index],
-        diagram::End::Group(index) => drawing.groups[index],
-    };
     let mut found = Vec::new();
     for (index, (node, &node_rect)) in diagram.nodes.iter().zip(&drawing.nodes).enumerate() {
         let drawn: String =
@@ -302,7 +303,7 @@ pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
     }
     for (index, (edge, route)) in diagram.edges.iter().zip(&drawing.routes).enumerate() {
         let name = format!("edge {index} {} → {}", diagram.name(edge.from), diagram.name(edge.to));
-        let (from, to) = (rect(edge.from), rect(edge.to));
+        let (from, to) = (drawing.rect(edge.from), drawing.rect(edge.to));
         let (Some(&first), Some(&last)) = (route.cells.first(), route.cells.last()) else {
             found.push(format!("{name} has no cells"));
             continue;

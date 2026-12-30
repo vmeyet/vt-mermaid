@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use vt_canvas::{Direction, LineKind, Shape, Tip};
+use vt_canvas::{LineKind, Shape, Tip};
 
 use super::parse::{self, Class, ClassDiagram, End as RelationType, Limits, Member, Relation};
 use crate::error::Error;
@@ -23,7 +23,7 @@ pub(crate) fn read(prepared: &Prepared, _styles: Styles) -> Result<Diagram, Erro
 
 /// Classes first, then lollipops, then notes, each in the order the source names them.
 fn graph(diagram: &ClassDiagram) -> Diagram {
-    let flow = direction(diagram.direction);
+    let flow = diagram.direction.flow();
     let group_index: HashMap<&str, usize> =
         diagram.namespaces.iter().enumerate().map(|(index, namespace)| (namespace.id.as_str(), index)).collect();
     let group_of = |namespace: Option<&str>| namespace.and_then(|id| group_index.get(id).copied());
@@ -84,35 +84,19 @@ fn node(id: &str, text: &str, shape: Shape, group: Option<usize>) -> Node {
 fn edge(relation: &Relation, from: End, to: End) -> Edge {
     let text = |text: &str| Label::on_edge(&entity::decoded(text), Markup::Tags).filter(|_| text != "none");
     Edge {
-        from,
-        to,
         label: relation.label.as_deref().and_then(|label| Label::on_edge(&entity::decoded(label), Markup::TagsAndMarkdown)),
         start_label: text(&relation.from_text),
         end_label: text(&relation.to_text),
-        times: 1,
         kind: if relation.dotted { LineKind::Dashed } else { LineKind::Light },
         start: head(relation.from_end),
         end: head(relation.to_end),
-        sides: None,
-        style: Style::default(),
+        ..Edge::between(from, to)
     }
 }
 
 /// A dashed line without heads from a note to its class.
 fn note_link(note: End, class: End) -> Edge {
-    Edge {
-        from: note,
-        to: class,
-        label: None,
-        start_label: None,
-        end_label: None,
-        times: 1,
-        kind: LineKind::Dashed,
-        start: Head::None,
-        end: Head::None,
-        sides: None,
-        style: Style::default(),
-    }
+    Edge { kind: LineKind::Dashed, ..Edge::between(note, class) }
 }
 
 /// The head of each relation type, as UML draws it.
@@ -124,15 +108,6 @@ fn head(end: Option<RelationType>) -> Head {
         Some(RelationType::Aggregation) => Head::Tips(&[Tip::Diamond]),
         Some(RelationType::Dependency) => Head::Arrow,
         Some(RelationType::Lollipop) => Head::Tips(&[Tip::Ring]),
-    }
-}
-
-fn direction(direction: parse::Direction) -> Direction {
-    match direction {
-        parse::Direction::TB => Direction::Down,
-        parse::Direction::BT => Direction::Up,
-        parse::Direction::LR => Direction::Right,
-        parse::Direction::RL => Direction::Left,
     }
 }
 

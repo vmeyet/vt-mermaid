@@ -7,7 +7,7 @@ use vt_canvas::{Direction, Point, Rect};
 
 use super::grid::{Grid, Use};
 use super::trunk::Tap;
-use super::{Route, Straight, neighbour, opposite, step_direction};
+use super::{Route, Straight, neighbour, step_direction};
 use crate::cell::cell;
 use crate::error::Error;
 use crate::graph::budget::Budget;
@@ -104,7 +104,7 @@ impl Search<'_> {
             let (cell, heading, through) = self.cell_of(state);
             let past_the_room = if through { 0 } else { OUT_OF_ROOM };
             for direction in HEADINGS {
-                let Some(next) = neighbour(cell, direction).filter(|_| direction != opposite(heading)) else { continue };
+                let Some(next) = neighbour(cell, direction).filter(|_| direction != heading.opposite()) else { continue };
                 let finish = match joining.get(&next) {
                     Some(&tap) => self.joining_cost(cell, heading, direction, tap).map(|price| (past_the_room + price, Finish::Trunk(tap))),
                     None => self.arrival(cell, heading, next, direction).map(|price| (past_the_room + STEP + price, Finish::Border(next))),
@@ -156,7 +156,7 @@ impl Search<'_> {
         let past_the_tips = !within(tap.cell, self.from, self.straight.from);
         HEADINGS.into_iter().filter_map(move |heading| {
             let (arriving, leaving) = along.filter(|_| past_the_tips)?;
-            let free = heading != leaving && heading != opposite(arriving);
+            let free = heading != leaving && heading != arriving.opposite();
             free.then_some((tap.cell, heading, if arriving == leaving { JUNCTION } else { 0 }))
         })
     }
@@ -182,7 +182,7 @@ impl Search<'_> {
     /// A head goes on that cell, which its line then runs straight through; one without a head may turn there up or
     /// down, never sideways.
     fn arrival(&self, cell: Point, heading: Direction, next: Point, direction: Direction) -> Option<u32> {
-        let inward = sides(self.to, next).any(|side| side == opposite(direction)) && self.joinable(next);
+        let inward = sides(self.to, next).any(|side| side == direction.opposite()) && self.joinable(next);
         let turn = match (direction == heading, direction) {
             (true, _) => Some(0),
             (false, _) if self.straight.to > 0 => None,

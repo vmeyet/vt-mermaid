@@ -8,7 +8,6 @@ use vt_canvas::Direction;
 
 use super::{Extent, Kept, Offset};
 use crate::graph::diagram::Sides;
-use crate::graph::route::opposite;
 
 /// A link between two blocks, an edge's or an invisible one's, with the sides it names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -201,7 +200,7 @@ fn wanted(block: usize, here: Place, links: &[Link], at: &[Option<Place>], sidew
 /// Where a link's target goes from its source: past the side it leaves, and before the side it joins; a link
 /// leaving and joining sides facing the same way (`R` to `R`) turns back, so its target goes beside its source.
 fn step(sides: Sides, sideways: Sideways) -> Place {
-    let (out, into) = (unit(sides.from), unit(opposite(sides.to)));
+    let (out, into) = (unit(sides.from), unit(sides.to.opposite()));
     let step = Place { x: (out.x + into.x).clamp(-1, 1), y: (out.y + into.y).clamp(-1, 1) };
     let step = if step == (Place { x: 0, y: 0 }) { across(out) } else { step };
     match sideways {

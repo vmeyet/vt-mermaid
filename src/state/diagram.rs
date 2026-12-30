@@ -13,8 +13,7 @@ use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, 
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
 use crate::settings::{LongWords, Styles};
-use crate::source::Prepared;
-use crate::source::entity;
+use crate::source::{Prepared, direction, entity};
 use crate::style::Style;
 
 /// Cells of a fork or a join's bar at the least: room for a junction each side of the middle.
@@ -97,7 +96,7 @@ fn graph(state: &parse::Diagram, styles: Styles) -> Diagram {
     };
     let edges = state.edges.iter().filter_map(|edge| Some(self::edge(end(&edge.start)?, end(&edge.end)?, edge))).collect();
     let invisible = regions_in_turn(&groups);
-    let flow = direction(state.direction);
+    let flow = state.direction.flow();
     Diagram { nodes, groups, edges, invisible, flow, wrap: Wrap::wide(LongWords::Break), layout: Layout::Layered, title: None }
 }
 
@@ -142,7 +141,7 @@ fn noted_states(state: &parse::Diagram) -> HashMap<&str, Vec<&str>> {
 fn group(node: &parse::Node) -> Group {
     let kind = if node.shape == Some(Kind::Divider) { GroupKind::Region } else { GroupKind::Framed };
     let title = if kind == GroupKind::Framed { Label::single_line(&entity::decoded(&node.label), Markup::Tags) } else { Label::default() };
-    let flow = node.direction.map_or(Direction::Down, direction);
+    let flow = node.direction.map_or(Direction::Down, direction::Direction::flow);
     Group { id: node.id.clone(), title, parent: None, flow, kind }
 }
 
@@ -174,26 +173,10 @@ fn bar_length(state: &parse::Diagram, id: &str) -> u16 {
 /// A transition points at its target; a note's link has no head and is dashed.
 fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
     Edge {
-        from,
-        to,
         label: Label::on_edge(&entity::decoded(&edge.label), Markup::TagsAndMarkdown),
-        start_label: None,
-        end_label: None,
-        times: 1,
         kind: if edge.note { LineKind::Dashed } else { LineKind::Light },
-        start: Head::None,
         end: if edge.note { Head::None } else { Head::Arrow },
-        sides: None,
-        style: Style::default(),
-    }
-}
-
-fn direction(direction: parse::Direction) -> Direction {
-    match direction {
-        parse::Direction::TB => Direction::Down,
-        parse::Direction::BT => Direction::Up,
-        parse::Direction::LR => Direction::Right,
-        parse::Direction::RL => Direction::Left,
+        ..Edge::between(from, to)
     }
 }
 

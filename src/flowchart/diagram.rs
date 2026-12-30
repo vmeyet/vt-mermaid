@@ -114,12 +114,7 @@ impl Ends<'_> {
 /// Only a pointed head draws an arrow: an open, circle or cross end draws none.
 fn edge(from: End, to: End, edge: &parse::Edge, style: Style) -> Edge {
     Edge {
-        from,
-        to,
         label: Label::on_edge(&edge.text.shown(), edge.text.markup()),
-        start_label: None,
-        end_label: None,
-        times: 1,
         kind: match edge.link.stroke {
             Stroke::Thick => LineKind::Heavy,
             Stroke::Dotted => LineKind::Dashed,
@@ -127,8 +122,8 @@ fn edge(from: End, to: End, edge: &parse::Edge, style: Style) -> Edge {
         },
         start: if edge.link.arrow == Arrow::DoublePoint { Head::Arrow } else { Head::None },
         end: if matches!(edge.link.arrow, Arrow::Point | Arrow::DoublePoint) { Head::Arrow } else { Head::None },
-        sides: None,
         style,
+        ..Edge::between(from, to)
     }
 }
 

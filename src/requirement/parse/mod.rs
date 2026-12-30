@@ -9,7 +9,6 @@ mod lexer;
 
 use std::fmt;
 
-pub(super) use crate::source::direction::Direction;
 pub(super) use db::{Element, Relation, Requirement, RequirementDiagram};
 pub(super) use lexer::{RelationType, RiskLevel, VerifyType};
 

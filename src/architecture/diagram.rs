@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use vt_canvas::{Direction, LineKind, Shape};
+use vt_canvas::{Direction, Shape};
 
 use super::parse::{self, Alignment, ArchitectureDiagram, Axis, Icon, Limits, NodeKind, Side};
 use crate::error::{Error, MAX_EDGES};
@@ -108,17 +108,11 @@ fn tagged(icon: Option<&str>, title: &str) -> Vec<String> {
 fn edge(edge: &parse::Edge, from: End, to: End) -> Edge {
     let arrow = |end: &parse::End| if end.arrow { Head::Arrow } else { Head::None };
     Edge {
-        from,
-        to,
         label: edge.title.as_deref().map(|title| Label::single_line(&entity::decoded(title), Markup::Markdown)),
-        start_label: None,
-        end_label: None,
-        times: 1,
-        kind: LineKind::Light,
         start: arrow(&edge.from),
         end: arrow(&edge.to),
         sides: Some(Sides { from: side(edge.from.side), to: side(edge.to.side) }),
-        style: Style::default(),
+        ..Edge::between(from, to)
     }
 }
 

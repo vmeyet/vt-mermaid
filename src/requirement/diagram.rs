@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use vt_canvas::{Direction, LineKind, Shape, Tip};
+use vt_canvas::{LineKind, Shape, Tip};
 
 use super::parse::{self, Element, Limits, Relation, RelationType, Requirement, RequirementDiagram, RiskLevel, VerifyType};
 use crate::error::Error;
@@ -43,7 +43,7 @@ fn graph(diagram: &RequirementDiagram, styles: Styles) -> Diagram {
         groups: Vec::new(),
         edges,
         invisible: Vec::new(),
-        flow: direction(diagram.direction),
+        flow: diagram.direction.flow(),
         wrap: Wrap::wide(LongWords::Break),
         layout: Layout::Layered,
         title: None,
@@ -92,26 +92,11 @@ fn edge(relation: &Relation, from: End, to: End) -> Edge {
         _ => (LineKind::Dashed, Head::None, Head::Arrow),
     };
     Edge {
-        from,
-        to,
         label: Label::on_edge(&format!("<<{}>>", relation.relation_type.name()), Markup::None),
-        start_label: None,
-        end_label: None,
-        times: 1,
         kind,
         start,
         end,
-        sides: None,
-        style: Style::default(),
-    }
-}
-
-fn direction(direction: parse::Direction) -> Direction {
-    match direction {
-        parse::Direction::TB => Direction::Down,
-        parse::Direction::BT => Direction::Up,
-        parse::Direction::LR => Direction::Right,
-        parse::Direction::RL => Direction::Left,
+        ..Edge::between(from, to)
     }
 }
 

@@ -13,8 +13,7 @@ use crate::label::{Label, Wrap};
 use crate::markup::Markup;
 use crate::settings::LongWords;
 use crate::settings::Styles;
-use crate::source::Prepared;
-use crate::source::entity;
+use crate::source::{Prepared, direction, entity};
 use crate::style::Style;
 
 /// An ER diagram's labels read both tags and Markdown, as mermaid draws them.
@@ -28,7 +27,7 @@ pub(crate) fn read(prepared: &Prepared, _styles: Styles) -> Result<Diagram, Erro
 /// An entity named like a subgraph is that subgraph, as mermaid draws it; [`holders`] says
 /// which subgraph a subgraph or an entity belongs to.
 fn graph(diagram: &ErDiagram) -> Diagram {
-    let flow = direction(diagram.direction);
+    let flow = diagram.direction.flow();
     let group_index: HashMap<&str, usize> =
         diagram.subgraphs.iter().enumerate().map(|(index, subgraph)| (subgraph.id.as_str(), index)).collect();
     let listings: Vec<Listing<'_>> =
@@ -78,7 +77,7 @@ fn flows(diagram: &ErDiagram, parents: &[Option<usize>], flow: Direction) -> Vec
     (0..diagram.subgraphs.len())
         .map(|start| {
             let mut chain = std::iter::successors(Some(start), |&index| parents[index]);
-            chain.find_map(|index| diagram.subgraphs[index].direction.map(direction)).unwrap_or(flow)
+            chain.find_map(|index| diagram.subgraphs[index].direction.map(direction::Direction::flow)).unwrap_or(flow)
         })
         .collect()
 }
@@ -139,17 +138,11 @@ fn table_rows(row: &[String; 4], widths: [usize; 4]) -> Label {
 /// line.
 fn edge(relationship: &Relationship, from: End, to: End) -> Edge {
     Edge {
-        from,
-        to,
         label: Label::on_edge(&entity::decoded(&relationship.role), MARKUP),
-        start_label: None,
-        end_label: None,
-        times: 1,
         kind: if relationship.identifying { LineKind::Light } else { LineKind::Dashed },
         start: crow(relationship.from_cardinality),
         end: crow(relationship.to_cardinality),
-        sides: None,
-        style: Style::default(),
+        ..Edge::between(from, to)
     }
 }
 
@@ -162,15 +155,6 @@ fn crow(cardinality: Cardinality) -> Head {
         Cardinality::OneOrMore => Head::Tips(&[Tip::Fork, Tip::Bar]),
         Cardinality::ZeroOrMore => Head::Tips(&[Tip::Fork, Tip::Ring]),
         Cardinality::MdParent => Head::None,
-    }
-}
-
-fn direction(direction: parse::Direction) -> Direction {
-    match direction {
-        parse::Direction::TB => Direction::Down,
-        parse::Direction::BT => Direction::Up,
-        parse::Direction::LR => Direction::Right,
-        parse::Direction::RL => Direction::Left,
     }
 }
 

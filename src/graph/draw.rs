@@ -7,7 +7,7 @@ use super::diagram::{Diagram, Edge, Figure, GroupKind, Head};
 use super::edge_label::{self, EndLabels};
 use super::layout::Divider;
 use super::repeat;
-use super::route::{Route, opposite};
+use super::route::Route;
 use super::shape;
 use crate::cell::cell;
 use crate::error::{Error, MAX_CELLS};
@@ -172,7 +172,7 @@ fn draw_edge(canvas: &mut Canvas<Paint>, edge: &Edge, route: &Route, shared: &Ha
         canvas.path(pair, style.line_or(edge.kind), style.lines(Role::Edge)).unwrap_or_default();
     }
     let ends = [(edge.end, route.cells.iter().rev().copied().collect::<Vec<_>>(), route.arrival())];
-    let starts = [(edge.start, route.cells.iter().skip(1).copied().collect::<Vec<_>>(), opposite(route.departure()))];
+    let starts = [(edge.start, route.cells.iter().skip(1).copied().collect::<Vec<_>>(), route.departure().opposite())];
     for (head, cells, heading) in ends.into_iter().chain(starts) {
         for (&tip, &cell) in head.tips().iter().zip(&cells) {
             canvas.tip(cell, heading, tip, style.lines(Role::Edge));

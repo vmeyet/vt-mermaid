@@ -9,7 +9,6 @@ mod lexer;
 
 use std::fmt;
 
-pub(super) use crate::source::direction::Direction;
 pub(super) use db::{Attribute, Entity, ErDiagram, Relationship};
 pub(super) use lexer::Cardinality;
 
