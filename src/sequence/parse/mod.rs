@@ -15,14 +15,13 @@ pub(super) use arrow::{Arrow, Tip};
 pub(super) use db::{Item, Placement, Sequence};
 pub(super) use lexer::Block;
 
-use crate::error::{Error, MAX_MESSAGES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES};
+use crate::error::{Error, MAX_MESSAGES, MAX_PARTICIPANTS};
 use crate::source;
 use crate::source::cursor::Unexpected;
 
-/// Longest source, most participants and most items read before the diagram is refused.
+/// Most participants and most items read before the diagram is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Limits {
-    pub(super) bytes: usize,
     pub(super) participants: usize,
     /// Entries of mermaid's `messages`: messages, notes, activations, block starts, sections and ends.
     pub(super) items: usize,
@@ -30,15 +29,13 @@ pub(super) struct Limits {
 
 impl Limits {
     /// What `render` draws.
-    pub(super) const DRAWN: Self = Self { bytes: MAX_SOURCE_BYTES, participants: MAX_PARTICIPANTS, items: MAX_MESSAGES };
+    pub(super) const DRAWN: Self = Self { participants: MAX_PARTICIPANTS, items: MAX_MESSAGES };
 }
 
 /// Why mermaid would refuse a sequence diagram; lines are counted as mermaid counts them, once the front matter,
 /// directives and comment lines are left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Invalid {
-    /// The source does not open with `sequenceDiagram`.
-    NoDiagram,
     /// No rule of the lexer reads the text at that line.
     Unrecognized { line: usize },
     /// The grammar allows no such token there.
@@ -60,7 +57,6 @@ pub(super) enum Invalid {
 impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
             Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::Config { id } => write!(f, "the @{{ }} block of {id} is not valid YAML"),
@@ -88,18 +84,12 @@ impl From<Invalid> for Error {
 /// The sequence diagram in `source`, refused as mermaid refuses it or once it holds more than `limits` allow.
 #[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<Sequence, Error> {
-    if source.len() > limits.bytes {
-        return Err(Error::TooLong { bytes: source.len() });
-    }
-    read(&source::prepare(source), limits)
+    read(&source::prepared(source)?, limits)
 }
 
 /// The sequence diagram in `prepared`, refused as mermaid refuses it or once it holds more than `limits` allow.
 pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Sequence, Error> {
     let text = &prepared.text;
-    if !source::opens_with(text, "sequenceDiagram") {
-        return Err(Invalid::NoDiagram.into());
-    }
     let tokens = lexer::tokens(text)?;
     let statements = grammar::parse(text, &tokens)?;
     db::apply(statements, limits)
@@ -139,13 +129,6 @@ mod tests {
         let source = format!("{}loop\nend\n", messages(MAX_MESSAGES - 1));
 
         assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooManyMessages { messages: MAX_MESSAGES + 1 }));
-    }
-
-    #[test]
-    fn a_source_over_the_length_limit_is_refused_before_it_is_read() {
-        let source = format!("sequenceDiagram\n{}", " ".repeat(MAX_SOURCE_BYTES));
-
-        assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
     }
 
     #[test]

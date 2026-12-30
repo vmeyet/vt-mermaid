@@ -8,15 +8,15 @@
 use serde_json::Value;
 
 use super::db::Gantt;
-use super::{Limits, parse};
+use super::{Limits, read};
 use crate::agreement::{assert_agrees, sanitized};
 
 /// Mermaid has no limit of its own on a gantt chart.
-const MERMAID: Limits = Limits { bytes: usize::MAX, tasks: usize::MAX, steps: usize::MAX };
+const MERMAID: Limits = Limits { tasks: usize::MAX, steps: usize::MAX };
 
 #[test]
 fn the_parser_agrees_with_mermaid_on_the_corpus() {
-    assert_agrees("gantt", |source| parse(source, MERMAID), meaning_of, comparable);
+    assert_agrees("gantt", |prepared| read(prepared, MERMAID), meaning_of, comparable);
 }
 
 /// The oracle's meaning, each part one line, texts made comparable.

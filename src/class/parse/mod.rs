@@ -24,8 +24,6 @@ pub(super) use crate::graph::Limits;
 /// directives and comment lines are left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Invalid {
-    /// The source does not open with `classDiagram`.
-    NoDiagram,
     /// No rule of the lexer reads the text at that line.
     Unrecognized { line: usize },
     /// The grammar allows no such token there.
@@ -39,7 +37,6 @@ pub(super) enum Invalid {
 impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
             Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::NoClass { id } => write!(f, "there is no class {id}"),
@@ -63,18 +60,12 @@ impl From<Invalid> for Error {
 /// The class diagram in `source`, refused as mermaid refuses it or once it holds more than `limits` allow.
 #[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<ClassDiagram, Error> {
-    if source.len() > limits.bytes {
-        return Err(Error::TooLong { bytes: source.len() });
-    }
-    read(&source::prepare(source), limits)
+    read(&source::prepared(source)?, limits)
 }
 
 /// The diagram in `prepared`, refused as mermaid refuses it or once it holds more than `limits` allow.
 pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<ClassDiagram, Error> {
     let text = &prepared.text;
-    if !source::opens_with(text, "classDiagram") {
-        return Err(Invalid::NoDiagram.into());
-    }
     let tokens = lexer::tokens(text)?;
     grammar::parse(text, &tokens, db::Db::new(limits)).map(db::Db::into_diagram)
 }
@@ -82,7 +73,7 @@ pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<ClassD
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::error::{MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
+    use crate::error::{MAX_EDGES, MAX_NODES};
 
     fn classes(count: usize) -> String {
         format!("classDiagram\n{}", (0..count).map(|index| format!("  class C{index}\n")).collect::<String>())
@@ -119,13 +110,6 @@ mod tests {
         let source = format!("{}note for A \"n\"\n", relations(MAX_EDGES));
 
         assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooManyEdges { edges: MAX_EDGES + 1 }));
-    }
-
-    #[test]
-    fn a_source_over_the_length_limit_is_refused_before_it_is_read() {
-        let source = format!("classDiagram\n{}", " ".repeat(MAX_SOURCE_BYTES));
-
-        assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
     }
 
     #[test]

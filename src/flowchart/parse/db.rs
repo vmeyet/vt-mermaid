@@ -435,7 +435,7 @@ mod tests {
     use super::super::link;
     use super::*;
 
-    const LIMITS: Limits = Limits { bytes: usize::MAX, nodes: 10, edges: 10 };
+    const LIMITS: Limits = Limits { nodes: 10, edges: 10 };
 
     fn text(value: &str) -> Text {
         Text { value: value.to_owned(), kind: TextKind::String }

@@ -110,7 +110,7 @@ mod tests {
 
     #[test]
     fn sections_periods_and_events_count_towards_the_limit_but_a_title_does_not() {
-        let limits = Limits { events: 3, ..Limits::DRAWN };
+        let limits = Limits { events: 3 };
         let source = "timeline\n  title t\n  section s\n  p : e\n";
 
         assert!(parse(source, limits).is_ok());

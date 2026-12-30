@@ -11,28 +11,25 @@ use std::fmt;
 
 pub(super) use db::Topic;
 
-use crate::error::{Error, MAX_SOURCE_BYTES, MAX_TOPICS};
+use crate::error::{Error, MAX_TOPICS};
 use crate::source;
 use crate::source::cursor::Unexpected;
 
-/// Longest source, and most topics read before the mindmap is refused.
+/// Most topics read before the mindmap is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Limits {
-    pub(super) bytes: usize,
     pub(super) topics: usize,
 }
 
 impl Limits {
     /// What `render` draws.
-    pub(super) const DRAWN: Self = Self { bytes: MAX_SOURCE_BYTES, topics: MAX_TOPICS };
+    pub(super) const DRAWN: Self = Self { topics: MAX_TOPICS };
 }
 
 /// Why mermaid would refuse a mindmap; lines are counted as mermaid counts them, once the front matter, directives and
 /// comment lines are left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Invalid {
-    /// The source does not open with `mindmap`.
-    NoDiagram,
     /// No rule of the lexer reads the text at that line.
     Unrecognized { line: usize },
     /// The grammar allows no such token there.
@@ -46,7 +43,6 @@ pub(super) enum Invalid {
 impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
             Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::SecondRoot { text } => write!(f, "a mindmap has one root, and {text:?} is not indented under it"),
@@ -70,18 +66,12 @@ impl From<Invalid> for Error {
 /// The topics of the mindmap in `source`, refused as mermaid refuses it or once there are more than `limits` allow.
 #[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<Vec<Topic>, Error> {
-    if source.len() > limits.bytes {
-        return Err(Error::TooLong { bytes: source.len() });
-    }
-    read(&source::prepare(source), limits)
+    read(&source::prepared(source)?, limits)
 }
 
 /// The topics of the mindmap in `prepared`, refused as mermaid refuses it or once there are more than `limits` allow.
 pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Vec<Topic>, Error> {
     let text = &prepared.text;
-    if !source::opens_with(text, "mindmap") {
-        return Err(Invalid::NoDiagram.into());
-    }
     let statements = grammar::parse(text, &lexer::tokens(text)?)?;
     db::apply(statements, limits)
 }
@@ -89,6 +79,7 @@ pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Vec<To
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::error::MAX_SOURCE_BYTES;
 
     /// A mindmap of `count` topics, each under the one before it.
     fn nested(count: usize) -> String {
@@ -122,14 +113,10 @@ mod tests {
     }
 
     #[test]
-    fn a_source_over_the_length_limit_is_refused_before_it_is_read() {
-        let source = format!("mindmap\n{}", " ".repeat(MAX_SOURCE_BYTES));
-
-        assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
-    }
-
-    #[test]
     fn a_source_without_a_mindmap_header_is_invalid() {
-        assert_eq!(parse("flowchart LR\n  A --> B", Limits::DRAWN), Err(Invalid::NoDiagram.into()));
+        assert_eq!(
+            parse("flowchart LR\n  A --> B", Limits::DRAWN),
+            Err(Error::Invalid { reason: "unexpected \"flowchart LR\" on line 1".to_owned() })
+        );
     }
 }

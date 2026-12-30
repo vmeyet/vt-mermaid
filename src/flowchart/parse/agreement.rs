@@ -4,16 +4,16 @@
 use serde_json::Value;
 
 use super::db::TextKind;
-use super::{Flowchart, Limits, parse};
+use super::{Flowchart, Limits, parse, read};
 use crate::agreement::{assert_agrees, sanitized};
 use crate::error::Error;
 
 /// Mermaid's own limit, `maxEdges`, and no other, so the corpus is read as mermaid reads it.
-const MERMAID: Limits = Limits { bytes: usize::MAX, nodes: usize::MAX, edges: 500 };
+const MERMAID: Limits = Limits { nodes: usize::MAX, edges: 500 };
 
 #[test]
 fn the_parser_agrees_with_mermaid_on_the_corpus() {
-    assert_agrees("flowchart", |source| parse(source, MERMAID), meaning_of, comparable);
+    assert_agrees("flowchart", |prepared| read(prepared, MERMAID), meaning_of, comparable);
 }
 
 /// The parts of the oracle's meaning the parser keeps, each part one line, texts made comparable.

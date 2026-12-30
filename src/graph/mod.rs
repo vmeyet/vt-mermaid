@@ -20,7 +20,7 @@ use std::rc::Rc;
 use vt_canvas::{Canvas, Point, Rect};
 
 use crate::Paint;
-use crate::error::{Error, MAX_AREA, MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
+use crate::error::{Error, MAX_AREA, MAX_EDGES, MAX_NODES};
 use crate::label::Wrap;
 use crate::settings::Settings;
 use budget::Budget;
@@ -41,18 +41,17 @@ pub(crate) struct Drawing {
     pub(crate) wrap: Wrap,
 }
 
-/// Longest source, most nodes and most edges a graph's parser reads before it refuses the diagram; what each kind
+/// Most nodes and most edges a graph's parser reads before it refuses the diagram; what each kind
 /// counts as a node and an edge is its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Limits {
-    pub(crate) bytes: usize,
     pub(crate) nodes: usize,
     pub(crate) edges: usize,
 }
 
 impl Limits {
     /// What `render` draws.
-    pub(crate) const DRAWN: Self = Self { bytes: MAX_SOURCE_BYTES, nodes: MAX_NODES, edges: MAX_EDGES };
+    pub(crate) const DRAWN: Self = Self { nodes: MAX_NODES, edges: MAX_EDGES };
 }
 
 /// A graph whose source places its blocks itself, as a block diagram's grid does: no layers to work out.

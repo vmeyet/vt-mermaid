@@ -12,14 +12,13 @@ use std::fmt;
 pub(super) use db::{Block, BlockDiagram, Edge, Head, Shape, Stroke};
 pub(super) use lexer::Direction;
 
-use crate::error::{Error, MAX_COLUMNS, MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
+use crate::error::{Error, MAX_COLUMNS, MAX_EDGES, MAX_NODES};
 use crate::source;
 use crate::source::cursor::Unexpected;
 
 /// How much a block diagram may hold.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Limits {
-    pub(super) bytes: usize,
     /// Blocks: each named one, each composite and each column of a `space`.
     pub(super) nodes: usize,
     pub(super) edges: usize,
@@ -29,15 +28,13 @@ pub(super) struct Limits {
 
 impl Limits {
     /// What `render` reads.
-    pub(super) const DRAWN: Self = Self { bytes: MAX_SOURCE_BYTES, nodes: MAX_NODES, edges: MAX_EDGES, columns: MAX_COLUMNS };
+    pub(super) const DRAWN: Self = Self { nodes: MAX_NODES, edges: MAX_EDGES, columns: MAX_COLUMNS };
 }
 
 /// Why mermaid would refuse a block diagram; lines are counted as mermaid counts them, once the front matter,
 /// directives and comment lines are left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Invalid {
-    /// The source does not open with `block`.
-    NoDiagram,
     /// No rule of the lexer reads the text at that line.
     Unrecognized { line: usize },
     /// The grammar allows no such token there.
@@ -49,7 +46,6 @@ pub(super) enum Invalid {
 impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
             Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::Unstyled { id } => write!(f, "no block {id:?} to style"),
@@ -72,18 +68,12 @@ impl From<Invalid> for Error {
 /// The block diagram in `source`, refused as mermaid refuses it or once it holds more than `limits` allow.
 #[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<BlockDiagram, Error> {
-    if source.len() > limits.bytes {
-        return Err(Error::TooLong { bytes: source.len() });
-    }
-    read(&source::prepare(source), limits)
+    read(&source::prepared(source)?, limits)
 }
 
 /// The diagram in `prepared`, refused as mermaid refuses it or once it holds more than `limits` allow.
 pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<BlockDiagram, Error> {
     let text = &prepared.text;
-    if !source::opens_with(text, "block") {
-        return Err(Invalid::NoDiagram.into());
-    }
     let tokens = lexer::tokens(text)?;
     db::apply(grammar::parse(text, &tokens)?, limits)
 }
@@ -155,13 +145,6 @@ mod tests {
 
         assert_eq!(parse(&format!("block\n  columns {over}\n  a\n"), Limits::DRAWN), Err(Error::TooManyColumns { columns: over }));
         assert_eq!(parse(&format!("block\n  block:g:{over}\n    a\n  end\n"), Limits::DRAWN), Err(Error::TooManyColumns { columns: over }));
-    }
-
-    #[test]
-    fn a_source_over_the_length_limit_is_refused_before_it_is_read() {
-        let source = format!("block\n{}", " ".repeat(MAX_SOURCE_BYTES));
-
-        assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
     }
 
     #[test]

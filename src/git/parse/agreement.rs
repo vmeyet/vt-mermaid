@@ -5,15 +5,15 @@
 use serde_json::Value;
 
 use super::db::{CommitType, Direction, GitGraph};
-use super::{Limits, parse};
+use super::{Limits, read};
 use crate::agreement::{assert_agrees, sanitized};
 
 /// Mermaid has no limit of its own on a git graph.
-const MERMAID: Limits = Limits { bytes: usize::MAX, commits: usize::MAX, branches: usize::MAX };
+const MERMAID: Limits = Limits { commits: usize::MAX, branches: usize::MAX };
 
 #[test]
 fn the_parser_agrees_with_mermaid_on_the_corpus() {
-    assert_agrees("git", |source| parse(source, MERMAID), meaning_of, comparable);
+    assert_agrees("git", |prepared| read(prepared, MERMAID), meaning_of, comparable);
 }
 
 /// The oracle's meaning, each part one line, texts made comparable; the message mermaid makes up for a merge or a

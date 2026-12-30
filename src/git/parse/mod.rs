@@ -11,29 +11,26 @@ use std::fmt;
 
 pub(super) use db::{Commit, CommitType, Direction, GitGraph};
 
-use crate::error::{Error, MAX_BRANCHES, MAX_COMMITS, MAX_SOURCE_BYTES};
+use crate::error::{Error, MAX_BRANCHES, MAX_COMMITS};
 use crate::source;
 use crate::source::cursor::Unexpected;
 
-/// Longest source, and most commits and branches made before the git graph is refused.
+/// Most commits and branches made before the git graph is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Limits {
-    pub(super) bytes: usize,
     pub(super) commits: usize,
     pub(super) branches: usize,
 }
 
 impl Limits {
     /// What `render` draws.
-    pub(super) const DRAWN: Self = Self { bytes: MAX_SOURCE_BYTES, commits: MAX_COMMITS, branches: MAX_BRANCHES };
+    pub(super) const DRAWN: Self = Self { commits: MAX_COMMITS, branches: MAX_BRANCHES };
 }
 
 /// Why mermaid would refuse a git graph; lines are counted as mermaid counts them, once the front matter, directives
 /// and comment lines are left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Invalid {
-    /// The source does not open with `gitGraph`.
-    NoDiagram,
     /// No token type of the lexer reads the text at that line.
     Unrecognized {
         line: usize,
@@ -78,7 +75,6 @@ pub(super) enum Invalid {
 impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
             Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::BranchExists { branch } => write!(f, "the branch {branch:?} exists already"),
@@ -111,18 +107,12 @@ impl From<Invalid> for Error {
 /// The git graph in `source`, refused as mermaid refuses it or once it makes more than `limits` allow.
 #[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<GitGraph, Error> {
-    if source.len() > limits.bytes {
-        return Err(Error::TooLong { bytes: source.len() });
-    }
-    read(&source::prepare(source), limits)
+    read(&source::prepared(source)?, limits)
 }
 
 /// The git graph in `prepared`, refused as mermaid refuses it or once it makes more than `limits` allow.
 pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<GitGraph, Error> {
     let text = &prepared.text;
-    if !source::opens_with(text, "gitGraph") {
-        return Err(Invalid::NoDiagram.into());
-    }
     let statements = grammar::parse(text, &lexer::tokens(text)?)?;
     db::apply(statements, db::MainBranch::read(&prepared.config), limits)
 }
@@ -162,14 +152,10 @@ mod tests {
     }
 
     #[test]
-    fn a_source_over_the_length_limit_is_refused_before_it_is_read() {
-        let source = format!("gitGraph\n{}", " ".repeat(MAX_SOURCE_BYTES));
-
-        assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
-    }
-
-    #[test]
     fn a_source_without_a_git_graph_header_is_invalid() {
-        assert_eq!(parse("flowchart LR\n  A --> B", Limits::DRAWN), Err(Invalid::NoDiagram.into()));
+        assert_eq!(
+            parse("flowchart LR\n  A --> B", Limits::DRAWN),
+            Err(Error::Invalid { reason: "unrecognized text on line 2".to_owned() })
+        );
     }
 }

@@ -21,8 +21,6 @@ use crate::source::cursor::Unexpected;
 /// directives and comment lines are left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Invalid {
-    /// The source does not open with `architecture`.
-    NoDiagram,
     /// No token type of the lexer reads the text at that line.
     Unrecognized {
         line: usize,
@@ -58,7 +56,6 @@ pub(super) enum Invalid {
 impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
             Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::Taken { id } => write!(f, "the id {id:?} is already in use"),
@@ -86,18 +83,12 @@ impl From<Invalid> for Error {
 /// The architecture diagram in `source`, refused as mermaid refuses it or once it holds more than `limits` allow.
 #[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<ArchitectureDiagram, Error> {
-    if source.len() > limits.bytes {
-        return Err(Error::TooLong { bytes: source.len() });
-    }
-    read(&source::prepare(source), limits)
+    read(&source::prepared(source)?, limits)
 }
 
 /// The diagram in `prepared`, refused as mermaid refuses it or once it holds more than `limits` allow.
 pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<ArchitectureDiagram, Error> {
     let text = &prepared.text;
-    if !source::opens_with(text, "architecture") {
-        return Err(Invalid::NoDiagram.into());
-    }
     let tokens = lexer::tokens(text)?;
     db::apply(grammar::parse(text, &tokens)?, limits)
 }
@@ -105,7 +96,7 @@ pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Archit
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::error::{MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
+    use crate::error::{MAX_EDGES, MAX_NODES};
 
     fn services(count: usize) -> String {
         format!("architecture-beta\n{}", (0..count).map(|index| format!("  service s{index}\n")).collect::<String>())
@@ -154,15 +145,11 @@ mod tests {
     }
 
     #[test]
-    fn a_source_over_the_length_limit_is_refused_before_it_is_read() {
-        let source = format!("architecture-beta\n{}", " ".repeat(MAX_SOURCE_BYTES));
-
-        assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
-    }
-
-    #[test]
     fn a_source_without_an_architecture_header_is_invalid() {
-        assert_eq!(parse("flowchart LR\n  A --> B", Limits::DRAWN), Err(Invalid::NoDiagram.into()));
+        assert_eq!(
+            parse("flowchart LR\n  A --> B", Limits::DRAWN),
+            Err(Error::Invalid { reason: "unexpected \"flowchart\" on line 1".to_owned() })
+        );
         assert!(matches!(parse("architecture\n  service a", Limits::DRAWN), Err(Error::Invalid { .. })));
     }
 }

@@ -4,15 +4,15 @@
 use serde_json::Value;
 
 use super::db::{Shape, Topic};
-use super::{Limits, parse};
+use super::{Limits, read};
 use crate::agreement::{assert_agrees, sanitized};
 
 /// Mermaid has no limit of its own on a mindmap.
-const MERMAID: Limits = Limits { bytes: usize::MAX, topics: usize::MAX };
+const MERMAID: Limits = Limits { topics: usize::MAX };
 
 #[test]
 fn the_parser_agrees_with_mermaid_on_the_corpus() {
-    assert_agrees("mindmap", |source| parse(source, MERMAID), |topics| meaning_of(topics), comparable);
+    assert_agrees("mindmap", |prepared| read(prepared, MERMAID), |topics| meaning_of(topics), comparable);
 }
 
 /// The oracle's meaning, each topic one line, texts made comparable.

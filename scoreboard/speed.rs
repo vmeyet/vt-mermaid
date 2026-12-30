@@ -116,23 +116,7 @@ impl Outcome {
             Err(error) => Self {
                 name: format!("{error:?}").chars().take_while(char::is_ascii_alphanumeric).collect(),
                 invalid: matches!(error, Error::Invalid { .. }),
-                read_whole: !matches!(
-                    error,
-                    Error::TooLong { .. }
-                        | Error::TooManyNodes { .. }
-                        | Error::TooManyEdges { .. }
-                        | Error::TooManyParticipants { .. }
-                        | Error::TooManyMessages { .. }
-                        | Error::TooManyEvents { .. }
-                        | Error::TooManyCommits { .. }
-                        | Error::TooManyBranches { .. }
-                        | Error::TooManyTasks { .. }
-                        | Error::TooManyTopics { .. }
-                        | Error::TooManyClasses { .. }
-                        | Error::TooManyStyledIds { .. }
-                        | Error::TooManyDeclarations { .. }
-                        | Error::TooManyNodeClasses { .. }
-                ),
+                read_whole: !error.is_limit() || matches!(error, Error::TooLarge { .. } | Error::TooComplex),
             },
         }
     }

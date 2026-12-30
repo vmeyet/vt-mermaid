@@ -84,11 +84,16 @@ const HEADERS: [Header; 39] = [
     not_drawn("railroad"),
 ];
 
+/// The header `prepared` opens with, the first mermaid's detectors would find.
+fn header_of(prepared: &Prepared) -> Option<&'static Header> {
+    let text = source::from_header(&prepared.text);
+    HEADERS.iter().find(|header| text.starts_with(header.word))
+}
+
 impl Kind {
     /// The kind of diagram `prepared` holds; refused when it holds none drawn here.
     pub(crate) fn of(prepared: &Prepared) -> Result<Self, Error> {
-        let header = HEADERS.iter().find(|header| source::opens_with(&prepared.text, header.word));
-        match header {
+        match header_of(prepared) {
             Some(Header { kind: Some(kind), .. }) => Ok(*kind),
             Some(Header { kind: None, .. }) => Err(Error::Unsupported { kind: source::header(&prepared.text) }),
             None => Err(Error::Invalid { reason: "no diagram type matches the text".to_owned() }),
@@ -120,7 +125,7 @@ mod tests {
     use super::*;
 
     fn word(source: &str) -> Option<&'static str> {
-        HEADERS.iter().find(|header| source::opens_with(&source::prepare(source).text, header.word)).map(|header| header.word)
+        header_of(&source::prepare(source)).map(|header| header.word)
     }
 
     #[test]
@@ -135,7 +140,7 @@ mod tests {
         let of = |source: &str| Kind::of(&source::prepare(source)).map(|_| ());
 
         assert_eq!(of("pie\n  \"a\": 1"), Err(Error::Unsupported { kind: "pie".to_owned() }));
-        assert!(matches!(of("not a diagram"), Err(Error::Invalid { .. })));
+        assert_eq!(of("not a diagram"), Err(Error::Invalid { reason: "no diagram type matches the text".to_owned() }));
     }
 
     /// What a source holding a diagram of the kind `word` names says after its header.

@@ -5,15 +5,15 @@ use serde_json::Value;
 
 use super::db::{Arrow, Block, BlockDiagram, Head, Shape, Stroke};
 use super::lexer::Direction;
-use super::{Limits, parse};
+use super::{Limits, read};
 use crate::agreement::{assert_agrees, sanitized, text};
 
 /// Mermaid has no limit of its own on a block diagram.
-const MERMAID: Limits = Limits { bytes: usize::MAX, nodes: usize::MAX, edges: usize::MAX, columns: usize::MAX };
+const MERMAID: Limits = Limits { nodes: usize::MAX, edges: usize::MAX, columns: usize::MAX };
 
 #[test]
 fn the_parser_agrees_with_mermaid_on_the_corpus() {
-    assert_agrees("block", |source| parse(source, MERMAID), meaning_of, comparable);
+    assert_agrees("block", |prepared| read(prepared, MERMAID), meaning_of, comparable);
 }
 
 /// Mermaid's columns: `-1`, set by `columns auto`, and none both fit the blocks on one row.
