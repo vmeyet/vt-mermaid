@@ -19,8 +19,8 @@
       "100": {"status":"refused","reason":"rendered diagram is 129 columns wide, exceeding the strict budget of 100","score":0}
     },
     "termaid": {
-      "80": {"status":"rendered","drawn":{"width":87,"rows":28,"area":2436,"fits":false,"node_labels":5,"edge_labels":0,"arrows":7,"crossings":0,"bends":7},"score":76},
-      "100": {"status":"rendered","drawn":{"width":99,"rows":19,"area":1881,"fits":true,"node_labels":5,"edge_labels":0,"arrows":7,"crossings":0,"bends":7},"score":96}
+      "80": {"status":"rendered","drawn":{"width":87,"rows":28,"area":2436,"fits":false,"node_labels":4,"edge_labels":0,"arrows":7,"crossings":0,"bends":7},"score":76},
+      "100": {"status":"rendered","drawn":{"width":99,"rows":19,"area":1881,"fits":true,"node_labels":4,"edge_labels":0,"arrows":7,"crossings":0,"bends":7},"score":96}
     },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":37,"rows":32,"area":1184,"fits":true,"node_labels":4,"edge_labels":0,"arrows":6,"crossings":1,"bends":5},"score":87,"exact":{"crossings":1,"bends":10,"edge_cells":112,"beside_nodes":0,"violations":[]}},

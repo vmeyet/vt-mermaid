@@ -19,7 +19,7 @@
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Bob()/|-()Bob: Self-ref reverse dual central\"","score":0}
     },
     "termaid": {
-      "80": {"status":"rendered","drawn":{"width":80,"rows":38,"area":3040,"fits":true,"node_labels":3,"edge_labels":6,"arrows":7,"crossings":0,"bends":4},"score":83},
+      "80": {"status":"rendered","drawn":{"width":80,"rows":38,"area":3040,"fits":true,"node_labels":3,"edge_labels":7,"arrows":7,"crossings":0,"bends":4},"score":87},
       "100": {"status":"rendered","drawn":{"width":96,"rows":30,"area":2880,"fits":true,"node_labels":3,"edge_labels":8,"arrows":7,"crossings":0,"bends":4},"score":91}
     },
     "vt-mermaid": {

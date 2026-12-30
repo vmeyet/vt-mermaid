@@ -11,16 +11,16 @@
       "100": {"status":"rendered","drawn":{"width":125,"rows":18,"area":2250,"fits":false,"node_labels":3,"edge_labels":5,"arrows":3,"crossings":0,"bends":0},"score":80}
     },
     "mermaid-ascii": {
-      "80": {"status":"rendered","drawn":{"width":66,"rows":19,"area":1254,"fits":true,"node_labels":3,"edge_labels":5,"arrows":2,"crossings":0,"bends":0},"score":95},
-      "100": {"status":"rendered","drawn":{"width":66,"rows":19,"area":1254,"fits":true,"node_labels":3,"edge_labels":5,"arrows":2,"crossings":0,"bends":0},"score":95}
+      "80": {"status":"rendered","drawn":{"width":66,"rows":19,"area":1254,"fits":true,"node_labels":3,"edge_labels":5,"arrows":3,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":66,"rows":19,"area":1254,"fits":true,"node_labels":3,"edge_labels":5,"arrows":3,"crossings":0,"bends":0},"score":100}
     },
     "mermaid-text": {
       "80": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Charlie()--x()Alice: Circles at both ends with cross arrow (RTL)\"","score":0},
       "100": {"status":"refused","reason":"parse error: unrecognised sequence diagram line: \"Charlie()--x()Alice: Circles at both ends with cross arrow (RTL)\"","score":0}
     },
     "termaid": {
-      "80": {"status":"rendered","drawn":{"width":80,"rows":44,"area":3520,"fits":true,"node_labels":3,"edge_labels":5,"arrows":2,"crossings":0,"bends":0},"score":95},
-      "100": {"status":"rendered","drawn":{"width":97,"rows":28,"area":2716,"fits":true,"node_labels":3,"edge_labels":5,"arrows":2,"crossings":0,"bends":0},"score":95}
+      "80": {"status":"rendered","drawn":{"width":80,"rows":44,"area":3520,"fits":true,"node_labels":3,"edge_labels":5,"arrows":3,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":97,"rows":28,"area":2716,"fits":true,"node_labels":3,"edge_labels":5,"arrows":3,"crossings":0,"bends":0},"score":100}
     },
     "vt-mermaid": {
       "80": {"status":"rendered","drawn":{"width":72,"rows":27,"area":1944,"fits":true,"node_labels":3,"edge_labels":5,"arrows":3,"crossings":0,"bends":0},"score":100},

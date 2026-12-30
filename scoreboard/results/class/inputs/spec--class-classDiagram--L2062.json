@@ -15,8 +15,8 @@
       "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'classDiagram'. Supported types: 'graph' or 'flow","score":0}
     },
     "mermaid-text": {
-      "80": {"status":"rendered","drawn":{"width":47,"rows":12,"area":564,"fits":true,"node_labels":3,"edge_labels":0,"arrows":1,"crossings":1,"bends":7},"score":93},
-      "100": {"status":"rendered","drawn":{"width":47,"rows":12,"area":564,"fits":true,"node_labels":3,"edge_labels":0,"arrows":1,"crossings":1,"bends":7},"score":93}
+      "80": {"status":"rendered","drawn":{"width":47,"rows":12,"area":564,"fits":true,"node_labels":3,"edge_labels":0,"arrows":1,"crossings":1,"bends":3},"score":93},
+      "100": {"status":"rendered","drawn":{"width":47,"rows":12,"area":564,"fits":true,"node_labels":3,"edge_labels":0,"arrows":1,"crossings":1,"bends":3},"score":93}
     },
     "termaid": {
       "80": {"status":"rendered","drawn":{"width":18,"rows":10,"area":180,"fits":true,"node_labels":1,"edge_labels":0,"arrows":1,"crossings":0,"bends":0},"score":67},
