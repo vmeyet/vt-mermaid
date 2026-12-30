@@ -1,13 +1,6 @@
 //! The title a drawing must show over the diagram: the front matter's.
 
-use crate::expected::Kind;
-
-impl Kind {
-    /// Whether mermaid draws the front matter's title over this kind.
-    fn titled(self) -> bool {
-        !matches!(self, Self::Block | Self::Architecture)
-    }
-}
+use crate::kind::Kind;
 
 /// The front matter's title of `source`, its top-level key, none when `kind` draws none or a `title` statement is drawn instead. Only a value
 /// on the line of its key is read, which every titled diagram with a node has.

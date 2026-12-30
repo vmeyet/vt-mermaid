@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 use vt_mermaid::Error;
 
-use crate::expected::Kind;
+use crate::kind::Kind;
 
 /// Inputs faster than this are timed again, keeping the fastest run, so noise does not hide the spread.
 const RETRY_UNDER: Duration = Duration::from_millis(50);

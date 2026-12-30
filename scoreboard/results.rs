@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::expected::{Expected, Kind};
+use crate::expected::Expected;
+use crate::kind::Kind;
 use crate::metrics::{Drawn, Metrics, float};
 use crate::tool::{Status, Tool};
 

@@ -5,7 +5,7 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use crate::expected::Kind;
+use crate::kind::Kind;
 use crate::tool::{Status, Tool};
 
 /// How many inputs of one corpus kind each tool drew.

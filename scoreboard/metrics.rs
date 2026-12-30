@@ -3,7 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::counts::counted_arrows;
-use crate::expected::{Crossings, Expected, Heads, Kind};
+use crate::expected::Expected;
+use crate::kind::{Crossings, Heads, Kind};
 use crate::lines::{self, BOTTOM_LEFT, BOTTOM_RIGHT, CROSSINGS, Lines, TOP_LEFT, TOP_RIGHT};
 use crate::tool::{Run, Status};
 
