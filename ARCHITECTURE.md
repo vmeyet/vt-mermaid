@@ -701,11 +701,10 @@ Colours are read as `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa`, `rgb(…)`, `rgba(�
 - Edges a reader could not tell apart are drawn as one line with their count on it, `──×4──►` (`graph::repeat`): the same ends the same way round, line kind, colour, heads and sides, and no text.
   A flowchart's circle and cross ends and its link lengths draw nothing, so they tell no edge apart.
 - mermaid keeps every repeat of the kinds drawn as a graph and draws a line for each; mermaid 12 alone drops an architecture diagram's, mermaid 13 draws them.
-- The count is an edge label (`Edge::times` says how many edges it stands for), so the layout keeps its room, but it is drawn in the role and the colour of its line.
+- The count is an edge label (`Edge::times` says how many edges it stands for), so the layout keeps its room, but it is drawn as a `Symbol::Times`, `x` in ASCII, and its number, in the role and the colour of its line.
   It cuts a line going sideways; a line going down or up stays whole, the count right of it, as beside a loop or on the outer side of a pair.
 - Edges with a text at their middle or at an end are never counted: each keeps its label, and those sharing a trunk at both ends still are one line.
 - A count never refuses a drawing: when no counted one is found, the steps left go to one with a line for each repeat (`repeat::drawn`).
-- A canvas writes text as it is, so the `×` of a count stays `×` in ASCII.
 
 ### Layout
 
