@@ -9,6 +9,7 @@ use super::acyclic::closing;
 use super::layered::{Link, Room, Span};
 use super::{Extent, Kept, Offset};
 use crate::graph::diagram::{Diagram, End, Figure};
+use crate::graph::repeat;
 
 /// Cells across the two lines, a free one between them.
 const LINES: i32 = 3;
@@ -30,16 +31,16 @@ pub(super) enum Edges {
     /// An invisible link.
     None,
     One(usize),
-    /// One standing for several, its count beside its line.
+    /// One standing for several without a text, its count beside its line.
     Counted(usize),
     /// On the first line and on the second.
     Pair(usize, usize),
 }
 
-/// `joining`, going down or up, with room for the count of its edge right of its line when it stands for several.
+/// `joining`, going down or up, with room for the count of its edge right of its line when that is all its label.
 pub(super) fn beside_its_count(diagram: &Diagram, joining: Joining) -> Joining {
     let Edges::One(edge) = joining.edges else { return joining };
-    if diagram.edges[edge].times == 1 {
+    if !repeat::shows_only_its_count(&diagram.edges[edge]) {
         return joining;
     }
     let room = Room { span: Span { length: 1, breadth: 1 + beside_the_line(diagram, edge) }, port: 0 };

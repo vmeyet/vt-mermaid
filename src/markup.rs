@@ -28,7 +28,7 @@ pub(crate) struct Marked {
 }
 
 /// What a label's markup sets on one of its characters: its emphasis, and whether it is inside `<code>`.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub(crate) struct Mark {
     pub(crate) emphasis: Emphasis,
     pub(crate) code: bool,

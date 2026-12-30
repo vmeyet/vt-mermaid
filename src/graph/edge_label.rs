@@ -8,6 +8,7 @@ use vt_canvas::{Direction, Point, Rect};
 use super::diagram::Diagram;
 use super::holds;
 use super::layout::Placement;
+use super::repeat;
 use super::route::{Grid, Route, Use, neighbour, step_direction};
 use crate::label::Label;
 
@@ -27,7 +28,7 @@ pub(super) struct EndLabels {
 /// A label left without room tries again once every other is placed, and may then stand past the lines hugging its
 /// edge, or beside its arrow.
 /// A loop's label has the place the layout gave it with the loop.
-/// The count of an edge standing for several goes across a horizontal run or right beside a vertical one, else as a label.
+/// A count alone goes across a horizontal run or right beside a vertical one, else as a label.
 pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, placement: &Placement) -> Vec<Option<Rect>> {
     let mut grid = grid.clone();
     let kept = &placement.labels;
@@ -43,7 +44,7 @@ pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, placement:
             block(grid, rect);
             return Some(rect);
         }
-        let count = (diagram.edges[index].times > 1).then(|| count_spot(grid, &routes[index], width, kept)).flatten();
+        let count = repeat::shows_only_its_count(&diagram.edges[index]).then(|| count_spot(grid, &routes[index], width, kept)).flatten();
         let rect = count.or_else(|| spot(grid, &routes[index], width, kept, reach))?;
         block(grid, rect);
         Some(rect)
