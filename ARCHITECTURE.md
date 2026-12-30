@@ -486,6 +486,8 @@ mermaid's gantt reads dates with dayjs and labels its axis with d3, both in loca
   A date reads only when writing it gives the text back, as dayjs's strict mode checks, and no text reads as none; a date the format leaves out is 1970-01-01, where dayjs takes today's.
   A `dateFormat` holding a dayjs token not ported (`Q`, `w`, `W`, `z`, `Z`, `k`, `L`, `l`, a lone `Y`) is `Error::Invalid`.
 - `excludes` walks a task's days one at a time, as mermaid's `checkTaskDates` does, each excluded day (`weekends` from the `weekend` day, a weekday named, a date written as `dateFormat` or `YYYY-MM-DD`, unless `includes` keeps it) pushing its end a day later.
+  Days no word can name are passed over at once, each still counted as a step: from 366 days left, up to the next day skipped in the year, found once for each of the 14 kinds of year, by its first weekday and its length.
+  A year a word may name, by its number or by its seconds since 1970 under `X` or `x`, is looked up day by day, as is a shorter walk.
   Each day walked is a step of `max_steps` (`TooComplex`), and an end pushed over 10000 days is `Error::Invalid`, as mermaid throws there.
 
 ### Gantt axis
@@ -1050,6 +1052,8 @@ The slowest of each:
 | 500 periods of one event, too wide across | Drawn down | 1.4 ms |
 | 1000 commits on 50 branches, tagged commits merged into `main` in turn, too wide across | Drawn down | 2.9 ms |
 | 1000 tasks one after the other, weekends excluded, in 20 sections, at 200 columns | Drawn | 1.6 ms |
+| A task over 7500 years, 2.7 million days, one of them excluded | Drawn | About 1 ms |
+| The same with a day excluded every year | Drawn | About 3 ms |
 
 ### In WebAssembly
 
@@ -1111,7 +1115,8 @@ Runs so far:
 | Git graph parser | 5 min | 8.6 million | None |
 | Gantt parser | 5 min | 3.4 million | A name read in a date, holding a sign below `0`, overflowed in `date_format` within seconds: mended before the run |
 | Gantt parser, once it reads dates as `new Date` does | 5 min | 0.39 million | None |
-| `render`, seeded with gantt charts | 5 min | 0.06 million | None; a chart walking 3 million excluded days takes 0.7 s in a release build, within `max_steps` |
+| Gantt parser, seeded with long `excludes`, 5 s an input | 5 min | 0.06 million | None |
+| `render`, seeded with gantt charts | 5 min | 0.06 million | None; a chart walking 3 million days for its `excludes` took 0.7 s in a release build, mended since |
 | Flowchart, state, class and ER parsers, once at mermaid 12.4.1 | 4 min each | 3.1 million | None |
 | `render`, seeded with flowcharts, state and ER diagrams, once at mermaid 12.4.1 | 4 min each | 0.27 million | None |
 

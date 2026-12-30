@@ -315,6 +315,12 @@ fn gantt_at_the_limit() -> Result<Canvas<Paint>, Error> {
     vt_mermaid::render(black_box(&format!("gantt\n  excludes weekends\n  Task 0 : t0, 2014-01-01, 1d\n{tasks}")), 200)
 }
 
+/// A task over 7500 years with a day excluded: once, or every year as its format writes none.
+#[divan::bench(args = ["YYYY-MM-DD", "MM-DD"], sample_count = 3, sample_size = 1)]
+fn gantt_over_long_excludes(format: &str) -> Result<Canvas<Paint>, Error> {
+    render(&format!("gantt\n  dateFormat {format}\n  excludes 2014-01-10 01-10\n  Long : 2014-01-06, 90000M\n"))
+}
+
 fn grid_of_blocks(target: impl Fn(usize) -> usize) -> String {
     let blocks: String = (0..MAX_NODES).map(|index| format!("  b{index}[\"Block {index}\"]\n")).collect();
     let edges: String = (0..MAX_EDGES).map(|index| format!("  b{index} --> b{}\n", target(index))).collect();

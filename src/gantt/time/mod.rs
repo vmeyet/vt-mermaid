@@ -10,4 +10,4 @@ mod excludes;
 pub(super) use axis_format::label;
 pub(super) use date::{DAY, Duration, Time, Unit, ceil_multiple};
 pub(super) use date_format::DateFormat;
-pub(super) use excludes::{Excludes, Pushed, Weekend};
+pub(super) use excludes::{Excludes, Pushed, SkippedDays, Weekend};

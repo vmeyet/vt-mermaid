@@ -14,7 +14,8 @@ const LATEST_MILLIS: i64 = days_from_civil(LAST_YEAR + 1, 1, 1) * DAY - 1;
 /// Furthest year a month may carry into before its days are counted, so the count never overflows.
 const FURTHEST_CARRIED_YEAR: i64 = 4 * LAST_YEAR;
 
-const WEEKDAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/// The days' English names, from Sunday.
+pub(crate) const WEEKDAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS: [&str; 12] =
     ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -105,6 +106,11 @@ impl Time {
     /// The day of the year, 1 for January 1st.
     pub(crate) fn day_of_year(self) -> i64 {
         self.0.div_euclid(DAY) - days_from_civil(self.civil().year, 1, 1) + 1
+    }
+
+    /// The days from this one to December 31st, both counted.
+    pub(crate) fn days_left_in_year(self) -> i64 {
+        days_from_civil(self.civil().year + 1, 1, 1) - self.0.div_euclid(DAY)
     }
 
     /// Midnight on January 1st of `year`.
@@ -328,6 +334,7 @@ mod tests {
         assert_eq!(at("1970-01-01").weekday(), 4);
         assert_eq!(at("1969-12-28").weekday(), 0);
         assert_eq!(at("2016-12-31").day_of_year(), 366);
+        assert_eq!([at("2016-12-31").days_left_in_year(), at("2016-01-01T10:00").days_left_in_year()], [1, 366]);
         assert_eq!((at("2014-01-06").weekday_name(), month_name(9)), ("Monday", "September"));
     }
 
