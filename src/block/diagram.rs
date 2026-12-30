@@ -12,20 +12,22 @@ use crate::graph::Placed;
 use crate::graph::diagram::{Diagram, Edge, End, Figure, Group, GroupKind, Head, Layout, Node, Ways};
 use crate::label::{Label, Wrap};
 use crate::markup::Markup;
-use crate::settings::LongWords;
+use crate::settings::{LongWords, Styles};
 use crate::source::Prepared;
 use crate::source::entity;
 use crate::style::Style;
 
-/// Reads `prepared`, refusing anything but a block diagram within the limits `render` draws.
-pub(crate) fn read(prepared: &Prepared) -> Result<Placed, Error> {
-    let (diagram, grid) = graph(&parse::read(prepared, Limits::DRAWN)?);
+/// Reads `prepared`, refusing anything but a block diagram within the limits `render` draws, its styles drawn or not as
+/// `styles` says.
+pub(crate) fn read(prepared: &Prepared, styles: Styles) -> Result<Placed, Error> {
+    let (diagram, grid) = graph(&parse::read(prepared, Limits::DRAWN)?, styles);
     Ok(Placed { diagram, place: Box::new(move |diagram, fit| layout::place(&grid, diagram, fit)) })
 }
 
 /// The graph drawn and the grid its blocks fill; an edge naming a block not drawn, as one a `class` hid, is left out.
-pub(super) fn graph(diagram: &BlockDiagram) -> (Diagram, Grid) {
-    let built = container(diagram.columns, &diagram.blocks, None, Taken::default());
+pub(super) fn graph(diagram: &BlockDiagram, styles: Styles) -> (Diagram, Grid) {
+    let style_of = |block: &Block| styles.drawn(|| diagram.style(block));
+    let built = container(diagram.columns, &diagram.blocks, None, Taken::default(), &style_of);
     let ends: HashMap<&str, End> = built
         .nodes
         .iter()
@@ -93,21 +95,22 @@ struct Built {
     groups: Vec<Group>,
 }
 
-fn container(columns: Option<usize>, blocks: &[Block], parent: Option<usize>, taken: Taken) -> Built {
+fn container(columns: Option<usize>, blocks: &[Block], parent: Option<usize>, taken: Taken, style_of: &impl Fn(&Block) -> Style) -> Built {
     let mut built = Built { grid: Grid { columns, cells: Vec::new() }, nodes: Vec::new(), groups: Vec::new() };
     for block in blocks {
         let here = Taken { nodes: taken.nodes + built.nodes.len(), groups: taken.groups + built.groups.len() };
         let content = match block.shape {
             parse::Shape::Space => Content::Space,
             parse::Shape::Composite => {
-                built.groups.push(frame(block, parent));
-                let inner = container(block.columns, &block.children, Some(here.groups), Taken { groups: here.groups + 1, ..here });
+                built.groups.push(Group { style: style_of(block), ..frame(block, parent) });
+                let after = Taken { groups: here.groups + 1, ..here };
+                let inner = container(block.columns, &block.children, Some(here.groups), after, style_of);
                 built.nodes.extend(inner.nodes);
                 built.groups.extend(inner.groups);
                 Content::Group { index: here.groups, grid: inner.grid }
             }
             _ => {
-                built.nodes.push(node(block, parent, here.nodes));
+                built.nodes.push(Node { style: style_of(block), ..node(block, parent, here.nodes) });
                 Content::Node(here.nodes)
             }
         };
@@ -206,9 +209,10 @@ fn head(head: Option<parse::Head>) -> Head {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Rgb;
 
     fn read(source: &str) -> (Diagram, Grid) {
-        graph(&parse::parse(source, Limits::DRAWN).unwrap())
+        graph(&parse::parse(source, Limits::DRAWN).unwrap(), Styles::Drawn)
     }
 
     #[test]
@@ -270,6 +274,19 @@ mod tests {
 
         assert_eq!(diagram.nodes[0].label.lines, ["Fish & chips"]);
         assert_eq!(diagram.edges[0].label.as_ref().map(|label| label.lines[0].as_str()), Some("R&D"));
+    }
+
+    #[test]
+    fn a_block_and_a_composite_are_drawn_in_their_styles_unless_they_are_ignored() {
+        let source = "block\n  block:g\n    a\n  end\n  classDef hot fill:#f00\n  class a hot\n  style g stroke:#00f";
+        let styled = |styles| {
+            let (diagram, _) = graph(&parse::parse(source, Limits::DRAWN).unwrap(), styles);
+            (diagram.nodes[0].style, diagram.groups[0].style)
+        };
+
+        let (red, blue) = (Some(Rgb::new(255, 0, 0)), Some(Rgb::new(0, 0, 255)));
+        assert_eq!(styled(Styles::Drawn), (Style { fill: red, ..Style::default() }, Style { stroke: blue, ..Style::default() }));
+        assert_eq!(styled(Styles::Ignored), (Style::default(), Style::default()));
     }
 
     #[test]

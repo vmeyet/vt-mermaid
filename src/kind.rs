@@ -20,7 +20,7 @@ pub(crate) enum Kind {
     Untitled(fn(&Prepared, Styles) -> Result<Diagram, Error>),
     /// Read into a graph whose blocks stand where its source puts them, then routed and drawn as every graph is; mermaid draws
     /// no title over it.
-    Placed(fn(&Prepared) -> Result<Placed, Error>),
+    Placed(fn(&Prepared, Styles) -> Result<Placed, Error>),
     /// Drawn its own way, on a [`Titled`](crate::title::Titled) canvas.
     Own(fn(&Prepared, Settings) -> Result<Canvas<Paint>, Error>),
 }
@@ -108,7 +108,7 @@ impl Kind {
                 graph::render(&diagram, settings).map(|drawing| drawing.canvas)
             }
             Self::Untitled(read) => graph::render(&read(prepared, settings.styles)?, settings).map(|drawing| drawing.canvas),
-            Self::Placed(read) => graph::render_placed(&read(prepared)?, settings).map(|drawing| drawing.canvas),
+            Self::Placed(read) => graph::render_placed(&read(prepared, settings.styles)?, settings).map(|drawing| drawing.canvas),
             Self::Own(render) => render(prepared, settings),
         }
     }

@@ -214,7 +214,7 @@ function erMeaning(db) {
 // `space` block get a random id; a `space:<n>` is n blocks, `<id>-0` to `<id>-<n-1>`.
 function blockMeaning(db) {
   const stable = stableIds();
-  const block = ({ id, label, type, widthInColumns, columns, directions, children }) => ({
+  const block = ({ id, label, type, widthInColumns, columns, directions, children, classes, styles }) => ({
     id: stable(id),
     label: stable(label),
     type,
@@ -222,10 +222,13 @@ function blockMeaning(db) {
     columns: columns ?? null,
     directions: directions ?? [],
     children: (children ?? []).map(block),
+    given: classes ?? [],
+    styles: css(styles),
   });
   return {
     columns: db.getBlock('root').columns,
     blocks: db.getBlocks().map(block),
+    styleClasses: definitions(db.getClasses()),
     edges: db.getEdges().map(({ start, end, label, arrowTypeStart, arrowTypeEnd, thickness, pattern }) => ({
       start: stable(start),
       end: stable(end),

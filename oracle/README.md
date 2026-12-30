@@ -27,7 +27,7 @@ The agreement tests fail on any input where vt-mermaid's parser and mermaid diff
 | [`results/state.json`](results/state.json) | B | The direction, and the nodes and edges mermaid's renderer is handed (see below) |
 | [`results/class.json`](results/class.json) | B | Direction, classes (id, generic type, label, annotations, attributes and methods with visibility, name, classifier, parameters and return type, namespace, style classes given, styles applied), namespaces (id, label, parent, classes, notes), relations (ends, relation type at each end, line type, the label at each end and in the middle), notes (id, class, text, namespace) and the style classes defined |
 | [`results/er.json`](results/er.json) | B | Direction, entities (name, id, label, alias, attributes with type, name, keys and comment, classes given, own styles), relationships (ends, role, cardinality at each end, identifying or not), subgraphs (id, title, entities, direction, classes given, own styles) and the classes defined |
-| [`results/block.json`](results/block.json) | B | The root's columns, blocks nested as written (id, label, type, width in columns, columns, block arrow directions, children) and edges (ends, label, arrow type at each end, thickness, pattern) |
+| [`results/block.json`](results/block.json) | B | The root's columns, blocks nested as written (id, label, type, width in columns, columns, block arrow directions, children, classes given, own styles), edges (ends, label, arrow type at each end, thickness, pattern) and the classes defined |
 | [`results/architecture.json`](results/architecture.json) | B | Groups (id, icon, title, parent group), services (id, icon, icon text, title, group), junctions (id, group), edges (each end's id, side, arrow and `{group}` modifier, title) and alignments (row or column, members) |
 | [`results/timeline.json`](results/timeline.json) | B | Direction, title, sections in order, and periods (section, text, events in order) |
 | [`results/git.json`](results/git.json) | B | Direction, title, branches in the order drawn, and commits in order (id, message, branch, parents, type, the type a merge names, tags) |
@@ -43,7 +43,7 @@ The agreement tests fail on any input where vt-mermaid's parser and mermaid diff
 - A git graph's commit without an id gets `<seq>-<7 random hex digits>` in mermaid, renamed `id-<n>` the same way.
 - A gantt's dates are in milliseconds since 1970 UTC: [`mermaid.mjs`](mermaid.mjs) sets `TZ=UTC` and stops the clock at 1970-01-01, so the dates a `dateFormat` leaves out, which dayjs takes from today, are the same on every day.
 - A requirement diagram's title is left out: only the front matter holds one, which mermaid hands the db when it renders, never when it parses.
-- Styles and classes are left out but in class and ER diagrams, as are links and clicks everywhere.
+- Styles and classes are left out but in class, ER and block diagrams, as are links and clicks everywhere.
 - A class diagram's styles are those of its `style` statements and of each `classDef` read once a class is given it, in the order mermaid applies them.
 - A run is deterministic: the same corpus gives the same files.
 

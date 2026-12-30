@@ -1,12 +1,12 @@
 //! Agreement with mermaid itself on every corpus block diagram, from the oracle's committed results: level A (accepts
-//! and refuses the same sources) and level B (the same blocks, nested the same way, and the same edges).
+//! and refuses the same sources) and level B (the same blocks, nested the same way, the same edges and the same styles).
 
 use serde_json::Value;
 
 use super::db::{Arrow, Block, BlockDiagram, Head, Shape, Stroke};
 use super::lexer::Direction;
 use super::{Limits, read};
-use crate::agreement::{assert_agrees, sanitized, text};
+use crate::agreement::{assert_agrees, defined, given, sanitized, style_classes, text};
 
 /// Mermaid has no limit of its own on a block diagram.
 const MERMAID: Limits = Limits { nodes: usize::MAX, edges: usize::MAX, columns: usize::MAX };
@@ -32,18 +32,20 @@ fn comparable(meaning: &Value) -> Vec<String> {
         for block in held.as_array().unwrap() {
             let directions: Vec<String> = block["directions"].as_array().unwrap().iter().map(text).collect();
             lines.push(format!(
-                "block {parent:?} {:?} {:?} {} {} {} {directions:?}",
+                "block {parent:?} {:?} {:?} {} {} {} {directions:?} {}",
                 text(&block["id"]),
                 text(&block["label"]),
                 text(&block["type"]),
                 block["width"].as_u64().unwrap_or(1),
-                columns(&block["columns"])
+                columns(&block["columns"]),
+                given(block)
             ));
             blocks(&text(&block["id"]), &block["children"], lines);
         }
     }
     let mut lines = vec![format!("columns {}", columns(&meaning["columns"]))];
     blocks("root", &meaning["blocks"], &mut lines);
+    lines.extend(style_classes(&meaning["styleClasses"]));
     lines.extend(meaning["edges"].as_array().unwrap().iter().map(|edge| {
         format!(
             "edge {:?} {:?} {:?} {} {} {} {}",
@@ -64,18 +66,20 @@ fn meaning_of(diagram: &BlockDiagram) -> Vec<String> {
         for block in held {
             let directions: Vec<&str> = block.directions.iter().map(|&direction| direction_name(direction)).collect();
             lines.push(format!(
-                "block {parent:?} {:?} {:?} {} {} {} {directions:?}",
+                "block {parent:?} {:?} {:?} {} {} {} {directions:?} {:?}",
                 sanitized(&block.id),
                 sanitized(&block.label),
                 shape_name(block.shape),
                 block.width,
-                columns_name(block.columns)
+                columns_name(block.columns),
+                block.styling
             ));
             blocks(&sanitized(&block.id), &block.children, lines);
         }
     }
     let mut lines = vec![format!("columns {}", columns_name(diagram.columns))];
     blocks("root", &diagram.blocks, &mut lines);
+    lines.extend(defined(&diagram.classes));
     lines.extend(diagram.edges.iter().map(|edge| {
         let Arrow { start, end, stroke } = edge.arrow;
         let (thickness, pattern) = match stroke {

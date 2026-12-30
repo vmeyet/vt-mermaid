@@ -14,7 +14,7 @@ pub(crate) use diagram::read;
 /// Reads `source` as [`read`] does, for the tests that start from a source.
 #[cfg(test)]
 fn read_source(source: &str) -> Result<crate::graph::Placed, Error> {
-    read(&crate::source::prepare(source))
+    read(&crate::source::prepare(source), crate::settings::Styles::Drawn)
 }
 
 /// Reads `source` within the limits `render` draws; the blocks counted are those it shows, composites and spaces
@@ -37,6 +37,7 @@ mod tests {
     use crate::graph::diagram::Diagram;
     use crate::graph::measure::{emphasized, in_code, rows, violations_of};
     use crate::graph::{self, Drawing};
+    use crate::paint::painted;
     use crate::settings::Settings;
     use crate::source::listed as sources;
 
@@ -115,5 +116,12 @@ mod tests {
         let source = "block-beta\n  a[\"<code>x</code>\"] b\n  a -- \"<code>go</code>\" --> b";
 
         assert_eq!(in_code(&render(source, 60).unwrap().canvas), ["`x`", "`go`"]);
+    }
+
+    #[test]
+    fn a_block_and_a_composite_take_their_styles_and_an_edge_none() {
+        let source = "block\n  columns 1\n  A block:g[\"Group\"]\n    B\n  end\n  A --> B\n  classDef hot fill:#ffc9c9,stroke:#e03131\n  class A hot\n  style g stroke:#1971c2,color:#1971c2";
+
+        insta::assert_snapshot!(painted(&render(source, 60).unwrap().canvas));
     }
 }
