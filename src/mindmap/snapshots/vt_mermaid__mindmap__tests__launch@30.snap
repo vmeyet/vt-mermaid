@@ -1,0 +1,37 @@
+---
+source: src/mindmap/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+         Launch plan          
+                              
+Launch                        
+├── Product                   
+│   ├── 🔒 Freeze the scope   
+│   │   two weeks before the  
+│   │   launch and move       
+│   │   everything else to the
+│   │   next version          
+│   └── Risks                 
+│       ├── Payment provider  
+│       │   not ready         
+│       └── Migration takes   
+│           longer than one   
+│           night             
+├── 🔔 Marketing              
+│   ├── Website               
+│   │   ├── Landing page      
+│   │   └── Prices            
+│   ├── Emails                
+│   │   ├── Early customers   
+│   │   │   first             
+│   │   └── Everyone else     
+│   │       one day later     
+│   └── Cost                  
+│       ├── Ads               
+│       └── Video             
+└── Support                   
+    ├── Cost                  
+    │   └── One more person   
+    └── Risks                 
+        └── Too many questions
+            on the first day

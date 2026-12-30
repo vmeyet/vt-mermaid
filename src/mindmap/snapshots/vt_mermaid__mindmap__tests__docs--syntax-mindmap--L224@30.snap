@@ -1,0 +1,8 @@
+---
+source: src/mindmap/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+Root     
+└── A    
+    ├── B
+    └── C

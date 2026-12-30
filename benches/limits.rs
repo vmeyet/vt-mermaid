@@ -4,7 +4,7 @@
 use divan::black_box;
 use vt_mermaid::{
     Canvas, Error, MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES,
-    MAX_TASKS, Paint,
+    MAX_TASKS, MAX_TOPICS, Paint,
 };
 
 /// The widest canvas vt-canvas draws, so no input here is refused for its width.
@@ -257,6 +257,42 @@ fn requirement_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
     let end = "\n  }\n";
     let source = format!("requirementDiagram\n  requirement huge {{\n    text: {}", "some words ".repeat(8_000));
     render(&format!("{}{end}", source.chars().take(MAX_SOURCE_BYTES - end.len()).collect::<String>()))
+}
+
+#[divan::bench]
+fn launch() -> Result<Canvas<Paint>, Error> {
+    render(include_str!("../tests/mindmap/launch.mmd"))
+}
+
+/// The topic limit and nearly the source's: 1000 topics of about 60 bytes, every ten under one of the ten before.
+#[divan::bench(sample_count = 10)]
+fn mindmap_at_the_limits() -> Result<Canvas<Paint>, Error> {
+    let topic = |index: usize| format!("{}topic {index:03} {}\n", " ".repeat(1 + index / 10 % 10), "words ".repeat(7));
+    render(&format!("mindmap\nroot\n{}", (0..MAX_TOPICS - 1).map(topic).collect::<String>()))
+}
+
+/// Topics nested as deep as 64 KiB of indents allow.
+fn nested_topics() -> String {
+    format!("mindmap\n{}", (0..360).map(|indent| format!("{}a\n", " ".repeat(indent))).collect::<String>())
+}
+
+/// Too wide at 1000 columns with long connectors, drawn with short ones.
+#[divan::bench(sample_count = 10)]
+fn mindmap_nested_at_the_limit() -> Result<Canvas<Paint>, Error> {
+    render(&nested_topics())
+}
+
+/// The same at 80 columns: too wide in every fit.
+#[divan::bench(sample_count = 10)]
+fn mindmap_too_wide_at_the_limits() -> Result<Canvas<Paint>, Error> {
+    vt_mermaid::render(black_box(&nested_topics()), 80)
+}
+
+/// 64 KiB of text in one topic: over 800 lines.
+#[divan::bench(sample_count = 10)]
+fn mindmap_source_at_the_limit() -> Result<Canvas<Paint>, Error> {
+    let source = format!("mindmap\n  [{}", "some words ".repeat(8_000));
+    render(&format!("{}]", source.chars().take(MAX_SOURCE_BYTES - 1).collect::<String>()))
 }
 
 #[divan::bench]

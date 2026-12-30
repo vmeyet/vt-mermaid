@@ -1,4 +1,4 @@
-//! Font Awesome icons in an HTML label (`fa:fa-car`), drawn as a symbol a cell holds.
+//! Font Awesome icons in an HTML label (`fa:fa-car`), and icons named by CSS classes, drawn as a symbol a cell holds.
 
 use std::borrow::Cow;
 
@@ -14,6 +14,8 @@ const SYMBOLS: &[(&str, char)] = &[
     ("bars", '≡'),
     ("bell", '🔔'),
     ("bolt", '⚡'),
+    ("bomb", '💣'),
+    ("book", '📖'),
     ("bug", '🐛'),
     ("car", '🚗'),
     ("check", '✓'),
@@ -22,6 +24,7 @@ const SYMBOLS: &[(&str, char)] = &[
     ("close", '✗'),
     ("coffee", '☕'),
     ("exclamation", '!'),
+    ("fire", '🔥'),
     ("flag", '⚑'),
     ("globe", '🌐'),
     ("heart", '♡'),
@@ -42,6 +45,7 @@ const SYMBOLS: &[(&str, char)] = &[
     ("refresh", '↻'),
     ("rocket", '🚀'),
     ("rotate", '↻'),
+    ("skull", '💀'),
     ("spinner", '↻'),
     ("square", '■'),
     ("star", '★'),
@@ -76,6 +80,16 @@ pub(super) fn drawn(text: &str) -> Cow<'_, str> {
     }
     out.push_str(rest);
     Cow::Owned(out)
+}
+
+/// The symbol of the icon CSS `classes` name, as `fa fa-book`, `mdi mdi-star-outline` or `mdi:star`; Material Design Icons
+/// share most names with Font Awesome, their `-outline` ones drawn alike.
+pub(crate) fn of_classes(classes: &str) -> Option<char> {
+    classes.split_whitespace().find_map(|class| {
+        let name = class.rsplit(':').next().unwrap_or(class);
+        let name = name.strip_prefix("fa-").or_else(|| name.strip_prefix("mdi-")).unwrap_or(name);
+        symbol(name.strip_suffix("-outline").unwrap_or(name))
+    })
 }
 
 /// The name of the icon `text` starts with, and the text after it: `github` for `fab:fa-github`.
@@ -116,6 +130,13 @@ mod tests {
     #[test]
     fn text_like_an_icon_without_its_name_or_with_another_prefix_is_kept() {
         assert_eq!(drawn("sofa: fa:fa- fax:fa-check FA:fa-check"), "sofa: fa:fa- fax:fa-check FA:fa-check");
+    }
+
+    #[test]
+    fn css_classes_draw_the_symbol_of_the_icon_they_name() {
+        let classes = ["fa fa-book", "fas fa-lg fa-star", "mdi mdi-skull-outline", "mdi:fire", "bomb", "mdi mdi-unknown", ""];
+
+        assert_eq!(classes.map(of_classes), [Some('📖'), Some('★'), Some('💀'), Some('🔥'), Some('💣'), None, None]);
     }
 
     #[test]

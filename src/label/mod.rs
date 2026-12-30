@@ -1,6 +1,6 @@
 //! Text cut into the lines it is drawn on: where the source breaks it, then wrapped at spaces.
 
-mod icon;
+pub(crate) mod icon;
 
 use std::ops::Range;
 

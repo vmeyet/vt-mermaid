@@ -1,0 +1,11 @@
+---
+source: src/mindmap/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+Root with                     
+a second line                 
+Unicode works too: 🤓         
+├── The dog in the hog... a   
+│   very long text that wraps 
+│   to a new line             
+└── Regular labels still works
