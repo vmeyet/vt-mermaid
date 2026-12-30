@@ -1,7 +1,8 @@
 # Working in this repo
 
 `vt-mermaid` is a Rust library: Mermaid diagrams drawn as text on a vt-canvas grid.
-Read [`ARCHITECTURE.md`](ARCHITECTURE.md) first.
+Read [`ARCHITECTURE.md`](ARCHITECTURE.md) first: it is short.
+Then read the `//!` module docs of the kind you touch.
 The code is the contract; `ARCHITECTURE.md` describes it, and a change to a module or a boundary updates it in the same change.
 
 ## Ground rules
@@ -12,6 +13,8 @@ The code is the contract; `ARCHITECTURE.md` describes it, and a change to a modu
 - Worktrees live in `.claude/worktrees/<scope>+<kebab-title>`, each with its own `target/`, and are removed once merged: a build dir shared across worktrees gives stale builds.
 - Commits follow conventional commits; body in two short imperative sentences at most. No co-author trailers.
 - Markdown files put one sentence per line.
+- `ARCHITECTURE.md` stays under 25 KB: it holds only what the code cannot say.
+  How one module works goes in its `//!` doc, what it guarantees in a test's name, and logs of past runs in the README of their tool.
 - `scripts/check` runs what CI runs; a new CI step lands in both.
 
 ## Code

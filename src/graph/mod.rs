@@ -1,5 +1,5 @@
-//! Graphs (flowcharts, state, class, ER and requirement diagrams laid out in layers, block diagrams placed by their
-//! source): edges routed on the grid, then drawn.
+//! Graphs (flowcharts, state, class, ER and requirement diagrams laid out in layers, architecture diagrams on a grid,
+//! block diagrams placed by their source): edges routed on the grid, then drawn.
 
 mod budget;
 pub(crate) mod containment;
