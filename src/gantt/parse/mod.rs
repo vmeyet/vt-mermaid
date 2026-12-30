@@ -13,29 +13,26 @@ use std::fmt;
 pub(super) use db::{Gantt, Task};
 pub(super) use lexer::Weekday;
 
-use crate::error::{Error, MAX_SOURCE_BYTES, MAX_STEPS, MAX_TASKS};
+use crate::error::{Error, MAX_STEPS, MAX_TASKS};
 use crate::source;
 use crate::source::cursor::Unexpected;
 
-/// Longest source, most tasks read, and most days excluded days may take to walk before the gantt chart is refused.
+/// Most tasks read, and most days excluded days may take to walk before the gantt chart is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Limits {
-    pub(super) bytes: usize,
     pub(super) tasks: usize,
     pub(super) steps: usize,
 }
 
 impl Limits {
     /// What `render` draws.
-    pub(super) const DRAWN: Self = Self { bytes: MAX_SOURCE_BYTES, tasks: MAX_TASKS, steps: MAX_STEPS };
+    pub(super) const DRAWN: Self = Self { tasks: MAX_TASKS, steps: MAX_STEPS };
 }
 
 /// Why mermaid would refuse a gantt chart, or fail drawing it; lines are counted as mermaid counts them, once the front
 /// matter, directives and comment lines are left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Invalid {
-    /// The source does not open with `gantt`.
-    NoDiagram,
     /// The grammar allows no such token there.
     Unexpected(Unexpected),
     /// mermaid 12.4.1's grammar calls a function its db does not have.
@@ -57,7 +54,6 @@ pub(super) enum Invalid {
 impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unexpected(unexpected) => unexpected.fmt(f),
             Self::TopAxis { line } => write!(f, "mermaid fails on topAxis, on line {line}"),
             Self::OnlyTags { task } => write!(f, "the task {task:?} holds tags alone"),
@@ -79,18 +75,12 @@ impl From<Invalid> for Error {
 /// The gantt chart in `source`, refused as mermaid refuses it or once it holds more than `limits` allow.
 #[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<Gantt, Error> {
-    if source.len() > limits.bytes {
-        return Err(Error::TooLong { bytes: source.len() });
-    }
-    read(&source::prepare(source), limits)
+    read(&source::prepared(source)?, limits)
 }
 
 /// The gantt chart in `prepared`, refused as mermaid refuses it or once it holds more than `limits` allow.
 pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Gantt, Error> {
     let text = &prepared.text;
-    if !source::opens_with(text, "gantt") {
-        return Err(Invalid::NoDiagram.into());
-    }
     let statements = grammar::parse(text, &lexer::tokens(text))?;
     db::apply(statements, limits)
 }
@@ -115,14 +105,10 @@ mod tests {
     }
 
     #[test]
-    fn a_source_over_the_length_limit_is_refused_before_it_is_read() {
-        let source = format!("gantt\n{}", " ".repeat(MAX_SOURCE_BYTES));
-
-        assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
-    }
-
-    #[test]
     fn a_source_without_a_gantt_header_is_invalid() {
-        assert_eq!(parse("flowchart LR\n  A --> B", Limits::DRAWN), Err(Invalid::NoDiagram.into()));
+        assert_eq!(
+            parse("flowchart LR\n  A --> B", Limits::DRAWN),
+            Err(Error::Invalid { reason: "unexpected \"flowchart LR\" on line 1".to_owned() })
+        );
     }
 }

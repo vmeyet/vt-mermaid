@@ -13,28 +13,25 @@ use std::fmt;
 pub(super) use db::{Journey, Task};
 pub(super) use score::Score;
 
-use crate::error::{Error, MAX_SOURCE_BYTES, MAX_TASKS};
+use crate::error::{Error, MAX_TASKS};
 use crate::source;
 use crate::source::cursor::Unexpected;
 
-/// Longest source, and most tasks read before the journey is refused.
+/// Most tasks read before the journey is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Limits {
-    pub(super) bytes: usize,
     pub(super) tasks: usize,
 }
 
 impl Limits {
     /// What `render` draws.
-    pub(super) const DRAWN: Self = Self { bytes: MAX_SOURCE_BYTES, tasks: MAX_TASKS };
+    pub(super) const DRAWN: Self = Self { tasks: MAX_TASKS };
 }
 
 /// Why mermaid would refuse a journey; lines are counted as mermaid counts them, once the front matter, directives and
 /// comment lines are left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Invalid {
-    /// The source does not open with `journey`.
-    NoDiagram,
     /// The grammar allows no such token there.
     Unexpected(Unexpected),
 }
@@ -42,7 +39,6 @@ pub(super) enum Invalid {
 impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unexpected(unexpected) => unexpected.fmt(f),
         }
     }
@@ -63,18 +59,12 @@ impl From<Invalid> for Error {
 /// The journey in `source`, refused as mermaid refuses it or once it holds more tasks than `limits` allow.
 #[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<Journey, Error> {
-    if source.len() > limits.bytes {
-        return Err(Error::TooLong { bytes: source.len() });
-    }
-    read(&source::prepare(source), limits)
+    read(&source::prepared(source)?, limits)
 }
 
 /// The journey in `prepared`, refused as mermaid refuses it or once it holds more tasks than `limits` allow.
 pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Journey, Error> {
     let text = &prepared.text;
-    if !source::opens_with(text, "journey") {
-        return Err(Invalid::NoDiagram.into());
-    }
     let statements = grammar::parse(text, &lexer::tokens(text)).map_err(Invalid::from)?;
     db::apply(statements, limits)
 }
@@ -98,14 +88,10 @@ mod tests {
     }
 
     #[test]
-    fn a_source_over_the_length_limit_is_refused_before_it_is_read() {
-        let source = format!("journey\n{}", " ".repeat(MAX_SOURCE_BYTES));
-
-        assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
-    }
-
-    #[test]
     fn a_source_without_a_journey_header_is_invalid() {
-        assert_eq!(parse("flowchart LR\n  A --> B", Limits::DRAWN), Err(Invalid::NoDiagram.into()));
+        assert_eq!(
+            parse("flowchart LR\n  A --> B", Limits::DRAWN),
+            Err(Error::Invalid { reason: "unexpected \"flowchart LR\" on line 1".to_owned() })
+        );
     }
 }

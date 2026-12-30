@@ -29,9 +29,9 @@ pub(crate) fn prepared(source: &str) -> Result<Prepared, Error> {
     Ok(prepared)
 }
 
-/// Whether prepared `text` opens with `header` as mermaid's detectors see it: comments left out, then spaces.
-pub(crate) fn opens_with(text: &str, header: &str) -> bool {
-    without_any_comments(text).trim_start_matches(is_space).starts_with(header)
+/// Prepared `text` from its header on, as mermaid's detectors see it: comments left out, then spaces.
+pub(crate) fn from_header(text: &str) -> String {
+    without_any_comments(text).trim_start_matches(is_space).to_owned()
 }
 
 /// Most characters of the header an [`Error::Unsupported`] quotes.
@@ -40,13 +40,7 @@ const HEADER_CHARS: usize = 32;
 /// The word prepared `text` opens with, cut to [`HEADER_CHARS`] ASCII letters, digits and `-`, so an error may quote
 /// it.
 pub(crate) fn header(text: &str) -> String {
-    let uncommented = without_any_comments(text);
-    uncommented
-        .trim_start_matches(is_space)
-        .chars()
-        .take_while(|char| char.is_ascii_alphanumeric() || *char == '-')
-        .take(HEADER_CHARS)
-        .collect()
+    from_header(text).chars().take_while(|char| char.is_ascii_alphanumeric() || *char == '-').take(HEADER_CHARS).collect()
 }
 
 /// A character of a JavaScript regex `\s`, the space mermaid's patterns mean.

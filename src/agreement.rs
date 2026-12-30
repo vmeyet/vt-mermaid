@@ -7,16 +7,17 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::error::Error;
-use crate::source::entity;
+use crate::source::{Prepared, entity, grid, prepare};
 
 /// Reads every corpus diagram of `kind`, the name of its folder and of the oracle's results, and panics on every one
-/// where mermaid and `parse` disagree: one refuses it, or `ours`, what `parse` made of it, differs from `theirs`,
+/// where mermaid and `read` disagree: one refuses it, or `ours`, what `read` made of it, differs from `theirs`,
 /// the same lines out of the oracle's meaning.
 ///
+/// A source is read as `render` reads it, but whatever its length: some of the corpus is longer than `render` takes.
 /// A meaning may hold an `error`, where mermaid parses the source and fails on what it means.
 pub(crate) fn assert_agrees<T>(
     kind: &str,
-    parse: impl Fn(&str) -> Result<T, Error>,
+    read: impl Fn(&Prepared) -> Result<T, Error>,
     ours: impl Fn(&T) -> Vec<String>,
     theirs: impl Fn(&Value) -> Vec<String>,
 ) {
@@ -32,9 +33,11 @@ pub(crate) fn assert_agrees<T>(
             let source = fs::read_to_string(root.join("corpus").join(path)).unwrap();
             let meaning = meanings["cases"].get(path);
             assert_eq!(meaning.is_some(), verdict["accepted"].as_bool().unwrap(), "{path}: the oracle's results are of two runs");
-            match (meaning.filter(|meaning| meaning.get("error").is_none()), parse(&source)) {
-                (Some(meaning), Ok(read)) => {
-                    let (ours, theirs) = (ours(&read), theirs(meaning));
+            let prepared = prepare(&source);
+            let outcome = grid::check_placements(&prepared.config).and_then(|()| read(&prepared));
+            match (meaning.filter(|meaning| meaning.get("error").is_none()), outcome) {
+                (Some(meaning), Ok(diagram)) => {
+                    let (ours, theirs) = (ours(&diagram), theirs(meaning));
                     let differ = || format!("B {path}:\n  mermaid {}\n  here    {}", missing(&theirs, &ours), missing(&ours, &theirs));
                     (ours != theirs).then(differ)
                 }

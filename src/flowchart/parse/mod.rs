@@ -27,8 +27,6 @@ pub(super) use crate::graph::Limits;
 /// matter, directives and comment lines are left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Invalid {
-    /// The source opens no diagram mermaid knows.
-    NoDiagram,
     /// No rule of the lexer reads the text at that line.
     Unrecognized { line: usize },
     /// A `subgraph` with neither id nor title.
@@ -46,7 +44,6 @@ pub(super) enum Invalid {
 impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoDiagram => write!(f, "no diagram type matches the text"),
             Self::Unrecognized { line } => write!(f, "unrecognized text on line {line}"),
             Self::UntitledSubgraph => write!(f, "a subgraph has neither an id nor a title"),
             Self::Shape { name } => write!(f, "no such shape: {name}"),
@@ -66,21 +63,13 @@ impl From<Invalid> for Error {
 /// The flowchart in `source`, refused as mermaid refuses it or once it holds more than `limits` allow.
 #[cfg(any(test, fuzzing))]
 pub(super) fn parse(source: &str, limits: Limits) -> Result<Flowchart, Error> {
-    if source.len() > limits.bytes {
-        return Err(Error::TooLong { bytes: source.len() });
-    }
-    let prepared = source::prepare(source);
-    source::grid::check_placements(&prepared.config)?;
-    read(&prepared, limits)
+    read(&source::prepared(source)?, limits)
 }
 
 /// The flowchart in `prepared`, refused as mermaid refuses it or once it holds more than `limits` allow.
 pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Flowchart, Error> {
     let prepared = prepare::prepare(prepared);
     let text = prepared.text;
-    if !source::opens_with(&text, "graph") && !source::opens_with(&text, "flowchart") {
-        return Err(Invalid::NoDiagram.into());
-    }
     let tokens = lexer::tokens(&text)?;
     grammar::parse(&text, &tokens, limits, prepared.config)
 }
@@ -88,7 +77,7 @@ pub(super) fn read(prepared: &source::Prepared, limits: Limits) -> Result<Flowch
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::error::{MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
+    use crate::error::{MAX_EDGES, MAX_NODES};
 
     fn nodes(count: usize) -> String {
         format!("flowchart LR\n{}", (0..count).map(|index| format!("  n{index}\n")).collect::<String>())
@@ -131,13 +120,6 @@ mod tests {
         let source = format!("flowchart LR\n  {group} --> {group}\n");
 
         assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooManyEdges { edges: 100 * 100 }));
-    }
-
-    #[test]
-    fn a_source_over_the_length_limit_is_refused_before_it_is_read() {
-        let source = format!("flowchart LR\n{}", " ".repeat(MAX_SOURCE_BYTES));
-
-        assert_eq!(parse(&source, Limits::DRAWN), Err(Error::TooLong { bytes: source.len() }));
     }
 
     #[test]

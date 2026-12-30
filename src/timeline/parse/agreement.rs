@@ -5,15 +5,15 @@ use serde_json::Value;
 
 use super::db::Timeline;
 use super::lexer::Direction;
-use super::{Limits, parse};
+use super::{Limits, read};
 use crate::agreement::{assert_agrees, sanitized};
 
 /// Mermaid has no limit of its own on a timeline.
-const MERMAID: Limits = Limits { bytes: usize::MAX, events: usize::MAX };
+const MERMAID: Limits = Limits { events: usize::MAX };
 
 #[test]
 fn the_parser_agrees_with_mermaid_on_the_corpus() {
-    assert_agrees("timeline", |source| parse(source, MERMAID), meaning_of, comparable);
+    assert_agrees("timeline", |prepared| read(prepared, MERMAID), meaning_of, comparable);
 }
 
 /// The oracle's meaning, each part one line, texts made comparable.

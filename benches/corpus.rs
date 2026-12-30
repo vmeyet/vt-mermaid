@@ -62,18 +62,7 @@ fn once(source: &str) -> (Duration, &'static str) {
     let outcome = match result {
         Ok(_) => "drawn",
         Err(vt_mermaid::Error::TooWide { .. }) => "too wide",
-        Err(vt_mermaid::Error::TooLong { .. } | vt_mermaid::Error::TooLarge { .. } | vt_mermaid::Error::TooComplex) => "over a size limit",
-        Err(
-            vt_mermaid::Error::TooManyNodes { .. }
-            | vt_mermaid::Error::TooManyEdges { .. }
-            | vt_mermaid::Error::TooManyParticipants { .. }
-            | vt_mermaid::Error::TooManyMessages { .. }
-            | vt_mermaid::Error::TooManyEvents { .. }
-            | vt_mermaid::Error::TooManyCommits { .. }
-            | vt_mermaid::Error::TooManyBranches { .. }
-            | vt_mermaid::Error::TooManyTasks { .. }
-            | vt_mermaid::Error::TooManyTopics { .. },
-        ) => "over a count limit",
+        Err(error) if error.is_limit() => "over a limit",
         Err(_) => "refused",
     };
     (elapsed, outcome)

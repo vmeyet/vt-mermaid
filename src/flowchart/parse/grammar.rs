@@ -549,7 +549,7 @@ mod tests {
     use super::*;
     use crate::error::MAX_STYLED_IDS;
 
-    const LIMITS: Limits = Limits { bytes: usize::MAX, nodes: 100, edges: 100 };
+    const LIMITS: Limits = Limits { nodes: 100, edges: 100 };
 
     fn read(source: &str) -> Flowchart {
         parse(source, LIMITS).unwrap()

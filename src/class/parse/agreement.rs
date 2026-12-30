@@ -6,15 +6,15 @@ use serde_json::Value;
 use super::db::ClassDiagram;
 use super::lexer::{Direction, End};
 use super::member::Member;
-use super::{Limits, parse};
+use super::{Limits, read};
 use crate::agreement::{assert_agrees, optional, sanitized, text};
 
 /// Mermaid has no limit of its own on a class diagram.
-const MERMAID: Limits = Limits { bytes: usize::MAX, nodes: usize::MAX, edges: usize::MAX };
+const MERMAID: Limits = Limits { nodes: usize::MAX, edges: usize::MAX };
 
 #[test]
 fn the_parser_agrees_with_mermaid_on_the_corpus() {
-    assert_agrees("class", |source| parse(source, MERMAID), meaning_of, comparable);
+    assert_agrees("class", |prepared| read(prepared, MERMAID), meaning_of, comparable);
 }
 
 fn list(value: &Value) -> Vec<String> {

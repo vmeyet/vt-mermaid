@@ -37,7 +37,8 @@ pub const MAX_TOPICS: usize = 1_000;
 /// Most columns a block diagram's grid may have, and a block may span: a block one character wide takes 4 columns
 /// with its border and the gap to the next, and [`MAX_WIDTH`] holds 250 of those.
 pub const MAX_COLUMNS: usize = 250;
-/// Most classes a flowchart or a state diagram may define with `classDef`, a name defined again counted once.
+/// Most classes a flowchart, a state or a requirement diagram may define with `classDef`, a name defined again counted
+/// once.
 pub const MAX_CLASSES: usize = 200;
 /// Most ids one `classDef`, `class`, `style` or `linkStyle` statement may list: as many as a diagram has nodes.
 pub const MAX_STYLED_IDS: usize = MAX_NODES;
@@ -137,7 +138,7 @@ pub enum Error {
         /// The columns written, or [`usize::MAX`] for a number past it.
         columns: usize,
     },
-    /// The flowchart or state diagram defines more than [`MAX_CLASSES`] classes.
+    /// The flowchart, state or requirement diagram defines more than [`MAX_CLASSES`] classes.
     #[non_exhaustive]
     TooManyClasses {
         /// Classes read when reading stopped, at the first over the limit.

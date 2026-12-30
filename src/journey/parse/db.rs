@@ -121,7 +121,7 @@ mod tests {
 
     #[test]
     fn tasks_count_towards_the_limit_but_titles_and_sections_do_not() {
-        let limits = Limits { tasks: 1, ..Limits::DRAWN };
+        let limits = Limits { tasks: 1 };
         let source = "journey\ntitle t\nsection s\na: 5\nsection u\n";
 
         assert!(parse(source, limits).is_ok());
