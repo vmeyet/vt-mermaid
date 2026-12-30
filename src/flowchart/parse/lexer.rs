@@ -3,10 +3,13 @@
 //!
 //! Jison appends `\b` to a rule ending in a word character, so `graph` is a keyword and `graphite` a node.
 
+use std::ops::Range;
+
 use super::{Invalid, is_space};
 use crate::source::cursor::{self, TokenKind};
+use crate::source::direction::Directions;
 use crate::source::lexer::exact::{keyword, keyword_then};
-use crate::source::lexer::{is_line_end, line_of, until};
+use crate::source::lexer::{line_of, until};
 use crate::source::unicode;
 
 /// A token kind, named after the grammar's.
@@ -161,7 +164,7 @@ struct Matched {
 /// Every token of `text`, ending with one `Eof`; a character no rule matches is an error.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     let mut lexer = Lexer { position: 0, states: vec![State::Initial], first_graph: true };
-    let mut ahead = Ahead { text, directions: directions(text), line: None, run: None };
+    let mut ahead = Ahead::of(text);
     let mut tokens = Vec::new();
     while lexer.position < text.len() {
         let start = lexer.position;
@@ -182,29 +185,29 @@ struct Lexer {
     first_graph: bool,
 }
 
-/// What two rules look for beyond the token at hand: a `direction` ahead on the line, the end of a link id; each
-/// kept for the tokens after it, so a long line is searched once.
+/// What rules look for beyond the token at hand: a `direction` ahead on the line, the end of the spaces or of the dots,
+/// the end of a link id; each kept for the tokens after it, so a long line is searched once.
 #[derive(Debug)]
 struct Ahead<'a> {
     text: &'a str,
-    directions: Vec<Occurrence>,
-    line: Option<Line>,
+    directions: Directions<'a, Direction>,
+    space: Stretch,
+    dots: Stretch,
     run: Option<Run>,
 }
 
-/// Where a search for the line's end started, and the end it found: the end of the line for any position between.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Line {
-    start: usize,
-    end: usize,
-}
+/// Where the last run of one kind of characters looked for is, so every token in it reads its end without going over it.
+#[derive(Debug, Default)]
+struct Stretch(Range<usize>);
 
-/// A `direction XX` in the text: where it starts, its direction and where its two letters end.
-#[derive(Debug, Clone, Copy)]
-struct Occurrence {
-    start: usize,
-    direction: Direction,
-    end: usize,
+impl Stretch {
+    /// Bytes of the run of characters `belongs` takes from `position`.
+    fn length(&mut self, text: &str, position: usize, belongs: impl Fn(char) -> bool) -> usize {
+        if !self.0.contains(&position) {
+            self.0 = position..position + until(&text[position..], |char| !belongs(char));
+        }
+        self.0.end - position
+    }
 }
 
 /// A run of characters a link id may hold, and its last `@` a link id may end on.
@@ -242,30 +245,24 @@ impl Lexer {
     }
 }
 
-impl Ahead<'_> {
-    /// `.*direction\s+XX[^\n]*`: a `direction` anywhere ahead on the line, the directions tried in the rules' order;
-    /// the greedy `.*` reaches the last one, and the match runs to the line end after it.
-    fn direction(&mut self, rest: &str) -> Option<(Direction, usize)> {
-        let position = self.text.len() - rest.len();
-        let line_end = self.line_end(position);
-        let first = self.directions.partition_point(|occurrence| occurrence.start < position);
-        let ahead = self.directions[first..].iter().take_while(|occurrence| occurrence.start < line_end);
-        let (_, direction) = DIRECTIONS.iter().find(|(_, direction)| ahead.clone().any(|occurrence| occurrence.direction == *direction))?;
-        let last = ahead.filter(|occurrence| occurrence.direction == *direction).last()?;
-        let end = last.end + until(&self.text[last.end..], |char| char == '\n');
-        Some((*direction, end - position))
+impl<'a> Ahead<'a> {
+    fn of(text: &'a str) -> Self {
+        Self { text, directions: Directions::exact(text, &DIRECTIONS), space: Stretch::default(), dots: Stretch::default(), run: None }
     }
 
-    /// Where the line holding `position` ends, at a line break of any kind.
-    fn line_end(&mut self, position: usize) -> usize {
-        match self.line {
-            Some(line) if line.start <= position && position <= line.end => line.end,
-            _ => {
-                let end = position + until(&self.text[position..], is_line_end);
-                self.line = Some(Line { start: position, end });
-                end
-            }
-        }
+    /// Bytes of spaces, line ends included, `rest` starts with.
+    fn space(&mut self, rest: &str) -> usize {
+        self.space.length(self.text, self.text.len() - rest.len(), is_space)
+    }
+
+    /// `\s*[xo<]?-?\.+-[xo>]?\s*`, `rest` starting with `space` bytes of spaces.
+    fn dotted_link_end(&mut self, rest: &str, space: usize) -> Option<usize> {
+        spaced(rest, space, |body| {
+            let dash = usize::from(body.starts_with('-'));
+            let dots = self.dots.length(self.text, self.text.len() - body.len() + dash, |char| char == '.');
+            let after = body[dash + dots..].strip_prefix('-').filter(|_| dots > 0)?;
+            Some(dash + dots + 1 + usize::from(after.starts_with(['x', 'o', '>'])))
+        })
     }
 
     /// `[^\s"[\](){}|]+@(?=[^{"])`: the run ahead, up to its last `@` followed by a character other than `{` or `"`.
@@ -429,7 +426,7 @@ fn rule(state: State, rest: &str, ahead: &mut Ahead<'_>) -> Option<Matched> {
         }
     }
     if initial {
-        if let Some((direction, length)) = ahead.direction(rest) {
+        if let Some((direction, length)) = ahead.directions.token(ahead.text.len() - rest.len()) {
             return emit(length, Kind::Direction(direction), Step::Stay);
         }
         if let Some(length) = ahead.link_id(rest) {
@@ -447,13 +444,14 @@ fn rule(state: State, rest: &str, ahead: &mut Ahead<'_>) -> Option<Matched> {
             return emit(1, kind, Step::Stay);
         }
     }
+    let space = ahead.space(rest);
     for (line, text_state) in [('-', S::EdgeText), ('=', S::ThickEdgeText)] {
         if (initial || is(text_state))
-            && let Some(length) = link_end(rest, line)
+            && let Some(length) = link_end(rest, space, line)
         {
             return emit(length, Kind::Link, Step::Pop);
         }
-        if initial && let Some(length) = link_start(rest, line) {
+        if initial && let Some(length) = link_start(rest, space, line) {
             return emit(length, Kind::StartLink, Step::Push(text_state));
         }
         if is(text_state) && (first != line || !rest[1..].starts_with(line)) {
@@ -461,17 +459,17 @@ fn rule(state: State, rest: &str, ahead: &mut Ahead<'_>) -> Option<Matched> {
         }
     }
     if (initial || is(S::DottedEdgeText))
-        && let Some(length) = dotted_link_end(rest)
+        && let Some(length) = ahead.dotted_link_end(rest, space)
     {
         return emit(length, Kind::Link, Step::Pop);
     }
-    if initial && let Some(length) = dotted_link_start(rest) {
+    if initial && let Some(length) = dotted_link_start(rest, space) {
         return emit(length, Kind::StartLink, Step::Push(S::DottedEdgeText));
     }
     if is(S::DottedEdgeText) && (first != '.' || !rest[1..].starts_with('-')) {
         return emit(first.len_utf8(), Kind::EdgeText, Step::Stay);
     }
-    if let Some(length) = invisible_link(rest) {
+    if let Some(length) = invisible_link(rest, space) {
         return emit(length, Kind::Link, Step::Stay);
     }
     if is(S::EllipseText) {
@@ -579,22 +577,8 @@ fn rule(state: State, rest: &str, ahead: &mut Ahead<'_>) -> Option<Matched> {
     None
 }
 
-/// Every `direction` followed by spaces and a direction's two letters, in order.
-fn directions(text: &str) -> Vec<Occurrence> {
-    text.match_indices("direction")
-        .filter_map(|(start, word)| {
-            let after = start + word.len();
-            let space = until(&text[after..], |char| !is_space(char));
-            let letters = &text[after + space..];
-            let &(name, direction) = DIRECTIONS.iter().find(|(name, _)| letters.starts_with(name))?;
-            (space > 0).then_some(Occurrence { start, direction, end: after + space + name.len() })
-        })
-        .collect()
-}
-
-/// `\s*[xo<]?` then `body`'s length, then `\s*`.
-fn spaced(text: &str, body: impl Fn(&str) -> Option<usize>) -> Option<usize> {
-    let space = until(text, |char| !is_space(char));
+/// `\s*[xo<]?`, the text starting with `space` bytes of spaces, then `body`'s length, then `\s*`.
+fn spaced(text: &str, space: usize, body: impl FnOnce(&str) -> Option<usize>) -> Option<usize> {
     let after_space = &text[space..];
     let head = usize::from(after_space.starts_with(['x', 'o', '<']));
     let length = body(&after_space[head..])?;
@@ -603,8 +587,8 @@ fn spaced(text: &str, body: impl Fn(&str) -> Option<usize>) -> Option<usize> {
 }
 
 /// `\s*[xo<]?--+[-xo>]\s*`, and the same with `=`: the line gives back its last character to the head if it must.
-fn link_end(text: &str, line: char) -> Option<usize> {
-    spaced(text, |body| {
+fn link_end(text: &str, space: usize, line: char) -> Option<usize> {
+    spaced(text, space, |body| {
         let run = until(body, |char| char != line);
         let head = body[run..].starts_with(['x', 'o', '>']);
         if run >= 2 && head {
@@ -618,28 +602,17 @@ fn link_end(text: &str, line: char) -> Option<usize> {
 }
 
 /// `\s*[xo<]?--\s*`, and the same with `=`.
-fn link_start(text: &str, line: char) -> Option<usize> {
-    spaced(text, |body| body.chars().take(2).all(|char| char == line).then_some(2).filter(|_| body.len() >= 2))
-}
-
-/// `\s*[xo<]?-?\.+-[xo>]?\s*`.
-fn dotted_link_end(text: &str) -> Option<usize> {
-    spaced(text, |body| {
-        let dash = usize::from(body.starts_with('-'));
-        let dots = until(&body[dash..], |char| char != '.');
-        let after = body[dash + dots..].strip_prefix('-').filter(|_| dots > 0)?;
-        Some(dash + dots + 1 + usize::from(after.starts_with(['x', 'o', '>'])))
-    })
+fn link_start(text: &str, space: usize, line: char) -> Option<usize> {
+    spaced(text, space, |body| body.chars().take(2).all(|char| char == line).then_some(2).filter(|_| body.len() >= 2))
 }
 
 /// `\s*[xo<]?-\.\s*`.
-fn dotted_link_start(text: &str) -> Option<usize> {
-    spaced(text, |body| body.starts_with("-.").then_some(2))
+fn dotted_link_start(text: &str, space: usize) -> Option<usize> {
+    spaced(text, space, |body| body.starts_with("-.").then_some(2))
 }
 
 /// `\s*~~~+\s*`.
-fn invisible_link(text: &str) -> Option<usize> {
-    let space = until(text, |char| !is_space(char));
+fn invisible_link(text: &str, space: usize) -> Option<usize> {
     let tildes = until(&text[space..], |char| char != '~');
     (tildes >= 3).then(|| space + tildes + until(&text[space + tildes..], |char| !is_space(char)))
 }
@@ -691,13 +664,13 @@ mod tests {
     use Kind as K;
 
     #[test]
-    fn the_end_of_a_line_is_searched_once_for_every_token_on_it() {
-        let text = "class A,B hot\nC";
-        let mut ahead = Ahead { text, directions: directions(text), line: None, run: None };
+    fn a_run_of_spaces_is_searched_once_for_every_token_in_it() {
+        let text = "A \n \nB";
+        let mut ahead = Ahead::of(text);
 
-        assert_eq!((ahead.line_end(0), ahead.line_end(6), ahead.line_end(13)), (13, 13, 13));
-        assert_eq!(ahead.line, Some(Line { start: 0, end: 13 }));
-        assert_eq!(ahead.line_end(14), 15);
+        assert_eq!([1, 2, 4].map(|at| ahead.space(&text[at..])), [4, 3, 1]);
+        assert_eq!(ahead.space.0, 1..5);
+        assert_eq!(ahead.space(&text[5..]), 0);
     }
 
     #[test]

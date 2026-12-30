@@ -145,9 +145,8 @@ fn paired(part: &str) -> String {
     }
     let kept = !tildes.is_multiple_of(2) && part.starts_with('~');
     let mut chars: Vec<char> = part.chars().skip(usize::from(kept)).collect();
-    let mut positions: Vec<usize> = chars.iter().enumerate().filter(|&(_, &char)| char == '~').map(|(at, _)| at).collect();
-    while positions.len() >= 2 {
-        let (first, last) = (positions.remove(0), positions.pop().unwrap_or_default());
+    let positions: Vec<usize> = chars.iter().enumerate().filter(|&(_, &char)| char == '~').map(|(at, _)| at).collect();
+    for (&first, &last) in positions.iter().zip(positions.iter().rev()).take(positions.len() / 2) {
         chars[first] = '<';
         chars[last] = '>';
     }
@@ -196,5 +195,6 @@ mod tests {
         assert_eq!(generic("List~List~int~~"), "List<List<int>>");
         assert_eq!(generic("Map~K, V~"), "Map<K, V>");
         assert_eq!(generic("~odd~one~"), "~odd<one>");
+        assert_eq!(generic("a~b~c~d"), "a<b~c>d");
     }
 }

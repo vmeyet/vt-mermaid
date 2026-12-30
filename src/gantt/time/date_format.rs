@@ -1,6 +1,8 @@
 //! mermaid's `dateFormat`: dates read as `dayjs(text, format, true)` reads them and written as dayjs's `format` writes
 //! them, with the `customParseFormat` and `advancedFormat` plugins mermaid loads.
 
+use std::ops::RangeInclusive;
+
 use super::date::{Civil, Time, month_name};
 use crate::error::Error;
 
@@ -9,6 +11,8 @@ use crate::error::Error;
 pub(crate) struct DateFormat {
     reading: Reading,
     writing: Vec<Piece>,
+    /// Fewest and most characters it writes, counted once: each date read is held to them.
+    lengths: RangeInclusive<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -102,6 +106,8 @@ struct Fields {
     afternoon: Option<bool>,
 }
 
+/// Characters of the longest tokens, `YYYY` and `MMMM` among them: a longer run of a letter is several.
+const LONGEST_TOKEN: usize = 4;
 /// Most characters one field writes: `x` before 1970, `-315537897600000` at the earliest.
 const WIDEST_FIELD: usize = 16;
 
@@ -115,13 +121,15 @@ impl DateFormat {
             "x" => Reading::Unix(1),
             _ => Reading::Fields(reading(text)?),
         };
-        Ok(Self { reading, writing: writing(text)? })
+        let writing = writing(text)?;
+        let lengths = lengths(&writing);
+        Ok(Self { reading, writing, lengths })
     }
 
     /// The moment `text` names, read strictly: none unless writing that moment gives `text` back, and none from no text,
     /// as dayjs reads none.
     pub(crate) fn read(&self, text: &str) -> Option<Time> {
-        if text.is_empty() || text.chars().count() > self.widest() {
+        if text.is_empty() || !self.lengths.contains(&text.chars().count()) {
             return None;
         }
         let time = match &self.reading {
@@ -143,10 +151,17 @@ impl DateFormat {
             Piece::Field(field) => written + &field.write(time, civil),
         })
     }
+}
 
-    fn widest(&self) -> usize {
-        self.writing.iter().map(|piece| if let Piece::Text(text) = piece { text.chars().count() } else { WIDEST_FIELD }).sum()
-    }
+/// Fewest and most characters `writing` writes.
+fn lengths(writing: &[Piece]) -> RangeInclusive<usize> {
+    writing.iter().fold(0..=0, |lengths, piece| match piece {
+        Piece::Text(text) => {
+            let length = text.chars().count();
+            lengths.start() + length..=lengths.end() + length
+        }
+        Piece::Field(_) => *lengths.start()..=lengths.end() + WIDEST_FIELD,
+    })
 }
 
 /// customParseFormat's steps: brackets and runs of separators are skipped by length, and characters no token
@@ -157,7 +172,7 @@ fn reading(format: &str) -> Result<Vec<Step>, Error> {
     let mut at = 0;
     while let Some(&first) = chars.get(at) {
         let rest = &chars[at..];
-        let run = rest.iter().take_while(|&&c| c == first).count();
+        let run = rest.iter().take(LONGEST_TOKEN).take_while(|&&c| c == first).count();
         let (taken, step) = if let Some(close) = reading_bracket(rest) {
             (close + 1, Some(Step::Skip(close - 1)))
         } else if is_separator(first) {
@@ -192,12 +207,13 @@ fn reading(format: &str) -> Result<Vec<Step>, Error> {
 /// The pieces dayjs writes: advancedFormat's tokens first, then dayjs's own in the text between them.
 fn writing(format: &str) -> Result<Vec<Piece>, Error> {
     let chars: Vec<char> = format.chars().collect();
+    let brackets = up_to_last_close(&chars);
     let mut pieces = Vec::new();
     let mut text = String::new();
     let mut at = 0;
     while let Some(&first) = chars.get(at) {
         let rest = &chars[at..];
-        let (taken, field) = match (first, writing_bracket(rest)) {
+        let (taken, field) = match (first, writing_bracket(brackets.get(at..).unwrap_or_default())) {
             (_, Some(close)) => (close + 1, None),
             ('D', _) if rest.get(1) == Some(&'o') => (2, Some(Write::Ordinal)),
             ('X', _) => (1, Some(Write::UnixSeconds)),
@@ -221,12 +237,13 @@ fn writing(format: &str) -> Result<Vec<Piece>, Error> {
 
 fn base_writing(text: &str, format: &str) -> Result<Vec<Piece>, Error> {
     let chars: Vec<char> = text.chars().collect();
+    let brackets = up_to_last_close(&chars);
     let mut pieces = Vec::new();
     let mut at = 0;
     while let Some(&first) = chars.get(at) {
         let rest = &chars[at..];
-        let run = rest.iter().take_while(|&&c| c == first).count();
-        if let Some(close) = writing_bracket(rest) {
+        let run = rest.iter().take(LONGEST_TOKEN).take_while(|&&c| c == first).count();
+        if let Some(close) = writing_bracket(brackets.get(at..).unwrap_or_default()) {
             pieces.push(Piece::Text(rest[1..close].iter().collect()));
             at += close + 1;
             continue;
@@ -262,6 +279,11 @@ fn reading_bracket(chars: &[char]) -> Option<usize> {
     let inside = chars.strip_prefix(&['['])?;
     let end = inside.iter().position(|&c| c == '[').unwrap_or(inside.len());
     inside[..end].iter().rposition(|&c| c == ']').map(|close| close + 1)
+}
+
+/// The part of `chars` brackets close in: past its last `]` none does, however many open.
+fn up_to_last_close(chars: &[char]) -> &[char] {
+    &chars[..chars.iter().rposition(|&c| c == ']').map_or(0, |close| close + 1)]
 }
 
 /// Where `[text]` closes, as `\[([^\]]+)]` finds it: at the first `]`, with at least one character before it.

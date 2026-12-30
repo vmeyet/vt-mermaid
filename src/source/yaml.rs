@@ -1,6 +1,7 @@
 //! An `@{ … }` block, a flowchart node's or a sequence participant's: the YAML mermaid reads it as, flat `key: value`
 //! pairs, inline or one per line; and a setting the front matter or a directive writes.
 
+use std::collections::HashSet;
 use std::mem;
 
 use super::is_space;
@@ -75,7 +76,8 @@ impl Block {
 /// The pairs of a block, as mermaid hands it to YAML: one line is a flow mapping, several a block mapping.
 pub(crate) fn read(block: &str) -> Result<Block, Malformed> {
     let pairs = if block.contains('\n') { block_pairs(block)? } else { flow_pairs(block)? };
-    let duplicate = pairs.iter().enumerate().any(|(index, (key, _))| pairs[..index].iter().any(|(earlier, _)| earlier == key));
+    let distinct: HashSet<&str> = pairs.iter().map(|(key, _)| key.as_str()).collect();
+    let duplicate = distinct.len() < pairs.len();
     if duplicate { Err(Malformed) } else { Ok(Block { pairs }) }
 }
 

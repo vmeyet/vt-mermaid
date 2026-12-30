@@ -7,8 +7,9 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
+use crate::source::direction::Directions;
 use crate::source::lexer::ignoring_case::{keyword, keyword_then, title};
-use crate::source::lexer::{is_line_end, line_of, until};
+use crate::source::lexer::{line_of, until};
 use crate::source::{is_space, is_word};
 
 /// A token kind, named after the grammar's.
@@ -251,7 +252,7 @@ const KEYWORDS: [(&str, Kind); 31] = [
 ///
 /// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
-    let mentions = direction_mentions(text);
+    let directions = Directions::ignoring_case(text, &DIRECTIONS);
     let mut states = vec![State::Initial];
     let mut position = 0;
     let mut tokens = Vec::new();
@@ -259,8 +260,7 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     while !done {
         done = position == text.len();
         let state = *states.last().unwrap_or(&State::Initial);
-        let matched = rule(state, &text[position..], direction(&mentions, text, position));
-        let Some(matched) = matched else {
+        let Some(matched) = rule(state, text, position, &directions) else {
             if done {
                 break;
             }
@@ -280,10 +280,11 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     Ok(tokens)
 }
 
-/// The first rule of `state` matching at the start of `rest`; `direction` is the token of a line naming one, if any.
-fn rule(state: State, rest: &str, direction: Option<Matched>) -> Option<Matched> {
+/// The first rule of `state` that matches at `position`.
+fn rule(state: State, text: &str, position: usize, directions: &Directions<'_, Direction>) -> Option<Matched> {
+    let rest = &text[position..];
     match state {
-        State::Initial => initial(rest, direction),
+        State::Initial => initial(rest, directions.token(position)),
         State::Quotes => Some(quotes(rest)),
         State::Style => style(rest),
         State::AccTitle => Some(Matched::token(line_length(rest), Kind::AccTitleValue, Step::Pop)),
@@ -293,7 +294,7 @@ fn rule(state: State, rest: &str, direction: Option<Matched>) -> Option<Matched>
     }
 }
 
-fn initial(rest: &str, direction: Option<Matched>) -> Option<Matched> {
+fn initial(rest: &str, direction: Option<(Direction, usize)>) -> Option<Matched> {
     if let Some(length) = title(rest, "title") {
         return Some(Matched::token(length, Kind::Title, Step::Stay));
     }
@@ -306,7 +307,10 @@ fn initial(rest: &str, direction: Option<Matched>) -> Option<Matched> {
     if let Some(length) = keyword_then(rest, "accDescr", '{') {
         return Some(Matched::skip(length, Step::Push(State::AccDescrMultiline)));
     }
-    direction.or_else(|| blank_or_comment(rest)).or_else(|| symbol(rest)).or_else(|| word(rest))
+    if let Some((direction, length)) = direction {
+        return Some(Matched::token(length, Kind::Direction(direction), Step::Stay));
+    }
+    blank_or_comment(rest).or_else(|| symbol(rest)).or_else(|| word(rest))
 }
 
 /// Line ends, then `\s+`, which skips the line ends after a blank too, then a comment: one `%` opens it, as jison reads
@@ -375,43 +379,6 @@ fn style(rest: &str) -> Option<Matched> {
 /// Bytes up to the line's end.
 fn line_length(rest: &str) -> usize {
     until(rest, |char| char == '\n')
-}
-
-/// A `direction\s+XX` of the text: where its line and it start, and where it ends.
-#[derive(Debug, Clone, Copy)]
-struct DirectionMention {
-    line_start: usize,
-    start: usize,
-    end: usize,
-    direction: Direction,
-}
-
-/// Every `direction\s+XX`, in order, found once so a long line is not read again for each of its tokens.
-fn direction_mentions(text: &str) -> Vec<DirectionMention> {
-    let lower = text.to_ascii_lowercase();
-    let mut mentions = Vec::new();
-    let mut line_start = 0;
-    for line in lower.split_inclusive(is_line_end) {
-        mentions.extend(line.match_indices("direction").filter_map(|(at, word)| {
-            let start = line_start + at;
-            let name = lower[start + word.len()..].strip_prefix(is_space)?.trim_start_matches(is_space);
-            let &(code, direction) = DIRECTIONS.iter().find(|(code, _)| name.starts_with(code))?;
-            Some(DirectionMention { line_start, start, end: lower.len() - name.len() + code.len(), direction })
-        }));
-        line_start += line.len();
-    }
-    mentions
-}
-
-/// `.*direction\s+XX[^\n]*`: a line naming a direction is one token from anywhere on it before that name, whatever else
-/// it holds, up to the end of the line its last mention of that direction ends on.
-fn direction(mentions: &[DirectionMention], text: &str, position: usize) -> Option<Matched> {
-    let from = mentions.partition_point(|mention| mention.start < position);
-    let to = mentions.partition_point(|mention| mention.line_start <= position);
-    let on_line = mentions.get(from..to)?;
-    let mention = DIRECTIONS.iter().find_map(|&(_, direction)| on_line.iter().rfind(|mention| mention.direction == direction))?;
-    let length = mention.end - position + line_length(&text[mention.end..]);
-    Some(Matched::token(length, Kind::Direction(mention.direction), Step::Stay))
 }
 
 #[cfg(test)]

@@ -6,6 +6,7 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
+use crate::source::direction::Directions;
 use crate::source::lexer::ignoring_case::{keyword, keyword_then};
 use crate::source::lexer::{is_line_end, line_of, starts_with_ignoring_case, until};
 use crate::source::{is_space, is_word};
@@ -125,7 +126,7 @@ impl Matched {
     }
 }
 
-const DIRECTIONS: [(&str, Direction); 4] = [("TB", Direction::TB), ("BT", Direction::BT), ("RL", Direction::RL), ("LR", Direction::LR)];
+const DIRECTIONS: [(&str, Direction); 4] = [("tb", Direction::TB), ("bt", Direction::BT), ("rl", Direction::RL), ("lr", Direction::LR)];
 
 /// The cardinality words and marks, in the rules' order up to `only one`; a word ends at a word boundary, a mark ending
 /// in a letter too.
@@ -156,6 +157,7 @@ const MARKS: [(&str, Cardinality); 4] =
 ///
 /// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
+    let ahead = Ahead::of(text);
     let mut states = vec![State::Initial];
     let mut position = 0;
     let mut tokens = Vec::new();
@@ -163,7 +165,7 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     while !done {
         done = position == text.len();
         let state = *states.last().unwrap_or(&State::Initial);
-        let Some(matched) = rule(state, &text[position..]) else {
+        let Some(matched) = rule(state, &ahead, position) else {
             if done {
                 break;
             }
@@ -184,10 +186,41 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     Ok(tokens)
 }
 
-fn rule(state: State, rest: &str) -> Option<Matched> {
+/// What some rules look for beyond the token at hand, found once so a long line is not read again for each of its
+/// tokens.
+#[derive(Debug)]
+struct Ahead<'a> {
+    text: &'a str,
+    directions: Directions<'a, Direction>,
+    tilde_words: Vec<TildeWord>,
+}
+
+/// A word holding two `~`, spaces between them included: it starts anywhere from `start` to `last_start`.
+#[derive(Debug, Clone, Copy)]
+struct TildeWord {
+    start: usize,
+    last_start: usize,
+    end: usize,
+}
+
+impl<'a> Ahead<'a> {
+    fn of(text: &'a str) -> Self {
+        Self { text, directions: Directions::ignoring_case(text, &DIRECTIONS), tilde_words: tilde_words(text) }
+    }
+
+    /// Bytes of the word holding two `~` at `position`, if any.
+    fn tilde_word(&self, position: usize) -> Option<usize> {
+        let word = self.tilde_words.get(self.tilde_words.partition_point(|word| word.last_start < position))?;
+        (word.start <= position).then(|| word.end - position)
+    }
+}
+
+/// The first rule active in `state` that matches at `position`.
+fn rule(state: State, ahead: &Ahead<'_>, position: usize) -> Option<Matched> {
+    let rest = &ahead.text[position..];
     match state {
-        State::Initial => initial(rest),
-        State::Block => block(rest),
+        State::Initial => initial(rest, ahead.directions.token(position)),
+        State::Block => block(rest, ahead.tilde_word(position)),
         State::BlockBq if rest.starts_with('`') => Some(Matched::skip(1, Step::Pop)),
         State::BlockBq => {
             let length = until(rest, |char| char == '`');
@@ -201,7 +234,7 @@ fn rule(state: State, rest: &str) -> Option<Matched> {
     }
 }
 
-fn initial(rest: &str) -> Option<Matched> {
+fn initial(rest: &str, direction: Option<(Direction, usize)>) -> Option<Matched> {
     if let Some(length) = keyword_then(rest, "accTitle", ':') {
         return Some(Matched::token(length, Kind::AccTitle, Step::Push(State::AccTitle)));
     }
@@ -211,8 +244,8 @@ fn initial(rest: &str) -> Option<Matched> {
     if let Some(length) = keyword_then(rest, "accDescr", '{') {
         return Some(Matched::skip(length, Step::Push(State::AccDescrMultiline)));
     }
-    if let Some(matched) = direction(rest) {
-        return Some(matched);
+    if let Some((direction, length)) = direction {
+        return Some(Matched::token(length, Kind::Direction(direction), Step::Stay));
     }
     let blank = until(rest, |char| !matches!(char, ' ' | '\t' | '\r'));
     if blank > 0 {
@@ -327,7 +360,7 @@ fn text_rule(rest: &str) -> Option<Matched> {
 }
 
 /// An entity's block: attributes, keys, comments.
-fn block(rest: &str) -> Option<Matched> {
+fn block(rest: &str, tilde_word: Option<usize>) -> Option<Matched> {
     let blank = rest.len() - rest.trim_start_matches(is_space).len();
     if blank > 0 {
         return Some(Matched::skip(blank, Step::Stay));
@@ -335,7 +368,7 @@ fn block(rest: &str) -> Option<Matched> {
     if ["PK", "FK", "UK"].iter().any(|key| keyword(rest, key).is_some()) {
         return Some(Matched::token(2, Kind::AttributeKey, Step::Stay));
     }
-    if let Some(length) = tilde_word(rest).or_else(|| word(rest)) {
+    if let Some(length) = tilde_word.or_else(|| word(rest)) {
         return Some(Matched::token(length, Kind::AttributeWord, Step::Stay));
     }
     if rest.starts_with('`') {
@@ -351,14 +384,22 @@ fn block(rest: &str) -> Option<Matched> {
     }
 }
 
-/// `([^\s]*)[~].*[~]([^\s]*)`: a run without spaces holding a `~`, then the line up to its last `~`, then the run
-/// without spaces after it.
-fn tilde_word(rest: &str) -> Option<usize> {
-    let run = until(rest, is_space);
-    let first = rest[..run].find('~')?;
-    let line = until(rest, is_line_end);
-    let last = rest[..line].rfind('~').filter(|&last| last > first)?;
-    Some(last + 1 + until(&rest[last + 1..], is_space))
+/// Every place `([^\s]*)[~].*[~]([^\s]*)` can start from: a run without spaces holding a `~`, then the line up to its
+/// last `~`, then the run without spaces after it.
+fn tilde_words(text: &str) -> Vec<TildeWord> {
+    let mut words = Vec::new();
+    let mut line_start = 0;
+    for line in text.split_inclusive(is_line_end) {
+        let last = line.rfind('~').unwrap_or(0);
+        let end = line_start + last + until(&line[last..], is_space);
+        let mut start = line_start;
+        for run in line[..last].split_inclusive(is_space) {
+            words.extend(run.rfind('~').map(|tilde| TildeWord { start, last_start: start + tilde, end }));
+            start += run.len();
+        }
+        line_start += line.len();
+    }
+    words
 }
 
 /// `[\*A-Za-z_À-￿][A-Za-z0-9\-\_\[\]\(\)\.,À-￿\*]*`.
@@ -395,21 +436,6 @@ fn style(rest: &str) -> Option<Matched> {
     rest.starts_with(';').then_some(Matched::token(1, Kind::Semi, Step::Stay))
 }
 
-/// `.*direction\s+XX[^\n]*`, `TB` first, ignoring case.
-fn direction(rest: &str) -> Option<Matched> {
-    let line = &rest[..until(rest, is_line_end)];
-    let lower = line.to_ascii_lowercase();
-    DIRECTIONS.iter().find_map(|&(name, direction)| {
-        let found = lower.rmatch_indices("direction").find_map(|(at, word)| {
-            let after = &rest[at + word.len()..];
-            let name_at = after.len() - after.trim_start_matches(is_space).len();
-            (name_at > 0 && starts_with_ignoring_case(&after[name_at..], name)).then_some(at + word.len() + name_at + name.len())
-        })?;
-        let length = found + until(&rest[found..], |char| char == '\n');
-        Some(Matched::token(length, Kind::Direction(direction), Step::Stay))
-    })
-}
-
 /// `text` written as `word` in any case, then a word boundary if `word` ends with a letter or a digit.
 fn mark(text: &str, word: &str) -> Option<usize> {
     if word.ends_with(is_word) { keyword(text, word) } else { starts_with_ignoring_case(text, word).then_some(word.len()) }
@@ -423,6 +449,14 @@ mod tests {
 
     fn texts(text: &str) -> Vec<(Kind, &str)> {
         tokens(text).unwrap().into_iter().map(|token| (token.kind, &text[token.start..token.end])).collect()
+    }
+
+    #[test]
+    fn a_word_holding_two_tildes_starts_anywhere_before_the_last_two_and_runs_to_the_space_after_them() {
+        let text = "a x~b y~c~z d~\ne~";
+        let ahead = Ahead::of(text);
+
+        assert_eq!([0, 2, 4, 6, 10, 12, 15].map(|at| ahead.tilde_word(at)), [None, Some(12), None, Some(8), None, None, None]);
     }
 
     #[test]
