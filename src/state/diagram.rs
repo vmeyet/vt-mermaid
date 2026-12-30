@@ -179,6 +179,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         label: Label::on_edge(&entity::decoded(&edge.label), Markup::TagsAndMarkdown),
         start_label: None,
         end_label: None,
+        times: 1,
         kind: if edge.note { LineKind::Dashed } else { LineKind::Light },
         start: Head::None,
         end: if edge.note { Head::None } else { Head::Arrow },

@@ -27,6 +27,7 @@ pub(super) struct EndLabels {
 /// A label left without room tries again once every other is placed, and may then stand past the lines hugging its
 /// edge, or beside its arrow.
 /// A loop's label has the place the layout gave it with the loop.
+/// The count of an edge standing for several goes across a horizontal run or right beside a vertical one, else as a label.
 pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, placement: &Placement) -> Vec<Option<Rect>> {
     let mut grid = grid.clone();
     let kept = &placement.labels;
@@ -42,7 +43,8 @@ pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, placement:
             block(grid, rect);
             return Some(rect);
         }
-        let rect = spot(grid, &routes[index], width, kept, reach)?;
+        let count = (diagram.edges[index].times > 1).then(|| count_spot(grid, &routes[index], width, kept)).flatten();
+        let rect = count.or_else(|| spot(grid, &routes[index], width, kept, reach))?;
         block(grid, rect);
         Some(rect)
     };
@@ -138,10 +140,7 @@ fn block(grid: &mut Grid, rect: Rect) {
 /// The run through the room `kept` for the label comes first, then the longest; beside a run, the label stands as far
 /// as `reach` lets once nearer spots have no room.
 fn spot(grid: &Grid, route: &Route, width: u16, kept: Option<Rect>, reach: Reach) -> Option<Rect> {
-    let mut ends = route.corners();
-    ends.extend((reach == Reach::Far).then_some(route.end));
-    let mut runs: Vec<Run> = ends.windows(2).map(|ends| Run::new(ends[0], ends[1])).collect();
-    runs.sort_by_key(|run| std::cmp::Reverse((kept.is_some_and(|kept| run.passes(kept)), run.inner)));
+    let runs = runs(route, kept, reach);
     let middle = || runs.iter().map(|run| (run, 0));
     let slid = || runs.iter().flat_map(|run| run.slides().map(move |slide| (run, slide)));
     let on = |cover: Cover| move |(run, slide): (&Run, i32)| run.on(grid, width, slide, cover);
@@ -156,6 +155,26 @@ fn spot(grid: &Grid, route: &Route, width: u16, kept: Option<Rect>, reach: Reach
             Reach::Near => None,
             Reach::Far => middle().chain(slid()).find_map(beside(Reach::Far)),
         })
+}
+
+/// Where a count reads best: a vertical line stays whole beside it, as beside the count of a loop.
+fn count_spot(grid: &Grid, route: &Route, width: u16, kept: Option<Rect>) -> Option<Rect> {
+    let on_or_beside = |run: Run, slide: i32| {
+        if run.horizontal { run.on(grid, width, slide, Cover::Inside) } else { run.beside(grid, width, slide, Reach::Near) }
+    };
+    runs(route, kept, Reach::Near)
+        .into_iter()
+        .find_map(|run| std::iter::once(0).chain(run.slides()).find_map(|slide| on_or_beside(run, slide)))
+}
+
+/// The straight pieces of `route`, the one through the room `kept` first, then the longest; far, the one into its
+/// target too.
+fn runs(route: &Route, kept: Option<Rect>, reach: Reach) -> Vec<Run> {
+    let mut ends = route.corners();
+    ends.extend((reach == Reach::Far).then_some(route.end));
+    let mut runs: Vec<Run> = ends.windows(2).map(|ends| Run::new(ends[0], ends[1])).collect();
+    runs.sort_by_key(|run| std::cmp::Reverse((kept.is_some_and(|kept| run.passes(kept)), run.inner)));
+    runs
 }
 
 /// How far from its run a label beside it may stand.

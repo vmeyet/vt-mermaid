@@ -144,6 +144,7 @@ fn edge(relationship: &Relationship, from: End, to: End) -> Edge {
         label: Label::on_edge(&entity::decoded(&relationship.role), MARKUP),
         start_label: None,
         end_label: None,
+        times: 1,
         kind: if relationship.identifying { LineKind::Light } else { LineKind::Dashed },
         start: crow(relationship.from_cardinality),
         end: crow(relationship.to_cardinality),

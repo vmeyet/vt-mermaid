@@ -30,8 +30,20 @@ pub(super) enum Edges {
     /// An invisible link.
     None,
     One(usize),
+    /// One standing for several, its count beside its line.
+    Counted(usize),
     /// On the first line and on the second.
     Pair(usize, usize),
+}
+
+/// `joining`, going down or up, with room for the count of its edge right of its line when it stands for several.
+pub(super) fn beside_its_count(diagram: &Diagram, joining: Joining) -> Joining {
+    let Edges::One(edge) = joining.edges else { return joining };
+    if diagram.edges[edge].times == 1 {
+        return joining;
+    }
+    let room = Room { span: Span { length: 1, breadth: 1 + beside_the_line(diagram, edge) }, port: 0 };
+    Joining { link: Link { label: Some(room), ..joining.link }, edges: Edges::Counted(edge) }
 }
 
 /// `own`, the size of `end`, wide enough for the lines of its pairs.
@@ -88,6 +100,7 @@ pub(super) fn kept(diagram: &Diagram, edges: Edges, corner: Offset, link: Link) 
         Edges::One(edge) => {
             link.label.map(|room| Kept { edge, x, y, width: room.span.breadth.max(room.span.length), line: None }).into_iter().collect()
         }
+        Edges::Counted(edge) => vec![Kept { edge, x, y, width: 1 + beside_the_line(diagram, edge), line: Some(x) }],
         Edges::Pair(first, second) => {
             let beside = beside_the_line(diagram, first);
             let last = beside + LINES - 1;

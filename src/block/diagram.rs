@@ -185,6 +185,7 @@ fn edge(from: End, to: End, edge: &parse::Edge) -> Edge {
         label: Label::on_edge(&entity::decoded(&edge.label), Markup::Tags),
         start_label: None,
         end_label: None,
+        times: 1,
         kind: match edge.arrow.stroke {
             Stroke::Normal => LineKind::Light,
             Stroke::Thick => LineKind::Heavy,

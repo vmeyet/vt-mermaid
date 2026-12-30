@@ -10,6 +10,7 @@ mod layout;
 #[cfg(any(test, feature = "measure"))]
 pub(crate) mod measure;
 mod port;
+mod repeat;
 mod route;
 pub(crate) mod shape;
 
@@ -104,13 +105,14 @@ pub(crate) fn render(written: &Diagram, settings: Settings) -> Result<Drawing, E
     let packed = PACKED.map(|eighths| Fit::Packed { columns: columns(eighths) });
     let [loose, narrow, narrowest] = unfolded(wide);
     let ladder = [loose, narrow, narrowest, (wide, &folded), (wide.narrowed(NARROWEST), &folded_narrowest), (wide, &packed)];
-    climb(written, &ladder, &layout::place, settings)
+    repeat::drawn(written, settings, |diagram, budget| climb(diagram, &ladder, &layout::place, max_width, budget))
 }
 
 /// Draws a graph whose source places its blocks as [`render`] does, up to labels wrapped at their narrowest: there
 /// are no ranks to fold.
 pub(crate) fn render_placed(placed: &Placed, settings: Settings) -> Result<Drawing, Error> {
-    climb(&placed.diagram, &unfolded(Wrap::wide(settings.long_words)), &*placed.place, settings)
+    let ladder = unfolded(Wrap::wide(settings.long_words));
+    repeat::drawn(&placed.diagram, settings, |diagram, budget| climb(diagram, &ladder, &*placed.place, settings.max_width, budget))
 }
 
 /// The rungs of the ladder before any rank is folded: loose, then tight, then tight with labels wrapped narrower.
@@ -157,11 +159,10 @@ fn forms<'a>(written: &'a Diagram, ladder: &'a [(Wrap, &'a [Fit])]) -> impl Iter
 /// Draws `written` placed by `place` at each rung of `ladder` in turn, until one fits and routes; a placement met
 /// again takes its layout's steps and comes to the error it came to before, without being routed again. A folded
 /// drawing whose edges cross is then weighed against a packed one.
-fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, settings: Settings) -> Result<Drawing, Error> {
-    let mut climb =
-        Climb { max_width: settings.max_width, budget: Budget::new(settings.max_steps), unroutable: Vec::new(), failed: Vec::new() };
+fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
+    let mut climb = Climb { max_width, budget, unroutable: Vec::new(), failed: Vec::new() };
     let mut forms = forms(written, ladder);
-    let mut drawing = Err(Error::TooWide { width: usize::MAX, max_width: usize::from(settings.max_width) });
+    let mut drawing = Err(Error::TooWide { width: usize::MAX, max_width: usize::from(max_width) });
     while may_fit_tighter(&drawing, &climb.unroutable) {
         let Some(form) = forms.next() else { break };
         drawing = climb.draw(&form, place);
@@ -175,21 +176,21 @@ fn climb(written: &Diagram, ladder: &[(Wrap, &[Fit])], place: &Place, settings: 
 
 /// What the placements of one climb share: the steps left, the edges left without a path, and the placements that
 /// failed with their error.
-struct Climb {
+struct Climb<'a> {
     max_width: u16,
-    budget: Budget,
+    budget: &'a mut Budget,
     unroutable: Vec<Error>,
     failed: Vec<(Attempt, Error)>,
 }
 
-impl Climb {
+impl Climb<'_> {
     /// Routes and draws `form` placed by `place`, or comes to the error the same placement came to before.
     fn draw(&mut self, form: &Form, place: &Place) -> Result<Drawing, Error> {
         let attempt = form.attempt(place);
         let earlier = self.failed.iter().find_map(|(tried, error)| (*tried == attempt).then(|| error.clone()));
         let drawing = match earlier {
-            Some(error) => laid_out(&attempt.placement, self.max_width, &mut self.budget).and(Err(error)),
-            None => drawn(&form.diagram, &attempt.placement, self.max_width, &mut self.budget),
+            Some(error) => laid_out(&attempt.placement, self.max_width, self.budget).and(Err(error)),
+            None => drawn(&form.diagram, &attempt.placement, self.max_width, self.budget),
         };
         if let Err(error @ Error::Unroutable { .. }) = &drawing {
             self.unroutable.push(error.clone());
@@ -212,9 +213,9 @@ impl Climb {
         self.budget.keep_times_spent(PACKED_STEPS);
         for form in packed {
             let placement = form.placement(place);
-            match laid_out(&placement, self.max_width, &mut self.budget) {
+            match laid_out(&placement, self.max_width, self.budget) {
                 Ok(()) => {
-                    return match routed(&form.diagram, &placement, self.max_width, &mut self.budget) {
+                    return match routed(&form.diagram, &placement, self.max_width, self.budget) {
                         Ok(drawing) if Weight::of(&drawing) < folded_weight => drawing,
                         _ => folded,
                     };
