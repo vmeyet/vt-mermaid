@@ -10,7 +10,7 @@
 //! `role` is `plain`, `node`, `edge`, `label`, `group`, `code`, text inside `<code>` in a label, `grid`, a gantt chart's
 //! date lines, to draw fainter than an `edge`, `done`, `active` or
 //! `critical`, a gantt chart's bar in that state, or `series`, a branch of a git graph or of a mindmap, a section of a timeline
-//! or of a journey, or a journey's actor; the caller maps each to a colour.
+//! or of a journey, a journey's actor, or a pie chart's slice; the caller maps each to a colour.
 //! `series` is there only with the role of that name: the part's number, from 0 and under 12, for a colour of its own.
 //! A caller with fewer colours takes it modulo their count, and draws a part without a colour as a `label`.
 //! `colour` and `fill` are there, `#rrggbb`, only where the source's styles set the cells' colour and the colour
@@ -37,7 +37,7 @@
 //! - `invalid`: the source does not parse;
 //! - `too-wide`: the drawing does not fit the width;
 //! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages, timeline events, git
-//!   commits or branches, gantt or journey tasks, mindmap topics, block columns or a link's URL, or the work to lay it
+//!   commits or branches, gantt or journey tasks, pie slices, mindmap topics, block columns or a link's URL, or the work to lay it
 //!   out and route it, or to walk the days a gantt chart excludes, kept to 800000 steps here, 0.15 to 0.35 s;
 //! - `unroutable`: two nodes have no path between them;
 //! - `other`: a refusal newer than this list.
@@ -152,7 +152,8 @@ mod tests {
 
     use super::*;
     use vt_mermaid::{
-        MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_NODES, MAX_SOURCE_BYTES, MAX_TASKS, MAX_TOPICS, MAX_URL_BYTES, MAX_WIDTH,
+        MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_NODES, MAX_SLICES, MAX_SOURCE_BYTES, MAX_TASKS, MAX_TOPICS, MAX_URL_BYTES,
+        MAX_WIDTH,
     };
 
     /// Widths the corpus is drawn at, from narrow to wide, with those where it takes the most steps: 45 and 100.
@@ -350,6 +351,13 @@ mod tests {
     #[test]
     fn a_journey_over_the_task_limit_is_a_limit() {
         let source = format!("journey\n{}", " task: 5: Me\n".repeat(MAX_TASKS + 1));
+
+        assert_eq!(rendered(&source, 80)["error"], "limit");
+    }
+
+    #[test]
+    fn a_pie_chart_over_the_slice_limit_is_a_limit() {
+        let source = format!("pie\n{}", (0..=MAX_SLICES).map(|index| format!("\"{index}\": 1\n")).collect::<String>());
 
         assert_eq!(rendered(&source, 80)["error"], "limit");
     }

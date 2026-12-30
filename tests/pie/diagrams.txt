@@ -1,0 +1,5 @@
+tests/pie/tickets.mmd
+corpus/pie/docs--syntax-pie--L59.mmd
+corpus/pie/e2e--diagrams-pie-nightly-check-redux-theme.mmd
+corpus/pie/e2e--diagrams-pie-nightly-check-should-render-a-simple-pie-diagram-with-long-labels.mmd
+corpus/pie/spec--pie-pieRenderer--L34.mmd

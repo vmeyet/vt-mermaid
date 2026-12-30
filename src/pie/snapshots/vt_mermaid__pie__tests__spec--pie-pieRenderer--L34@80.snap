@@ -1,0 +1,8 @@
+---
+source: src/pie/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+A  ██                     6.2%
+B  ████████████████████  62.5%
+C  ▏                      0.1%
+D  ██████████            31.2%

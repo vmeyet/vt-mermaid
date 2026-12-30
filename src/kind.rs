@@ -8,7 +8,7 @@ use crate::graph::diagram::Diagram;
 use crate::settings::{Settings, Styles};
 use crate::source::{self, Prepared};
 use crate::{
-    Paint, architecture, block, class, er, flowchart, gantt, git, graph, journey, mindmap, requirement, sequence, state, timeline,
+    Paint, architecture, block, class, er, flowchart, gantt, git, graph, journey, mindmap, pie, requirement, sequence, state, timeline,
 };
 
 /// How a kind drawn here is drawn.
@@ -51,7 +51,7 @@ const HEADERS: [Header; 39] = [
     drawn("erDiagram", Kind::Graph(er::read)),
     drawn("journey", Kind::Own(journey::render_with)),
     drawn("gantt", Kind::Own(gantt::render_with)),
-    not_drawn("pie"),
+    drawn("pie", Kind::Own(pie::render_with)),
     not_drawn("quadrantChart"),
     drawn("requirementDiagram", Kind::Graph(requirement::read)),
     drawn("gitGraph", Kind::Own(git::render_with)),
@@ -139,7 +139,7 @@ mod tests {
     fn a_diagram_of_another_kind_is_unsupported_and_text_without_a_header_invalid() {
         let of = |source: &str| Kind::of(&source::prepare(source)).map(|_| ());
 
-        assert_eq!(of("pie\n  \"a\": 1"), Err(Error::Unsupported { kind: "pie".to_owned() }));
+        assert_eq!(of("info"), Err(Error::Unsupported { kind: "info".to_owned() }));
         assert_eq!(of("not a diagram"), Err(Error::Invalid { reason: "no diagram type matches the text".to_owned() }));
     }
 
@@ -155,6 +155,7 @@ mod tests {
             "requirementDiagram" => "\n  element a {\n  }",
             "gitGraph" => "\n  commit",
             "journey" => "\n  a: 5",
+            "pie" => "\n  \"a\": 1",
             "timeline" => "\n  2002 : a",
             "block" => "\n  a",
             "architecture" => "-beta\n  service a",
@@ -185,7 +186,7 @@ mod tests {
 
         assert_eq!(
             drawn.filter(|word| drawn_without_steps(word)).collect::<Vec<_>>(),
-            ["sequenceDiagram", "journey", "gitGraph", "mindmap", "timeline"]
+            ["sequenceDiagram", "journey", "pie", "gitGraph", "mindmap", "timeline"]
         );
     }
 
@@ -209,6 +210,7 @@ mod tests {
             "requirement",
             "mindmap",
             "journey",
+            "pie",
         ];
         let unfenced = "radar/e2e--platform-dev-diagrams-knsv-knsv2-03-radar.mmd";
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));

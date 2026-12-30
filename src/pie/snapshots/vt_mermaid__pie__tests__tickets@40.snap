@@ -1,0 +1,19 @@
+---
+source: src/pie/mod.rs
+expression: "rows(&source, width).join(\"\\n\")"
+---
+       Support tickets this week        
+                                        
+Login and        ████████  53.7%  [412] 
+  passwords                             
+Payments,        ███▋      24.2%  [186] 
+  refunds and                           
+  invoices sent                         
+  to the wrong                          
+  address                               
+Import of a      █▉        12.7%  [97.5]
+  spreadsheet                           
+Slow pages       █▎         8.3%  [64]  
+Typos            ▏          0.9%  [7]   
+Praise           ▏          0.1%  [1]   
+Outages                     0.0%  [0]
