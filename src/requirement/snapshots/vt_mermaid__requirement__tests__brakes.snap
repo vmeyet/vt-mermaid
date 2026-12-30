@@ -9,16 +9,16 @@ expression: "rows(&render(&source, 100).unwrap().canvas).join(\"\\n\")"
        │          safe_stop           │    │   brake_controller   │    │   floor_trials   │
        ├──────────────────────────────┤    ├──────────────────────┤    ├──────────────────┤
        │ ID: 1                        │    │ Type: firmware       │    │ Type: test suite │
-       │ Text: The robot stops before │    │ Doc Ref: src/brake.c │    └┬─────────────────┘
-       │ it touches anyone.           │    └──────────┬───────────┘     ╎                  
-       │ Risk: High                   │               ╎                 ╎                  
-       │ Verification: Demonstration  │               ├╌╌<<verifies>>╌╌╌┘                  
-       └──────────────────────────────┘               ╎ <<satisfies>>                      
-               o                     o                ╎                                    
-         <<contains>>          <<contains>>           ╎                                    
-               │                     └─┐              ▼                                    
-┌──────────────┴──────────────┐       ┌┴───────────────────────────────┐                   
-│  <<Interface Requirement>>  │       │  <<Performance Requirement>>   │                   
+       │ Text: The robot stops before │    │ Doc Ref: src/brake.c │    └─┬────────────────┘
+       │ it touches anyone.           │    └──────────┬───────────┘      ╎                 
+       │ Risk: High                   │               ╎                  ╎                 
+       │ Verification: Demonstration  │               ╎                  ╎                 
+       └──────────────────────────────┘         <<satisfies>>            ╎                 
+               o                     o                ╎            <<verifies>>            
+         <<contains>>          <<contains>>           ╎                  ╎                 
+               │                     └─┐              ▼                  ╎                 
+┌──────────────┴──────────────┐       ┌┴───────────────────────────────┐ ╎                 
+│  <<Interface Requirement>>  │       │  <<Performance Requirement>>   │◄┘                 
 │         stop_button         │       │         stop_distance          │                   
 ├─────────────────────────────┤       ├────────────────────────────────┤                   
 │ ID: 1.2                     │       │ ID: 1.1                        │                   

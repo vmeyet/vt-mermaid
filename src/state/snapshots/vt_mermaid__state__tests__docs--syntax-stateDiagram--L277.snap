@@ -13,13 +13,13 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │           │                              │
 │           ▼                              │
 │     ┌────────────┐                       │
-│     │ NumLockOff │                       │
-│     └─────────┬──┘                       │
-│            ▲ EvNumLockPressed            │
-│            │  │                          │
-│            │  ▼                          │
-│            │ ┌───────────┐               │
-│            └─┤ NumLockOn │               │
+│     │ NumLockOff │◄─────┐                │
+│     └─────────┬──┘      │                │
+│               │         │                │
+│     EvNumLockPressed EvNumLockPressed    │
+│               ▼         │                │
+│              ┌──────────┴┐               │
+│              │ NumLockOn │               │
 │              └───────────┘               │
 │                                          │
 ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
@@ -29,13 +29,13 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │           │                              │
 │           ▼                              │
 │    ┌─────────────┐                       │
-│    │ CapsLockOff │                       │
-│    └──────────┬──┘                       │
-│            ▲ EvCapsLockPressed           │
-│            │  │                          │
-│            │  ▼                          │
-│            │ ┌────────────┐              │
-│            └─┤ CapsLockOn │              │
+│    │ CapsLockOff │◄──────┐               │
+│    └──────────┬──┘       │               │
+│               │          │               │
+│    EvCapsLockPressed EvCapsLockPressed   │
+│               ▼          │               │
+│              ┌───────────┴┐              │
+│              │ CapsLockOn │              │
 │              └────────────┘              │
 │                                          │
 ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
@@ -45,13 +45,13 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │          │                               │
 │          ▼                               │
 │  ┌───────────────┐                       │
-│  │ ScrollLockOff │                       │
-│  └───────────┬───┘                       │
-│           ▲ EvScrollLockPressed          │
-│           │  │                           │
-│           │  ▼                           │
-│           │ ┌──────────────┐             │
-│           └─┤ ScrollLockOn │             │
+│  │ ScrollLockOff │◄───────┐              │
+│  └───────────┬───┘        │              │
+│              │            │              │
+│  EvScrollLockPressed EvScrollLockPressed │
+│              ▼            │              │
+│             ┌─────────────┴┐             │
+│             │ ScrollLockOn │             │
 │             └──────────────┘             │
 │                                          │
 ╰──────────────────────────────────────────╯

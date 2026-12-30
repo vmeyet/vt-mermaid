@@ -15,7 +15,7 @@ pub(crate) mod shape;
 
 use std::rc::Rc;
 
-use vt_canvas::{Canvas, Rect};
+use vt_canvas::{Canvas, Point, Rect};
 
 use crate::Paint;
 use crate::error::{Error, MAX_AREA, MAX_EDGES, MAX_NODES, MAX_SOURCE_BYTES};
@@ -188,7 +188,7 @@ impl Climb {
         let earlier = self.failed.iter().find_map(|(tried, error)| (*tried == attempt).then(|| error.clone()));
         let drawing = match earlier {
             Some(error) => laid_out(&attempt.placement, self.max_width, &mut self.budget).and(Err(error)),
-            None => drawn(&form.diagram, attempt.placement.clone(), self.max_width, &mut self.budget),
+            None => drawn(&form.diagram, &attempt.placement, self.max_width, &mut self.budget),
         };
         if let Err(error @ Error::Unroutable { .. }) = &drawing {
             self.unroutable.push(error.clone());
@@ -213,7 +213,7 @@ impl Climb {
             let placement = form.placement(place);
             match laid_out(&placement, self.max_width, &mut self.budget) {
                 Ok(()) => {
-                    return match routed(&form.diagram, placement, self.max_width, &mut self.budget) {
+                    return match routed(&form.diagram, &placement, self.max_width, &mut self.budget) {
                         Ok(drawing) if Weight::of(&drawing) < folded_weight => drawing,
                         _ => folded,
                     };
@@ -268,26 +268,41 @@ fn measure_drawn(written: &Diagram, drawing: Result<Drawing, Error>) -> Result<m
 }
 
 /// Routes and draws `placement`, refused before it takes a step when its blocks are too wide or too large.
-fn drawn(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
-    laid_out(&placement, max_width, budget)?;
+fn drawn(diagram: &Diagram, placement: &Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
+    laid_out(placement, max_width, budget)?;
     routed(diagram, placement, max_width, budget)
 }
 
-/// Routes and draws `placement`, its layout's steps already taken.
-fn routed(diagram: &Diagram, placement: Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
-    let routed = route::route(diagram, &placement, budget)?;
-    let labels = edge_label::place(diagram, &routed.routes, &routed.grid, &placement);
+/// Routes and draws `placement`, its layout's steps already taken; again when a label is lost that has a room, and the
+/// second drawing is kept when it loses fewer.
+fn routed(diagram: &Diagram, placement: &Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
+    let first = parts(diagram, placement, &[], budget)?;
+    let lost = first.lost_labels(diagram);
+    let with_room: Vec<usize> = lost.iter().copied().filter(|&edge| placement.labels[edge].is_some()).collect();
+    if with_room.is_empty() {
+        return draw::draw(diagram, first, max_width);
+    }
+    parts(diagram, placement, &with_room, budget)
+        .ok()
+        .filter(|second| second.lost_labels(diagram).len() < lost.len())
+        .and_then(|second| draw::draw(diagram, second, max_width).ok())
+        .map_or_else(|| draw::draw(diagram, first, max_width), Ok)
+}
+
+/// Where each part of `diagram` goes, its edges routed on `placement` so those in `lost` have room for their label.
+fn parts(diagram: &Diagram, placement: &Placement, lost: &[usize], budget: &mut Budget) -> Result<draw::Parts, Error> {
+    let routed = route::route(diagram, placement, lost, budget)?;
+    let labels = edge_label::place(diagram, &routed.routes, &routed.grid, placement);
     let end_labels = edge_label::place_ends(diagram, &routed.routes, &routed.grid, &labels);
-    let parts = draw::Parts {
-        nodes: placement.nodes,
-        groups: placement.groups,
+    Ok(draw::Parts {
+        nodes: placement.nodes.clone(),
+        groups: placement.groups.clone(),
         titles: routed.titles,
-        dividers: placement.dividers,
+        dividers: placement.dividers.clone(),
         routes: routed.routes,
         labels,
         end_labels,
-    };
-    draw::draw(diagram, parts, max_width)
+    })
 }
 
 /// Refuses `placement` when its blocks are too wide or too large, else takes the steps laying it out took.
@@ -307,6 +322,11 @@ fn spend_layout(placement: &Placement, budget: &mut Budget) -> Result<(), Error>
 fn check_width(placement: &Placement, max_width: u16) -> Result<(), Error> {
     let width = placement.size.width.saturating_sub(2 * MARGIN);
     if width > max_width { Err(Error::TooWide { width: usize::from(width), max_width: usize::from(max_width) }) } else { Ok(()) }
+}
+
+/// Whether `cell` is one of `rect`'s.
+fn holds(rect: Rect, cell: Point) -> bool {
+    (rect.x..rect.x + rect.width).contains(&cell.x) && (rect.y..rect.y + rect.height).contains(&cell.y)
 }
 
 fn check_area(width: usize, height: usize) -> Result<(), Error> {
@@ -352,7 +372,7 @@ mod tests {
         let placement = layout::place(&diagram, Fit::Loose);
         let mut budget = Budget::new(1);
 
-        let drawn = drawn(&diagram, placement, 20, &mut budget);
+        let drawn = drawn(&diagram, &placement, 20, &mut budget);
 
         assert!(matches!(drawn, Err(Error::TooWide { .. })), "{drawn:?}");
         assert_eq!(budget.spend(1), Ok(()));
@@ -468,7 +488,7 @@ mod tests {
         let source = include_str!("../../corpus/flowchart/e2e--platform-dev-diagrams-layout-tests-project-sox2.mmd");
         let diagram = flowchart::read_source(source).unwrap();
 
-        let folded = drawn(&diagram, layout::place(&diagram, Fit::Folded { columns: 40 }), 80, &mut Budget::new(MAX_STEPS));
+        let folded = drawn(&diagram, &layout::place(&diagram, Fit::Folded { columns: 40 }), 80, &mut Budget::new(MAX_STEPS));
         let packed = render(source, 80);
 
         assert!(matches!(folded, Err(Error::TooWide { .. })), "{:?}", folded.map(|drawing| rows(&drawing.canvas)));
@@ -495,7 +515,7 @@ mod tests {
         let source = include_str!("../../corpus/flowchart/e2e--platform-dev-diagrams-layout-tests-life-choices.mmd");
         let diagram = flowchart::read_source(source).unwrap();
 
-        let wide = drawn(&diagram, layout::place(&diagram, Fit::Tight), 100, &mut Budget::new(MAX_STEPS));
+        let wide = drawn(&diagram, &layout::place(&diagram, Fit::Tight), 100, &mut Budget::new(MAX_STEPS));
         let narrowed = render(source, 100).unwrap();
 
         assert!(matches!(wide, Err(Error::TooWide { .. })));

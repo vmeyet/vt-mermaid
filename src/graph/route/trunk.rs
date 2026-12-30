@@ -3,9 +3,10 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
-use vt_canvas::Point;
+use vt_canvas::{Point, Rect};
 
 use super::search::Found;
+use crate::graph::holds;
 use crate::graph::port::Joins;
 
 /// Cells of a straight leg at an end of a route its trunk's edges may leave or join it at.
@@ -52,7 +53,8 @@ impl Trunks {
     /// trunks: to leave it at, the leg between its first two turns and the [`STUB`] cells before; to join it at, any
     /// cell up to the leg between its last two turns and the cells after, a cell before that leg for its toll.
     /// So edges part right after their source, and meet where their ways meet, else right before their target.
-    pub(super) fn add(&mut self, index: usize, found: &Found, joins: Joins) {
+    /// Edges leave it before the `room` its label goes on and join it after, so its label stands on a line of its own.
+    pub(super) fn add(&mut self, index: usize, found: &Found, joins: Joins, room: Option<Rect>) {
         if let Some(tap) = found.left {
             let last = self.last_left.entry(tap.route).or_insert(tap.position);
             *last = tap.position.max(*last);
@@ -72,6 +74,10 @@ impl Trunks {
         let first_legs = if turns.is_empty() { own.start..own.end.min(own.start + STUB) } else { first_legs };
         let last_legs = turns.iter().rev().nth(1).copied().unwrap_or(last)..own.end.min(last + 1 + STUB);
         let last_legs = if turns.is_empty() { own.start.max(own.end.saturating_sub(STUB))..own.end } else { last_legs };
+        let in_the_room = |cell: &Point| room.is_some_and(|room| holds(room, *cell));
+        let label = cells.iter().position(in_the_room).zip(cells.iter().rposition(in_the_room));
+        let (left_before, joined_from) = label.map_or((own.end, own.start), |(first, last)| (first, own.start.max(last + 1)));
+        let first_legs = first_legs.start..first_legs.end.min(left_before);
         let taps = |legs: Range<usize>, toll_free: usize| {
             let toll = move |position: usize| u32::try_from(toll_free.saturating_sub(position)).unwrap_or(u32::MAX);
             legs.map(move |position| Tap { cell: cells[position], route: index, position, toll: toll(position) })
@@ -80,7 +86,7 @@ impl Trunks {
             self.leaving.entry(trunk).or_default().extend(taps(first_legs.clone(), first_legs.start));
         }
         if let Some(trunk) = joins.entry.trunk {
-            self.joining.entry(trunk).or_default().extend(taps(own.start..last_legs.end, last_legs.start));
+            self.joining.entry(trunk).or_default().extend(taps(joined_from..last_legs.end, last_legs.start));
         }
     }
 }
