@@ -38,11 +38,18 @@ pub(super) struct Layout {
     pub(super) width: u16,
     pub(super) height: u16,
     /// The periods' boxes.
-    pub(super) boxes: Vec<Rect>,
+    pub(super) boxes: Vec<Boxed>,
     pub(super) lines: Vec<Line>,
     /// Where the axis ends, in an arrow head pointing right.
     pub(super) tip: Option<Point>,
     pub(super) texts: Vec<Text>,
+}
+
+/// A period's box.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Boxed {
+    pub(super) area: Rect,
+    pub(super) role: Role,
 }
 
 /// A straight line from `from` to `to`, on one row or one column.
@@ -130,12 +137,18 @@ pub(super) fn down(diagram: &Diagram, fit: Fit, max_width: u16) -> Result<Layout
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct WrappedSection<'a> {
     title: Option<&'a Label>,
+    series: Option<Role>,
     /// Columns it takes across.
     slots: usize,
     periods: Vec<Wrapped>,
 }
 
 impl WrappedSection<'_> {
+    /// What the parts that tell it from the others are drawn for: its number, or `otherwise` when untitled.
+    fn role(&self, otherwise: Role) -> Role {
+        self.series.unwrap_or(otherwise)
+    }
+
     /// Columns each of its columns needs for its title to stand whole across them.
     fn title_column(&self) -> usize {
         let Some(title) = self.title else { return 0 };
@@ -165,7 +178,12 @@ fn wrapped(diagram: &Diagram, mut wrap: impl FnMut(&Period) -> Wrapped) -> Vec<W
     diagram
         .sections
         .iter()
-        .map(|section| WrappedSection { title: section.title.as_ref(), slots: slots(section), periods: periods(section) })
+        .map(|section| WrappedSection {
+            title: section.title.as_ref(),
+            series: section.series,
+            slots: slots(section),
+            periods: periods(section),
+        })
         .collect()
 }
 
@@ -203,10 +221,12 @@ impl Columns {
         let mut slot = 0;
         for section in sections {
             if let Some(title) = section.title {
-                layout = layout.with(section_title(title, Point::new(self.x(slot), 0), self.span(section.slots)));
+                layout =
+                    layout.with(section_title(title, Point::new(self.x(slot), 0), self.span(section.slots), section.role(Role::Group)));
             }
+            let border = section.role(Role::Node);
             for (index, period) in section.periods.into_iter().enumerate() {
-                layout = layout.with(self.period(period, self.x(slot + index)));
+                layout = layout.with(self.period(period, self.x(slot + index), border));
             }
             slot += section.slots;
         }
@@ -220,7 +240,7 @@ impl Columns {
     }
 
     /// A period's box with its text in the middle, a line down to the axis and past it, then its events under it.
-    fn period(self, period: Wrapped, x: u16) -> Layout {
+    fn period(self, period: Wrapped, x: u16, border: Role) -> Layout {
         let middle = x + self.width / 2;
         let inside = self.box_height - 2 * BORDER;
         let text_top = self.top + BORDER + (inside - period.text.height()) / 2;
@@ -233,7 +253,7 @@ impl Columns {
             y = next;
         }
         Layout {
-            boxes: vec![Rect::new(x, self.top, self.width, self.box_height)],
+            boxes: vec![Boxed { area: Rect::new(x, self.top, self.width, self.box_height), role: border }],
             lines: vec![
                 Line::edge(Point::new(middle, self.axis() - 1), Point::new(middle, self.axis()), LineKind::Light),
                 Line::edge(Point::new(middle, self.axis()), below_axis, LineKind::Dashed),
@@ -245,12 +265,11 @@ impl Columns {
 }
 
 /// A section's title from `at`, cut to its `span` of columns, then a rule to their end.
-fn section_title(title: &Label, at: Point, span: u16) -> Layout {
+fn section_title(title: &Label, at: Point, span: u16, role: Role) -> Layout {
     let rule = at.x + title.width + 1;
     let end = at.x + span - 1;
-    let rules =
-        (rule <= end).then(|| Line { from: Point::new(rule, at.y), to: Point::new(end, at.y), kind: LineKind::Light, role: Role::Group });
-    Layout { lines: rules.into_iter().collect(), texts: vec![Text::title(title, at, span)], ..Layout::default() }
+    let rules = (rule <= end).then(|| Line { from: Point::new(rule, at.y), to: Point::new(end, at.y), kind: LineKind::Light, role });
+    Layout { lines: rules.into_iter().collect(), texts: vec![Text::title(title, at, span, role)], ..Layout::default() }
 }
 
 /// How `down` places periods: each from `indent`, in a gutter `gutter` wide, its events right of the axis within
@@ -282,20 +301,24 @@ impl Rows {
         let mut y: u16 = 0;
         for section in sections {
             if let Some(title) = section.title {
-                layout = layout.with(Layout { texts: vec![Text::title(title, Point::new(0, y), self.width)], ..Layout::default() });
+                layout = layout.with(Layout {
+                    texts: vec![Text::title(title, Point::new(0, y), self.width, section.role(Role::Group))],
+                    ..Layout::default()
+                });
                 y = y.saturating_add(1);
             }
             let (first, mut last) = (y, y);
             let drawn = !section.periods.is_empty();
+            let line = section.role(Role::Edge);
             for (index, period) in section.periods.into_iter().enumerate() {
                 last = y.saturating_add(u16::from(index > 0));
-                let placed = self.period(period, last).finished();
+                let placed = self.period(period, last, line).finished();
                 y = placed.height.max(last + 1);
                 layout = layout.with(placed);
             }
             if drawn {
                 layout = layout.with(Layout {
-                    lines: vec![Line::edge(Point::new(self.axis(), first), Point::new(self.axis(), last), LineKind::Light)],
+                    lines: vec![Line::solid(Point::new(self.axis(), first), Point::new(self.axis(), last), line)],
                     ..Layout::default()
                 });
             }
@@ -304,7 +327,7 @@ impl Rows {
     }
 
     /// A period's text in the gutter, a line from it across the axis, then its events one under the other.
-    fn period(self, period: Wrapped, y: u16) -> Layout {
+    fn period(self, period: Wrapped, y: u16, line: Role) -> Layout {
         let leader = self.indent + first_line_width(&period.text) + 1;
         let mut texts = vec![Text::left(period.text, Point::new(self.indent, y), self.gutter - self.indent)];
         let mut event_y = y;
@@ -313,11 +336,7 @@ impl Rows {
             texts.push(Text::left(event, Point::new(self.events_x(), event_y), self.events_width()));
             event_y = next;
         }
-        Layout {
-            lines: vec![Line::edge(Point::new(leader, y), Point::new(self.axis() + 1, y), LineKind::Light)],
-            texts,
-            ..Layout::default()
-        }
+        Layout { lines: vec![Line::solid(Point::new(leader, y), Point::new(self.axis() + 1, y), line)], texts, ..Layout::default() }
     }
 }
 
@@ -343,7 +362,7 @@ impl Layout {
     fn finished(self) -> Self {
         let texts = self.texts.iter().map(|text| (text.at.x + text.label.width, text.at.y.saturating_add(text.label.height())));
         let lines = self.lines.iter().map(|line| (line.to.x + 1, line.to.y + 1));
-        let boxes = self.boxes.iter().map(|rect| (rect.x + rect.width, rect.y + rect.height));
+        let boxes = self.boxes.iter().map(|boxed| (boxed.area.x + boxed.area.width, boxed.area.y + boxed.area.height));
         let (width, height) =
             texts.chain(lines).chain(boxes).fold((0, 0), |(width, height), (right, bottom)| (width.max(right), height.max(bottom)));
         Self { width, height, ..self }
@@ -354,12 +373,16 @@ impl Line {
     fn edge(from: Point, to: Point, kind: LineKind) -> Self {
         Self { from, to, kind, role: Role::Edge }
     }
+
+    fn solid(from: Point, to: Point, role: Role) -> Self {
+        Self { from, to, kind: LineKind::Light, role }
+    }
 }
 
 impl Text {
     /// A section's title from `at`, cut to `width` columns.
-    fn title(title: &Label, at: Point, width: u16) -> Self {
-        Self { label: Label { width: title.width.min(width), ..title.clone() }, at, width, align: Align::Left, role: Role::Group }
+    fn title(title: &Label, at: Point, width: u16, role: Role) -> Self {
+        Self { label: Label { width: title.width.min(width), ..title.clone() }, at, width, align: Align::Left, role }
     }
 
     fn centred(label: Label, at: Point, width: u16) -> Self {
@@ -404,7 +427,7 @@ mod tests {
     fn a_column_is_as_wide_as_its_widest_text() {
         let layout = across(&diagram("timeline\n  2002 : LinkedIn\n  2004 : Facebook"), LOOSE, 80).unwrap();
 
-        assert_eq!(layout.boxes.iter().map(|rect| rect.width).collect::<Vec<_>>(), [8, 8]);
+        assert_eq!(layout.boxes.iter().map(|boxed| boxed.area.width).collect::<Vec<_>>(), [8, 8]);
     }
 
     #[test]
@@ -415,23 +438,23 @@ mod tests {
         let wide = across(&diagram(&source), LOOSE, 1_000).unwrap();
         let shared = across(&diagram(&source), LOOSE, 80).unwrap();
 
-        assert_eq!(wide.boxes[0].width, 24);
-        assert!(shared.boxes[0].width <= 18 && shared.width <= 80, "{shared:?}");
+        assert_eq!(wide.boxes[0].area.width, 24);
+        assert!(shared.boxes[0].area.width <= 18 && shared.width <= 80, "{shared:?}");
     }
 
     #[test]
     fn an_empty_section_takes_a_column_of_its_own() {
         let layout = across(&diagram("timeline\n  section a\n  1 : x\n  section empty\n  section b\n  2 : y"), LOOSE, 80).unwrap();
 
-        assert_eq!(layout.boxes.iter().map(|rect| rect.x).collect::<Vec<_>>(), [0, 14]);
+        assert_eq!(layout.boxes.iter().map(|boxed| boxed.area.x).collect::<Vec<_>>(), [0, 14]);
     }
 
     #[test]
     fn across_every_event_stands_under_its_period() {
         let layout = across(&diagram("timeline\n  2002 : LinkedIn\n  2004 : Facebook : Google\n  2005 : YouTube"), LOOSE, 80).unwrap();
 
-        let columns: Vec<(u16, u16)> = layout.boxes.iter().map(|rect| (rect.x, rect.x + rect.width)).collect();
-        let below = layout.boxes[0].y + layout.boxes[0].height;
+        let columns: Vec<(u16, u16)> = layout.boxes.iter().map(|boxed| (boxed.area.x, boxed.area.x + boxed.area.width)).collect();
+        let below = layout.boxes[0].area.y + layout.boxes[0].area.height;
         let events: Vec<usize> = texts(&layout, Role::Label)
             .into_iter()
             .filter(|text| text.at.y > below)
@@ -467,9 +490,9 @@ mod tests {
         let layout =
             across(&diagram("timeline\n  section A title over two columns\n  1 : x\n  2 : y\n  section b\n  3 : z"), LOOSE, 80).unwrap();
 
-        let title = texts(&layout, Role::Group)[0];
+        let title = texts(&layout, Role::Series(0))[0];
         assert_eq!((title.label.width, title.width), (24, 24));
-        assert_eq!(layout.boxes.iter().map(|rect| rect.width).collect::<Vec<_>>(), [11, 11, 11]);
+        assert_eq!(layout.boxes.iter().map(|boxed| boxed.area.width).collect::<Vec<_>>(), [11, 11, 11]);
     }
 
     #[test]
@@ -484,7 +507,29 @@ mod tests {
         let tight = Fit { tight: true, ..LOOSE };
         let layout = across(&diagram("timeline\n  section A section title far wider than forty columns\n  1 : x"), tight, 40).unwrap();
 
-        let title = texts(&layout, Role::Group)[0];
+        let title = texts(&layout, Role::Series(0))[0];
         assert_eq!((title.label.width, layout.width), (24, 24));
+    }
+
+    #[test]
+    fn a_section_s_title_and_boxes_or_its_axis_are_drawn_for_its_number_and_its_texts_as_labels() {
+        let source = diagram("timeline\n  section a\n  1 : x\n  section b\n  2 : y");
+        let (across, down) = (across(&source, LOOSE, 80).unwrap(), down(&source, LOOSE, 80).unwrap());
+
+        let numbers = [Role::Series(0), Role::Series(1)];
+        assert_eq!(across.boxes.iter().map(|boxed| boxed.role).collect::<Vec<_>>(), numbers);
+        for layout in [&across, &down] {
+            assert_eq!(numbers.map(|number| texts(layout, number).len()), [1, 1]);
+            assert_eq!(texts(layout, Role::Label).len(), 4);
+        }
+        assert!(down.lines.iter().all(|line| numbers.contains(&line.role)), "{down:?}");
+    }
+
+    #[test]
+    fn a_timeline_without_sections_numbers_nothing() {
+        let layout = across(&diagram("timeline\n  1 : x\n  2 : y"), LOOSE, 80).unwrap();
+
+        assert!(layout.boxes.iter().all(|boxed| boxed.role == Role::Node));
+        assert!(layout.lines.iter().all(|line| line.role == Role::Edge));
     }
 }

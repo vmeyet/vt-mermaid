@@ -172,7 +172,7 @@ Each parser is mermaid 12.4.1's own, rewritten by hand, so a diagram means here 
 - **Nothing is told by colour alone**: a gantt bar's state has its own ASCII fill, and a critical task's name is bold.
 - **A role is added only where a caller would paint it differently**: a chart's `Role::Grid` is fainter than an `Edge`, on which its axis is drawn.
 - **Parts told apart by number** share one role, `Role::Series(n)`, whatever the kind: the caller gives `n` a colour.
-  A kind numbers them in the order drawn and starts over after as many as mermaid's theme has for it: 8 git branches, 11 mindmap branches.
+  A kind numbers them in the order drawn and starts over after as many as mermaid's theme has for it: 8 git branches, 11 mindmap branches, 12 timeline sections, 7 journey sections and 6 actors.
 
 ## Each kind
 
@@ -246,7 +246,10 @@ Drawing:
 - Class: a `classDef` written before the class is given draws, as in mermaid 13, where mermaid 12 loses it.
   A class is told by its whole name, where mermaid also takes a name that holds it: `hot` for `hotter`.
 - Mindmap: a topic's shape and class are not drawn, as the shape is decoration and the class is styled by the page.
-- Journey: mermaid's colours for actors and sections come from its theme, so they are not drawn.
+- Journey: a section's number is on its name alone, as marks in its colour would read as good or bad scores.
+  Actors are numbered after the sections, so the two differ while the caller has colours left, where mermaid has a palette for each.
+- Timeline: a section's number is on its title and its boxes or its axis, not on its texts.
+  Without sections nothing is numbered, where mermaid colours each period, which tells nothing.
 - Journey: mermaid 13 draws `-2` as 0, `7` as 5 and text as 3; we show what was written.
 - Timeline: `timeline TD` is drawn down, where mermaid 12 reads it and ignores it.
 - Timeline: each period is drawn once, where mermaid draws it under every section of the same name.

@@ -2,7 +2,7 @@
 
 use vt_canvas::{Canvas, Corner, Direction, LineKind, Point, Rect, Tip, text_width};
 
-use super::layout::{Align, Layout, Text};
+use super::layout::{Align, Boxed, Layout, Text};
 use crate::error::Error;
 use crate::settings::Settings;
 use crate::title::Titled;
@@ -12,8 +12,8 @@ use crate::{Paint, Role};
 pub(super) fn draw(layout: &Layout, title: Option<&str>, settings: Settings) -> Result<Canvas<Paint>, Error> {
     let Titled { mut canvas, top } = Titled::new(title, layout.width, layout.height, settings)?;
     let below = |at: Point| Point::new(at.x, at.y + top);
-    for rect in &layout.boxes {
-        canvas.frame(Rect { y: rect.y + top, ..*rect }, LineKind::Light, Corner::Rounded, Role::Node.into());
+    for Boxed { area, role } in &layout.boxes {
+        canvas.frame(Rect { y: area.y + top, ..*area }, LineKind::Light, Corner::Rounded, (*role).into());
     }
     for line in &layout.lines {
         let (from, to) = (below(line.from), below(line.to));

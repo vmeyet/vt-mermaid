@@ -1,10 +1,14 @@
 //! What a timeline draws: its title, then its periods by section, each with its events, texts decoded.
 
 use super::parse::{self, Direction, Limits, Timeline};
+use crate::Role;
 use crate::error::Error;
 use crate::label::Label;
 use crate::markup::Markup;
 use crate::source::{Prepared, entity};
+
+/// Sections drawn before their colours start over, as many as mermaid's theme has.
+const COLOURS: u8 = 12;
 
 /// A timeline as it is drawn. Mermaid draws its texts as SVG text, which shows markup as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,6 +22,8 @@ pub(super) struct Diagram {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Section {
     pub(super) title: Option<Label>,
+    /// What it is drawn for, its number, none when untitled.
+    pub(super) series: Option<Role>,
     pub(super) periods: Vec<Period>,
 }
 
@@ -40,10 +46,12 @@ impl Diagram {
 fn sections(timeline: Timeline) -> Vec<Section> {
     let periods = timeline.periods.into_iter().map(|period| (period.section, Period::from(period)));
     if timeline.sections.is_empty() {
-        return vec![Section { title: None, periods: periods.map(|(_, period)| period).collect() }];
+        return vec![Section { title: None, series: None, periods: periods.map(|(_, period)| period).collect() }];
     }
-    let mut sections: Vec<Section> =
-        timeline.sections.iter().map(|name| Section { title: Some(line(name)), periods: Vec::new() }).collect();
+    let numbered = timeline.sections.iter().enumerate();
+    let mut sections: Vec<Section> = numbered
+        .map(|(index, name)| Section { title: Some(line(name)), series: Some(Role::series(index, COLOURS)), periods: Vec::new() })
+        .collect();
     for (section, period) in periods {
         if let Some(section) = section.and_then(|index| sections.get_mut(index)) {
             section.periods.push(period);
@@ -80,6 +88,15 @@ mod tests {
         let diagram = read("timeline\n  before\n  section a\n  in a\n  section b\n");
 
         assert_eq!(diagram.sections.iter().map(periods).collect::<Vec<_>>(), [vec!["in a"], vec![]]);
+    }
+
+    #[test]
+    fn sections_are_numbered_and_start_over_after_the_colours_of_mermaid_s_theme() {
+        let titled = read(&format!("timeline\n{}", "  section a\n  b\n".repeat(13)));
+
+        let numbers: Vec<Option<Role>> = titled.sections.iter().map(|section| section.series).collect();
+        assert_eq!((numbers[0], numbers[11], numbers[12]), (Some(Role::Series(0)), Some(Role::Series(11)), Some(Role::Series(0))));
+        assert_eq!(read("timeline\n  2002 : a").sections[0].series, None);
     }
 
     #[test]

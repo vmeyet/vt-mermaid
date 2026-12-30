@@ -9,10 +9,10 @@
 //!
 //! `role` is `plain`, `node`, `edge`, `label`, `group`, `code`, text inside `<code>` in a label, `grid`, a gantt chart's
 //! date lines, to draw fainter than an `edge`, `done`, `active` or
-//! `critical`, a gantt chart's bar in that state, or `series`, a branch of a git graph or of a mindmap; the caller maps
-//! each to a colour.
-//! `series` is there only with the role of that name: the branch's number, from 0 and under 12, for a colour of its own.
-//! A caller with fewer colours takes it modulo their count, and draws a branch without a colour as a `label`.
+//! `critical`, a gantt chart's bar in that state, or `series`, a branch of a git graph or of a mindmap, a section of a timeline
+//! or of a journey, or a journey's actor; the caller maps each to a colour.
+//! `series` is there only with the role of that name: the part's number, from 0 and under 12, for a colour of its own.
+//! A caller with fewer colours takes it modulo their count, and draws a part without a colour as a `label`.
 //! `colour` and `fill` are there, `#rrggbb`, only where the source's styles set the cells' colour and the colour
 //! behind them; the caller draws them instead of the role's.
 //! `bold`, `italic`, `strikethrough` and `underline` are there, `true`, only on text a label's markup sets so.
@@ -384,7 +384,7 @@ mod tests {
     }
 
     #[test]
-    fn a_branch_of_a_git_graph_or_of_a_mindmap_has_its_number() {
+    fn a_branch_a_section_and_an_actor_have_their_numbers() {
         let numbered = |source: &str| -> Vec<(String, u64)> {
             let drawing = rendered(source, 80);
             let runs = drawing["rows"].as_array().unwrap().iter().flat_map(|row| row.as_array().unwrap());
@@ -394,6 +394,7 @@ mod tests {
 
         assert_eq!(numbered("gitGraph\n  commit\n  branch dev\n  commit"), [("main".to_owned(), 0), ("dev".to_owned(), 1)]);
         assert_eq!(numbered("mindmap\n  root\n    A\n    B"), [("A".to_owned(), 0), ("B".to_owned(), 1)]);
+        assert_eq!(numbered("journey\n  section S\n  a: 3: Me"), [("S".to_owned(), 0), ("Me".to_owned(), 1)]);
         assert!(!render("flowchart LR\n  A --> B", 80).contains("series"));
     }
 

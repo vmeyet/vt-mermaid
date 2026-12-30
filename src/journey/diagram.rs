@@ -1,9 +1,18 @@
 //! What a journey draws: its title, then its tasks by section, each with its score and its actors, texts decoded.
 
+use std::collections::HashMap;
+
 use super::marks::Marks;
 use super::parse::{self, Journey, Limits};
+use crate::Role;
 use crate::error::Error;
+use crate::label::Item;
 use crate::source::{Prepared, entity};
+
+/// Sections drawn before their colours start over, as many as mermaid's theme has.
+const SECTION_COLOURS: u8 = 7;
+/// Actors numbered before they start over, as many as mermaid has colours for.
+const ACTOR_COLOURS: usize = 6;
 
 /// A journey as it is drawn, its texts still to wrap. Mermaid draws them as SVG text, which shows markup as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,6 +25,8 @@ pub(super) struct Diagram {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Section {
     pub(super) name: Option<String>,
+    /// What its name is drawn for: its number among the sections with one.
+    pub(super) role: Role,
     pub(super) tasks: Vec<Task>,
 }
 
@@ -23,7 +34,8 @@ pub(super) struct Section {
 pub(super) struct Task {
     pub(super) name: String,
     pub(super) score: Score,
-    pub(super) actors: Vec<String>,
+    /// Each drawn for its number, the same in every task.
+    pub(super) actors: Vec<Item>,
 }
 
 /// A score as it is drawn: its marks, none when it is no number, then its text as the source writes it, none when the
@@ -45,20 +57,52 @@ impl Diagram {
 /// The tasks written before any section, then each section with its own; those with neither a name nor a task are left out.
 fn sections(journey: Journey) -> Vec<Section> {
     let names = std::iter::once(None).chain(journey.sections.iter().map(|name| shown(name)));
-    let mut sections: Vec<Section> = names.map(|name| Section { name, tasks: Vec::new() }).collect();
+    let mut named = 0;
+    let mut sections: Vec<Section> = names
+        .map(|name| {
+            let role = Role::series(named, SECTION_COLOURS);
+            named += usize::from(name.is_some());
+            Section { name, role, tasks: Vec::new() }
+        })
+        .collect();
+    let actors = Actors::after(named, &journey);
     for task in journey.tasks {
-        sections[task.section.map_or(0, |index| index + 1)].tasks.push(Task::from(task));
+        sections[task.section.map_or(0, |index| index + 1)].tasks.push(Task::new(&task, &actors));
     }
     sections.retain(|section| section.name.is_some() || !section.tasks.is_empty());
     sections
 }
 
-impl From<parse::Task> for Task {
-    fn from(task: parse::Task) -> Self {
+/// Each actor's place among them all, in the order drawn, and the number the first has: the one after the sections' last,
+/// so that an actor and a section share a colour only once there are more than the colours.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Actors {
+    places: HashMap<String, usize>,
+    first: usize,
+}
+
+impl Actors {
+    fn after(sections: usize, journey: &Journey) -> Self {
+        let mut places = HashMap::new();
+        for actor in journey.tasks.iter().flat_map(|task| &task.actors).filter_map(|actor| shown(actor)) {
+            let next = places.len();
+            places.entry(actor).or_insert(next);
+        }
+        Self { places, first: sections.min(usize::from(SECTION_COLOURS)) }
+    }
+
+    fn item(&self, name: String) -> Item {
+        let place = self.places.get(&name).copied().unwrap_or_default();
+        Item { role: Role::series(self.first + place % ACTOR_COLOURS, Role::MAX_SERIES), text: name }
+    }
+}
+
+impl Task {
+    fn new(task: &parse::Task, actors: &Actors) -> Self {
         Self {
             name: entity::decoded(&task.name),
             score: Score::from(&task.score),
-            actors: task.actors.iter().filter_map(|actor| shown(actor)).collect(),
+            actors: task.actors.iter().filter_map(|actor| shown(actor)).map(|actor| actors.item(actor)).collect(),
         }
     }
 }
@@ -110,8 +154,35 @@ mod tests {
         assert_eq!(sections.iter().map(|section| section.name.is_some()).collect::<Vec<_>>(), [true, false, true]);
     }
 
+    /// Each actor of each task and its number.
+    fn actors(diagram: &Diagram) -> Vec<(&str, u8)> {
+        let actors = diagram.sections.iter().flat_map(|section| &section.tasks).flat_map(|task| &task.actors);
+        actors.map(|actor| (actor.text.as_str(), number(actor.role))).collect()
+    }
+
+    fn number(role: Role) -> u8 {
+        let Role::Series(number) = role else { panic!("{role:?}") };
+        number
+    }
+
+    #[test]
+    fn sections_with_a_name_are_numbered_and_start_over_after_the_colours_of_mermaid_s_theme() {
+        let sections = read(&format!("before: 1\n{}", "section a\n".repeat(8))).sections;
+
+        let numbers = sections.iter().filter(|section| section.name.is_some()).map(|section| number(section.role));
+        assert_eq!(numbers.collect::<Vec<_>>(), [0, 1, 2, 3, 4, 5, 6, 0]);
+    }
+
+    #[test]
+    fn an_actor_keeps_its_number_which_follows_the_sections_and_starts_over_after_six() {
+        let diagram = read("section a\na: 1: Me, Cat\nsection b\nb: 1: Cat, C, D, E, F, G");
+
+        let expected = [("Me", 2), ("Cat", 3), ("Cat", 3), ("C", 4), ("D", 5), ("E", 6), ("F", 7), ("G", 2)];
+        assert_eq!(actors(&diagram), expected);
+    }
+
     #[test]
     fn an_actor_without_a_name_is_left_out_and_one_written_twice_kept_twice() {
-        assert_eq!(read("a: 5: Me,, Cat, Me,").sections[0].tasks[0].actors, ["Me", "Cat", "Me"]);
+        assert_eq!(actors(&read("a: 5: Me,, Cat, Me,")), [("Me", 0), ("Cat", 1), ("Me", 0)]);
     }
 }

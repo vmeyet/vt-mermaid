@@ -406,13 +406,13 @@ A run is some text plus how to draw it:
 | `Code` | Text inside `<code>` in a label |
 | `Done`, `Active`, `Critical` | A gantt chart's bar for a task done, under way or critical |
 | `Grid` | A gantt chart's date lines, up from its axis behind the bars |
-| `Series(n)` | A branch of a git graph (its line, commits and name) or of a mindmap (its lines and first name) |
+| `Series(n)` | A branch of a git graph or of a mindmap, a section of a timeline or of a journey, an actor of a journey |
 | `Plain` | Empty cells |
 
-- `Series(n)` lets you give each branch a colour of its own, as mermaid does.
-  `n` counts from 0 in the order drawn, and starts over after 8 git branches or 11 mindmap branches, as in mermaid.
+- `Series(n)` lets you give each branch, section or actor a colour of its own, as mermaid does.
+  `n` counts from 0 in the order drawn, and starts over after as many as mermaid has colours for, such as 8 git branches.
   It is always under `Role::MAX_SERIES` (12); with fewer colours, take `n` modulo their count.
-  If you want no colours for branches, draw `Series` as you draw `Label`: it holds names as well as lines.
+  If you want no colours for them, draw `Series` as you draw `Label`: it holds names as well as lines.
 - Where `fill` is set and `colour` is not, draw black or white, whichever reads better on the fill: your palette may not.
 - `Grid` only helps reading the axis: give it a colour fainter than `Edge`, or the same one.
 - `Role` may get new variants, so end your `match` with a default text colour.
