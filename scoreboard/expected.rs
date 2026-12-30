@@ -1,6 +1,6 @@
 //! What each diagram means, from the oracle's level B results: the labels a drawing must show and its arrowheads.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fs;
 use std::path::Path;
@@ -21,13 +21,14 @@ pub(crate) enum Kind {
     Architecture,
     Requirement,
     Mindmap,
+    Journey,
     Timeline,
     Git,
     Gantt,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 12] = [
+    pub(crate) const ALL: [Self; 13] = [
         Self::Flowchart,
         Self::Sequence,
         Self::State,
@@ -37,6 +38,7 @@ impl Kind {
         Self::Architecture,
         Self::Requirement,
         Self::Mindmap,
+        Self::Journey,
         Self::Timeline,
         Self::Git,
         Self::Gantt,
@@ -54,6 +56,7 @@ impl Kind {
             Self::Architecture => "architecture",
             Self::Requirement => "requirement",
             Self::Mindmap => "mindmap",
+            Self::Journey => "journey",
             Self::Timeline => "timeline",
             Self::Git => "git",
             Self::Gantt => "gantt",
@@ -72,6 +75,7 @@ impl Kind {
             Self::Architecture => "architecture diagram",
             Self::Requirement => "requirement diagram",
             Self::Mindmap => "mindmap",
+            Self::Journey => "user journey",
             Self::Timeline => "timeline",
             Self::Git => "git graph",
             Self::Gantt => "gantt chart",
@@ -97,6 +101,7 @@ impl Kind {
             Self::Architecture => "Architecture",
             Self::Requirement => "Requirement",
             Self::Mindmap => "Mindmap",
+            Self::Journey => "Journey",
             Self::Timeline => "Timeline",
             Self::Git => "Git graph",
             Self::Gantt => "Gantt",
@@ -118,7 +123,7 @@ impl Kind {
             Self::Block => Heads::BlockArrows,
             Self::Sequence => Heads::Messages,
             Self::Class => Heads::Class,
-            Self::Er | Self::Mindmap | Self::Timeline | Self::Git | Self::Gantt => Heads::Uncounted,
+            Self::Er | Self::Mindmap | Self::Journey | Self::Timeline | Self::Git | Self::Gantt => Heads::Uncounted,
         }
     }
 
@@ -128,15 +133,15 @@ impl Kind {
     }
 
     /// How its crossings are counted: in an ER diagram a crow's foot draws its bars as `┼` across a line, a sequence
-    /// diagram's messages are all level, a mindmap is a tree, whose branches never need to cross, and a timeline or a
-    /// gantt chart has no edges to cross.
+    /// diagram's messages are all level, a mindmap is a tree, whose branches never need to cross, and a user
+    /// journey, a timeline or a gantt chart has no edges to cross.
     pub(crate) fn crossings(self) -> Crossings {
         match self {
             Self::Flowchart | Self::State | Self::Class | Self::Block | Self::Architecture | Self::Requirement | Self::Git => {
                 Crossings::Glyphs
             }
             Self::Er => Crossings::JoinedAllRound,
-            Self::Sequence | Self::Mindmap | Self::Timeline | Self::Gantt => Crossings::Uncounted,
+            Self::Sequence | Self::Mindmap | Self::Journey | Self::Timeline | Self::Gantt => Crossings::Uncounted,
         }
     }
 
@@ -172,8 +177,8 @@ pub(crate) enum Heads {
     Messages,
     /// Arrowheads, then the triangles and diamonds class relations end on.
     Class,
-    /// None: every tool draws an ER diagram's crow's foot its own way, a timeline or a gantt chart has no edge, and
-    /// mermaid draws a mindmap's branches and a git graph's links without a head.
+    /// None: every tool draws an ER diagram's crow's foot its own way, a user journey, a timeline or a gantt chart
+    /// has no edge, and mermaid draws a mindmap's branches and a git graph's links without a head.
     Uncounted,
 }
 
@@ -445,6 +450,18 @@ struct Topic {
 }
 
 #[derive(Debug, Deserialize)]
+struct Journey {
+    tasks: Vec<JourneyTask>,
+}
+
+#[derive(Debug, Deserialize)]
+struct JourneyTask {
+    section: String,
+    name: String,
+    actors: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
 struct Timeline {
     sections: Vec<String>,
     periods: Vec<Period>,
@@ -518,6 +535,11 @@ pub(crate) fn read(results: &Path, kind: Kind) -> Result<BTreeMap<String, Expect
             .cases
             .into_iter()
             .map(|(path, case)| (path, Expected::of_mindmap(&case)))
+            .collect(),
+        Kind::Journey => serde_json::from_str::<Results<Journey>>(&json)?
+            .cases
+            .into_iter()
+            .map(|(path, case)| (path, Expected::of_journey(&case)))
             .collect(),
         Kind::Timeline => serde_json::from_str::<Results<Timeline>>(&json)?
             .cases
@@ -649,6 +671,18 @@ impl Expected {
         Self {
             node_labels: case.topics.iter().map(|topic| words(&topic.text)).filter(|words| !words.is_empty()).collect(),
             edge_labels: Vec::new(),
+            arrows: 0,
+        }
+    }
+
+    /// Each task's name and the section it is in are node labels, each actor an edge label; no head is counted. A section
+    /// without a task shows none, as mermaid draws none, and a score neither, as mermaid draws a face for it.
+    fn of_journey(case: &Journey) -> Self {
+        let texts: BTreeSet<&str> = case.tasks.iter().flat_map(|task| [task.section.as_str(), task.name.as_str()]).collect();
+        let actors: BTreeSet<&str> = case.tasks.iter().flat_map(|task| &task.actors).map(String::as_str).collect();
+        Self {
+            node_labels: texts.into_iter().map(words).filter(|words| !words.is_empty()).collect(),
+            edge_labels: actors.into_iter().map(words).filter(|words| !words.is_empty()).collect(),
             arrows: 0,
         }
     }
@@ -923,6 +957,20 @@ mod tests {
 
         assert_eq!(expected.node_labels, [vec!["Plan", "it", "all"], vec!["Read"]]);
         assert_eq!((expected.edge_labels.len(), expected.arrows), (0, 0));
+    }
+
+    #[test]
+    fn a_journey_shows_each_section_holding_tasks_each_task_and_each_actor_once_but_no_score() {
+        let json = r#"{"title": "A day", "sections": ["Work", "Empty"], "tasks": [
+            {"section": "", "name": "Wake", "score": "5", "actors": [""]},
+            {"section": "Work", "name": "Make tea", "score": "NaN", "actors": ["Me", "Cat"]},
+            {"section": "Work", "name": "Do work", "score": "1", "actors": ["Me"]}
+        ]}"#;
+
+        let expected = Expected::of_journey(&serde_json::from_str(json).unwrap());
+
+        assert_eq!(expected.node_labels, [vec!["Do", "work"], vec!["Make", "tea"], vec!["Wake"], vec!["Work"]]);
+        assert_eq!((expected.edge_labels, expected.arrows), (vec![vec!["Cat".to_owned()], vec!["Me".to_owned()]], 0));
     }
 
     #[test]

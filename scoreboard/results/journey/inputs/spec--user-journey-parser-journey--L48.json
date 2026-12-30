@@ -1,0 +1,30 @@
+{
+  "input": "journey/spec--user-journey-parser-journey--L48.mmd",
+  "expected": {"node_labels":0,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"journey\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"journey\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
+    },
+    "mermaid": {
+      "80": {"status":"refused","reason":""},
+      "100": {"status":"refused","reason":""}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'journey'. Supported types: 'graph' or 'flowchart"},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'journey'. Supported types: 'graph' or 'flowchart"}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: task score is not an integer: \"The title\" in \"accTitle: The title\""},
+      "100": {"status":"refused","reason":"parse error: task score is not an integer: \"The title\" in \"accTitle: The title\""}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":23,"rows":6,"area":138,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":4}},
+      "100": {"status":"rendered","drawn":{"width":23,"rows":6,"area":138,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":4}}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":18,"rows":1,"area":18,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":18,"rows":1,"area":18,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    }
+  }
+}

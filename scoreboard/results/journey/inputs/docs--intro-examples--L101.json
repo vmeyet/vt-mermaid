@@ -1,0 +1,30 @@
+{
+  "input": "journey/docs--intro-examples--L101.mmd",
+  "expected": {"node_labels":7,"edge_labels":2,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"journey\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"journey\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":28,"rows":10,"area":280,"fits":true,"node_labels":7,"edge_labels":2,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":28,"rows":10,"area":280,"fits":true,"node_labels":7,"edge_labels":2,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'journey'. Supported types: 'graph' or 'flowchart","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'journey'. Supported types: 'graph' or 'flowchart","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":44,"rows":10,"area":440,"fits":true,"node_labels":7,"edge_labels":2,"arrows":0,"crossings":0,"bends":2},"score":100},
+      "100": {"status":"rendered","drawn":{"width":44,"rows":10,"area":440,"fits":true,"node_labels":7,"edge_labels":2,"arrows":0,"crossings":0,"bends":2},"score":100}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":71,"rows":11,"area":781,"fits":true,"node_labels":7,"edge_labels":2,"arrows":0,"crossings":0,"bends":4},"score":100},
+      "100": {"status":"rendered","drawn":{"width":81,"rows":11,"area":891,"fits":true,"node_labels":7,"edge_labels":2,"arrows":0,"crossings":0,"bends":4},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":38,"rows":10,"area":380,"fits":true,"node_labels":7,"edge_labels":2,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":38,"rows":10,"area":380,"fits":true,"node_labels":7,"edge_labels":2,"arrows":0,"crossings":0,"bends":0},"score":100}
+    }
+  }
+}
