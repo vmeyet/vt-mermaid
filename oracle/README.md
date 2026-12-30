@@ -35,6 +35,7 @@ The agreement tests fail on any input where vt-mermaid's parser and mermaid diff
 | [`results/git.json`](results/git.json) | B | Direction, title, branches in the order drawn, and commits in order (id, message, branch, parents, type, the type a merge names, tags) |
 | [`results/gantt.json`](results/gantt.json) | B | Title, axis format, tick interval, weekday, sections, and tasks in order (id, name, section, start, end, end drawn, tags), or the error `getTasks` throws working their dates out |
 | [`results/requirement.json`](results/requirement.json) | B | Direction, requirements (name, type, id, text, risk, verification method), elements (name, type, doc ref) and relations in order (type, ends) |
+| [`results/mindmap.json`](results/mindmap.json) | B | Topics in order, each after its parent (id, text, shape, the index of its parent, icon, class) |
 
 - Level B holds the diagram db of every accepted input of that kind.
 - State nodes are states, start and end dots, choices, forks, joins, notes and their groups, composites and their concurrent regions (id, shape, label, further descriptions, parent, direction, note position); edges are transitions and note links (ends, label, arrowhead).
