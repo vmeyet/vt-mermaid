@@ -84,7 +84,7 @@ mod tests {
     }
 
     #[test]
-    fn corpus_diagrams_are_drawn_within_80_columns_keeping_the_level_c_invariants_but_where_listed() {
+    fn corpus_diagrams_are_drawn_within_80_columns_keeping_the_level_c_invariants() {
         let mut found = Vec::new();
         for (name, source) in sources("corpus/class") {
             let Ok(read) = read_source(&source) else { continue };
@@ -93,16 +93,7 @@ mod tests {
             found.extend(violations(&read.wrapped(drawing.wrap), &drawing).into_iter().map(|found| format!("{name}: {found}")));
         }
 
-        // One diagram, twice in the corpus: `Payment` stands right under `Order`, beside a third relation.
-        found.sort();
-        let without_room = "edge 2 Order → Payment label found no room";
-        assert_eq!(
-            found,
-            [
-                format!("docs--syntax-grid-layout--L64: {without_room}"),
-                format!("e2e--diagrams-grid-pr-check-03-class-placement-map: {without_room}"),
-            ]
-        );
+        assert_eq!(found, [""; 0]);
     }
 
     #[test]

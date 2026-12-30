@@ -1,9 +1,12 @@
 //! Where each edge's label goes: on the longest straight run of its path that has room, else beside it, at the
 //! middle of the run before anywhere along it.
 
+use std::collections::{HashMap, HashSet};
+
 use vt_canvas::{Direction, Point, Rect};
 
 use super::diagram::Diagram;
+use super::holds;
 use super::layout::Placement;
 use super::route::{Grid, Route, Use, neighbour, step_direction};
 use crate::label::Label;
@@ -41,6 +44,32 @@ pub(super) fn place(diagram: &Diagram, routes: &[Route], grid: &Grid, placement:
     };
     let near: Vec<Option<Rect>> = (0..routes.len()).map(|index| place_one(&mut grid, index, kept[index], Reach::Near)).collect();
     near.into_iter().enumerate().map(|(index, rect)| rect.or_else(|| place_one(&mut grid, index, None, Reach::Far))).collect()
+}
+
+/// The edges whose label names no edge for sure: it found no room, or it stands only on or beside cells its edge shares
+/// with one between other blocks.
+pub(super) fn lost(diagram: &Diagram, routes: &[Route], labels: &[Option<Rect>]) -> Vec<usize> {
+    if labels.iter().zip(&diagram.edges).all(|(label, edge)| label.is_none() && edge.label.is_none()) {
+        return Vec::new();
+    }
+    let ends = |edge: usize| (diagram.edges[edge].from, diagram.edges[edge].to);
+    let mut passing: HashMap<Point, usize> = HashMap::new();
+    let mut shared_cells: HashSet<Point> = HashSet::new();
+    for (edge, cell) in routes.iter().enumerate().flat_map(|(edge, route)| route.cells.iter().map(move |cell| (edge, *cell))) {
+        if ends(*passing.entry(cell).or_insert(edge)) != ends(edge) {
+            shared_cells.insert(cell);
+        }
+    }
+    let shared = |label: Rect, route: &Route| {
+        let beside = Rect::new(label.x.saturating_sub(2), label.y, label.width + 2 + label.x.min(2), 1);
+        let above_and_below = Rect::new(label.x, label.y.saturating_sub(1), label.width, 2 + label.y.min(1));
+        let near = |cell: &&Point| holds(beside, **cell) || holds(above_and_below, **cell);
+        let under: Vec<&Point> = route.cells.iter().filter(|cell| holds(label, **cell)).collect();
+        let cells = if under.is_empty() { route.cells.iter().filter(near).collect() } else { under };
+        !cells.is_empty() && cells.iter().all(|cell| shared_cells.contains(cell))
+    };
+    let labelled = (0..routes.len()).filter(|&edge| diagram.edges[edge].label.is_some());
+    labelled.filter(|&edge| labels[edge].is_none_or(|label| shared(label, &routes[edge]))).collect()
 }
 
 /// Each edge's texts at its ends, beside the straight run leaving each end, as near the node as there is room and
@@ -276,6 +305,31 @@ mod tests {
         grid.set(from, Use::Blocked);
         grid.set(to, Use::Blocked);
         (grid, Route { cells, end: to })
+    }
+
+    /// The labels lost of `source`, a flowchart, once each edge goes through the cells of its route and no other.
+    fn lost_of(source: &str, routes: &[&[(u16, u16)]], labels: &[Option<Rect>]) -> Vec<usize> {
+        let diagram = crate::flowchart::read_source(source).unwrap();
+        let route = |cells: &&[(u16, u16)]| Route { cells: cells.iter().map(|&(x, y)| Point::new(x, y)).collect(), end: Point::new(0, 9) };
+        lost(&diagram, &routes.iter().map(route).collect::<Vec<_>>(), labels)
+    }
+
+    #[test]
+    fn a_label_is_lost_without_room_or_beside_a_line_two_edges_share() {
+        let source = "flowchart TB\n  A -->|one| C\n  B -->|two| C";
+        let routes: [&[(u16, u16)]; 2] = [&[(5, 1), (5, 2), (5, 3), (5, 4)], &[(8, 1), (8, 2), (5, 2), (5, 3), (5, 4)]];
+        let (own, shared) = (Some(Rect::new(4, 1, 3, 1)), Some(Rect::new(7, 4, 3, 1)));
+
+        assert_eq!(lost_of(source, &routes, &[own, shared]), [1]);
+        assert_eq!(lost_of(source, &routes, &[None, own]), [0]);
+    }
+
+    #[test]
+    fn a_label_on_the_line_of_two_edges_between_the_same_blocks_is_not_lost() {
+        let cells: &[(u16, u16)] = &[(5, 1), (5, 2), (5, 3)];
+        let label = Some(Rect::new(4, 2, 3, 1));
+
+        assert_eq!(lost_of("flowchart TB\n  A -->|one| B\n  A --> B", &[cells, cells], &[label, None]), [0; 0]);
     }
 
     #[test]

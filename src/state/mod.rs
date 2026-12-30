@@ -102,20 +102,16 @@ mod tests {
     }
 
     /// Every corpus diagram mermaid accepts is drawn within 80 columns, each node and label whole, each edge joining
-    /// both its ends and nothing overlapping; only a label left without room, as the layout gives two labels of a
-    /// cycle between the same states, is let through.
+    /// both its ends and nothing overlapping; only a label left without room is let through, in the diagrams that fit
+    /// packed only, a layout keeping none.
     #[test]
     fn corpus_diagrams_are_drawn_within_80_columns_keeping_the_level_c_invariants() {
         let mut found = Vec::new();
         for (name, source) in listed("corpus/state") {
             let Ok(measures) = read_source(&source).and_then(|written| graph::measured(&written, 80)) else { continue };
-            found.extend(
-                measures
-                    .violations
-                    .into_iter()
-                    .filter(|found| !found.ends_with("label found no room"))
-                    .map(|found| format!("{name}: {found}")),
-            );
+            let packed = name.contains("should-render-edge-labels-correctly");
+            let let_through = |found: &String| packed && found.ends_with("label found no room");
+            found.extend(measures.violations.into_iter().filter(|found| !let_through(found)).map(|found| format!("{name}: {found}")));
         }
 
         assert_eq!(found, [""; 0]);

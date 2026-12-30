@@ -6,9 +6,9 @@ use std::collections::HashSet;
 
 use vt_canvas::{Canvas, Direction, GlyphSet, Point, Rect};
 
-use super::Drawing;
 use super::diagram::{self, Diagram, GroupKind, Head};
 use super::route::{self, Route};
+use super::{Drawing, edge_label, holds};
 use crate::Paint;
 use crate::label::Label;
 
@@ -28,6 +28,9 @@ pub struct Measures {
     pub labels_on_lines: usize,
     /// Edge labels across their own vertical line with the line under their first or last cell.
     pub labels_off_centre: usize,
+    /// Edge labels standing only on or beside a line their edge shares with one between other blocks: they read as
+    /// naming both.
+    pub labels_shared: usize,
     /// Pairs of arrows into one side of a node standing at most two cells apart, instead of meeting on one cell.
     pub crowded_arrows: usize,
     /// Pairs of edges leaving one side of a node from cells right next to each other, instead of from one cell or
@@ -49,6 +52,7 @@ pub(crate) fn measures(diagram: &Diagram, drawing: &Drawing) -> Measures {
         beside_nodes: beside_nodes(diagram, drawing),
         labels_on_lines: labels_on_lines(drawing),
         labels_off_centre: labels_off_centre(drawing),
+        labels_shared: labels_shared(diagram, drawing),
         crowded_arrows: crowded_arrows(diagram, drawing),
         crowded_exits: crowded_exits(diagram, drawing),
         parallel_runs: parallel_runs(diagram, drawing),
@@ -79,7 +83,7 @@ fn beside_nodes(diagram: &Diagram, drawing: &Drawing) -> usize {
     let mut cells = HashSet::new();
     for (edge, route) in diagram.edges.iter().zip(&drawing.routes) {
         let ends = [rect(edge.from), rect(edge.to)];
-        let hugs = |near: Point| drawing.nodes.iter().any(|node| contains(*node, near) && !ends.contains(node));
+        let hugs = |near: Point| drawing.nodes.iter().any(|node| holds(*node, near) && !ends.contains(node));
         cells.extend(route.straight().filter(|&run| across(run).any(hugs)).map(|(cell, _)| cell));
     }
     cells.len()
@@ -101,19 +105,22 @@ fn touches_another_line(drawing: &Drawing, index: usize, label: Rect) -> bool {
     let with_side_cells = Rect::new(label.x.saturating_sub(1), label.y, label.width + 1 + u16::from(label.x > 0), 1);
     others
         .flat_map(|route| route.cells.iter().map(move |&cell| (route, cell)))
-        .any(|(route, cell)| contains(with_side_cells, cell) && (!own.cells.contains(&cell) || crosses_own(route, cell)))
+        .any(|(route, cell)| holds(with_side_cells, cell) && (!own.cells.contains(&cell) || crosses_own(route, cell)))
 }
 
 /// Labels at least 3 cells wide standing across their own vertical line with the line under their first or last
 /// cell: the label reads as cut off its edge.
 fn labels_off_centre(drawing: &Drawing) -> usize {
     let off_centre = |label: Rect, route: &Route| {
-        let at_an_end = |(cell, sideways): (Point, bool)| {
-            !sideways && contains(label, cell) && (cell.x == label.x || cell.x == label.x + label.width - 1)
-        };
+        let at_an_end =
+            |(cell, sideways): (Point, bool)| !sideways && holds(label, cell) && (cell.x == label.x || cell.x == label.x + label.width - 1);
         label.width >= 3 && route.straight().any(at_an_end)
     };
     drawing.labels.iter().zip(&drawing.routes).filter(|&(label, route)| label.is_some_and(|label| off_centre(label, route))).count()
+}
+
+fn labels_shared(diagram: &Diagram, drawing: &Drawing) -> usize {
+    edge_label::lost(diagram, &drawing.routes, &drawing.labels).into_iter().filter(|&edge| drawing.labels[edge].is_some()).count()
 }
 
 /// Pairs of heads going into one node the same way from cells at most two apart, not on the same cell: they read
@@ -215,10 +222,6 @@ fn label_drawn(rows: &[String], rect: Rect, label: &Label) -> bool {
     (rect.y..).zip(&label.lines).all(|(y, line)| text_at(rows, Rect::new(rect.x, y, rect.width, 1)).trim_end() == line)
 }
 
-fn contains(rect: Rect, cell: Point) -> bool {
-    (rect.x..rect.x + rect.width).contains(&cell.x) && (rect.y..rect.y + rect.height).contains(&cell.y)
-}
-
 fn inside(inner: Rect, outer: Rect) -> bool {
     outer.x < inner.x
         && outer.y < inner.y
@@ -282,14 +285,14 @@ pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
             continue;
         };
         let interior = Rect::new(from.x + 1, from.y + 1, from.width.saturating_sub(2), from.height.saturating_sub(2));
-        if !contains(from, first) || contains(interior, first) {
+        if !holds(from, first) || holds(interior, first) {
             found.push(format!("{name} does not leave from its source's border"));
         }
-        if !contains(to, route.end) || last.x.abs_diff(route.end.x) + last.y.abs_diff(route.end.y) != 1 {
+        if !holds(to, route.end) || last.x.abs_diff(route.end.x) + last.y.abs_diff(route.end.y) != 1 {
             found.push(format!("{name} does not reach its target's border"));
         }
         for cell in &route.cells[1..] {
-            if let Some(node) = drawing.nodes.iter().position(|&node_rect| contains(node_rect, *cell)) {
+            if let Some(node) = drawing.nodes.iter().position(|&node_rect| holds(node_rect, *cell)) {
                 found.push(format!("{name} runs through node {}", diagram.nodes[node].id));
             }
         }

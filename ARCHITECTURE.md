@@ -258,7 +258,7 @@ The limits bound the layout before it runs:
 - At most 200 blocks on 200 ranks, a layer for each rank and one for the labels after it, and a place on each layer for each of 150 links: 60000 places at most.
 - Ordering sweeps them 24 times at most from each of its two first orders, placing 16.
 - The library has no clock: the step budget bounds the work instead, the same on every machine.
-- The corpus's drawings take at most 556000 steps at 20 to 1000 columns, `elk-legacy-preset-regression` at 100; the inputs built at the limits take 3.8 million at most at 1000 columns, `fuzzed-subgraphs` 5.4 million.
+- The corpus's drawings take at most 556000 steps at 20 to 1000 columns, `elk-legacy-preset-regression` at 100; the inputs built at the limits take 3.3 million at most at 1000 columns, and `fuzzed-subgraphs` all 6 million, drawn after 4 million and the rest given to a second routing for its lost labels.
 - An input spending the whole budget is refused after about 0.5 s, as `fuzzed-subgraphs` is at 80 columns.
 - `wasm/` sets `max_steps` to 800000, over every drawing of the corpus: a test there draws the corpus at 40 to 160 columns within it.
   A step is no fixed time: a call spending them all takes 0.15 to 0.35 s under Node.
@@ -741,6 +741,7 @@ Each path is the cheapest on the grid, priced in steps:
 | A cell right beside the border of a node the edge does not join, or beside the left or right side of one it joins, running up or down | 2.5 |
 | Joining a trunk before the leg it is best joined at, per cell along the trunk up to that leg | 1 |
 | Passing behind a frame's title, on top of crossing the frame | 4 |
+| On the second try for lost labels: reaching the target or a trunk into it without running through the room kept for its own label, or a cell of another lost label's room | 30 |
 
 - Less than a step tells equal paths apart: where they turn, right after the source.
   An edge sharing its way in and not its way out turns a cell further, after a stub, so edges from blocks side by side meet on one line clear of their borders.
@@ -748,6 +749,9 @@ Each path is the cheapest on the grid, priced in steps:
   It may also join one earlier, where their ways meet, paying for the cells along the trunk up to its last legs, so it never goes out of its way to meet it but no longer runs beside it to meet it there.
   Each edge leaves before any joins, so no line reads as going from one source to another's target; twin edges are one line.
 - An edge left without a path goes first on another try, three times at most.
+- A label is lost when it found no room, or when it stands only on or beside a line its edge shares with one between other blocks, so it reads as naming both.
+  When a lost label has a room kept by the layout, every edge is routed a second time: the edges that lost theirs run through their room, leaving a trunk before it and joining one after it, and the others keep off it.
+  The second drawing is kept when it loses fewer labels, and given up once the steps run out; a drawing that loses none is routed once.
 - Lines cross only at a right angle, never where one turns or ends, and never run on a node's border or along another line they do not share a trunk with.
   They keep a cell off a node they pass wherever going round costs less, and a free column beside the side of a node they leave or join before running up or down along it.
 - Two lines crossing draw `┼` (vt-canvas).
@@ -1099,7 +1103,7 @@ The slowest of each:
 | The same at 80 columns | Every placement tried, all too wide | 37 ms |
 | 499 blocks nested around one message | Too wide | 9 ms |
 | 64 KiB of messages | Refused at the message limit | 1.8 ms |
-| 200 described states and 150 labelled transitions down a tree | Drawn | 50 ms |
+| 200 described states and 150 labelled transitions down a tree, routed twice for its lost labels | Drawn | 90 ms |
 | 199 composite states nested around one state | `TooLarge`, over the routing grid's cells | 0.85 ms |
 | 64 KiB of transitions | Refused at the 151st edge, most of it reading the whole source | 2.3 ms |
 | 200 classes with 150 inheritance relations | Drawn | 64 ms |
@@ -1112,7 +1116,7 @@ The slowest of each:
 | 14 groups of 13 services and 4 junctions, 150 edges | Drawn | 4.8 ms |
 | 200 services and 150 edges as a tree, each service with one right of it and one under it | Every placement tried, all too wide at 1000 columns | 6.0 ms |
 | 199 groups nested around one service | `TooLarge`, over the routing grid's cells | 0.66 ms |
-| 200 requirements with 150 relations from the first ten | Drawn | 43 ms |
+| 200 requirements with 150 relations from the first ten, routed twice for its lost labels | Drawn | 70 ms |
 | 64 KiB of text in one requirement, a box of 2387 rows | Drawn | 3.6 ms |
 | 1000 topics of 50 columns, ten deep | Drawn | 8.9 ms |
 | 360 topics nested one in the other, 64 KiB of indents | Drawn with short connectors | 2.3 ms |
@@ -1143,7 +1147,7 @@ A call gets 800000 steps (`max_steps`): the corpus's costliest drawing, `elk-leg
 ### Found by fuzzing
 
 - A 27 KiB flowchart took mermaid-rs-renderer 35 s to lay out.
-  Mended where the mutation broke mermaid's grammar, 19 subgraphs and 149 edges, it is drawn in 0.4 s, 5.4 million steps at 1000 columns.
+  Mended where the mutation broke mermaid's grammar, 19 subgraphs and 149 edges, it is drawn in 0.5 s at 1000 columns.
   At 80 columns it spends the whole budget and is refused as `TooComplex` after 0.5 s (`benches/inputs/fuzzed-subgraphs.mmd`).
 - A 2 KiB ER diagram, subgraphs named alike around a relationship repeated between two entities, is refused as `Unroutable` once the same edge is stuck in two placements: after 0.07 s at 200 columns, 0.19 s at most (`benches/inputs/fuzzed-er.mmd`).
 

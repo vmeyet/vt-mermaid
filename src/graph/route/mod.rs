@@ -85,7 +85,10 @@ pub(super) struct Routed {
 
 /// Routes every edge, those between close blocks first, so the others go round what these already drew; an edge
 /// left without a path goes first on another try; refused once the searches spend the budget.
-pub(super) fn route(diagram: &Diagram, placement: &Placement, budget: &mut Budget) -> Result<Routed, Error> {
+///
+/// The edges in `lost`, whose label an earlier drawing lost, run through the room kept for it, and the others keep off
+/// that room.
+pub(super) fn route(diagram: &Diagram, placement: &Placement, lost: &[usize], budget: &mut Budget) -> Result<Routed, Error> {
     let joins = port::joins(diagram, placement);
     let titles = titles(diagram, placement, &joins);
     let empty = Grid::new(diagram, placement, &titles);
@@ -96,7 +99,7 @@ pub(super) fn route(diagram: &Diagram, placement: &Placement, budget: &mut Budge
         if let Some(stuck) = stuck {
             order = std::iter::once(stuck).chain(order.into_iter().filter(|&index| index != stuck)).collect();
         }
-        match laid(diagram, placement, &joins, &empty, &order, budget)? {
+        match laid(diagram, placement, lost, &joins, &empty, &order, budget)? {
             Ok((routes, grid)) => return Ok(Routed { routes, grid, titles }),
             Err(index) if stuck == Some(index) => break,
             Err(index) => stuck = Some(index),
@@ -123,6 +126,7 @@ fn nearest_first(diagram: &Diagram, placement: &Placement) -> Vec<usize> {
 fn laid(
     diagram: &Diagram,
     placement: &Placement,
+    lost: &[usize],
     joins: &[Joins],
     empty: &Grid,
     order: &[usize],
@@ -138,6 +142,7 @@ fn laid(
     for &index in order {
         let edge = &diagram.edges[index];
         let twin = (0..routes.len()).find(|&other| routes[other].is_some() && twins(diagram, joins, index, other));
+        let room = placement.labels[index].filter(|_| lost.contains(&index));
         let search = Search {
             grid: &grid,
             edge: cell(index),
@@ -150,6 +155,8 @@ fn laid(
             routes: &routes,
             straight: Straight::of(edge),
             labelled: edge.label.is_some(),
+            room,
+            lost,
             named: placement.sides[index].is_some(),
         };
         let shared = twin.and_then(|twin| routes[twin].clone()).map(|route| Found { route, own: 0..0, left: None, joined: None });
@@ -161,7 +168,7 @@ fn laid(
             },
         };
         grid.add(&found.route, &found.own, Straight::of(edge));
-        trunks.add(index, &found, joins[index]);
+        trunks.add(index, &found, joins[index], room);
         routes[index] = Some(found.route);
     }
     Ok(Ok((routes.into_iter().flatten().collect(), grid)))
@@ -279,7 +286,7 @@ mod tests {
     fn routed(source: &str) -> (Routed, Vec<String>) {
         let diagram = flowchart::read_source(source).unwrap();
         let placement = layout::place(&diagram, Fit::Loose);
-        let routed = route(&diagram, &placement, &mut Budget::new(usize::MAX)).unwrap();
+        let routed = route(&diagram, &placement, &[], &mut Budget::new(usize::MAX)).unwrap();
         let labels = vec![None; routed.routes.len()];
         let end_labels = vec![EndLabels::default(); routed.routes.len()];
         let parts = draw::Parts {
@@ -374,10 +381,11 @@ mod tests {
         let joins = port::joins(&diagram, &placement);
         let empty = Grid::new(&diagram, &placement, &titles(&diagram, &placement, &joins));
 
-        let nearest_first = laid(&diagram, &placement, &joins, &empty, &nearest_first(&diagram, &placement), &mut Budget::new(usize::MAX));
+        let nearest_first =
+            laid(&diagram, &placement, &[], &joins, &empty, &nearest_first(&diagram, &placement), &mut Budget::new(usize::MAX));
 
         assert!(matches!(nearest_first, Ok(Err(_))));
-        assert!(route(&diagram, &placement, &mut Budget::new(usize::MAX)).is_ok());
+        assert!(route(&diagram, &placement, &[], &mut Budget::new(usize::MAX)).is_ok());
     }
 
     #[test]
@@ -385,7 +393,7 @@ mod tests {
         let diagram = flowchart::read_source("flowchart TB\n  A --> B").unwrap();
         let placement = layout::place(&diagram, Fit::Loose);
 
-        assert!(matches!(route(&diagram, &placement, &mut Budget::new(3)), Err(Error::TooComplex)));
+        assert!(matches!(route(&diagram, &placement, &[], &mut Budget::new(3)), Err(Error::TooComplex)));
     }
 
     #[test]

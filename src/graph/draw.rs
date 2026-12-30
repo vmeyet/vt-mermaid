@@ -4,7 +4,7 @@ use vt_canvas::{Canvas, Corner, LineKind, Point, Rect, Symbol};
 
 use super::Drawing;
 use super::diagram::{Diagram, Edge, Figure, GroupKind, Head};
-use super::edge_label::EndLabels;
+use super::edge_label::{self, EndLabels};
 use super::layout::Divider;
 use super::route::{Route, opposite};
 use super::shape;
@@ -25,6 +25,13 @@ pub(super) struct Parts {
     pub(super) routes: Vec<Route>,
     pub(super) labels: Vec<Option<Rect>>,
     pub(super) end_labels: Vec<EndLabels>,
+}
+
+impl Parts {
+    /// The edges whose label is drawn nowhere, or where it does not tell which edge it names.
+    pub(super) fn lost_labels(&self, diagram: &Diagram) -> Vec<usize> {
+        edge_label::lost(diagram, &self.routes, &self.labels)
+    }
 }
 
 /// Cuts the grid down to what was drawn on it, under the diagram's title, then draws frames, nodes, edges, titles

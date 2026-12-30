@@ -11,6 +11,7 @@ use super::{Route, Straight, neighbour, opposite, step_direction};
 use crate::cell::cell;
 use crate::error::Error;
 use crate::graph::budget::Budget;
+use crate::graph::holds;
 use crate::graph::port::Join;
 
 /// A step; every other price is counted in steps, and what is left under one step only tells equal paths apart.
@@ -34,6 +35,9 @@ const STRAY: u32 = 15;
 const HUG: u32 = 5 * STEP / 2;
 /// Passing behind a frame's title, on top of crossing the frame.
 const BEHIND_A_TITLE: u32 = 4 * STEP;
+/// Leaving the label an earlier drawing lost without its room: for its edge, reaching the target or a trunk into it
+/// without having run through that room, and for another one, a cell of it.
+const LOST_LABEL: u32 = 30 * STEP;
 const HEADINGS: [Direction; 4] = [Direction::Up, Direction::Right, Direction::Down, Direction::Left];
 
 /// A route and the cells of it no earlier route laid: the others are its trunk's.
@@ -67,6 +71,10 @@ pub(super) struct Search<'a> {
     pub(super) routes: &'a [Option<Route>],
     pub(super) straight: Straight,
     pub(super) labelled: bool,
+    /// The room kept for its label when an earlier drawing lost it: it goes through there before it joins a trunk.
+    pub(super) room: Option<Rect>,
+    /// The edges whose label an earlier drawing lost.
+    pub(super) lost: &'a [usize],
     /// Whether the edge names its sides: it then leaves and joins through the sides of its joins only.
     pub(super) named: bool,
 }
@@ -74,30 +82,32 @@ pub(super) struct Search<'a> {
 impl Search<'_> {
     /// The cheapest route, none when no path joins the ends; refused once the searches spend the budget.
     pub(super) fn run(&self, budget: &mut Budget) -> Result<Option<Found>, Error> {
-        budget.start(self.grid.width * self.grid.height * 4);
+        budget.start(self.states() * if self.room.is_some() { 2 } else { 1 });
         let mut best: Option<(u32, usize, Finish)> = None;
         let joining: HashMap<Point, Tap> = self.joining.iter().map(|tap| (tap.cell, *tap)).collect();
         // A tap with a toll costs at least the way to the toll-free tap its toll leads to, so the estimate needs only those.
         let toll_free = self.joining.iter().filter(|tap| tap.toll == 0);
         let target = toll_free.fold(self.to, |target, tap| around(target, tap.cell));
+        let towards = Towards { target, room: self.room };
         let ports =
             self.ports_of(self.from).filter_map(|(cell, outward)| Some((cell, outward, self.away(self.from, self.exit, cell, outward)?)));
         for (cell, heading, price) in ports.chain(self.leaving.iter().flat_map(|tap| self.ways_off(*tap))) {
-            let state = self.state(cell, heading);
+            let state = self.state(cell, heading, self.room.is_none());
             if price < budget.cost(state) {
-                budget.reach(state, price, None, STEP * estimate(target, cell));
+                budget.reach(state, price, None, towards.estimate(cell, self.room.is_none()));
             }
         }
         while let Some((estimate_through, state)) = budget.next()? {
             if best.is_some_and(|(total, ..)| estimate_through >= total) {
                 break;
             }
-            let (cell, heading) = self.cell_of(state);
+            let (cell, heading, through) = self.cell_of(state);
+            let past_the_room = if through { 0 } else { LOST_LABEL };
             for direction in HEADINGS {
                 let Some(next) = neighbour(cell, direction).filter(|_| direction != opposite(heading)) else { continue };
                 let finish = match joining.get(&next) {
-                    Some(&tap) => self.joining_cost(cell, heading, direction, tap).map(|price| (price, Finish::Trunk(tap))),
-                    None => self.arrival(cell, heading, next, direction).map(|price| (STEP + price, Finish::Border(next))),
+                    Some(&tap) => self.joining_cost(cell, heading, direction, tap).map(|price| (past_the_room + price, Finish::Trunk(tap))),
+                    None => self.arrival(cell, heading, next, direction).map(|price| (past_the_room + STEP + price, Finish::Border(next))),
                 };
                 if let Some((price, finish)) = finish {
                     let total = budget.cost(state) + price;
@@ -107,10 +117,11 @@ impl Search<'_> {
                     continue;
                 }
                 let Some(step) = self.step_cost(cell, heading, next, direction) else { continue };
-                let next_state = self.state(next, direction);
+                let through = through || self.in_its_room(next, direction);
+                let next_state = self.state(next, direction, through);
                 let next_cost = budget.cost(state) + step;
                 if next_cost < budget.cost(next_state) {
-                    budget.reach(next_state, next_cost, Some(state), STEP * estimate(target, next));
+                    budget.reach(next_state, next_cost, Some(state), towards.estimate(next, through));
                 }
             }
         }
@@ -199,6 +210,7 @@ impl Search<'_> {
         let entering = match self.grid.get(next) {
             Use::Free => STEP,
             Use::Kept { edge, horizontal: line } if edge == self.edge && line == horizontal => STEP,
+            Use::Kept { edge, .. } if edge != self.edge && self.lost.contains(&usize::from(edge)) => STEP + LOST_LABEL,
             Use::Kept { .. } if !self.labelled => STEP + KEPT_UNLABELLED,
             Use::Kept { .. } => STEP + KEPT,
             Use::Line { horizontal: line } | Use::Trunk { horizontal: line } if line != horizontal => STEP + CROSSING,
@@ -213,11 +225,7 @@ impl Search<'_> {
     /// a free column before it turns along its end; edges part and meet right under or over their ends.
     fn hugging(&self, cell: Point, horizontal: bool) -> u32 {
         let beside = if horizontal { [Direction::Up, Direction::Down] } else { [Direction::Left, Direction::Right] };
-        let own = |cell: Point| {
-            [self.from, self.to]
-                .into_iter()
-                .any(|rect| (rect.x..rect.x + rect.width).contains(&cell.x) && (rect.y..rect.y + rect.height).contains(&cell.y))
-        };
+        let own = |cell: Point| holds(self.from, cell) || holds(self.to, cell);
         let hugs = beside
             .into_iter()
             .filter_map(|side| neighbour(cell, side))
@@ -271,15 +279,29 @@ impl Search<'_> {
         cells
     }
 
-    fn state(&self, cell: Point, heading: Direction) -> usize {
-        let heading = HEADINGS.iter().position(|&known| known == heading).unwrap_or(0);
-        (usize::from(cell.y) * self.grid.width + usize::from(cell.x)) * 4 + heading
+    /// Whether an edge entering `cell` going `heading` runs through the room kept for its label.
+    fn in_its_room(&self, cell: Point, heading: Direction) -> bool {
+        let horizontal = matches!(heading, Direction::Left | Direction::Right);
+        self.grid.get(cell) == Use::Kept { edge: self.edge, horizontal }
     }
 
-    fn cell_of(&self, state: usize) -> (Point, Direction) {
+    /// States of an edge that is through the room kept for its label, or has none; as many before it.
+    fn states(&self) -> usize {
+        self.grid.width * self.grid.height * 4
+    }
+
+    fn state(&self, cell: Point, heading: Direction, through: bool) -> usize {
+        let heading = HEADINGS.iter().position(|&known| known == heading).unwrap_or(0);
+        let state = (usize::from(cell.y) * self.grid.width + usize::from(cell.x)) * 4 + heading;
+        if through { state } else { self.states() + state }
+    }
+
+    fn cell_of(&self, state: usize) -> (Point, Direction, bool) {
+        let through = state < self.states();
+        let state = if through { state } else { state - self.states() };
         let index = state / 4;
         let heading = HEADINGS[state % 4];
-        (Point::new(cell(index % self.grid.width), cell(index / self.grid.width)), heading)
+        (Point::new(cell(index % self.grid.width), cell(index / self.grid.width)), heading, through)
     }
 }
 
@@ -329,11 +351,31 @@ fn within(cell: Point, rect: Rect, cells: u16) -> bool {
     cells > 0 && (1..=cells).contains(&away)
 }
 
-/// Steps from `cell` to the nearest cell of `target`, never more than a path takes.
-fn estimate(target: Rect, cell: Point) -> u32 {
-    let gap =
-        |value: u16, start: u16, length: u16| u32::from(start.saturating_sub(value)) + u32::from(value.saturating_sub(start + length - 1));
-    gap(cell.x, target.x, target.width) + gap(cell.y, target.y, target.height)
+/// Where a search heads: its target, through the room kept for its label when it has one.
+#[derive(Debug, Clone, Copy)]
+struct Towards {
+    target: Rect,
+    room: Option<Rect>,
+}
+
+impl Towards {
+    /// What the way left from `cell` costs at the least, `through` its label's room already or not.
+    fn estimate(self, cell: Point, through: bool) -> u32 {
+        let cell = Rect::new(cell.x, cell.y, 1, 1);
+        let straight = STEP * apart(cell, self.target);
+        match self.room.filter(|_| !through) {
+            Some(room) => (STEP * (apart(cell, room) + apart(room, self.target))).min(LOST_LABEL + straight),
+            None => straight,
+        }
+    }
+}
+
+/// Steps from the nearest cell of `from` to the nearest one of `to`.
+fn apart(from: Rect, to: Rect) -> u32 {
+    let gap = |start: u16, length: u16, other: u16, other_length: u16| {
+        u32::from(other.saturating_sub(start + length - 1)) + u32::from(start.saturating_sub(other + other_length - 1))
+    };
+    gap(from.x, from.width, to.x, to.width) + gap(from.y, from.height, to.y, to.height)
 }
 
 /// The smallest rectangle holding `rect` and `cell`.
@@ -384,12 +426,31 @@ mod tests {
     }
 
     fn search_straight(grid: &Grid, from: Rect, to: Rect, straight: Straight) -> Option<Route> {
-        let exit = Join { heading: Direction::Down, cell: Point::new(from.x + from.width / 2, from.y + from.height - 1), trunk: None };
-        let entry = Join { heading: Direction::Down, cell: Point::new(to.x + to.width / 2, to.y), trunk: None };
-        Search { grid, edge: 0, from, to, exit, entry, leaving: &[], joining: &[], routes: &[], straight, labelled: false, named: false }
-            .run(&mut Budget::new(usize::MAX))
-            .unwrap()
-            .map(|found| found.route)
+        route_of(&Search { straight, ..down(grid, from, to) })
+    }
+
+    fn route_of(search: &Search<'_>) -> Option<Route> {
+        search.run(&mut Budget::new(usize::MAX)).unwrap().map(|found| found.route)
+    }
+
+    /// A search from the middle of the bottom of `from` to the middle of the top of `to`.
+    fn down(grid: &Grid, from: Rect, to: Rect) -> Search<'_> {
+        Search {
+            grid,
+            edge: 0,
+            from,
+            to,
+            exit: Join { heading: Direction::Down, cell: Point::new(from.x + from.width / 2, from.y + from.height - 1), trunk: None },
+            entry: Join { heading: Direction::Down, cell: Point::new(to.x + to.width / 2, to.y), trunk: None },
+            leaving: &[],
+            joining: &[],
+            routes: &[],
+            straight: Straight::default(),
+            labelled: false,
+            room: None,
+            lost: &[],
+            named: false,
+        }
     }
 
     #[test]
@@ -438,22 +499,8 @@ mod tests {
         let exit = Join { heading: Direction::Right, cell: Point::new(16, 2), trunk: None };
         let entry = Join { heading: Direction::Down, cell: Point::new(17, 9), trunk: None };
         let grid = grid(&[from, to]);
-        let search = Search {
-            grid: &grid,
-            edge: 0,
-            from,
-            to,
-            exit,
-            entry,
-            leaving: &[],
-            joining: &[],
-            routes: &[],
-            straight: Straight::default(),
-            labelled: false,
-            named: false,
-        };
 
-        let route = search.run(&mut Budget::new(usize::MAX)).unwrap().unwrap().route;
+        let route = route_of(&Search { exit, entry, ..down(&grid, from, to) }).unwrap();
 
         assert_eq!(route.corners()[..2], [Point::new(16, 2), Point::new(18, 2)]);
     }
@@ -470,6 +517,32 @@ mod tests {
 
         assert!(across.cells.contains(&Point::new(5, 5)));
         assert!(!beside.cells.iter().any(|cell| cell.x == 5 && (3..8).contains(&cell.y)));
+    }
+
+    #[test]
+    fn an_edge_whose_label_was_lost_goes_out_of_its_way_through_the_room_kept_for_it() {
+        let room = Rect::new(10, 5, 4, 1);
+        let mut grid = grid(&[TOP, BOTTOM]);
+        grid.fill(room, Use::Kept { edge: 0, horizontal: false });
+
+        let straight = route_of(&Search { labelled: true, ..down(&grid, TOP, BOTTOM) }).unwrap();
+        let through = route_of(&Search { labelled: true, room: Some(room), lost: &[0], ..down(&grid, TOP, BOTTOM) }).unwrap();
+
+        assert!(!straight.cells.iter().any(|cell| holds(room, *cell)));
+        assert!(through.cells.windows(2).any(|cells| holds(room, cells[1]) && cells[0].x == cells[1].x), "{:?}", through.cells);
+    }
+
+    #[test]
+    fn an_edge_goes_round_the_room_kept_for_a_label_lost_before() {
+        let mut grid = grid(&[TOP, BOTTOM]);
+        let room = Rect::new(0, 5, 10, 1);
+        grid.fill(room, Use::Kept { edge: 1, horizontal: false });
+
+        let across = route_of(&Search { labelled: true, ..down(&grid, TOP, BOTTOM) }).unwrap();
+        let round = route_of(&Search { labelled: true, lost: &[1], ..down(&grid, TOP, BOTTOM) }).unwrap();
+
+        assert!(across.cells.iter().any(|cell| holds(room, *cell)));
+        assert!(!round.cells.iter().any(|cell| holds(room, *cell)));
     }
 
     #[test]
