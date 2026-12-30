@@ -293,6 +293,9 @@ pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
         if !holds(to, route.end) || last.x.abs_diff(route.end.x) + last.y.abs_diff(route.end.y) != 1 {
             found.push(format!("{name} does not reach its target's border"));
         }
+        if [edge.start, edge.end].into_iter().zip(turned_at_the_ends(route)).any(|(head, turned)| head != Head::None && turned) {
+            found.push(format!("{name} has a head where its line turns"));
+        }
         for cell in &route.cells[1..] {
             if let Some(node) = drawing.nodes.iter().position(|&node_rect| holds(node_rect, *cell)) {
                 found.push(format!("{name} runs through node {}", diagram.nodes[node].id));
@@ -317,12 +320,33 @@ pub(crate) fn violations(diagram: &Diagram, drawing: &Drawing) -> Vec<String> {
     found
 }
 
+/// Whether `route` turns on its first cell outside its source, and on its last before its target.
+fn turned_at_the_ends(route: &Route) -> [bool; 2] {
+    let straight: HashSet<Point> = route.straight().map(|(cell, _)| cell).collect();
+    [route.cells.get(1), route.cells.get(1..).and_then(<[Point]>::last)].map(|cell| cell.is_some_and(|cell| !straight.contains(cell)))
+}
+
 #[cfg(test)]
 mod tests {
     use vt_canvas::{Point, Rect};
 
-    use super::{crowded_arrows, crowded_exits, labels_off_centre, labels_on_lines, parallel_runs};
+    use super::{crowded_arrows, crowded_exits, labels_off_centre, labels_on_lines, parallel_runs, violations};
     use crate::flowchart::{measure, read_source, render};
+
+    #[test]
+    fn a_head_where_its_line_turns_is_a_violation_and_a_line_without_one_is_not() {
+        let turned = |source: &str| {
+            let mut drawing = render(source, 80).unwrap();
+            let last = *drawing.routes[0].cells.last().unwrap();
+            let beside = Point::new(last.x + 1, last.y);
+            let before = drawing.routes[0].cells.len() - 2;
+            drawing.routes[0].cells[before] = beside;
+            violations(&read_source(source).unwrap(), &drawing)
+        };
+
+        assert_eq!(turned("flowchart TB\n  A --> B"), ["edge 0 A → B has a head where its line turns"]);
+        assert_eq!(turned("flowchart TB\n  A --- B"), Vec::<String>::new());
+    }
 
     #[test]
     fn a_label_over_the_line_of_another_edge_is_counted() {

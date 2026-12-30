@@ -9,13 +9,13 @@ expression: "rows(&render_with(&source, Settings::new(100)).unwrap()).join(\"\\n
 │          │                                             │
 │          ▼                                             │
 │ ┌───────────────────┐                                  │
-│ │ NewValueSelection │◄───────┐                         │
-│ └──────────┬────────┘        │                         │
-│            │       ▲───────┐ │                         │
-│       EvNewValue           │ │ EvNewValueSaved         │
-│            └─────────────▼ │ │ EvNewValueRejected      │
-│                  ╭─ NewValuePreview ─╮                 │
-│                  │                   │                 │
+│ │ NewValueSelection │◄─────┐                           │
+│ └──────────┬────────┘ EvNewValueRejected               │
+│           ▲└─EvNewValue──┐ │                           │
+│           │              │ │                           │
+│    EvNewValueSaved       ▼ │                           │
+│           │      ╭─ NewValuePreview ─╮                 │
+│           └──────┤                   │                 │
 │                  │ ┌────────┐        │                 │
 │                  │ │ State1 │        │                 │
 │                  │ └───┬────┘        │                 │

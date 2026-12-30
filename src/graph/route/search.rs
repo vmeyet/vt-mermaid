@@ -18,8 +18,8 @@ use crate::graph::port::Join;
 const STEP: u32 = 256;
 const BEND: u32 = 4 * STEP;
 const CROSSING: u32 = 6 * STEP;
-/// Turning on the cell the arrow goes on, on top of the bend: a path with room turns before it.
-const TURN_AT_THE_ARROW: u32 = 3 * STEP;
+/// Turning on the last cell of an edge without a head there, on top of the bend: a path with room turns before it.
+const TURN_AT_THE_END: u32 = 3 * STEP;
 /// Leaving or entering a block through another side than the one facing the other end.
 const OTHER_SIDE: u32 = 12 * STEP;
 /// Running through the room kept for another edge's label, or across the room kept for its own.
@@ -179,14 +179,14 @@ impl Search<'_> {
 
     /// What arriving costs when `next` is a free border cell of the target, entered from a free cell.
     ///
-    /// The arrow goes on that cell: a line may turn there into `▼` or `▲` (`──▼` reads well), never into `►` or `◄`,
-    /// which a vertical line beside them would hide.
+    /// A head goes on that cell, which its line then runs straight through; one without a head may turn there up or
+    /// down, never sideways.
     fn arrival(&self, cell: Point, heading: Direction, next: Point, direction: Direction) -> Option<u32> {
         let inward = sides(self.to, next).any(|side| side == opposite(direction)) && self.joinable(next);
         let turn = match (direction == heading, direction) {
             (true, _) => Some(0),
             (false, _) if self.straight.to > 0 => None,
-            (false, Direction::Down | Direction::Up) => Some(BEND + TURN_AT_THE_ARROW),
+            (false, Direction::Down | Direction::Up) => Some(BEND + TURN_AT_THE_END),
             (false, _) => None,
         };
         let cost = turn.filter(|_| inward && matches!(self.grid.get(cell), Use::Free | Use::Kept { .. }))?;
@@ -475,6 +475,19 @@ mod tests {
         assert_ne!(column(&bent, 0..3), [2, 2, 2], "{:?}", bent.cells);
         assert_eq!((column(&straight, 0..3), column(&straight, last - 2..last)), (vec![2, 2, 2], vec![12, 12]), "{:?}", straight.cells);
         assert_eq!(straight.arrival(), Direction::Down);
+    }
+
+    #[test]
+    fn a_line_turns_on_its_last_cell_without_a_head_there_and_before_it_with_one() {
+        let (from, to) = (Rect::new(0, 1, 5, 3), Rect::new(10, 3, 5, 3));
+        let exit = Join { heading: Direction::Right, cell: Point::new(4, 2), trunk: None };
+        let grid = grid(&[from, to]);
+
+        let bare = route_of(&Search { exit, ..down(&grid, from, to) }).unwrap();
+        let headed = route_of(&Search { exit, straight: Straight { from: 0, to: 1 }, ..down(&grid, from, to) }).unwrap();
+
+        let turns_at_the_end = |route: &Route| !route.straight().any(|(cell, _)| Some(&cell) == route.cells.last());
+        assert_eq!((turns_at_the_end(&bare), turns_at_the_end(&headed)), (true, false), "{:?} {:?}", bare.cells, headed.cells);
     }
 
     #[test]
