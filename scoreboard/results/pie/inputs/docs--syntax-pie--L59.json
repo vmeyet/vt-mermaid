@@ -1,0 +1,30 @@
+{
+  "input": "pie/docs--syntax-pie--L59.mmd",
+  "expected": {"node_labels":4,"edge_labels":4,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"pie showData\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"pie showData\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc.","score":0}
+    },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":44,"rows":5,"area":220,"fits":true,"node_labels":4,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":44,"rows":5,"area":220,"fits":true,"node_labels":4,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'pie showData'. Supported types: 'graph' or 'flow","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'pie showData'. Supported types: 'graph' or 'flow","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: pie slice must start with a quoted label: \"title Key elements in Product X\"","score":0},
+      "100": {"status":"refused","reason":"parse error: pie slice must start with a quoted label: \"title Key elements in Product X\"","score":0}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":52,"rows":10,"area":520,"fits":true,"node_labels":4,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":52,"rows":10,"area":520,"fits":true,"node_labels":4,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":47,"rows":6,"area":282,"fits":true,"node_labels":4,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":47,"rows":6,"area":282,"fits":true,"node_labels":4,"edge_labels":4,"arrows":0,"crossings":0,"bends":0},"score":100}
+    }
+  }
+}

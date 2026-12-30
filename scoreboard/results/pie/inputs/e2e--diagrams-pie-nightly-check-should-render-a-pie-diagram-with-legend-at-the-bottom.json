@@ -1,0 +1,30 @@
+{
+  "input": "pie/e2e--diagrams-pie-nightly-check-should-render-a-pie-diagram-with-legend-at-the-bottom.mmd",
+  "expected": {"node_labels":4,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"pie title Football Team Member Position\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2","score":0},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"pie title Football Team Member Position\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2","score":0}
+    },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":37,"rows":5,"area":185,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":37,"rows":5,"area":185,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'pie title Football Team Member Position'. Suppor","score":0},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'pie title Football Team Member Position'. Suppor","score":0}
+    },
+    "mermaid-text": {
+      "80": {"status":"rendered","drawn":{"width":80,"rows":6,"area":480,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":100,"rows":6,"area":600,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":53,"rows":10,"area":530,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":53,"rows":10,"area":530,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":39,"rows":6,"area":234,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100},
+      "100": {"status":"rendered","drawn":{"width":39,"rows":6,"area":234,"fits":true,"node_labels":4,"edge_labels":0,"arrows":0,"crossings":0,"bends":0},"score":100}
+    }
+  }
+}

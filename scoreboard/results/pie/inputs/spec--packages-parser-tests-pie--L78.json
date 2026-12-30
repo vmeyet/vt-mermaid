@@ -1,0 +1,30 @@
+{
+  "input": "pie/spec--packages-parser-tests-pie--L78.mmd",
+  "expected": {"node_labels":0,"edge_labels":0,"arrows":0},
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"pie showData title sample title\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"pie showData title sample title\". Expected \"graph TD\", \"flowchart LR\", \"stateDiagram-v2\", etc."}
+    },
+    "mermaid": {
+      "80": {"status":"rendered","drawn":{"width":12,"rows":1,"area":12,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":12,"rows":1,"area":12,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'pie showData title sample title'. Supported type"},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'pie showData title sample title'. Supported type"}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: pie chart must have at least one slice"},
+      "100": {"status":"refused","reason":"parse error: pie chart must have at least one slice"}
+    },
+    "termaid": {
+      "80": {"status":"refused","reason":"Error: Input produced no renderable diagram."},
+      "100": {"status":"refused","reason":"Error: Input produced no renderable diagram."}
+    },
+    "vt-mermaid": {
+      "80": {"status":"rendered","drawn":{"width":12,"rows":1,"area":12,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":12,"rows":1,"area":12,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    }
+  }
+}

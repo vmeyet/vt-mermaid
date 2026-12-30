@@ -19,10 +19,11 @@ pub(crate) enum Kind {
     Timeline,
     Git,
     Gantt,
+    Pie,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 13] = [
+    pub(crate) const ALL: [Self; 14] = [
         Self::Flowchart,
         Self::Sequence,
         Self::State,
@@ -36,6 +37,7 @@ impl Kind {
         Self::Timeline,
         Self::Git,
         Self::Gantt,
+        Self::Pie,
     ];
 
     /// Its folder under `corpus/` and its oracle file's name.
@@ -54,6 +56,7 @@ impl Kind {
             Self::Timeline => "timeline",
             Self::Git => "git",
             Self::Gantt => "gantt",
+            Self::Pie => "pie",
         }
     }
 
@@ -73,6 +76,7 @@ impl Kind {
             Self::Timeline => "timeline",
             Self::Git => "git graph",
             Self::Gantt => "gantt chart",
+            Self::Pie => "pie chart",
         }
     }
 
@@ -99,6 +103,7 @@ impl Kind {
             Self::Timeline => "Timeline",
             Self::Git => "Git graph",
             Self::Gantt => "Gantt",
+            Self::Pie => "Pie",
         }
     }
 
@@ -117,7 +122,7 @@ impl Kind {
             Self::Block => Heads::BlockArrows,
             Self::Sequence => Heads::Messages,
             Self::Class => Heads::Class,
-            Self::Er | Self::Mindmap | Self::Journey | Self::Timeline | Self::Git | Self::Gantt => Heads::Uncounted,
+            Self::Er | Self::Mindmap | Self::Journey | Self::Timeline | Self::Git | Self::Gantt | Self::Pie => Heads::Uncounted,
         }
     }
 
@@ -125,7 +130,7 @@ impl Kind {
     pub(crate) fn measured(self) -> bool {
         match self {
             Self::Flowchart | Self::State | Self::Class | Self::Er | Self::Block | Self::Architecture | Self::Requirement => true,
-            Self::Sequence | Self::Mindmap | Self::Journey | Self::Timeline | Self::Git | Self::Gantt => false,
+            Self::Sequence | Self::Mindmap | Self::Journey | Self::Timeline | Self::Git | Self::Gantt | Self::Pie => false,
         }
     }
 
@@ -143,20 +148,21 @@ impl Kind {
             | Self::Journey
             | Self::Timeline
             | Self::Git
-            | Self::Gantt => true,
+            | Self::Gantt
+            | Self::Pie => true,
         }
     }
 
     /// How its crossings are counted: in an ER diagram a crow's foot draws its bars as `┼` across a line, a sequence
     /// diagram's messages are all level, a mindmap is a tree, whose branches never need to cross, and a user
-    /// journey, a timeline or a gantt chart has no edges to cross.
+    /// journey, a timeline, a gantt chart or a pie chart has no edges to cross.
     pub(crate) fn crossings(self) -> Crossings {
         match self {
             Self::Flowchart | Self::State | Self::Class | Self::Block | Self::Architecture | Self::Requirement | Self::Git => {
                 Crossings::Glyphs
             }
             Self::Er => Crossings::JoinedAllRound,
-            Self::Sequence | Self::Mindmap | Self::Journey | Self::Timeline | Self::Gantt => Crossings::Uncounted,
+            Self::Sequence | Self::Mindmap | Self::Journey | Self::Timeline | Self::Gantt | Self::Pie => Crossings::Uncounted,
         }
     }
 
@@ -192,8 +198,8 @@ pub(crate) enum Heads {
     Messages,
     /// Arrowheads, then the triangles and diamonds class relations end on.
     Class,
-    /// None: every tool draws an ER diagram's crow's foot its own way, a user journey, a timeline or a gantt chart
-    /// has no edge, and mermaid draws a mindmap's branches and a git graph's links without a head.
+    /// None: every tool draws an ER diagram's crow's foot its own way, a user journey, a timeline, a gantt chart
+    /// or a pie chart has no edge, and mermaid draws a mindmap's branches and a git graph's links without a head.
     Uncounted,
 }
 

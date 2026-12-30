@@ -1,0 +1,29 @@
+{
+  "input": "pie/spec--pie-pie--L157.mmd",
+  "tools": {
+    "beautiful-mermaid": {
+      "80": {"status":"refused","reason":"Invalid mermaid header: \"pie title Default text position: Animal adoption\". Expected \"graph TD\", \"flowchart LR\", \"stateD"},
+      "100": {"status":"refused","reason":"Invalid mermaid header: \"pie title Default text position: Animal adoption\". Expected \"graph TD\", \"flowchart LR\", \"stateD"}
+    },
+    "mermaid": {
+      "80": {"status":"refused","reason":"\"dogs\" has invalid value: -60.67. Negative values are not allowed in pie charts. All slice values must be >= 0."},
+      "100": {"status":"refused","reason":"\"dogs\" has invalid value: -60.67. Negative values are not allowed in pie charts. All slice values must be >= 0."}
+    },
+    "mermaid-ascii": {
+      "80": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'pie title Default text position: Animal adoption"},
+      "100": {"status":"refused","reason":"level=fatal msg=\"failed to parse graph diagram: unsupported graph type 'pie title Default text position: Animal adoption"}
+    },
+    "mermaid-text": {
+      "80": {"status":"refused","reason":"parse error: pie slice must start with a quoted label: \"accTitle: simple pie char demo\""},
+      "100": {"status":"refused","reason":"parse error: pie slice must start with a quoted label: \"accTitle: simple pie char demo\""}
+    },
+    "termaid": {
+      "80": {"status":"rendered","drawn":{"width":54,"rows":7,"area":378,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}},
+      "100": {"status":"rendered","drawn":{"width":54,"rows":7,"area":378,"fits":true,"node_labels":0,"edge_labels":0,"arrows":0,"crossings":0,"bends":0}}
+    },
+    "vt-mermaid": {
+      "80": {"status":"refused","reason":"the diagram does not parse: the slice \"dogs\" is negative: -60.67"},
+      "100": {"status":"refused","reason":"the diagram does not parse: the slice \"dogs\" is negative: -60.67"}
+    }
+  }
+}
