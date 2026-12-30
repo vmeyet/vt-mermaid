@@ -18,7 +18,7 @@ Each kind still gets its own check of mermaid's grammar and of our corpus before
 | 2 | Arrowheads `► ◄ ▲ ▼` in place of `▸ ◂ ▴ ▾` | Done, with vt-canvas 0.3.0. Hollow heads are now `▻ ◅ △ ▽`. |
 | 3 | Sync corpus, oracle and parsers to mermaid 12.4.1 | Done: see [Sync](#sync-with-mermaid). |
 | 4 | mermaid 13's text output on the scoreboard | Done: see the [scoreboard](../../scoreboard/README.md#tools). Shows where we lead and where we do not. |
-| 5 | `mindmap`, then `journey` | Small drawings with a clear target. |
+| 5 | `mindmap`, then `journey` | `mindmap` is done, drawn by `outline`, which `ishikawa` can share. Small drawings with a clear target. |
 | 6 | Move to mermaid 13's rules one kind at a time, `block` last | `block` holds most of the recorded differences. |
 
 Arrowheads: `▲ ▼` are of ambiguous width in Unicode, but so are the box lines already drawn, so they add no new kind of breakage.
@@ -37,7 +37,7 @@ Before copying mermaid 13's own text drawing of a kind: those of mindmap, ishika
 
 | Kind | Inputs | Theirs | The drawing must let a reader | For us |
 |---|--:|---|---|---|
-| mindmap | 95 | Outline with branch connectors, siblings in order | Tell two nodes of the same name apart by their path | Small |
+| mindmap | 95 | Outline with branch connectors, siblings in order | Tell two nodes of the same name apart by their path | Done: their form, plus icons, emphasis and lines up to 80 columns |
 | ishikawa | 18 | The effect in a box, its causes as an outline below, no fishbone | Follow a cause up to the effect | Small, shares mindmap's outline |
 | journey | 24 | A heading per section, a row per task: score, dots, actors | Read each task's score and who took part | Small |
 | pie | 66 | A bar per slice on one scale, with its percentage | Compare slices, zero and tiny ones included | Small |

@@ -28,6 +28,7 @@ fn main() -> std::io::Result<()> {
         ("block", "block diagrams"),
         ("architecture", "architecture diagrams"),
         ("requirement", "requirement diagrams"),
+        ("mindmap", "mindmaps"),
         ("timeline", "timelines"),
         ("git", "git graphs"),
         ("gantt", "gantt charts"),
@@ -69,7 +70,8 @@ fn once(source: &str) -> (Duration, &'static str) {
             | vt_mermaid::Error::TooManyEvents { .. }
             | vt_mermaid::Error::TooManyCommits { .. }
             | vt_mermaid::Error::TooManyBranches { .. }
-            | vt_mermaid::Error::TooManyTasks { .. },
+            | vt_mermaid::Error::TooManyTasks { .. }
+            | vt_mermaid::Error::TooManyTopics { .. },
         ) => "over a count limit",
         Err(_) => "refused",
     };

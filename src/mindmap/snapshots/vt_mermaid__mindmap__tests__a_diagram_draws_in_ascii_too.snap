@@ -1,0 +1,10 @@
+---
+source: src/mindmap/mod.rs
+expression: "canvas.lines(GlyphSet::Ascii).collect::<Vec<_>>().join(\"\\n\")"
+---
+Plan               
++-- Build          
+|   +-- Cost       
++-- Run            
+    +-- Cost of one
+        more person

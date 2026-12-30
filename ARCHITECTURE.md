@@ -13,6 +13,7 @@ When a module or a boundary changes, change this page in the same change.
 - [Step 3: lay out and draw a graph](#step-3-lay-out-and-draw-a-graph)
 - [Step 3, sequence diagrams: lay out and draw](#step-3-sequence-diagrams-lay-out-and-draw)
 - [Step 3, timelines: lay out and draw](#step-3-timelines-lay-out-and-draw)
+- [Step 3, mindmaps: lay out and draw](#step-3-mindmaps-lay-out-and-draw)
 - [Step 3, git graphs: lay out and draw](#step-3-git-graphs-lay-out-and-draw)
 - [Step 3, gantt charts: lay out and draw](#step-3-gantt-charts-lay-out-and-draw)
 - [How each graph kind is drawn](#how-each-graph-kind-is-drawn)
@@ -64,15 +65,17 @@ The path from source to cells, drawn by vt-mermaid itself:
 Block diagrams take the graph path, their blocks placed by `block::layout` where the source puts them instead of by `graph::layout`.
 Architecture diagrams take it too, their services placed by `graph::layout` on a grid, past the sides their edges name.
 Timelines, git graphs and gantt charts take the sequence path: their own parse, diagram, layout and draw.
+Mindmaps do too, laid out and drawn by `outline`.
 
 ### What the crate owns
 
-- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block, architecture and requirement diagrams, timelines, git graphs and gantt charts today.
+- Mermaid source to a text drawing, one diagram kind at a time: flowcharts, sequence, state, class, ER, block, architecture and requirement diagrams, mindmaps, timelines, git graphs and gantt charts today.
 - Laying a graph (a flowchart, a state, class, ER or requirement diagram) out in layers on the grid, then routing its edges on the grid.
 - Placing a block diagram's blocks on the grid its source lays out, then routing its edges as a graph's.
 - Placing an architecture diagram's services on a grid from the sides its edges name, then routing each edge through those sides.
 - Laying a sequence diagram out: each participant's column, then each event on rows of its own.
 - Laying a timeline out: its periods side by side in columns over their events, or one under the other along an axis.
+- Laying a mindmap out: an outline, each topic on lines of its own under its parent.
 - Laying a git graph out: a lane per branch, its commits along the lanes in the order made, across or one per row.
 - Laying a gantt chart out: each task's bar on a time axis, to an eighth of a column, its name beside it or over it.
 - Chart kinds (xychart, pie, sankey…) are planned to go to vt-graph, a crate not published yet; today they are `Error::Unsupported`.
@@ -97,7 +100,7 @@ Timelines, git graphs and gantt charts take the sequence path: their own parse, 
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
 | `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks, and a setting the front matter or a directive writes), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case, and the terminals every Langium grammar imports), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
-| `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
+| `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons, and those CSS classes name, as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
 | `title` | `Title`, a diagram's title over its drawing: each line centred, a row between them and the drawing, cut to the width allowed |
 | `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
@@ -106,6 +109,7 @@ Timelines, git graphs and gantt charts take the sequence path: their own parse, 
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
+| `mindmap` | Mindmaps' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the outline drawn |
 | `outline` | A tree of texts drawn as an outline, end to end: `layout` and its draw; it knows no diagram kind |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
@@ -176,6 +180,15 @@ One still too wide is `Error::TooWide`.
 A `TD` timeline skips the two across.
 That is at most four placements, each one pass over the events; one still too wide is `Error::TooWide`, with the narrowest width tried.
 
+**Mindmaps** (`outline`).
+
+1. Connectors 4 columns long (`├── `), a word up to 30 columns kept whole.
+2. Connectors 2 columns long (`├ `), the same.
+3. Long connectors, every word wider than its lines broken or cut as `long_words` says, one up to 10 columns kept whole.
+4. Short connectors, the same.
+
+That is at most four placements, each one pass over the topics; one still too wide is `Error::TooWide`, with the narrowest width tried, which fits.
+
 **Git graphs.**
 
 1. Across, every text whole.
@@ -199,7 +212,7 @@ Each needs 10 columns of bars at least: that is at most three placements, each o
 - The `measure` feature adds `measure(source, max_width)` for flowcharts, state, class, ER, block, architecture and requirement diagrams: crossings, bends, edge cells, cells beside a node, labels on another edge's line or with their own line under an end, arrows crowding one side, edges into one block running side by side, and level C violations, read from where each part went.
   It exists for the [scoreboard](scoreboard/README.md), is hidden from the docs, unstable and not part of the API.
 - Built with `--cfg fuzzing`, as cargo-fuzz builds, the crate adds each parser alone within the limits, for `fuzz/`:
-  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block`, `read_architecture` and `read_requirement` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`; `read_gantt` returns `GanttCounts`.
+  `read_flowchart`, `read_state`, `read_class`, `read_er`, `read_block`, `read_architecture` and `read_requirement` return `GraphCounts`; `read_sequence` returns `SequenceCounts`; `read_mindmap` returns `MindmapCounts`; `read_timeline` returns `TimelineCounts`; `read_git` returns `GitCounts`; `read_gantt` returns `GanttCounts`.
   No feature turns them on, so they are no part of the API; `scripts/check` lints them with `cargo clippy --lib -- --cfg fuzzing`.
 
 ## Limits and how work is bounded
@@ -257,7 +270,7 @@ The limits bound the layout before it runs:
 - `kind` holds one table of every header mermaid knows, each a prefix of that word, with the kind it names:
   - a graph kind gives the function reading the prepared text into the graph drawn, which `graph` lays out, routes and draws;
   - a block diagram gives the function reading it into a graph and the way its blocks are placed (`graph::Placed`), which `graph` routes and draws;
-  - a sequence diagram, a timeline, a git graph and a gantt chart draw their own way;
+  - a sequence diagram, a mindmap, a timeline, a git graph and a gantt chart draw their own way;
   - a kind mermaid knows but not drawn here has none.
 - `render` checks the length, prepares the text once, looks the header up and hands the prepared text to that kind.
 - A kind mermaid knows but not drawn here is `Error::Unsupported`, quoting the source's first word, at most 32 ASCII letters, digits and `-`.
@@ -572,6 +585,8 @@ What mermaid 12.4 makes of `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<s
 | Architecture | Services, groups, edge titles | As written | Emphasis |
 | Requirement | Names, fields | Emphasis | Emphasis |
 | Requirement | Title | As written | As written |
+| Mindmap | Topics | Emphasis | Emphasis |
+| Mindmap | Title | As written | As written |
 | Timeline | Title, sections, periods, events | As written | As written |
 | Git graph | Title, branch names, ids, tags | As written | As written |
 | Gantt | Title, sections, task names, `vert` names | As written | As written |
@@ -827,6 +842,27 @@ Each path is the cheapest on the grid, priced in steps:
 
 Period boxes take `Role::Node`, the axis and the lines `Edge`, periods and events `Label`, section titles and their rules `Group`.
 
+## Step 3, mindmaps: lay out and draw
+
+| Module | Step |
+|---|---|
+| `mindmap::diagram` | Turns the db into the outline drawn: the title, then each topic's text after its icon, decoded, with its parent |
+| `outline::layout` | Where each text goes and the lines joining it to its parent (`Layout`) |
+| `outline` | The title (`title::Titled`), then lines, then texts over them, on a `Canvas` |
+
+A reader must be able to tell each topic's parent, its place among its siblings, and two topics of one name apart by their paths.
+`outline::reader`, built for tests only, reads a drawing back from its rows alone, following each line up cell by cell, and panics on a broken one; every corpus mindmap reads back the same tree at 30 to 120 columns, each text whole.
+
+- The root starts on the first column; each other topic starts on a row of its own under the one written before it, one connector right of its parent.
+- A line goes down from under a parent's first column to its last child (`outline::Trunk`), a branch turning to each child (`├──`, `└──`).
+  A wrapped text, and the children of a sibling, stand right of it, so it is never broken.
+- A text breaks at `<br>` and at its line ends, then wraps at spaces to the width its depth leaves, 80 columns at most.
+- An `::icon(…)` is drawn before the text as its symbol from `label::icon` (`fa fa-book`, `mdi mdi-star-outline`, `mdi:fire`), and left out when it has none.
+- A topic's shape and class are not drawn: a shape is decoration in mermaid's mindmaps, and a class is styled by the page's CSS, which a source does not hold.
+- mermaid 12 draws no title on a mindmap; the front matter's is drawn here, as mermaid 13 does, wrapped rather than cut.
+
+Topics and the title take `Role::Label`, connectors `Edge`.
+
 ## Step 3, git graphs: lay out and draw
 
 | Module | Step |
@@ -1001,11 +1037,12 @@ Bars take their state's role, the axis and the markers' lines `Edge`, names, lab
 - A relation is an edge from what it leaves to what it reaches, whichever way it is written, its type on it (`<<satisfies>>`).
   `contains` is a solid line from a ring `o` at what contains, for mermaid's crossed circle; any other is dashed and points at its target.
 - A box's style is each class `class` and `:::` give it in turn, then its own `style`; mermaid applies them in the order written instead.
-- The front matter's `title` stands over the drawing: `source` reads it for every kind (`Prepared::title`), only its own top-level key, but this kind alone draws it today.
+- The front matter's `title` stands over the drawing: `source` reads it for every kind (`Prepared::title`), only its own top-level key, but this kind, mindmaps and gantt charts alone draw it today.
 
 ## Time
 
 Measured on an Apple M5 in a release build with `cargo bench --bench limits` and `cargo bench --bench corpus`, the fastest of a few runs on a shared machine.
+Mindmaps were timed while other builds ran, which took the other kinds two to three times as long as written here.
 The layout takes microseconds; the grid routing takes nearly all the time, more with every placement tried.
 The scoreboard times the corpus again on each full run, in [`docs/comparison.md`](docs/comparison.md#speed).
 
@@ -1021,6 +1058,7 @@ The scoreboard times the corpus again on each full run, in [`docs/comparison.md`
 | Block | 121 | 8.5 µs | 23 µs | 49 µs | 0.1 ms |
 | Architecture | 58 | 14 µs | 0.24 ms | 2.8 ms | 2.8 ms |
 | Requirement | 190 | 31 µs | 0.28 ms | 0.36 ms | 0.38 ms |
+| Mindmap | 95 | 11 µs | 0.1 ms | 0.12 ms | 0.12 ms |
 | Timeline | 55 | 16 µs | 35 µs | 60 µs | 85 µs |
 | Git graph | 258 | 7.9 µs | 21 µs | 29 µs | 30 µs |
 | Gantt | 75 | 18 µs | 53 µs | 54 µs | 67 µs |
@@ -1035,6 +1073,7 @@ The slowest of each:
 - Block: `docs--syntax-block--L12`, two edges out of a composite across an empty row; `tests/block/services.mmd` takes 0.18 ms.
 - Architecture: `e2e--diagrams-architecture-pr-check-should-render-with-randomize-true-without-errors`, groups nested four deep, too wide until packed; `tests/architecture/platform.mmd` takes 0.19 ms.
 - Requirement: `e2e--diagrams-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-`, five boxes and five relations; `tests/requirement/brakes.mmd` takes 0.14 ms.
+- Mindmap: `e2e--diagrams-mindmap-nightly-check-all-shapes-neo-look-redux-theme`, 29 topics; `tests/mindmap/launch.mmd` takes 0.1 ms.
 - Timeline: `e2e--diagrams-timeline-pr-check-12-should-render-timeline-with-proper-vertical-line-l`, eleven periods, too many to stand across 100 columns, so drawn down after two placements; `tests/timeline/releases.mmd` takes 21 µs.
 - Git graph: `e2e--diagrams-git-nightly-check-64-should-render-commits-for-more-than-8-branches-ver`, ten lanes down, each branch merged back; `tests/git/release.mmd` takes 19 µs.
 - Gantt: `docs--syntax-gantt--L38`, 21 tasks in four sections, weekends excluded; `tests/gantt/plan.mmd` takes 51 µs, its ticks sought over 1000 columns.
@@ -1067,6 +1106,10 @@ The slowest of each:
 | 199 groups nested around one service | `TooLarge`, over the routing grid's cells | 0.66 ms |
 | 200 requirements with 150 relations from the first ten | Drawn | 43 ms |
 | 64 KiB of text in one requirement, a box of 2387 rows | Drawn | 3.6 ms |
+| 1000 topics of 50 columns, ten deep | Drawn | 8.9 ms |
+| 360 topics nested one in the other, 64 KiB of indents | Drawn with short connectors | 2.3 ms |
+| The same at 80 columns | Every placement tried, all too wide | 2.5 ms |
+| 64 KiB of text in one topic, over 800 rows | Drawn | 8.0 ms |
 | 38 periods across of 25 events each, 948 by 79 | Drawn | 2.2 ms |
 | 500 periods of one event, too wide across | Drawn down | 1.4 ms |
 | 1000 commits on 50 branches, tagged commits merged into `main` in turn, too wide across | Drawn down | 2.9 ms |
@@ -1099,13 +1142,13 @@ A call gets 800000 steps (`max_steps`): the corpus's costliest drawing, `elk-leg
 
 ### Fuzzing
 
-`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/requirement`, `corpus/timeline`, `corpus/git` and `corpus/gantt` for those kinds.
+`fuzz/` is seeded from `corpus/flowchart`, and from `corpus/sequence`, `corpus/class`, `corpus/state`, `corpus/er`, `corpus/block`, `corpus/architecture`, `corpus/requirement`, `corpus/mindmap`, `corpus/timeline`, `corpus/git` and `corpus/gantt` for those kinds.
 
 | Target | Feeds | Checks |
 |---|---|---|
 | `render` | Any source to `render` | It never panics and every row fits |
 | `parse` | The flowchart parser alone, through `read_flowchart` | It never panics and keeps the limits |
-| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_requirement`, `parse_timeline`, `parse_git`, `parse_gantt` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_requirement`, `read_timeline`, `read_git` and `read_gantt` | The same |
+| `parse_sequence`, `parse_class`, `parse_state`, `parse_er`, `parse_block`, `parse_architecture`, `parse_requirement`, `parse_mindmap`, `parse_timeline`, `parse_git`, `parse_gantt` | Those parsers, through `read_sequence`, `read_class`, `read_state`, `read_er`, `read_block`, `read_architecture`, `read_requirement`, `read_mindmap`, `read_timeline`, `read_git` and `read_gantt` | The same |
 
 Run one with `cargo +nightly fuzz run <target>`.
 On stable, build a target with `cargo build --release --target <host>` and the sanitizer-coverage `RUSTFLAGS` cargo-fuzz passes, then run the binary.
@@ -1130,6 +1173,8 @@ Runs so far:
 | `render`, seeded with architecture diagrams | 10 min | 3.2 million | None |
 | Requirement parser | 5 min | 1.7 million | None |
 | `render`, seeded with requirement diagrams | 5 min | 0.38 million | None |
+| Mindmap parser | 5 min | 2.5 million | None |
+| `render`, seeded with mindmaps | 5 min | 1.1 million | None |
 | Timeline parser | 10 min | 11.2 million | None |
 | Git graph parser | 5 min | 8.6 million | None |
 | Gantt parser | 5 min | 3.4 million | A name read in a date, holding a sign below `0`, overflowed in `date_format` within seconds: mended before the run |
@@ -1154,6 +1199,7 @@ Read by mermaid itself, the 2785 state diagrams the state parser's fuzzing kept 
   - `tests/block/diagrams.txt`: block diagrams from the corpus and `tests/block/services.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too.
   - `tests/architecture/diagrams.txt`: architecture diagrams from the corpus and `tests/architecture/platform.mmd`, at 100 columns, keeping the level C invariants; every corpus diagram mermaid accepts is drawn within 80 columns and keeps them too, the four widest only once folded or packed.
   - `tests/requirement/diagrams.txt`: requirement diagrams from the corpus and `tests/requirement/brakes.mmd`, at 100 columns; every corpus diagram is drawn within 80 columns and keeps the level C invariants.
+  - `tests/mindmap/diagrams.txt`: mindmaps from the corpus and `tests/mindmap/launch.mmd`, at 30 and 80 columns; every corpus mindmap mermaid accepts is drawn within 30 to 120 columns and reads back as the same tree.
   - `tests/timeline/diagrams.txt`: timelines from the corpus and `tests/timeline/releases.mmd`, at 40, 80 and 120 columns; every corpus timeline is drawn within 40 and within 80 columns.
   - `tests/git/diagrams.txt`: git graphs from the corpus and `tests/git/release.mmd`, at 40, 80 and 120 columns; every corpus git graph mermaid accepts is drawn within 40 and within 80 columns.
   - `tests/gantt/diagrams.txt`: gantt charts from the corpus and `tests/gantt/plan.mmd`, at 30, 80 and 120 columns; every corpus gantt chart mermaid draws is drawn within 20 to 120 columns, with no glyph from Symbols for Legacy Computing.

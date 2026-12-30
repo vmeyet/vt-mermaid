@@ -33,8 +33,8 @@
 //! - `invalid`: the source does not parse;
 //! - `too-wide`: the drawing does not fit the width;
 //! - `limit`: the source is over a bound on its size, its nodes, edges, participants, messages, timeline events, git
-//!   commits or branches, gantt tasks, block columns or a link's URL, or the work to lay it out and route it, kept to
-//!   800000 steps here, 0.15 to 0.35 s;
+//!   commits or branches, gantt tasks, mindmap topics, block columns or a link's URL, or the work to lay it out and route
+//!   it, kept to 800000 steps here, 0.15 to 0.35 s;
 //! - `unroutable`: two nodes have no path between them;
 //! - `other`: a refusal newer than this list.
 //!
@@ -142,7 +142,9 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use super::*;
-    use vt_mermaid::{MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_NODES, MAX_SOURCE_BYTES, MAX_TASKS, MAX_URL_BYTES, MAX_WIDTH};
+    use vt_mermaid::{
+        MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_NODES, MAX_SOURCE_BYTES, MAX_TASKS, MAX_TOPICS, MAX_URL_BYTES, MAX_WIDTH,
+    };
 
     /// Widths the corpus is drawn at, from narrow to wide, with those where it takes the most steps: 45 and 100.
     const CORPUS_WIDTHS: [u32; 7] = [40, 45, 60, 80, 100, 120, 160];
@@ -325,6 +327,13 @@ mod tests {
     #[test]
     fn a_timeline_over_the_event_limit_is_a_limit() {
         let source = format!("timeline\n{}", "  period : event\n".repeat(MAX_EVENTS / 2 + 1));
+
+        assert_eq!(rendered(&source, 80)["error"], "limit");
+    }
+
+    #[test]
+    fn a_mindmap_over_the_topic_limit_is_a_limit() {
+        let source = format!("mindmap\nroot\n{}", " topic\n".repeat(MAX_TOPICS));
 
         assert_eq!(rendered(&source, 80)["error"], "limit");
     }

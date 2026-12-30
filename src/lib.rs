@@ -20,9 +20,7 @@ mod graph;
 mod kind;
 mod label;
 mod markup;
-#[cfg(test)]
 mod mindmap;
-#[cfg(test)]
 mod outline;
 mod paint;
 mod requirement;
@@ -64,6 +62,7 @@ pub use {
     gantt::{Counts as GanttCounts, counts as read_gantt},
     git::{Counts as GitCounts, counts as read_git},
     graph::Counts as GraphCounts,
+    mindmap::{Counts as MindmapCounts, counts as read_mindmap},
     requirement::counts as read_requirement,
     sequence::{Counts as SequenceCounts, counts as read_sequence},
     state::counts as read_state,
