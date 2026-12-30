@@ -53,7 +53,17 @@ pub(crate) struct Line<'a> {
     markings: &'a [Marking],
 }
 
-impl Line<'_> {
+impl<'a> Line<'a> {
+    /// Each of its characters with its mark, read in one pass over its markings.
+    fn marked_characters(self) -> impl Iterator<Item = (char, Mark)> + use<'a> {
+        let mut markings = self.markings.iter().peekable();
+        self.text.char_indices().map(move |(byte, character)| {
+            while markings.next_if(|marking| marking.bytes.end <= byte).is_some() {}
+            let mark = markings.peek().filter(|marking| marking.bytes.contains(&byte)).map_or_else(Mark::default, |marking| marking.mark);
+            (character, mark)
+        })
+    }
+
     /// Writes the line from `at` as [`Canvas::text_cut`] does, then its markings over it with their emphasis or
     /// as code, up to the ellipsis when the line is cut.
     pub(crate) fn write(self, canvas: &mut Canvas<Paint>, at: Point, max_width: u16, paint: Paint) {
@@ -148,14 +158,9 @@ impl Label {
 
     /// The same on lines wrapped at spaces past the columns of `wrap`.
     pub(crate) fn rewrapped(&self, wrap: Wrap) -> Self {
-        let mark_at = |line: usize, byte: usize| {
-            let marking = self.markings.iter().find(|marking| marking.line == line && marking.bytes.contains(&byte));
-            marking.map_or_else(Mark::default, |marking| marking.mark)
-        };
-        let lines = self.lines.iter().enumerate();
-        let characters = lines.flat_map(|(line, text)| {
-            let end = (line + 1 < self.lines.len()).then(|| (' ', Mark::default()));
-            text.char_indices().map(move |(byte, character)| (character, mark_at(line, byte))).chain(end)
+        let characters = self.styled_lines().enumerate().flat_map(|(index, line)| {
+            let end = (index + 1 < self.lines.len()).then(|| (' ', Mark::default()));
+            line.marked_characters().chain(end)
         });
         let (text, marks) = characters.unzip();
         Self::filling(&Marked { text, marks }, wrap)

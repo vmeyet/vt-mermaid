@@ -375,7 +375,7 @@ impl fmt::Display for Hostile {
 
 /// Marks a scanner looks ahead from, the first an ordinary letter to compare with: searching again from each mark took
 /// 0.1 to 10 s, so any of them far over the first grows faster than its source again.
-const HOSTILE: [Hostile; 15] = [
+const HOSTILE: [Hostile; 16] = [
     Hostile { before: "flowchart TD\n  a[\"", mark: "x", after: "\"]\n" },
     Hostile { before: "flowchart TD\n  a[\"", mark: "&", after: "\"]\n" },
     Hostile { before: "flowchart TD\n  a[\"", mark: "<", after: "\"]\n" },
@@ -383,6 +383,7 @@ const HOSTILE: [Hostile; 15] = [
     Hostile { before: "flowchart TD\n  ", mark: "%%{a:\"}%%", after: "\n  a --> b\n" },
     Hostile { before: "flowchart TD\n  a --> b\n", mark: "  \n", after: "" },
     Hostile { before: "flowchart TD\n  a -. x", mark: ".", after: "x .-> b\n" },
+    Hostile { before: "stateDiagram-v2\n  A --> A : ", mark: "<b>x</b> y ", after: "\n" },
     Hostile { before: "mindmap\n  a[", mark: "<", after: "]\n" },
     Hostile { before: "sequenceDiagram\n  A->>B: ", mark: "a b", after: "\n" },
     Hostile { before: "classDiagram\n  A : ", mark: ":", after: "\n" },
