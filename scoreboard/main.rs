@@ -9,6 +9,7 @@
 mod counts;
 mod expected;
 mod gallery;
+mod kind;
 mod lines;
 mod machine;
 mod metrics;
@@ -18,6 +19,7 @@ mod results;
 mod speed;
 mod title;
 mod tool;
+mod words;
 
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -28,7 +30,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 use std::time::Instant;
 
-use expected::{Expected, Kind};
+use expected::Expected;
+use kind::Kind;
 use metrics::{Exact, Metrics};
 use page::{Page, Sample};
 use results::{Board, Counts, InputResult, Times};

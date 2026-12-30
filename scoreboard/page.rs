@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 use crate::WIDTHS;
-use crate::expected::{Crossings, Heads, Kind};
+use crate::kind::{Crossings, Heads, Kind};
 use crate::machine::Machine;
 use crate::others::Others;
 use crate::results::{self, Board, mean_score};
