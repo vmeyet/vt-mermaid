@@ -1,15 +1,16 @@
-use vt_canvas::{Canvas, Point, Rect};
+use vt_canvas::{Canvas, Point, Rect, text_width};
 
+use crate::cell::cell;
 use crate::error::{Error, MAX_CELLS};
-use crate::label::{Label, Line};
+use crate::label::Label;
 use crate::{Paint, Role};
 
-/// A diagram's title over its drawing: on the first row, in the middle of the drawing, cut to the width allowed, and a
-/// row between it and the drawing.
+/// A diagram's title over its drawing: its lines in the middle of the drawing, cut to the width allowed, and a row between
+/// them and the drawing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Title<'a> {
-    line: Line<'a>,
-    x: u16,
+    label: &'a Label,
+    /// Columns its widest line shows.
     shown: u16,
     /// Rows it takes over the drawing, which starts this many rows down.
     pub(crate) rows: u16,
@@ -22,18 +23,16 @@ impl<'a> Title<'a> {
     pub(crate) fn over(title: &'a Label, bounds: Rect, max_width: u16) -> Self {
         let shown = title.width.min(max_width);
         let width = bounds.width.max(shown);
-        Self {
-            line: title.first_line().unwrap_or_default(),
-            x: (width - shown) / 2,
-            shown,
-            rows: if bounds.height == 0 { 1 } else { 2 },
-            width,
-        }
+        let gap = u16::from(bounds.height > 0);
+        Self { label: title, shown, rows: title.height().saturating_add(gap), width }
     }
 
-    /// Writes it on the first row of `canvas`.
+    /// Writes it from the first row of `canvas` down.
     pub(crate) fn write(self, canvas: &mut Canvas<Paint>) {
-        self.line.write(canvas, Point::new(self.x, 0), self.shown, Role::Label.into());
+        for (y, line) in (0..).zip(self.label.styled_lines()) {
+            let shown = cell(text_width(line.text)).min(self.shown);
+            line.write(canvas, Point::new((self.width - shown) / 2, y), shown, Role::Label.into());
+        }
     }
 }
 
@@ -80,6 +79,15 @@ mod tests {
 
         assert_eq!(title.width, 11);
         assert_eq!(drawn(title), ["   Title   "]);
+    }
+
+    #[test]
+    fn each_line_of_a_title_sits_in_the_middle() {
+        let label = Label::wrapped("A long<br>title", Markup::None);
+        let Titled { canvas, top } = Titled::new(Some(&label), 11, 1, 80).unwrap();
+
+        assert_eq!(top, 3);
+        assert_eq!(canvas.lines(GlyphSet::Unicode).collect::<Vec<_>>(), ["  A long   ", "   title   ", "           ", "           "]);
     }
 
     #[test]

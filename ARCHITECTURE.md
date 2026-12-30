@@ -99,13 +99,14 @@ Timelines, git graphs and gantt charts take the sequence path: their own parse, 
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
-| `title` | `Title`, a diagram's title over its drawing: centred, a row above it, cut to the width allowed |
+| `title` | `Title`, a diagram's title over its drawing: each line centred, a row between them and the drawing, cut to the width allowed |
 | `cell` | `cell`, a count or a width as a cell coordinate, saturating at `u16::MAX` |
 | `flowchart`, `state`, `class`, `er`, `requirement` | Each kind's `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn |
 | `graph` | What the graph kinds share: `diagram`, `containment`, `layout`, `port`, `route`, `budget`, `edge_label`, `shape`, `draw`, `measure` |
 | `sequence` | Sequence diagrams, end to end: `parse`, `diagram`, `layout`, `draw` |
 | `block` | Block diagrams' `parse` (and its `agreement` test), `diagram`, which turns mermaid's db into the graph drawn and the grid it fills, and `layout`, which places the blocks on that grid |
 | `architecture` | Architecture diagrams' `parse` (and its `agreement` test) and `diagram`, which turns mermaid's db into the graph drawn on a grid |
+| `outline` | A tree of texts drawn as an outline, end to end: `layout` and its draw; it knows no diagram kind |
 | `timeline` | Timelines, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `git` | Git graphs, end to end: `parse` (and its `agreement` test), `diagram`, `layout`, `draw` |
 | `gantt` | Gantt charts, end to end: `parse` (and its `agreement` test), their dates in `time` (`date`, the calendar, `axis_format`, tick labels, `date_format`, dates read and written as `dateFormat` says, `date_text`, dates read as `new Date` reads them, and `excludes`, days a task skips), `diagram`, `axis`, `layout`, `draw` |

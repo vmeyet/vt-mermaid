@@ -22,6 +22,8 @@ mod label;
 mod markup;
 #[cfg(test)]
 mod mindmap;
+#[cfg(test)]
+mod outline;
 mod paint;
 mod requirement;
 mod role;
