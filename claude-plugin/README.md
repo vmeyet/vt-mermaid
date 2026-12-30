@@ -20,7 +20,7 @@ The older `/plugin marketplace add vmeyet/vt-mermaid` still works.
 - Each ` ```mermaid ` block is drawn as a diagram, as wide as the reply has room for.
 - Colours come from your theme, or from the diagram's own `classDef`, `style` and `linkStyle`, and the `rect` and `box` of a sequence diagram.
   A `stroke-width` of 3 or more draws heavy lines.
-  Each branch of a git graph or of a mindmap has a colour of its own.
+  Each branch of a git graph or of a mindmap has a colour of its own, as has each section of a timeline or a journey, and each actor of a journey.
   On a `fill`, text and lines with no colour of their own are drawn black or white, whichever reads better.
 - Bold, italic, struck-through and underlined text (`<b>`, `**bold**`, `<i>`, `<s>`, `<u>`…) looks as it does in mermaid.
 - Text in `<code>` is drawn on a soft background.

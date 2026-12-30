@@ -5,6 +5,8 @@ use std::ops::BitOr;
 
 use vt_canvas::Emphasis;
 
+use crate::Role;
+
 /// The emphasis a label's renderer in mermaid shows as bold, italic, struck through or underlined; what it does not read
 /// shows as written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,18 +29,18 @@ pub(crate) struct Marked {
     pub(crate) marks: Vec<Mark>,
 }
 
-/// What a label's markup sets on one of its characters: its emphasis, and whether it is inside `<code>`.
+/// What is set on one of a label's characters: its emphasis, and the role it is drawn for instead of the label's.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub(crate) struct Mark {
     pub(crate) emphasis: Emphasis,
-    pub(crate) code: bool,
+    pub(crate) role: Option<Role>,
 }
 
 impl BitOr for Mark {
     type Output = Self;
 
     fn bitor(self, other: Self) -> Self {
-        Self { emphasis: self.emphasis | other.emphasis, code: self.code || other.code }
+        Self { emphasis: self.emphasis | other.emphasis, role: self.role.or(other.role) }
     }
 }
 
@@ -86,7 +88,7 @@ impl MarkKind {
             Self::Italic => Mark { emphasis: Emphasis::ITALIC, ..Mark::default() },
             Self::Strikethrough => Mark { emphasis: Emphasis::STRIKETHROUGH, ..Mark::default() },
             Self::Underline => Mark { emphasis: Emphasis::UNDERLINE, ..Mark::default() },
-            Self::Code => Mark { code: true, ..Mark::default() },
+            Self::Code => Mark { role: Some(Role::Code), ..Mark::default() },
         }
     }
 }
@@ -290,7 +292,7 @@ mod tests {
 
     /// Its characters spelt `c` inside code, `.` outside.
     fn code(markup: Markup, text: &str) -> String {
-        markup.read(text).marks.into_iter().map(|mark| if mark.code { 'c' } else { '.' }).collect()
+        markup.read(text).marks.into_iter().map(|mark| if mark.role == Some(Role::Code) { 'c' } else { '.' }).collect()
     }
 
     fn expected(text: &str, emphasis: &str) -> (String, String) {

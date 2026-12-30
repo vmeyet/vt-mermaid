@@ -96,13 +96,17 @@ mod tests {
         let mut task = |task: &diagram::Task| reader::Task {
             name: unspaced(&task.name.replace("<br/>", " ")),
             score: scores.next().unwrap(),
-            actors: unspaced(&task.actors.join(", ").replace("<br>", " ")),
+            actors: unspaced(&actors(task).join(", ").replace("<br>", " ")),
         };
         let section = |section: &diagram::Section| Section {
             name: section.name.as_deref().map(unspaced).unwrap_or_default(),
             tasks: section.tasks.iter().map(&mut task).collect(),
         };
         Diagram::read(&prepared).unwrap().sections.iter().map(section).collect()
+    }
+
+    fn actors(task: &diagram::Task) -> Vec<&str> {
+        task.actors.iter().map(|actor| actor.text.as_str()).collect()
     }
 
     /// A whole score on the scale as its number, any other as written.
@@ -225,15 +229,15 @@ mod tests {
     }
 
     #[test]
-    fn section_names_take_the_group_role_texts_the_label_role_and_scales_the_node_role() {
+    fn a_section_s_name_and_an_actor_take_their_numbers_texts_the_label_role_and_scales_the_node_role() {
         let canvas = render("journey\n section S\n a: 1: Me", 80).unwrap();
         let roles = |row: usize| -> Vec<(String, Role)> {
             let runs = canvas.rows(GlyphSet::Unicode).nth(row).unwrap();
             runs.into_iter().filter(|run| !run.text.trim().is_empty()).map(|run| (run.text, run.role.role)).collect()
         };
 
-        assert_eq!(roles(0)[0], ("S".to_owned(), Role::Group));
-        assert_eq!(roles(1).iter().map(|(_, role)| *role).collect::<Vec<_>>(), [Role::Label, Role::Node, Role::Label]);
+        assert_eq!(roles(0)[0], ("S".to_owned(), Role::Series(0)));
+        assert_eq!(roles(1).iter().map(|(_, role)| *role).collect::<Vec<_>>(), [Role::Label, Role::Node, Role::Series(1)]);
     }
 
     #[test]

@@ -241,7 +241,7 @@ impl Columns {
                 let columns = if first_row { self.indent + self.names } else { self.texts.settings.max_width };
                 let label = self.texts.wrapped(name, columns);
                 let below = y.saturating_add(label.height());
-                layout.texts.push(Text::new(label, Point::new(0, y), Role::Group));
+                layout.texts.push(Text::new(label, Point::new(0, y), section.role));
                 y = below;
             } else {
                 y = y.saturating_add(u16::from(first_row));

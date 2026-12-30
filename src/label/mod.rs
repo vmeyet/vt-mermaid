@@ -27,6 +27,13 @@ pub(crate) struct Label {
     pub(crate) markings: Vec<Marking>,
 }
 
+/// An item of a list, drawn for a role of its own.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Item {
+    pub(crate) text: String,
+    pub(crate) role: Role,
+}
+
 /// Bytes of one of a label's lines drawn with the same mark.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct Marking {
@@ -81,9 +88,9 @@ impl<'a> Line<'a> {
     }
 }
 
-/// How text marked `mark` is written in `paint`: code takes [`Role::Code`] and keeps the colours.
+/// How text marked `mark` is written in `paint`: a role of its own keeps the colours.
 fn style(mark: Mark, paint: Paint) -> vt_canvas::Style<Paint> {
-    let role = if mark.code { Role::Code } else { paint.role };
+    let role = mark.role.unwrap_or(paint.role);
     vt_canvas::Style { role: Paint { role, ..paint }, emphasis: mark.emphasis }
 }
 
@@ -194,16 +201,23 @@ impl Label {
     }
 
     /// `items` as written on lines of a list, a comma after each but the last: a line ends between two items, or inside one
-    /// wider than the lines of `wrap`.
-    pub(crate) fn listed(items: &[String], wrap: Wrap) -> Self {
+    /// wider than the lines of `wrap`. Each item is drawn for its role, the commas for the label's.
+    pub(crate) fn listed(items: &[Item], wrap: Wrap) -> Self {
+        let roles: Vec<Option<Role>> = items.iter().map(|item| Some(item.role)).collect();
         let last = items.len().saturating_sub(1);
-        let item = |(index, item): (usize, &String)| {
-            let line = explicit_lines(&with_breaks_as_line_ends(item)).join(" ");
+        let item = |(index, item): (usize, &Item)| {
+            let line = explicit_lines(&with_breaks_as_line_ends(&item.text)).join(" ");
             if index < last { format!("{line},") } else { line }
         };
         let items: Vec<String> = items.iter().enumerate().map(item).collect();
+        let marks = items.iter().zip(roles).enumerate().flat_map(|(index, (item, role))| {
+            let comma = usize::from(index < last);
+            let named = std::iter::repeat_n(Mark { role, ..Mark::default() }, item.chars().count() - comma);
+            named.chain(std::iter::repeat_n(Mark::default(), 2 * comma))
+        });
+        let marked = Marked { text: items.join(" "), marks: marks.collect() };
         let pieces = |item: &String| if text_width(item) > wrap.columns { wrap.words(item) } else { vec![item.clone()] };
-        Self::new(filled(items.iter().flat_map(pieces), wrap.columns), wrap.word.max(wrap.columns), &Marked::default())
+        Self::new(filled(items.iter().flat_map(pieces), wrap.columns), wrap.word.max(wrap.columns), &marked)
     }
 
     /// The lines of `labels`, one label under the other.
@@ -274,7 +288,7 @@ impl Label {
 
     /// The same with every line in bold and no other mark, for a label drawn as written.
     pub(crate) fn bold(&self) -> Self {
-        let bold = Mark { emphasis: Emphasis::BOLD, code: false };
+        let bold = Mark { emphasis: Emphasis::BOLD, role: None };
         let lines = self.lines.iter().enumerate().filter(|(_, text)| !text.is_empty());
         Self { markings: lines.map(|(line, text)| Marking { line, bytes: 0..text.len(), mark: bold }).collect(), ..self.clone() }
     }
@@ -574,7 +588,7 @@ mod tests {
         assert_eq!(Label::single_line("`The dog`", Markup::None).lines, ["The dog"]);
     }
 
-    const BOLD: Mark = Mark { emphasis: Emphasis::BOLD, code: false };
+    const BOLD: Mark = Mark { emphasis: Emphasis::BOLD, role: None };
 
     #[test]
     fn a_label_wrapped_as_written_keeps_its_quotes_markup_and_break_tags_and_collapses_its_spaces() {
@@ -595,10 +609,10 @@ mod tests {
 
         assert_eq!(label.markings, [Marking { line: 0, bytes: 0..3, mark: BOLD }, Marking { line: 1, bytes: 0..3, mark: BOLD }]);
     }
-    const ITALIC: Mark = Mark { emphasis: Emphasis::ITALIC, code: false };
+    const ITALIC: Mark = Mark { emphasis: Emphasis::ITALIC, role: None };
 
     fn code() -> Mark {
-        Mark { code: true, ..Mark::default() }
+        Mark { role: Some(Role::Code), ..Mark::default() }
     }
 
     /// Each character of `label` but its spaces, with the mark it is drawn with.
@@ -725,8 +739,10 @@ mod tests {
     fn code_inside_bold_is_one_marking_apart_from_the_bold_text_around_it() {
         let label = Label::single_line("<b>a <code>x</code></b>", Markup::Tags);
 
-        let markings =
-            vec![Marking { line: 0, bytes: 0..2, mark: BOLD }, Marking { line: 0, bytes: 2..3, mark: Mark { code: true, ..BOLD } }];
+        let markings = vec![
+            Marking { line: 0, bytes: 0..2, mark: BOLD },
+            Marking { line: 0, bytes: 2..3, mark: Mark { role: Some(Role::Code), ..BOLD } },
+        ];
         assert_eq!(label.markings, markings);
     }
 
@@ -837,8 +853,26 @@ mod tests {
         assert_eq!(emphasis_drawn(&canvas), [".iii."]);
     }
 
+    fn numbered(items: &[&str]) -> Vec<Item> {
+        items.iter().enumerate().map(|(index, &text)| Item { text: text.to_owned(), role: Role::series(index, 12) }).collect()
+    }
+
     fn list(items: &[&str], wrap: Wrap) -> Vec<String> {
-        Label::listed(&items.iter().map(|&item| item.to_owned()).collect::<Vec<_>>(), wrap).lines
+        Label::listed(&numbered(items), wrap).lines
+    }
+
+    #[test]
+    fn each_item_of_a_list_is_drawn_for_its_role_on_every_line_and_the_commas_for_the_label_s() {
+        let label = Label::listed(&numbered(&["Me", "a long name", "Cat"]), Wrap::to(6, LongWords::Break).tight());
+        let mut canvas = Canvas::new(6, label.height()).unwrap();
+        for (y, line) in (0..).zip(label.styled_lines()) {
+            line.write(&mut canvas, Point::new(0, y), label.width, Role::Label.into());
+        }
+
+        let drawn: Vec<(String, Role)> = canvas.rows(GlyphSet::Unicode).flatten().map(|run| (run.text, run.role.role)).collect();
+        let of = |role: Role| drawn.iter().filter(|(_, drawn)| *drawn == role).map(|(text, _)| text.as_str()).collect::<Vec<_>>();
+        assert_eq!([of(Role::Series(0)), of(Role::Series(1)), of(Role::Series(2))], [vec!["Me"], vec!["a", "long", "name"], vec!["Cat"]]);
+        assert_eq!(of(Role::Label), [", ", ","]);
     }
 
     #[test]
@@ -881,7 +915,7 @@ mod tests {
     #[test]
     fn code_text_is_written_in_the_code_role_with_its_colours_and_emphasis() {
         let paint = Paint { role: Role::Label, colour: Some(crate::paint::Rgb::new(1, 2, 3)), fill: None };
-        let mark = Mark { code: true, ..BOLD };
+        let mark = Mark { role: Some(Role::Code), ..BOLD };
 
         assert_eq!(style(mark, paint), vt_canvas::Style { role: Paint { role: Role::Code, ..paint }, emphasis: Emphasis::BOLD });
         assert_eq!(style(Mark::default(), paint), vt_canvas::Style::from(paint));
