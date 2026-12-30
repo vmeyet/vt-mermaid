@@ -53,6 +53,10 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
     let mut sides: BTreeMap<(usize, usize, usize), Ends> = BTreeMap::new();
     for (index, edge) in diagram.edges.iter().enumerate() {
         let (from, to) = (rect(edge.from), rect(edge.to));
+        if let Some(round) = round_the_frame(from, to, placement.lines[index], placement.labels[index]) {
+            joins.push(round);
+            continue;
+        }
         let flow = diagram.flow_between(edge.from, edge.to);
         let (exit, entry) = match placement.sides[index] {
             Some(sides) if edge.from == edge.to && sides.from == sides.to => {
@@ -108,6 +112,17 @@ pub(super) fn joins(diagram: &Diagram, placement: &Placement) -> Vec<Joins> {
         }
     }
     in_line_with_labels(joins, diagram, placement)
+}
+
+/// The joins of an edge between a frame and what it holds, when its `line` runs right of the frame beside its `label`:
+/// through the middle of the right side of what it holds, and the frame's cell a row past the label.
+fn round_the_frame(from: Rect, to: Rect, line: Option<u16>, label: Option<Rect>) -> Option<Joins> {
+    let frame = if from.x < to.x { from } else { to };
+    let label = label.filter(|_| line.is_some_and(|line| line >= frame.x + frame.width))?;
+    let on_frame = on(Side { rect: frame, side: Direction::Right }, i32::from(label.y) - 1);
+    let at = |block: Rect| if block == frame { on_frame } else { middle(block, Direction::Right) };
+    let join = |heading: Direction, cell: Point| Join { heading, cell, trunk: None };
+    Some(Joins { exit: join(Direction::Right, at(from)), entry: join(Direction::Left, at(to)) })
 }
 
 /// The cell of `side` on column `line`, `None` when it has none there.

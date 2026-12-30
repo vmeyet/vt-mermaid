@@ -102,9 +102,7 @@ impl<'a> Loops<'a> {
         let mut laps = Vec::new();
         for (index, edge) in diagram.edges.iter().enumerate().filter(|(_, edge)| edge.from == end && diagram.goes_round(edge)) {
             let comes_back = leaves + if beside { LENGTH.max(label(edge).height) } else { LENGTH } - 1;
-            let tips = edge.start.tips().len().max(edge.end.tips().len()).max(1);
-            let reach = i32::try_from(tips).unwrap_or(i32::MAX) + if beside { 2 } else { 1 };
-            laps.push(Lap { index, edge, leaves, comes_back, reach });
+            laps.push(Lap { index, edge, leaves, comes_back, reach: reach(edge, beside) });
             leaves = comes_back + 1 + gap_after(edge, beside);
         }
         Self { beside, laps, rules: if beside { rules(diagram, end, own) } else { Vec::new() } }
@@ -168,6 +166,12 @@ impl<'a> Loops<'a> {
             label: (size.width > 0).then(|| Rect::new(corner.x, corner.y, to_cells(size.width), to_cells(size.height))),
         }
     }
+}
+
+/// Cells `edge` goes away from the side it leaves and joins, its corners included.
+pub(super) fn reach(edge: &Edge, beside: bool) -> i32 {
+    let tips = edge.start.tips().len().max(edge.end.tips().len()).max(1);
+    i32::try_from(tips).unwrap_or(i32::MAX) + if beside { 2 } else { 1 }
 }
 
 /// Cells of the label of `edge`, all its lines.

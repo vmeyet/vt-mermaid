@@ -13,6 +13,7 @@ mod port;
 mod route;
 pub(crate) mod shape;
 
+use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use vt_canvas::{Canvas, Point, Rect};
@@ -276,22 +277,24 @@ fn drawn(diagram: &Diagram, placement: &Placement, max_width: u16, budget: &mut 
 /// Routes and draws `placement`, its layout's steps already taken; again when a label is lost that has a room, and the
 /// second drawing is kept when it loses fewer.
 fn routed(diagram: &Diagram, placement: &Placement, max_width: u16, budget: &mut Budget) -> Result<Drawing, Error> {
-    let first = parts(diagram, placement, &[], budget)?;
+    let on_its_line: BTreeSet<usize> = (0..diagram.edges.len()).filter(|&edge| placement.lines[edge].is_some()).collect();
+    let first = parts(diagram, placement, &on_its_line, budget)?;
     let lost = first.lost_labels(diagram);
-    let with_room: Vec<usize> = lost.iter().copied().filter(|&edge| placement.labels[edge].is_some()).collect();
-    if with_room.is_empty() {
+    let with_room = lost.iter().copied().filter(|&edge| placement.labels[edge].is_some());
+    let held: BTreeSet<usize> = with_room.chain(on_its_line.iter().copied()).collect();
+    if held == on_its_line {
         return draw::draw(diagram, first, max_width);
     }
-    parts(diagram, placement, &with_room, budget)
+    parts(diagram, placement, &held, budget)
         .ok()
         .filter(|second| second.lost_labels(diagram).len() < lost.len())
         .and_then(|second| draw::draw(diagram, second, max_width).ok())
         .map_or_else(|| draw::draw(diagram, first, max_width), Ok)
 }
 
-/// Where each part of `diagram` goes, its edges routed on `placement` so those in `lost` have room for their label.
-fn parts(diagram: &Diagram, placement: &Placement, lost: &[usize], budget: &mut Budget) -> Result<draw::Parts, Error> {
-    let routed = route::route(diagram, placement, lost, budget)?;
+/// Where each part of `diagram` goes, its edges routed on `placement`, those in `held` through the room kept for their label.
+fn parts(diagram: &Diagram, placement: &Placement, held: &BTreeSet<usize>, budget: &mut Budget) -> Result<draw::Parts, Error> {
+    let routed = route::route(diagram, placement, held, budget)?;
     let labels = edge_label::place(diagram, &routed.routes, &routed.grid, placement);
     let end_labels = edge_label::place_ends(diagram, &routed.routes, &routed.grid, &labels);
     Ok(draw::Parts {
