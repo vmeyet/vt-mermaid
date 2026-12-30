@@ -3,6 +3,7 @@
 //! with.
 
 pub(crate) mod cursor;
+pub(crate) mod direction;
 pub(crate) mod entity;
 pub(crate) mod grid;
 pub(crate) mod lexer;

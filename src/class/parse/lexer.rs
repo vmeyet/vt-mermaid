@@ -6,8 +6,9 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
+use crate::source::direction::Directions;
 use crate::source::lexer::exact::{keyword, keyword_then};
-use crate::source::lexer::{is_line_end, line_of, until};
+use crate::source::lexer::{line_of, until};
 use crate::source::{is_space, is_word, unicode};
 
 /// A token kind, named after the grammar's.
@@ -170,6 +171,7 @@ const DIRECTIONS: [(&str, Direction); 4] = [("TB", Direction::TB), ("BT", Direct
 ///
 /// As jison does, the rules are tried once more at the end of the text, where only those matching nothing can match.
 pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
+    let directions = Directions::exact(text, &DIRECTIONS);
     let mut states = vec![State::Initial];
     let mut position = 0;
     let mut tokens = Vec::new();
@@ -177,7 +179,7 @@ pub(super) fn tokens(text: &str) -> Result<Vec<Token>, Invalid> {
     while !done {
         done = position == text.len();
         let state = *states.last().unwrap_or(&State::Initial);
-        let Some(matched) = rule(state, text, position) else {
+        let Some(matched) = rule(state, text, position, &directions) else {
             if done {
                 break;
             }
@@ -213,10 +215,10 @@ fn step(states: &mut Vec<State>, step: Step) {
 }
 
 /// The first rule active in `state` that matches at `position`.
-fn rule(state: State, text: &str, position: usize) -> Option<Matched> {
+fn rule(state: State, text: &str, position: usize, directions: &Directions<'_, Direction>) -> Option<Matched> {
     let rest = &text[position..];
     match state {
-        State::Initial => initial(rest),
+        State::Initial => initial(rest, directions.token(position)),
         State::Str => Some(if rest.starts_with('"') {
             Matched::skip(1, Step::Pop)
         } else {
@@ -248,9 +250,9 @@ fn rule(state: State, text: &str, position: usize) -> Option<Matched> {
 }
 
 /// The rules of `INITIAL` up to the keywords every state shares.
-fn initial(rest: &str) -> Option<Matched> {
-    if let Some(matched) = direction(rest) {
-        return Some(matched);
+fn initial(rest: &str, direction: Option<(Direction, usize)>) -> Option<Matched> {
+    if let Some((direction, length)) = direction {
+        return Some(Matched::token(length, Kind::Direction(direction), Step::Stay));
     }
     if rest.starts_with("%%") {
         let line = until(rest, |char| char == '\n');
@@ -296,21 +298,6 @@ fn initial(rest: &str) -> Option<Matched> {
         return Some(Matched::token(length, Kind::Class, Step::Push(State::Class)));
     }
     shared(rest, State::Initial)
-}
-
-/// `.*direction\s+XX[^\n]*`, `TB` first: the line up to a `direction`, from wherever the lexer stands, and to the end
-/// of the line holding the direction's name.
-fn direction(rest: &str) -> Option<Matched> {
-    let line = &rest[..until(rest, is_line_end)];
-    DIRECTIONS.iter().find_map(|&(name, direction)| {
-        let found = line.rmatch_indices("direction").find_map(|(at, word)| {
-            let after = &rest[at + word.len()..];
-            let name_at = after.len() - after.trim_start_matches(is_space).len();
-            (name_at > 0 && after[name_at..].starts_with(name)).then_some(at + word.len() + name_at + name.len())
-        })?;
-        let length = found + until(&rest[found..], |char| char == '\n');
-        Some(Matched::token(length, Kind::Direction(direction), Step::Stay))
-    })
 }
 
 /// The `namespace` state's own rules, between the opening quote and the shared ones.

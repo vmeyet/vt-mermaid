@@ -98,7 +98,7 @@ Mindmaps do too, laid out and drawn by `outline`.
 | `role` | `Role`, what each cell is drawn for: `Node`, `Edge`, `Label`, `Group`, `Code` for text inside `<code>`, `Done`, `Active` and `Critical` for a gantt chart's bar in that state, and `Plain` for empty cells; each bar's state fills with a character of its own in ASCII |
 | `paint` | `Paint`, each cell's `Role`, whose ASCII texture it takes, and the `Rgb` colours the source's styles set for it and behind it |
 | `style` | A part's styles (`classDef`, `style`, `linkStyle`) read as CSS declarations into the colours and the line kind it draws in |
-| `source` | What every kind shares before its own parser: `prepare`, `entity`, `yaml` (`@{ … }` blocks, and a setting the front matter or a directive writes), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case, and the terminals every Langium grammar imports), `url` (the URL a `click` links a node to) |
+| `source` | What every kind shares before its own parser: `prepare`, `entity`, `direction` (the lines naming a `direction`, found once for the five jison lexers reading them), `yaml` (`@{ … }` blocks, and a setting the front matter or a directive writes), `unicode` (letters the lexers read), `lexer` (what every lexer reads alike: runs of text, lines, keywords as written or in any case, and the terminals every Langium grammar imports), `url` (the URL a `click` links a node to) |
 | `kind` | One table of every header mermaid knows, and how each kind is drawn |
 | `label` | Text cut into lines: where the source breaks it, then wrapped at spaces; each line written with its emphasis; `label/icon` draws Font Awesome icons, and those CSS classes name, as symbols |
 | `markup` | Emphasis written in a label, HTML tags or Markdown: left out of the text, kept as each character's `Mark` |
@@ -294,6 +294,8 @@ They share one shape, after the shared preparation:
 - Every grammar but gantt and timeline, which take their tokens one by one from an iterator, reads its tokens with the cursor in `source::cursor`: it peeks, takes and expects tokens, and names the token it did not expect as each kind's `TokenKind` says.
   A copy of the cursor marks a place: put it back to read again, or call `since` for the text read after it.
 - Every pattern runs in one pass over the text: no regex, no backtracking on the source.
+  A rule looking past the token at hand reads what it looks for from an index built once, or keeps the end it found for the tokens after it, so a run of 64 KiB of any mark is read in linear time; `limits`' `hostile_mark` times the marks that were not.
+  A line naming a `direction` is one token from anywhere on it before that name, whatever else it holds: `source::direction` finds those names once for flowcharts, class, state, ER and requirement diagrams.
 - Nesting (blocks, composite states) is a stack, so it never deepens the call stack.
 
 `agreement` checks two levels on the corpus, and every case agrees today:
@@ -327,7 +329,7 @@ They share one shape, after the shared preparation:
   - on `layout: grid`, a node or a subgraph whose last `row` or `column` is not a whole number is refused;
   - a `click` linking to a URL links each node it lists, named before it, as `setLink` does, and a later one replaces it; a `click` running a callback is left out, as mermaid runs none at its default security level, `strict`;
   - a `classDef`, `style` or `linkStyle` reads its styles once, as the text they are written in, however many ids it lists: a class defined again, or a node styled again, takes the new declarations over its earlier ones, each found through an index.
-- The lexer's rule looking for a `direction` ahead on the line keeps the line's end for the tokens after it, so a long line is searched once.
+- The lexer keeps the end of the spaces or dots a link's rules look past, and of the characters a link id holds, for the tokens after it.
 - On the corpus of mermaid 12.3.0, mermaid-rs-renderer's parser, which this one replaces, accepts and refuses 908 of the 946 as mermaid does, and reads the same nodes, edges and labels in 814, even through the pre-parse shim it needed.
 
 ### Sequence parser
@@ -348,7 +350,7 @@ They share one shape, after the shared preparation:
 ### State parser
 
 - `lexer` follows `stateDiagram.jison`, case-insensitive.
-  The rules looking past the token at hand (a `direction` or a `<<fork>>` later on the line, a `{` after two words) read an index of the text built once, so a long line is never scanned again for each token on it.
+  The rules looking past the token at hand (a `<<fork>>` later on the line, a `{` after two words) read an index of the text built once, so a long line is never scanned again for each token on it.
   A note's text up to `end note` is one pass, each run of spaces before a line read once.
 - `grammar` builds the document mermaid's actions build; each composite state's opening counts towards `MAX_NODES`.
   It keeps the `classDef`, `class`, `:::` and `style` statements apart (`Styling`), as no statement of a document reads them; each still makes a concurrent region of its own.
@@ -363,7 +365,7 @@ They share one shape, after the shared preparation:
 
 ### Class parser
 
-- `lexer` follows `classDiagram.jison`, so a keyword inside a generic type or backquotes is still a keyword, and a line naming a `direction` is one, wherever the lexer stands.
+- `lexer` follows `classDiagram.jison`, so a keyword inside a generic type or backquotes is still a keyword.
 - `db` does what `classDb.ts` does:
   - a class is added the first time a relation, a `class` statement or a member names it, its generic type read from its name;
   - a class named alone adds nothing;
@@ -375,7 +377,7 @@ They share one shape, after the shared preparation:
 ### ER parser
 
 - `lexer` follows `erDiagram.jison`, case-insensitive, so `one`, `many` or `to` naming an entity is a cardinality or a line, and `1` a cardinality before a name or a line.
-  A type with tildes runs to the last tilde of its line in one pass.
+  A type with tildes runs to the last tilde of its line, found once for every token on it.
 - `grammar` lets statements share a line, and a subgraph hands its document's names and directions to the db once it ends.
 - `db` does what `erDb.ts` does:
   - an entity is added the first time a statement names it, named `entity-<name>-<place>`;
@@ -417,7 +419,6 @@ They share one shape, after the shared preparation:
 
 - `lexer` follows `requirementDiagram.jison`, case-insensitive; a keyword ends at a word boundary, so `test` is a way to verify and `test_req` a name.
   A blank skips every line end after it, so a space after a `{` or a `risk: low` hides the line end the grammar needs there, and the diagram is refused.
-  A line naming a `direction` is one token from anywhere on it before that name, whatever else it holds; the names are found once, so a long line is never read again for each of its tokens.
   One `%` opens a comment, and a styling statement ends at its line end without a token for it.
 - `grammar` reads the statements in the order written, several on a line if need be, a line end needed only after the header, a `{` and each field.
   Of a field written twice in a body the first counts, as mermaid builds a body from its last field.
@@ -1116,6 +1117,7 @@ The slowest of each:
 | 1000 tasks one after the other, weekends excluded, in 20 sections, at 200 columns | Drawn | 1.6 ms |
 | A task over 7500 years, 2.7 million days, one of them excluded | Drawn | About 1 ms |
 | The same with a day excluded every year | Drawn | About 3 ms |
+| 64 KiB of one mark lexers look ahead from, `&`, `<`, `~`, `:`, `.` or blank lines among them (`hostile_mark`) | Drawn or refused, as fast as 64 KiB of `x` | 20 ms at most |
 
 ### In WebAssembly
 

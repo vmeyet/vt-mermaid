@@ -51,9 +51,9 @@ pub(crate) fn decoded(text: &str) -> String {
     while let Some(start) = rest.find('&') {
         out.push_str(&rest[..start]);
         let after = &rest[start + 1..];
-        if let Some((char, end)) = after.find(';').and_then(|end| character(&after[..end]).map(|char| (char, end))) {
+        if let Some((char, following)) = entity(after) {
             out.push(char);
-            rest = &after[end + 1..];
+            rest = following;
         } else {
             out.push('&');
             rest = after;
@@ -61,6 +61,14 @@ pub(crate) fn decoded(text: &str) -> String {
     }
     out.push_str(rest);
     out
+}
+
+/// The character of the entity whose `&` stands right before `text`, and the text after its `;`. No entity holds another
+/// `&`, so none is looked for past the next one.
+fn entity(text: &str) -> Option<(char, &str)> {
+    let end = text.find([';', '&'])?;
+    let following = text[end..].strip_prefix(';')?;
+    Some((character(&text[..end])?, following))
 }
 
 /// Bytes of `text` with mermaid's marks turned back into the entities as the source writes them: `ﬂ°°35¶ß` counts
@@ -92,6 +100,16 @@ mod tests {
     #[test]
     fn an_unknown_or_unclosed_entity_is_shown_as_written() {
         assert_eq!(decoded("ﬂ°nope¶ß &copy &#xZZ; a & b"), "&nope; &copy &#xZZ; a & b");
+    }
+
+    #[test]
+    fn a_numeric_entity_takes_any_number_of_leading_zeros() {
+        assert_eq!(decoded(&format!("&#{}65;", "0".repeat(1_000))), "A");
+    }
+
+    #[test]
+    fn an_ampersand_before_an_entity_is_shown_as_written() {
+        assert_eq!(decoded("&&amp; &#&#65; &a&lt;"), "&& &#A &a<");
     }
 
     #[test]

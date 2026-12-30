@@ -69,16 +69,16 @@ fn with_single_quoted_attributes(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(open) = rest.find('<') {
-        let name = rest[open + 1..].find(|char: char| !is_word(char)).unwrap_or(rest.len() - open - 1);
-        let close = rest[open + 1 + name..].find('>');
-        let Some(close) = close.filter(|_| name > 0).map(|close| open + 1 + name + close) else {
-            out.push_str(&rest[..=open]);
-            rest = &rest[open + 1..];
-            continue;
-        };
-        out.push_str(&rest[..open + 1 + name]);
-        out.push_str(&single_quoted(&rest[open + 1 + name..close]));
-        rest = &rest[close..];
+        let after = &rest[open + 1..];
+        let name = after.find(|char: char| !is_word(char)).unwrap_or(after.len());
+        let (before_attributes, attributes) = rest.split_at(open + 1 + name);
+        out.push_str(before_attributes);
+        rest = attributes;
+        if name > 0 {
+            let Some(close) = attributes.find('>') else { break };
+            out.push_str(&single_quoted(&attributes[..close]));
+            rest = &attributes[close..];
+        }
     }
     out.push_str(rest);
     out
@@ -124,7 +124,8 @@ fn directive_length(text: &str) -> Option<usize> {
     let value_end = if value.starts_with(is_word) {
         value_start + value.find(|char: char| !is_word(char)).unwrap_or(value.len())
     } else {
-        value_start + value.find(['\u{2028}', '\u{2029}']).unwrap_or(value.len()).min(value.find("}%%").unwrap_or(value.len()))
+        let ends = |(at, char)| matches!(char, '\u{2028}' | '\u{2029}') || value[at..].starts_with("}%%");
+        value_start + value.char_indices().find(|&start| ends(start)).map_or(value.len(), |(at, _)| at)
     };
     let end = skip_space(text, value_end);
     Some(if text[end..].starts_with("}%%") { end + 3 } else { end })
@@ -227,6 +228,17 @@ pub(crate) fn is_word(char: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tag_never_closed_and_those_after_it_keep_their_attributes_as_written() {
+        assert_eq!(prepare("<b class=\"x\"> <<b class=\"y\" <c d=\"z\"").text, "<b class='x'> <<b class=\"y\" <c d=\"z\"\n");
+    }
+
+    #[test]
+    fn a_directive_ends_at_its_closing_mark_or_a_line_separator_whichever_comes_first() {
+        assert_eq!(split_directives("%%{a:\"x}%%b\u{2028}c"), ("%%{a:\"x}%%".to_owned(), "b\u{2028}c".to_owned()));
+        assert_eq!(split_directives("%%{a:\"x\u{2028}b}%%c"), ("%%{a:\"x\u{2028}".to_owned(), "b}%%c".to_owned()));
+    }
 
     #[test]
     fn line_ends_are_unified_and_a_newline_is_added() {

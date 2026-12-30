@@ -330,13 +330,19 @@ fn with_breaks_as_line_ends(text: &str) -> String {
 /// The pieces on lines of at most `max_width` columns, a space between two on a line; a piece wider has its own.
 fn filled(pieces: impl Iterator<Item = String>, max_width: usize) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
+    let mut last_width = 0;
     for piece in pieces {
+        let width = text_width(&piece);
         match lines.last_mut() {
-            Some(last) if text_width(last) + 1 + text_width(&piece) <= max_width => {
+            Some(last) if last_width + 1 + width <= max_width => {
                 last.push(' ');
                 last.push_str(&piece);
+                last_width += 1 + width;
             }
-            _ => lines.push(piece),
+            _ => {
+                lines.push(piece);
+                last_width = width;
+            }
         }
     }
     lines

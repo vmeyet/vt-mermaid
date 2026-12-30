@@ -8,6 +8,7 @@
 
 use super::Invalid;
 use crate::source::cursor::{self, TokenKind};
+use crate::source::direction::Directions;
 use crate::source::lexer::ignoring_case::{keyword, keyword_then};
 use crate::source::lexer::{is_line_end, line_of, starts_with_ignoring_case, strip_prefix_ignoring_case, until};
 use crate::source::{is_space, is_word};
@@ -208,9 +209,7 @@ struct Index<'a> {
     braces: Vec<usize>,
     /// Where each mark of [`MARKS`] starts.
     marks: [Vec<usize>; 6],
-    /// Each `direction`, spaces and two letters naming a direction: where it starts, and where the line of its
-    /// letters ends.
-    directions: Vec<(usize, Direction, usize)>,
+    directions: Directions<'a, Direction>,
 }
 
 impl<'a> Index<'a> {
@@ -219,17 +218,7 @@ impl<'a> Index<'a> {
         let line_ends = text.match_indices(is_line_end).map(|(at, _)| at).collect();
         let braces = text.match_indices('{').map(|(at, _)| at).collect();
         let marks = MARKS.map(|(mark, _)| lower.match_indices(mark).map(|(at, _)| at).collect());
-        let directions = lower
-            .match_indices("direction")
-            .filter_map(|(start, word)| {
-                let after = start + word.len();
-                let space = until(&lower[after..], |char| !is_space(char));
-                let letters = after + space;
-                let &(_, direction) = DIRECTIONS.iter().find(|(name, _)| lower[letters..].starts_with(name))?;
-                let end = letters + 2 + until(&text[letters + 2..], |char| char == '\n');
-                (space > 0).then_some((start, direction, end))
-            })
-            .collect();
+        let directions = Directions::ignoring_case(text, &DIRECTIONS);
         Self { text, line_ends, braces, marks, directions }
     }
 
@@ -237,17 +226,6 @@ impl<'a> Index<'a> {
     fn line_end(&self, position: usize) -> usize {
         let next = self.line_ends.partition_point(|&end| end < position);
         self.line_ends.get(next).copied().unwrap_or(self.text.len())
-    }
-
-    /// `.*direction\s+XX[^\n]*`: the directions tried in the rules' order, the greedy `.*` reaching the last one on
-    /// the line; the match runs to the line end after its letters.
-    fn direction(&self, position: usize) -> Option<(Direction, usize)> {
-        let line_end = self.line_end(position);
-        let first = self.directions.partition_point(|&(start, ..)| start < position);
-        let ahead = self.directions[first..].iter().take_while(|&&(start, ..)| start < line_end);
-        let (_, direction) = DIRECTIONS.iter().find(|(_, direction)| ahead.clone().any(|&(_, found, _)| found == *direction))?;
-        let &(_, _, end) = ahead.filter(|&&(_, found, _)| found == *direction).last()?;
-        Some((*direction, end - position))
     }
 
     /// `.*"<<fork>>"` and the other marks, in the rules' order: the greedy `.*` reaches the last on the line.
@@ -322,7 +300,7 @@ fn initial(index: &Index<'_>, position: usize) -> Option<Matched> {
     if let Some(length) = keyword(rest, "default") {
         return Some(Matched::token(length, Kind::Default, Step::Stay));
     }
-    if let Some((direction, length)) = index.direction(position) {
+    if let Some((direction, length)) = index.directions.token(position) {
         return Some(Matched::token(length, Kind::Direction(direction), Step::Stay));
     }
     if first == '\n' {
@@ -377,7 +355,7 @@ fn structure(index: &Index<'_>, position: usize) -> Option<Matched> {
     if let Some(matched) = statement_keyword(rest) {
         return Some(matched);
     }
-    if let Some((direction, length)) = index.direction(position) {
+    if let Some((direction, length)) = index.directions.token(position) {
         return Some(Matched::token(length, Kind::Direction(direction), Step::Stay));
     }
     match rest.as_bytes().first() {

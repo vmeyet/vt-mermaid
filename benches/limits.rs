@@ -1,6 +1,8 @@
 //! How long `render` takes on a typical diagram of each kind drawn, and on inputs built at each limit:
 //! `cargo bench --bench limits`.
 
+use std::fmt;
+
 use divan::black_box;
 use vt_mermaid::{
     Canvas, Error, MAX_BRANCHES, MAX_COMMITS, MAX_EDGES, MAX_EVENTS, MAX_MESSAGES, MAX_NODES, MAX_PARTICIPANTS, MAX_SOURCE_BYTES,
@@ -355,6 +357,47 @@ fn gantt_at_the_limit() -> Result<Canvas<Paint>, Error> {
 #[divan::bench(args = ["YYYY-MM-DD", "MM-DD"], sample_count = 3, sample_size = 1)]
 fn gantt_over_long_excludes(format: &str) -> Result<Canvas<Paint>, Error> {
     render(&format!("gantt\n  dateFormat {format}\n  excludes 2014-01-10 01-10\n  Long : 2014-01-06, 90000M\n"))
+}
+
+/// A source filled to 64 KiB by repeating `mark` between `before` and `after`.
+#[derive(Debug, Clone, Copy)]
+struct Hostile {
+    before: &'static str,
+    mark: &'static str,
+    after: &'static str,
+}
+
+impl fmt::Display for Hostile {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(out, "{} {:?}", self.before.split_whitespace().next().unwrap_or_default(), self.mark)
+    }
+}
+
+/// Marks a scanner looks ahead from, the first an ordinary letter to compare with: searching again from each mark took
+/// 0.1 to 10 s, so any of them far over the first grows faster than its source again.
+const HOSTILE: [Hostile; 15] = [
+    Hostile { before: "flowchart TD\n  a[\"", mark: "x", after: "\"]\n" },
+    Hostile { before: "flowchart TD\n  a[\"", mark: "&", after: "\"]\n" },
+    Hostile { before: "flowchart TD\n  a[\"", mark: "<", after: "\"]\n" },
+    Hostile { before: "flowchart TD\n  a[\"", mark: "<b", after: "\"]\n" },
+    Hostile { before: "flowchart TD\n  ", mark: "%%{a:\"}%%", after: "\n  a --> b\n" },
+    Hostile { before: "flowchart TD\n  a --> b\n", mark: "  \n", after: "" },
+    Hostile { before: "flowchart TD\n  a -. x", mark: ".", after: "x .-> b\n" },
+    Hostile { before: "mindmap\n  a[", mark: "<", after: "]\n" },
+    Hostile { before: "sequenceDiagram\n  A->>B: ", mark: "a b", after: "\n" },
+    Hostile { before: "classDiagram\n  A : ", mark: ":", after: "\n" },
+    Hostile { before: "classDiagram\n  class A {\n    ", mark: "~", after: "\n  }\n" },
+    Hostile { before: "erDiagram\n  A ||--o{ B : ", mark: "#", after: "\n" },
+    Hostile { before: "erDiagram\n  A {\n    ", mark: "{", after: "\n  }\n" },
+    Hostile { before: "gantt\n  dateFormat ", mark: "x", after: "\n  T : a, 2024-01-01, 1d\n" },
+    Hostile { before: "gantt\n  dateFormat ", mark: "[", after: "\n  T : a, 2024-01-01, 1d\n" },
+];
+
+#[divan::bench(args = HOSTILE, sample_count = 5)]
+fn hostile_mark(hostile: Hostile) -> Result<Canvas<Paint>, Error> {
+    let Hostile { before, mark, after } = hostile;
+    let marks = mark.repeat((MAX_SOURCE_BYTES - before.len() - after.len()) / mark.len());
+    render(&format!("{before}{marks}{after}"))
 }
 
 fn grid_of_blocks(target: impl Fn(usize) -> usize) -> String {
